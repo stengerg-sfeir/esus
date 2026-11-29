@@ -6606,6 +6606,55 @@ def repair_duplicate_adapters(adapters, log=None):
     return kept
 
 
+def repair_duplicate_action_adapters(adapters, log=None):
+    """Keep one adapter per action name, preferring the matching target.
+
+    A capability can be added twice under one action: `place_order` targeted
+    both `validate_order_stock` and `place_order`.  The command binder can
+    then pick the guard adapter, whose parameters do not include the action's
+    required customer.  One action is one call; keep the adapter whose target
+    method is named by the action, then the one with the most fields.
+    """
+    if not isinstance(adapters, list):
+        return adapters
+    groups = {}
+    order = []
+    for adapter in adapters:
+        if not isinstance(adapter, dict):
+            continue
+        action = normalize(adapter.get("action_name") or "")
+        if not action:
+            continue
+        if action not in groups:
+            groups[action] = []
+            order.append(action)
+        groups[action].append(adapter)
+    kept = []
+    removed = 0
+    for action in order:
+        candidates = groups[action]
+        if len(candidates) == 1:
+            kept.append(candidates[0])
+            continue
+        candidates.sort(
+            key=lambda item: (
+                normalize(str(item.get("target_method") or "")) == action,
+                normalize(str(item.get("target_method") or "")) in action
+                or action in normalize(str(item.get("target_method") or "")),
+                len(item.get("input_fields") or []),
+            ),
+            reverse=True)
+        kept.append(candidates[0])
+        removed += len(candidates) - 1
+    # Keep adapters without an action name untouched.
+    kept.extend(adapter for adapter in adapters
+                if isinstance(adapter, dict)
+                and not normalize(adapter.get("action_name") or ""))
+    if removed and log is not None:
+        log.write(f"[ok] step adapters: removed {removed} duplicate action adapter(s)")
+    return kept
+
+
 def repair_adapter_missing_params(adapters, services, models, log=None):
     """Expose a required method parameter the adapter never mapped.
 

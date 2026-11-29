@@ -549,6 +549,7 @@ def repair_existing(output_dir):
         repairs.repair_adapter_missing_params(
             adapters, services, models, log)
         adapters = repairs.repair_duplicate_adapters(adapters, log)
+        adapters = repairs.repair_duplicate_action_adapters(adapters, log)
         documents[pipeline_module.INTERACTION_ADAPTERS] = adapters
         repairs.repair_missing_adapter_flags(
             components, adapters, services, models, log)
@@ -572,6 +573,7 @@ def repair_existing(output_dir):
         adapters = adapters_mechanical.complete_missing(
             components, services, models, adapters, requirements, log)
         adapters = repairs.repair_duplicate_adapters(adapters, log)
+        adapters = repairs.repair_duplicate_action_adapters(adapters, log)
         repairs.repair_adapter_surface_fields(components, adapters, log)
         repairs.repair_unbacked_flat_commands(
             components, services, adapters, log)

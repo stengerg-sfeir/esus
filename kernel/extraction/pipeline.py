@@ -975,6 +975,8 @@ class Pipeline:
         self._repair_adapters()
         self.documents[INTERACTION_ADAPTERS] = repairs.repair_duplicate_adapters(
             self.documents.get(INTERACTION_ADAPTERS), self.log)
+        self.documents[INTERACTION_ADAPTERS] = repairs.repair_duplicate_action_adapters(
+            self.documents.get(INTERACTION_ADAPTERS), self.log)
         repairs.repair_adapter_missing_params(
             self.documents.get(INTERACTION_ADAPTERS),
             self.documents.get(SERVICE_CONTRACTS),
@@ -1116,6 +1118,8 @@ class Pipeline:
             self.log,
         )
         self.documents[INTERACTION_ADAPTERS] = repairs.repair_duplicate_adapters(
+            self.documents.get(INTERACTION_ADAPTERS), self.log)
+        self.documents[INTERACTION_ADAPTERS] = repairs.repair_duplicate_action_adapters(
             self.documents.get(INTERACTION_ADAPTERS), self.log)
         # The surface and the adapter now exist, so their spellings can be
         # reconciled: `--budget` to the adapter's `monthly_budget` target, and

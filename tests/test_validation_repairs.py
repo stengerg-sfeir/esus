@@ -526,6 +526,22 @@ class SurfaceReconciliationTests(unittest.TestCase):
         self.assertEqual(field["field_name"], "budget")
         self.assertEqual(field["target_param"], "monthly_budget")
 
+    def test_one_action_keeps_the_adapter_named_by_its_target(self):
+        adapters = [
+            {"action_name": "place_order",
+             "target_service": "OrderManagementService",
+             "target_method": "validate_order_stock",
+             "input_fields": [{"field_name": "order_items"}]},
+            {"action_name": "place_order",
+             "target_service": "OrderManagementService",
+             "target_method": "place_order",
+             "input_fields": [{"field_name": "customer_id"},
+                              {"field_name": "order_items"}]},
+        ]
+        kept = repairs.repair_duplicate_action_adapters(adapters)
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(kept[0]["target_method"], "place_order")
+
     def test_a_dead_optional_flag_is_removed_from_a_bound_leaf(self):
         components = {"facade": {"type": "cli", "invocation": {"commands": [
             {"name": "member", "options": [], "subcommands": [
