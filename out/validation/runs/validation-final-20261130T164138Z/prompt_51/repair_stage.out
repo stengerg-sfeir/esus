@@ -1,0 +1,23 @@
+[write] out/validation/runs/validation-final-20261130T164138Z/prompt_51/intentions.json
+[write] out/validation/runs/validation-final-20261130T164138Z/prompt_51/invariants.json
+[write] out/validation/runs/validation-final-20261130T164138Z/prompt_51/data_models.json
+[write] out/validation/runs/validation-final-20261130T164138Z/prompt_51/errors.json
+[write] out/validation/runs/validation-final-20261130T164138Z/prompt_51/components.json
+[write] out/validation/runs/validation-final-20261130T164138Z/prompt_51/service_contracts.json
+[write] out/validation/runs/validation-final-20261130T164138Z/prompt_51/pattern_matches.json
+[write] out/validation/runs/validation-final-20261130T164138Z/prompt_51/interaction_adapters.json
+[write] out/validation/runs/validation-final-20261130T164138Z/prompt_51/persistence_ports.json
+
+[ok] step components: added 2 entity(ies) named by service signatures: Category, Category.update
+[ok] step contracts: added 1 mechanical repository entries
+[ok] step persistence: completed 1 missing repository port(s): CategoryRepository
+[ok] step components: added 2 CRUD subcommand(s) from the service contracts: Category add, Category update
+[ok] step adapters: productadd.category_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productdelete.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productdelete.category_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productupdate.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productupdate.category_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: Category update lacked '--product-id' required by 'productupdate' — added as int
+[ok] step adapters: rebuilt prose-derived surface from 3 adapter(s)
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set

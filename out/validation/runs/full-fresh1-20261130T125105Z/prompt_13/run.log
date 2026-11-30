@@ -1,0 +1,67 @@
+[run] requirements: 212 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 95 tokens in 0.6s (161.2 tok/s, 168.8 decode, 83 prompt)
+[data_models] 285 tokens in 1.9s (153.8 tok/s, 159.5 decode, 602 prompt)
+[ok] step data_models: Product.sku became the integer primary key id
+[ok] step data_models: uniqueness provenance — 1 explicit, 0 inferred (inferred fields are not enforced until confirmed)
+[errors] 8 tokens in 0.2s (47.2 tok/s, 184.7 decode, 487 prompt)
+[invariants] 327 tokens in 2.1s (158.6 tok/s, 165.9 decode, 279 prompt)
+[ok] step invariants: 19 invariant(s) — 9 schema generated mechanically, 10 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 648 tokens in 4.6s (140.3 tok/s, 145.1 decode, 987 prompt)
+[ok] step components: normalized option '-name' to '--name'
+[ok] step components: normalized option '-category' to '--category'
+[ok] step components: normalized option '-price' to '--price'
+[ok] step components: normalized option '-stock' to '--stock'
+[ok] step components: normalized option '-skus' to '--skus'
+[ok] step components: normalized option '-category-filter' to '--category-filter'
+[ok] step components: normalized option '-low-stock' to '--low-stock'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-low-stock' to '--low-stock'
+[service_contracts] 10 tokens in 0.3s (39.0 tok/s, 182.8 decode, 497 prompt)
+[ok] step contracts: added 1 mechanical repository entries
+[ok] step components: added 3 CRUD subcommand(s) from the service contracts: Product add, Product update, Product delete
+[ok] step contracts: normalized 3 generic type spelling(s) to Python annotations
+[ok] step contracts: added 3 prose query method(s): ProductRepository.filter_by_category, ProductRepository.search_products, ProductRepository.report_low_stock
+[persistence_ports] 44 tokens in 0.3s (127.8 tok/s, 171.4 decode, 396 prompt)
+[ok] step persistence: 1 repository interface(s) adopted from service_contracts, so both documents declare one method set
+  [1/18] invariant -> STOCK_SUFFICIENCY_GUARD (0.87)
+  [2/18] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [3/18] invariant -> PRICE_MARGIN_GUARD (1.00)
+  [4/18] invariant -> STOCK_SUFFICIENCY_GUARD (0.98)
+  [5/18] invariant -> STOCK_SUFFICIENCY_GUARD (0.99)
+  [6/18] invariant -> FILTER_WITH_PAGINATION (1.00)
+  [7/18] invariant -> AGGREGATE_BY_FK_AND_DATE (1.00)
+  [8/18] invariant -> THRESHOLD_SCAN (1.00)
+  [9/18] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [10/18] invariant -> STOCK_SUFFICIENCY_GUARD (0.83)
+  [11/18] contract:ProductRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [12/18] contract:ProductRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [13/18] contract:ProductRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [14/18] contract:ProductRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [15/18] contract:ProductRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [16/18] contract:ProductRepository.filter_by_category -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [17/18] contract:ProductRepository.search_products -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [18/18] contract:ProductRepository.report_low_stock -> THRESHOLD_SCAN (1.00)
+[ok] step patterns: 18 item(s) — 3 standard CRUD, 15 pattern(s), 0 gap(s)
+[ok] step adapters: derived 1 command group(s) from 8 service method(s)
+[ok] step adapters: 1 adapter(s) derived mechanically from the model-chosen prose surface
+[ok] step adapters: added capability method ProductRepository.productsearch (search)
+[ok] step persistence: 1 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: rebuilt prose-derived surface from 1 adapter(s)
+[ok] step components: added 3 CRUD subcommand(s) from the service contracts: Product add, Product update, Product delete
+[ok] step adapters: added 3 missing adapter(s) mechanically: Product add, Product update, Product delete
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_13/method_plans.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_13/intentions.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_13/data_models.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_13/errors.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_13/invariants.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_13/components.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_13/service_contracts.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_13/persistence_ports.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_13/pattern_matches.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_13/interaction_adapters.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_13/requirements.txt
+[run] 7 steps, 1417 generated tokens in 9.9s

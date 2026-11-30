@@ -1,0 +1,60 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "documentadd",
+      "input_fields": [
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "status",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "DocumentRepository"
+    },
+    {
+      "action_name": "documentdelete",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Document",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "status",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "DocumentRepository"
+    },
+    {
+      "action_name": "documentupdate",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Document",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "status",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "DocumentRepository"
+    }
+  ]
+}

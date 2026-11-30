@@ -1,0 +1,62 @@
+[
+  {
+    "label": "ProductRepository.get_product_stock_by_id",
+    "status": "written",
+    "note": "",
+    "answer": "record = self._store.get(self.ENTITY, self.PK, product_id, error=errors.ProductNotFoundError)\n    return record.get('stock_quantity')",
+    "finish_reason": "stop",
+    "tokens": 33,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.015812873840332,
+    "decode_seconds": 0.221301,
+    "prompt_tokens": 3281,
+    "cached_tokens": 332,
+    "context": "exact"
+  },
+  {
+    "label": "OrderRepository.find_orders_by_date_range",
+    "status": "written",
+    "note": "",
+    "answer": "criteria = []\n        if start_date is not None:\n            criteria.append(('created_at', 'ge', start_date))\n        if end_date is not None:\n            criteria.append(('created_at', 'le', end_date))\n        found = self._store.select(self.ENTITY, criteria)\n        return _model_list([models.Order(**row) for row in found], models.Order)",
+    "finish_reason": "stop",
+    "tokens": 79,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.1663708686828613,
+    "decode_seconds": 0.546194,
+    "prompt_tokens": 3783,
+    "cached_tokens": 1374,
+    "context": "exact"
+  },
+  {
+    "label": "SearchService.search_invoices",
+    "status": "written",
+    "note": "",
+    "answer": "records = self._repos['InvoiceRepository'].read_all()\n        result = []\n        for record in records:\n            if customer_id is not None and record.order_id is not None and record.order_id != customer_id:\n                continue\n            if generated_after is not None and record.generated_at is not None and record.generated_at < generated_after:\n                continue\n            if generated_before is not None and record.generated_at is not None and record.generated_at > generated_before:\n                continue\n            result.append(record)\n        return result",
+    "finish_reason": "stop",
+    "tokens": 107,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 2.0643155574798584,
+    "decode_seconds": 0.8006570000000001,
+    "prompt_tokens": 6085,
+    "cached_tokens": 92,
+    "context": "exact"
+  },
+  {
+    "label": "CustomerService.get_customer_orders",
+    "status": "written",
+    "note": "",
+    "answer": "records = self._repos['OrderRepository'].get_orders_by_customer_id(customer_id=customer_id)\n        return records",
+    "finish_reason": "stop",
+    "tokens": 25,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 0.31552791595458984,
+    "decode_seconds": 0.18155000000000002,
+    "prompt_tokens": 6035,
+    "cached_tokens": 5310,
+    "context": "exact"
+  }
+]

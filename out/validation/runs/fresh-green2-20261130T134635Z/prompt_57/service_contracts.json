@@ -1,0 +1,61 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Creates a new Document.",
+          "name": "create",
+          "params": [
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Document"
+        },
+        {
+          "description": "Lists every Document; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Document]"
+        },
+        {
+          "description": "Reads one Document by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Document"
+        },
+        {
+          "description": "Updates an existing Document.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Document"
+        }
+      ],
+      "service_name": "DocumentRepository"
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Lists every Customer; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Customer]"
+        },
+        {
+          "description": "Reads one Customer by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "CustomerNotFoundError"
+          ],
+          "return_type": "models.Customer"
+        }
+      ],
+      "service_name": "CustomerRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new InvoiceLine.",
+          "name": "create",
+          "params": [
+            {
+              "name": "invoice_id",
+              "type": "int"
+            },
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.InvoiceLine"
+        },
+        {
+          "description": "Lists every InvoiceLine; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "invoice_id",
+              "type": "int"
+            },
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[InvoiceLine]"
+        },
+        {
+          "description": "Reads one InvoiceLine by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "line_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "InvoiceLineNotFoundError"
+          ],
+          "return_type": "models.InvoiceLine"
+        }
+      ],
+      "service_name": "InvoiceLineRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Invoice.",
+          "name": "create",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "issue_date",
+              "type": "datetime.date"
+            },
+            {
+              "name": "total_amount",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Invoice"
+        },
+        {
+          "description": "Lists every Invoice; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "issue_date",
+              "type": "datetime.date"
+            },
+            {
+              "name": "total_amount",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Invoice]"
+        },
+        {
+          "description": "Reads one Invoice by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "InvoiceNotFoundError"
+          ],
+          "return_type": "models.Invoice"
+        }
+      ],
+      "service_name": "InvoiceRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Lists every Product; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "price",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Product]"
+        },
+        {
+          "description": "Reads one Product by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "ProductNotFoundError"
+          ],
+          "return_type": "models.Product"
+        }
+      ],
+      "service_name": "ProductRepository"
+    }
+  ]
+}

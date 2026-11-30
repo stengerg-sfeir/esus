@@ -1,0 +1,127 @@
+{
+  "method_contracts": [
+    {
+      "holder": "OrderItemService",
+      "method": "create_order_item",
+      "decided_by": "user",
+      "requirements_sha": "009bd41c9b1bbcbf35e2a0ad999fde416e3655fdaf079841b11cac78d84edd9f",
+      "creates": [
+        {
+          "class": "OrderItem",
+          "call": "OrderItemRepository.create"
+        }
+      ],
+      "bindings": [
+        {
+          "name": "order",
+          "repository": "OrderRepository",
+          "method": "read_one",
+          "args": [
+            "order_id"
+          ]
+        },
+        {
+          "name": "product",
+          "repository": "ProductRepository",
+          "method": "read_one",
+          "args": [
+            "product_id"
+          ]
+        }
+      ]
+    },
+    {
+      "holder": "OrderService",
+      "method": "cancel_order",
+      "decided_by": "inferred",
+      "effects": [
+        {
+          "target": "product.stock_quantity",
+          "op": "increment",
+          "by": "quantity",
+          "write": "ProductRepository.update"
+        },
+        {
+          "target": "order.status",
+          "op": "set",
+          "value": "'cancelled'",
+          "write": "OrderRepository.update"
+        }
+      ],
+      "bindings": [
+        {
+          "name": "order",
+          "repository": "OrderRepository",
+          "method": "read_one",
+          "args": [
+            "order_id"
+          ]
+        }
+      ]
+    },
+    {
+      "holder": "OrderService",
+      "method": "confirm_order",
+      "decided_by": "inferred",
+      "effects": [
+        {
+          "target": "product.stock_quantity",
+          "op": "decrement",
+          "by": "quantity",
+          "write": "ProductRepository.update"
+        }
+      ],
+      "bindings": [
+        {
+          "name": "order",
+          "repository": "OrderRepository",
+          "method": "read_one",
+          "args": [
+            "order_id"
+          ]
+        }
+      ],
+      "creates": [
+        {
+          "class": "Invoice",
+          "call": "InvoiceRepository.create",
+          "fields": {
+            "order_id": "param:order_id",
+            "invoice_date": "now",
+            "total_amount": "0"
+          }
+        }
+      ]
+    },
+    {
+      "holder": "OrderService",
+      "method": "ship_order",
+      "decided_by": "auto",
+      "bindings": [
+        {
+          "name": "order",
+          "repository": "OrderRepository",
+          "method": "read_one",
+          "args": [
+            "order_id"
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "target": "order.status",
+          "op": "set",
+          "value": "'shipped'",
+          "write": "OrderRepository.update"
+        }
+      ],
+      "preconditions": [
+        {
+          "check": "order.status == 'confirmed'",
+          "raise_when": "false",
+          "error": "ValueError"
+        }
+      ]
+    }
+  ]
+}

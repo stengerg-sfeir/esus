@@ -1,0 +1,102 @@
+{
+  "data_models": [
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "category_name",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false,
+          "unique_status": "rejected"
+        },
+        {
+          "foreign_key": null,
+          "name": "description",
+          "nullable": true,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "text",
+          "unique": false
+        }
+      ],
+      "name": "Category"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "sku",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": {
+            "relationship": "one_to_many",
+            "target_entity": "Category",
+            "target_field": "id"
+          },
+          "name": "category_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "product_name",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "created_at",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "datetime",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "updated_at",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "datetime",
+          "unique": false
+        }
+      ],
+      "name": "Product"
+    }
+  ]
+}

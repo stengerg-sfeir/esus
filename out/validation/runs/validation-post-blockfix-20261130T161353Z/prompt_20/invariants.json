@@ -1,0 +1,96 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "A product's price must remain unchanged unless explicitly updated in the database."
+    },
+    {
+      "kind": "rule",
+      "text": "A sale must be associated with a valid product through the product_id field in the Sales table."
+    },
+    {
+      "kind": "rule",
+      "text": "Each product must have a unique name across all products in the database."
+    },
+    {
+      "kind": "schema",
+      "text": "Product.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.name must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.price must be a number"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.price must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.product_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Sales.product_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Sales.product_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Sales.product_id must reference an existing Product.product_id"
+    },
+    {
+      "kind": "schema",
+      "text": "Sales.quantity must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Sales.quantity must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Sales.sale_date must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Sales.sale_date must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Sales.sale_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "rule",
+      "text": "The number of sales per product is the count of sales records linked to that product's product_id."
+    },
+    {
+      "kind": "rule",
+      "text": "The price of a product must be a positive value greater than zero."
+    },
+    {
+      "kind": "rule",
+      "text": "The quantity in a sale record must be a positive integer greater than zero."
+    },
+    {
+      "kind": "rule",
+      "text": "The report must group sales by product and display the total sales amount and the number of sales per product."
+    },
+    {
+      "kind": "rule",
+      "text": "The sale_date in the Sales table must be a valid date and cannot be in the future."
+    },
+    {
+      "kind": "rule",
+      "text": "The total sales amount for a product is calculated by multiplying the product's price by the sum of the quantities of all sales associated with that product."
+    },
+    {
+      "kind": "rule",
+      "text": "The total sales amount reported must reflect the sum of (price × quantity) across all sales for each product."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "read_customer",
+      "input_fields": [
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "read_one",
+      "target_service": "CustomerRepository"
+    }
+  ]
+}

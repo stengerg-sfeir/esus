@@ -1,0 +1,64 @@
+{
+  "scenarios": [
+    {
+      "name": "cli:Book add",
+      "when": {
+        "cli_variants": [
+          [
+            "Book",
+            "add",
+            "--title",
+            "value1",
+            "--author",
+            "value1",
+            "--is-available"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Loan add",
+      "when": {
+        "cli_variants": [
+          [
+            "Loan",
+            "add",
+            "--member-id",
+            "1",
+            "--book-id",
+            "1",
+            "--loan-date",
+            "2024-01-01T00:00:00",
+            "--return-date",
+            "2024-01-01T00:00:00",
+            "--is-active"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Member add",
+      "when": {
+        "cli_variants": [
+          [
+            "Member",
+            "add",
+            "--name",
+            "value1",
+            "--email",
+            "cli1@example.test"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    }
+  ]
+}

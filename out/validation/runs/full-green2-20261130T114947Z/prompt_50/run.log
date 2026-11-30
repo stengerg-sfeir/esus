@@ -1,0 +1,66 @@
+[run] requirements: 177 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 68 tokens in 0.5s (131.0 tok/s, 169.9 decode, 69 prompt)
+[data_models] 692 tokens in 4.4s (157.0 tok/s, 159.4 decode, 566 prompt)
+[ok] step data_models: uniqueness provenance — 3 explicit, 1 inferred (inferred fields are not enforced until confirmed)
+[errors] 185 tokens in 1.3s (145.2 tok/s, 164.9 decode, 496 prompt)
+[invariants] 38 tokens in 0.3s (140.5 tok/s, 171.3 decode, 288 prompt)
+[ok] step invariants: 22 invariant(s) — 21 schema generated mechanically, 1 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 433 tokens in 3.1s (141.0 tok/s, 145.1 decode, 996 prompt)
+[ok] step components: normalized option '-title' to '--title'
+[ok] step components: normalized option '-date' to '--date'
+[ok] step components: normalized option '-capacity' to '--capacity'
+[ok] step components: normalized option '-register' to '--register'
+[service_contracts] 369 tokens in 2.4s (151.2 tok/s, 163.6 decode, 597 prompt)
+[ok] step components: added 2 entity(ies) named by service signatures: User.update, Registration.update
+[ok] step contracts: added 3 mechanical repository entries
+[ok] step components: added 6 CRUD subcommand(s) from the service contracts: Event add, Event update, Event delete, Registration add, Registration update, User update
+[ok] step contracts: normalized 13 generic type spelling(s) to Python annotations
+[ok] step contracts: retyped 5 id parameter(s) to int
+[persistence_ports] 335 tokens in 2.2s (154.4 tok/s, 165.1 decode, 424 prompt)
+[ok] step persistence: merged 3 custom repository method(s) into service_contracts
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step contracts: normalized 5 generic type spelling(s) to Python annotations
+  [1/19] invariant -> QUOTA_CAPACITY_GUARD (1.00)
+  [2/19] contract:EventRegistrationService.register_for_event -> QUOTA_CAPACITY_GUARD (1.00)
+  [3/19] contract:EventRegistrationService.confirm_order -> NO_MATCH (0.99)  <- GAP: no pattern for this
+  [4/19] contract:EventRegistrationService.cancel_registration -> NO_MATCH (0.91)  <- GAP: no pattern for this
+  [5/19] contract:EventRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [6/19] contract:EventRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [7/19] contract:EventRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [8/19] contract:EventRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [9/19] contract:EventRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [10/19] contract:RegistrationRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [11/19] contract:RegistrationRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [12/19] contract:RegistrationRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [13/19] contract:RegistrationRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [14/19] contract:RegistrationRepository.get_registrations_by_event_id -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [15/19] contract:RegistrationRepository.createRegistration -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [16/19] contract:UserRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [17/19] contract:UserRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [18/19] contract:UserRepository.readUserByEmail -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [19/19] contract:UserRepository.updateUserEmail -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+[ok] step patterns: 19 item(s) — 8 standard CRUD, 9 pattern(s), 2 gap(s)
+    gap [NO_MATCH] contract:EventRegistrationService.confirm_order: confirm_order(event_id: int, user_id: int) -> void: Confirms an order for an event, reserving the event's capacity for the user. This method is not applicable in the current requirements and does not exist in the domain logic.
+    gap [NO_MATCH] contract:EventRegistrationService.cancel_registration: cancel_registration(registration_id: int) -> void: Cancels a user's registration for an event, releasing the reserved capacity. This method is not explicitly required in the requirements and does not exist in the domain logic.
+[ok] step adapters: derived 1 command group(s) from 18 service method(s)
+[ok] step adapters: 1 adapter(s) derived mechanically from the model-chosen prose surface
+[ok] step adapters: registrationcancel.registration_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: rebuilt prose-derived surface from 1 adapter(s)
+[ok] step components: added 6 CRUD subcommand(s) from the service contracts: Event add, Event update, Event delete, Registration add, Registration update, User update
+[ok] step adapters: added 6 missing adapter(s) mechanically: Registration add, Registration update, Event add, Event update, Event delete, User update
+[write] out/validation/runs/full-green2-20261130T114947Z/prompt_50/method_plans.json
+[write] out/validation/runs/full-green2-20261130T114947Z/prompt_50/intentions.json
+[write] out/validation/runs/full-green2-20261130T114947Z/prompt_50/data_models.json
+[write] out/validation/runs/full-green2-20261130T114947Z/prompt_50/errors.json
+[write] out/validation/runs/full-green2-20261130T114947Z/prompt_50/invariants.json
+[write] out/validation/runs/full-green2-20261130T114947Z/prompt_50/components.json
+[write] out/validation/runs/full-green2-20261130T114947Z/prompt_50/service_contracts.json
+[write] out/validation/runs/full-green2-20261130T114947Z/prompt_50/persistence_ports.json
+[write] out/validation/runs/full-green2-20261130T114947Z/prompt_50/pattern_matches.json
+[write] out/validation/runs/full-green2-20261130T114947Z/prompt_50/interaction_adapters.json
+[write] out/validation/runs/full-green2-20261130T114947Z/prompt_50/requirements.txt
+[run] 7 steps, 2120 generated tokens in 14.2s

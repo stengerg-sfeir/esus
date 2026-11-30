@@ -1,0 +1,22 @@
+[write] out/validation/runs/full-green2-20261130T174601Z/prompt_55/intentions.json
+[write] out/validation/runs/full-green2-20261130T174601Z/prompt_55/invariants.json
+[write] out/validation/runs/full-green2-20261130T174601Z/prompt_55/data_models.json
+[write] out/validation/runs/full-green2-20261130T174601Z/prompt_55/errors.json
+[write] out/validation/runs/full-green2-20261130T174601Z/prompt_55/components.json
+[write] out/validation/runs/full-green2-20261130T174601Z/prompt_55/service_contracts.json
+[write] out/validation/runs/full-green2-20261130T174601Z/prompt_55/pattern_matches.json
+[write] out/validation/runs/full-green2-20261130T174601Z/prompt_55/interaction_adapters.json
+[write] out/validation/runs/full-green2-20261130T174601Z/prompt_55/persistence_ports.json
+
+[ok] step grounding: dropped SaleService.cancel_order — no requirement/intention evidence for verb `cancel`
+[ok] step grounding: dropped SaleService.confirm_order — no requirement/intention evidence for verb `confirm`
+[ok] step grounding: dropped ProductRepository.findProductByProductName — parameter 'productName' names no Product field
+[ok] step adapters: productdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: saleadd.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: saledelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: saleupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: saleupdate.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: rebuilt prose-derived surface from 6 adapter(s)
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set

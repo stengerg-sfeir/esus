@@ -1,0 +1,32 @@
+[
+  {
+    "label": "ReservationService.reserve_room",
+    "status": "written",
+    "note": "",
+    "answer": "# Check if guest exists\n        guest = self._repos['GuestRepository'].find_guest_by_email(guest_email)\n        if not guest:\n            raise errors.ReservationNotFoundError(f\"Guest with email {guest_email} not found\")\n\n        # Check if room is available (not currently occupied)\n        room = self._repos['RoomRepository'].find_room_by_number(room_number)\n        if not room:\n            raise errors.ReservationNotFoundError(f\"Room with number {room_number} not found\")\n\n        # Check if room is currently occupied\n        reservations = self._repos['ReservationRepository'].read_all(guest_email=guest_email, room_number=room_number, status='active')\n        if reservations:\n            raise errors.RoomOccupiedError(f\"Room {room_number} is currently occupied\")\n\n        # Create the reservation\n        self._repos['ReservationRepository'].create(guest_email=guest_email, room_number=room_number, nights=nights, status='active')",
+    "finish_reason": "stop",
+    "tokens": 197,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.9627094268798828,
+    "decode_seconds": 1.3831,
+    "prompt_tokens": 3815,
+    "cached_tokens": 1,
+    "context": "exact"
+  },
+  {
+    "label": "GuestService.register_guest",
+    "status": "written",
+    "note": "",
+    "answer": "if not email or not name:\n            raise ValueError(\"missing required field\")\n        existing_guest = self._repos['GuestRepository'].find_guest_by_email(email)\n        if existing_guest:\n            raise errors.DuplicateRoomError(f\"Guest with email {email} already exists\")\n        self._repos['GuestRepository'].create(name=name, email=email)",
+    "finish_reason": "stop",
+    "tokens": 72,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 0.6147217750549316,
+    "decode_seconds": 0.49671,
+    "prompt_tokens": 3946,
+    "cached_tokens": 3215,
+    "context": "exact"
+  }
+]

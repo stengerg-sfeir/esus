@@ -1,0 +1,110 @@
+{
+  "data_models": [
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "order_id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "created_at",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "datetime",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "status",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "string",
+          "unique": false
+        }
+      ],
+      "name": "Order"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "order_line_id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": {
+            "relationship": "one_to_many",
+            "target_entity": "Order",
+            "target_field": "order_id"
+          },
+          "name": "order_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "product_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "quantity",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "unit_price",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "decimal",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "total_price",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "decimal",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "is_valid",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "boolean",
+          "unique": false
+        }
+      ],
+      "name": "OrderLine"
+    }
+  ]
+}

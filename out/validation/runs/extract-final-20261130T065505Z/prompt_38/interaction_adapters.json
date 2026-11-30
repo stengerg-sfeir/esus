@@ -1,0 +1,242 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "create_document",
+      "input_fields": [
+        {
+          "field_name": "title",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "title",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "content",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "content",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "owner_user_id",
+          "lookup_entity": "User",
+          "required": true,
+          "target_param": "owner_user_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "user_id",
+          "lookup_entity": "User",
+          "required": true,
+          "target_param": "user_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "DocumentRepository"
+    },
+    {
+      "action_name": "create_user",
+      "input_fields": [
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "password_hash",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "password_hash",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "UserRepository"
+    },
+    {
+      "action_name": "delete_document",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Document",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "title",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "title",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "content",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "content",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "owner_user_id",
+          "lookup_entity": "User",
+          "required": false,
+          "target_param": "owner_user_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "DocumentRepository"
+    },
+    {
+      "action_name": "list_documents_for_user",
+      "input_fields": [
+        {
+          "field_name": "user_id",
+          "lookup_entity": "User",
+          "required": true,
+          "target_param": "user_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "get_documents_for_user",
+      "target_service": "DocumentRepository"
+    },
+    {
+      "action_name": "update_document",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Document",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "title",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "title",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "content",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "content",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "owner_user_id",
+          "lookup_entity": "User",
+          "required": false,
+          "target_param": "owner_user_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "DocumentRepository"
+    },
+    {
+      "action_name": "userdelete",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "User",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "password_hash",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "password_hash",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "UserRepository"
+    },
+    {
+      "action_name": "userupdate",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "User",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "password_hash",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "password_hash",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "UserRepository"
+    }
+  ]
+}

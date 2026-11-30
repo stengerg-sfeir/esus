@@ -1,0 +1,158 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "orderadd",
+      "input_fields": [
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": true,
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "cart_items",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "cart_items",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create_order_from_cart",
+      "target_service": "OrderManagementService"
+    },
+    {
+      "action_name": "orderconfirm",
+      "input_fields": [
+        {
+          "field_name": "order_id",
+          "lookup_entity": "Order",
+          "required": true,
+          "target_param": "order_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "orderconfirm",
+      "target_service": "OrderManagementService"
+    },
+    {
+      "action_name": "orderexport",
+      "input_fields": [
+        {
+          "field_name": "start_date",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "start_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "end_date",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "end_date",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "orderexport",
+      "target_service": "OrderManagementService"
+    },
+    {
+      "action_name": "orderitemadd",
+      "input_fields": [
+        {
+          "field_name": "order_id",
+          "lookup_entity": "Order",
+          "required": false,
+          "target_param": "order_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "product_id",
+          "lookup_entity": "Product",
+          "required": false,
+          "target_param": "product_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "quantity",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "quantity",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "OrderItemRepository"
+    },
+    {
+      "action_name": "ordersearch",
+      "input_fields": [
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": false,
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "ordersearch",
+      "target_service": "OrderManagementService"
+    },
+    {
+      "action_name": "orderstock",
+      "input_fields": [
+        {
+          "field_name": "order_items",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "order_items",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "orderstock",
+      "target_service": "OrderManagementService"
+    },
+    {
+      "action_name": "orderupdate",
+      "input_fields": [
+        {
+          "field_name": "order_id",
+          "lookup_entity": "Order",
+          "required": false,
+          "target_param": "order_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "new_status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "new_status",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update_order_status",
+      "target_service": "OrderManagementService"
+    },
+    {
+      "action_name": "productupdate",
+      "input_fields": [
+        {
+          "field_name": "product_id",
+          "lookup_entity": "Product",
+          "required": false,
+          "target_param": "product_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "new_stock_quantity",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "new_stock_quantity",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update_product_stock",
+      "target_service": "OrderManagementService"
+    }
+  ]
+}

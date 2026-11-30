@@ -1,0 +1,91 @@
+{
+  "data_models": [
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "name",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false,
+          "unique_status": "rejected"
+        },
+        {
+          "foreign_key": null,
+          "name": "category",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "price",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "decimal",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "quantity",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        }
+      ],
+      "name": "Product"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "deduced",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "username",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "string",
+          "unique": false,
+          "unique_status": "rejected"
+        },
+        {
+          "foreign_key": null,
+          "name": "email",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "string",
+          "unique": false,
+          "unique_status": "rejected"
+        }
+      ],
+      "name": "User"
+    }
+  ]
+}

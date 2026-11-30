@@ -1,0 +1,138 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Reads one Order by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Updates an existing Order.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "state",
+              "type": "str"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "updated_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Order"
+        }
+      ],
+      "service_name": "OrderRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Transitions an order from confirmed to cancelled state. The order must be in confirmed state; if not, raises InvalidStateTransitionError. A shipped order cannot be cancelled.",
+          "name": "cancel_order",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Transitions an order from pending to confirmed state. The order must be in pending state; if not, raises InvalidStateTransitionError.",
+          "name": "confirm_order",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Orderconfirm.",
+          "name": "orderconfirm",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "provenance": "capability_adapter",
+          "raises": [],
+          "return_type": "None",
+          "review_required": true
+        },
+        {
+          "description": "Reads one Order by its key.",
+          "mechanical": true,
+          "name": "read_order_by_id",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "Order | None"
+        },
+        {
+          "description": "Transitions an order from confirmed to shipped state. The order must be in confirmed state; if not, raises InvalidStateTransitionError.",
+          "name": "ship_order",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Updates an existing Order.",
+          "mechanical": true,
+          "name": "update_order",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "state",
+              "type": "str"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "updated_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        }
+      ],
+      "service_name": "OrderService"
+    }
+  ]
+}

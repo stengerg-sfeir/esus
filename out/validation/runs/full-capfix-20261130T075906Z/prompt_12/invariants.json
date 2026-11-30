@@ -1,0 +1,76 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "A customer cannot be created if their email address already exists in the database."
+    },
+    {
+      "kind": "rule",
+      "text": "A customer's email address must be provided when creating a new customer."
+    },
+    {
+      "kind": "rule",
+      "text": "A customer's name must be provided when creating a new customer."
+    },
+    {
+      "kind": "rule",
+      "text": "A customer's phone number must be provided when creating a new customer."
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.email must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.email must be unique"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.email must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.name must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.phone_number must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.phone_number must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "Each customer must have a unique email address."
+    },
+    {
+      "kind": "rule",
+      "text": "Filtering customers by email domain returns only those customers whose email address ends with the specified domain."
+    },
+    {
+      "kind": "rule",
+      "text": "Searching for customers by name returns only those customers whose name matches the search term exactly or contains it as a substring."
+    },
+    {
+      "kind": "rule",
+      "text": "The total number of customers in the database is the sum of all entries in the Customer table."
+    },
+    {
+      "kind": "rule",
+      "text": "Updating a customer's email address must ensure that the new email is unique across all customers."
+    },
+    {
+      "kind": "rule",
+      "text": "When a customer is deleted, their name, email, and phone number are removed from the database."
+    }
+  ]
+}

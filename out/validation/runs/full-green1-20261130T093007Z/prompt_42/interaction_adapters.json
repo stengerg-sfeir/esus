@@ -1,0 +1,32 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "get_customer_purchases",
+      "input_fields": [
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": true,
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "amount",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "amount",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "purchase_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "purchase_date",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "read_all",
+      "target_service": "PurchaseRepository"
+    }
+  ]
+}

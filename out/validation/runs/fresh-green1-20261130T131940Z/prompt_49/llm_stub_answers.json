@@ -1,0 +1,17 @@
+[
+  {
+    "label": "EmployeeRepository.countEmployeesByDepartment",
+    "status": "written",
+    "note": "",
+    "answer": "department_count = {}\n    employees = self._store.select(self.ENTITY, [])\n    for emp in employees:\n        dept_id = emp.get(\"department_id\")\n        if dept_id is not None:\n            department_count[dept_id] = department_count.get(dept_id, 0) + 1\n    return department_count",
+    "finish_reason": "stop",
+    "tokens": 68,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.0033204555511475,
+    "decode_seconds": 0.445695,
+    "prompt_tokens": 2407,
+    "cached_tokens": 92,
+    "context": "exact"
+  }
+]

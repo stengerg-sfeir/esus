@@ -1,0 +1,16 @@
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/intentions.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/invariants.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/data_models.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/errors.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/components.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/service_contracts.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/pattern_matches.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/interaction_adapters.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/persistence_ports.json
+
+[ok] step components: added 2 CRUD subcommand(s) from the service contracts: Reservation add, Reservation list
+[ok] step components: dropped command group(s) not named by the CLI requirements: Reservation
+[ok] step adapters: checkout.reservation_id targets an integer key — changed DIRECT to LOOKUP_ID
+[!] step adapters: mechanical re-derivation declined (guest register <str> <str>: no method matches the verb 'str') — keeping the existing adapters
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set

@@ -1,0 +1,116 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Lists every Customer; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Customer]"
+        },
+        {
+          "description": "Reads one Customer by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Customer"
+        }
+      ],
+      "service_name": "CustomerRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Retrieve the list of purchases for a specific customer, including total spent amount.",
+          "name": "get_customer_purchase_history",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "CustomerNotFoundError"
+          ],
+          "return_type": "list[Purchase]"
+        }
+      ],
+      "service_name": "PurchaseHistoryService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Lists the Purchase records belonging to one Customer.",
+          "name": "get_purchases_by_customer_id",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Purchase]"
+        },
+        {
+          "description": "Calculate and return the total amount spent by a customer based on their purchase history.",
+          "name": "get_total_spent_by_customer",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            }
+          ],
+          "return_type": "float"
+        },
+        {
+          "description": "Lists every Purchase; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "purchase_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "amount",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Purchase]"
+        },
+        {
+          "description": "Reads one Purchase by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "purchase_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Purchase"
+        }
+      ],
+      "service_name": "PurchaseRepository"
+    }
+  ]
+}

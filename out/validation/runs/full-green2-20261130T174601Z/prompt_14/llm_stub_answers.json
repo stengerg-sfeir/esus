@@ -1,0 +1,32 @@
+[
+  {
+    "label": "ProjectRepository.soft_delete_project",
+    "status": "written",
+    "note": "",
+    "answer": "criteria = [('project_id', 'eq', project_id)]\n        found = self._store.select(self.ENTITY, criteria)\n        if not found:\n            return False\n        record = found[0]\n        self._store.update(self.ENTITY, self.PK, record[self.PK], {'is_deleted': True})\n        return True",
+    "finish_reason": "stop",
+    "tokens": 70,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.0091285705566406,
+    "decode_seconds": 0.476352,
+    "prompt_tokens": 3431,
+    "cached_tokens": 0,
+    "context": "exact"
+  },
+  {
+    "label": "ProjectRepository.count_active_projects",
+    "status": "written",
+    "note": "",
+    "answer": "criteria = [('is_deleted', 'eq', False)]\n        found = self._store.select(self.ENTITY, criteria)\n        return len(found)",
+    "finish_reason": "stop",
+    "tokens": 31,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 0.3652665615081787,
+    "decode_seconds": 0.207903,
+    "prompt_tokens": 3456,
+    "cached_tokens": 2336,
+    "context": "exact"
+  }
+]

@@ -1,0 +1,68 @@
+[run] requirements: 592 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 124 tokens in 0.8s (146.5 tok/s, 167.5 decode, 155 prompt)
+[data_models] 289 tokens in 2.0s (147.1 tok/s, 157.0 decode, 705 prompt)
+[ok] step data_models: Parcel.primary_key became the integer primary key id
+[ok] step data_models: uniqueness provenance — 2 explicit, 0 inferred (inferred fields are not enforced until confirmed)
+[errors] 131 tokens in 0.9s (138.6 tok/s, 165.1 decode, 562 prompt)
+[invariants] 134 tokens in 0.9s (145.8 tok/s, 167.2 decode, 354 prompt)
+[ok] step invariants: 14 invariant(s) — 10 schema generated mechanically, 4 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 479 tokens in 3.5s (136.8 tok/s, 142.3 decode, 1062 prompt)
+[ok] step components: normalized option '-weight-kilograms' to '--weight-kilograms'
+[ok] step components: normalized option '-zone' to '--zone'
+[ok] step components: normalized option '-status' to '--status'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-status' to '--status'
+[service_contracts] 408 tokens in 2.8s (145.9 tok/s, 159.7 decode, 631 prompt)
+[ok] step contracts: added 4 mechanical service method(s)
+[ok] step contracts: added 1 mechanical repository entries
+[ok] step components: added 4 CRUD subcommand(s) from the service contracts: Parcel add, Parcel list, Parcel update, Parcel delete
+[ok] step contracts: normalized 3 generic type spelling(s) to Python annotations
+[persistence_ports] 44 tokens in 0.4s (103.7 tok/s, 166.5 decode, 471 prompt)
+[ok] step persistence: 1 repository interface(s) adopted from service_contracts, so both documents declare one method set
+  [1/17] invariant -> PRICE_MARGIN_GUARD (1.00)
+  [2/17] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [3/17] invariant -> BUDGET_OVERFLOW_GUARD (0.47)
+  [4/17] invariant -> STOCK_SUFFICIENCY_GUARD (0.34)  <- undecided (domain): REPO_QUERY at 0.48
+  [5/17] contract:ParcelService.receive_parcel -> STATE_TRANSITION_GUARD (0.92)
+  [6/17] contract:ParcelService.move_to_transit -> STATE_TRANSITION_GUARD (1.00)
+  [7/17] contract:ParcelService.mark_delivered -> STATE_TRANSITION_GUARD (1.00)
+  [8/17] contract:ParcelService.list_by_status -> FILTER_BY_FIELD (1.00)
+  [9/17] contract:ParcelService.create_parcel -> STANDARD_CRUD (1.00)
+  [10/17] contract:ParcelService.read_parcel_by_id -> STANDARD_CRUD (1.00)
+  [11/17] contract:ParcelService.update_parcel -> STANDARD_CRUD (1.00)
+  [12/17] contract:ParcelService.delete_parcel -> STANDARD_CRUD (1.00)
+  [13/17] contract:ParcelRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [14/17] contract:ParcelRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [15/17] contract:ParcelRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [16/17] contract:ParcelRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [17/17] contract:ParcelRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+[ok] step patterns: 17 item(s) — 7 standard CRUD, 10 pattern(s), 0 gap(s)
+[ok] step patterns: dropped price-margin guard with no price/cost pair
+[ok] step adapters: derived 1 command group(s) from 13 service method(s)
+[ok] step adapters: 3 adapter(s) derived mechanically from the model-chosen prose surface
+[ok] step adapters: parceladd.weight_kg was 'DECIMAL_TO_CENTS' but its name or target type describes no such value — replaced with DIRECT
+[ok] step adapters: parcelupdate.weight_kg was 'DECIMAL_TO_CENTS' but its name or target type describes no such value — replaced with DIRECT
+[ok] step adapters: parcelupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: parceldelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step persistence: 1 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: rebuilt prose-derived surface from 3 adapter(s)
+[ok] step components: added 1 CRUD subcommand(s) from the service contracts: Parcel list
+[ok] step adapters: added 1 missing adapter(s) mechanically: Parcel list
+[write] out/validation/runs/zeroshot-20261130T170835Z/prompt_ood_05_contradictory_warehouse/method_plans.json
+[ok] method plans: 1 mechanical candidate(s)
+[!] method plans: 3 ambiguous question(s) — human review required
+[write] out/validation/runs/zeroshot-20261130T170835Z/prompt_ood_05_contradictory_warehouse/intentions.json
+[write] out/validation/runs/zeroshot-20261130T170835Z/prompt_ood_05_contradictory_warehouse/data_models.json
+[write] out/validation/runs/zeroshot-20261130T170835Z/prompt_ood_05_contradictory_warehouse/errors.json
+[write] out/validation/runs/zeroshot-20261130T170835Z/prompt_ood_05_contradictory_warehouse/invariants.json
+[write] out/validation/runs/zeroshot-20261130T170835Z/prompt_ood_05_contradictory_warehouse/components.json
+[write] out/validation/runs/zeroshot-20261130T170835Z/prompt_ood_05_contradictory_warehouse/service_contracts.json
+[write] out/validation/runs/zeroshot-20261130T170835Z/prompt_ood_05_contradictory_warehouse/persistence_ports.json
+[write] out/validation/runs/zeroshot-20261130T170835Z/prompt_ood_05_contradictory_warehouse/pattern_matches.json
+[write] out/validation/runs/zeroshot-20261130T170835Z/prompt_ood_05_contradictory_warehouse/interaction_adapters.json
+[write] out/validation/runs/zeroshot-20261130T170835Z/prompt_ood_05_contradictory_warehouse/requirements.txt
+[run] 7 steps, 1609 generated tokens in 11.4s

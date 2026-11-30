@@ -1,0 +1,354 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "bookingadd",
+      "input_fields": [
+        {
+          "field_name": "member_id",
+          "lookup_entity": "Member",
+          "required": false,
+          "target_param": "member_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "class_id",
+          "lookup_entity": "WorkoutClass",
+          "required": false,
+          "target_param": "class_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "status",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "confirmed_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "confirmed_at",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create_booking",
+      "target_service": "BookingService"
+    },
+    {
+      "action_name": "bookingdelete",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Booking",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "member_id",
+          "lookup_entity": "Member",
+          "required": false,
+          "target_param": "member_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "class_id",
+          "lookup_entity": "WorkoutClass",
+          "required": false,
+          "target_param": "class_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "status",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "confirmed_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "confirmed_at",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "BookingRepository"
+    },
+    {
+      "action_name": "bookingupdate",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Booking",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "member_id",
+          "lookup_entity": "Member",
+          "required": false,
+          "target_param": "member_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "class_id",
+          "lookup_entity": "WorkoutClass",
+          "required": false,
+          "target_param": "class_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "status",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "confirmed_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "confirmed_at",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update_booking",
+      "target_service": "BookingService"
+    },
+    {
+      "action_name": "confirm_booking",
+      "input_fields": [
+        {
+          "field_name": "booking_id",
+          "lookup_entity": "Booking",
+          "required": true,
+          "target_param": "booking_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "confirm_booking_with_validation",
+      "target_service": "BookingService"
+    },
+    {
+      "action_name": "memberadd",
+      "input_fields": [
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "subscription_status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "subscription_status",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "subscription_expiry_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "subscription_expiry_date",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "create_member",
+      "target_service": "MemberService"
+    },
+    {
+      "action_name": "memberdelete",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Member",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "subscription_status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "subscription_status",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "subscription_expiry_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "subscription_expiry_date",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "MemberRepository"
+    },
+    {
+      "action_name": "memberupdate",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Member",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "subscription_status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "subscription_status",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "subscription_expiry_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "subscription_expiry_date",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "update_member",
+      "target_service": "MemberService"
+    },
+    {
+      "action_name": "update_class_available_spots",
+      "input_fields": [
+        {
+          "field_name": "class_id",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "class_name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "delta",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "available_spots",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update_workout_class",
+      "target_service": "WorkoutClassService"
+    },
+    {
+      "action_name": "workoutclassadd",
+      "input_fields": [
+        {
+          "field_name": "class_name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "class_name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "max_capacity",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "max_capacity",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "available_spots",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "available_spots",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "schedule_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "schedule_date",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "create_workout_class",
+      "target_service": "WorkoutClassService"
+    },
+    {
+      "action_name": "workoutclassdelete",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "WorkoutClass",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "class_name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "class_name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "max_capacity",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "max_capacity",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "available_spots",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "available_spots",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "schedule_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "schedule_date",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "WorkoutClassRepository"
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Creates a new Customer.",
+          "name": "create",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Customer"
+        },
+        {
+          "description": "Deletes an existing Customer.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Customer; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Customer]"
+        },
+        {
+          "description": "Reads one Customer by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Customer"
+        },
+        {
+          "description": "Updates an existing Customer.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Customer"
+        }
+      ],
+      "service_name": "CustomerRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Order.",
+          "name": "create",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "str"
+            },
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "items",
+              "type": "str"
+            },
+            {
+              "name": "total_amount",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Deletes an existing Order.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "order_id",
+              "type": "str"
+            },
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "items",
+              "type": "str"
+            },
+            {
+              "name": "total_amount",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Order; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "str"
+            },
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "items",
+              "type": "str"
+            },
+            {
+              "name": "total_amount",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Order]"
+        },
+        {
+          "description": "Reads one Order by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Updates an existing Order.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "order_id",
+              "type": "str"
+            },
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "items",
+              "type": "str"
+            },
+            {
+              "name": "total_amount",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Order"
+        }
+      ],
+      "service_name": "OrderRepository"
+    }
+  ]
+}

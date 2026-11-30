@@ -1,0 +1,109 @@
+[run] requirements: 265 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 60 tokens in 0.4s (135.5 tok/s, 170.6 decode, 83 prompt)
+[data_models] 940 tokens in 6.0s (155.9 tok/s, 158.1 decode, 572 prompt)
+[ok] step data_models: Customer.customer_id became the integer primary key id
+[ok] step data_models: Product.product_id became the integer primary key id
+[ok] step data_models: Order.order_id became the integer primary key id
+[ok] step data_models: OrderItem.order_item_id became the integer primary key id
+[ok] step data_models: Order.customer_id retyped to int for its Customer key
+[ok] step data_models: OrderItem.order_id retyped to int for its Order key
+[ok] step data_models: OrderItem.product_id retyped to int for its Product key
+[ok] step data_models: uniqueness provenance — 4 explicit, 1 inferred (inferred fields are not enforced until confirmed)
+[errors] 177 tokens in 1.3s (140.5 tok/s, 165.0 decode, 518 prompt)
+[invariants] 98 tokens in 0.7s (142.5 tok/s, 167.9 decode, 310 prompt)
+[ok] step invariants: 31 invariant(s) — 29 schema generated mechanically, 2 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 341 tokens in 2.6s (133.0 tok/s, 139.3 decode, 1018 prompt)
+[ok] step components: normalized option '-output' to '--output'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: added 1 persisted dependent entity(ies) to crud_services: OrderItem
+[ok] step components: CRUD prose added 1 operation(s): Product.update
+[service_contracts] 2470 tokens in 16.8s (147.0 tok/s, 148.7 decode, 611 prompt)
+[ok] step service_contracts: removed 20 exactly repeated name(s)
+[ok] step components: added 2 entity(ies) named by service signatures: Customer, OrderItem.update
+[ok] step contracts: added 4 mechanical repository entries
+[ok] step components: added 5 CRUD subcommand(s) from the service contracts: Order add, Product update, OrderItem add, OrderItem update, Customer add
+[ok] step contracts: normalized 34 generic type spelling(s) to Python annotations
+[ok] step contracts: retyped 17 id parameter(s) to int
+[persistence_ports] 412 tokens in 2.9s (140.3 tok/s, 163.5 decode, 456 prompt)
+[ok] step persistence: merged 3 custom repository method(s) into service_contracts
+[ok] step persistence: 4 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step contracts: normalized 4 generic type spelling(s) to Python annotations
+[ok] step contracts: customerId is model field 'customer_id' — canonicalized
+[ok] step contracts: productId is model field 'product_id' — canonicalized
+[ok] step contracts: productId is model field 'product_id' — canonicalized
+  [1/39] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [2/39] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [3/39] contract:OrderManagementService.confirm_order -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [4/39] contract:OrderManagementService.cancel_order -> STATE_TRANSITION_GUARD (0.95)
+  [5/39] contract:OrderManagementService.place_order -> NO_PATTERN_IN_DOMAIN (0.00)  <- UNKNOWN: STOCK_SUFFICIENCY_GUARD returns boolean/none, but this method returns entity (models.Order)
+  [6/39] contract:OrderManagementService.update_order_status -> STATE_TRANSITION_GUARD (1.00)
+  [7/39] contract:OrderManagementService.get_order_by_id -> STANDARD_CRUD (1.00)
+  [8/39] contract:OrderManagementService.search_orders_by_customer -> FILTER_BY_FIELD (0.02)  <- corrected: AGGREGATE_BY_FK_AND_DATE returns mapping/scalar, but this method returns collection (list[Order]) (was AGGREGATE_BY_FK_AND_DATE)  <- undecided (pattern): FILTER_WITH_PAGINATION at 0.00
+  [9/39] contract:OrderManagementService.export_order_report -> READ_ONE_BY_ID (0.00)  <- corrected: AGGREGATE_BY_FK_AND_DATE returns mapping/scalar, but this method returns entity (str) (was AGGREGATE_BY_FK_AND_DATE)
+  [10/39] contract:OrderManagementService.validate_order_stock -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [11/39] contract:OrderManagementService.get_product_stock_status -> AGGREGATE_BY_FK (0.81)
+  [12/39] contract:OrderManagementService.check_order_validity -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [13/39] contract:OrderManagementService.get_order_items_by_product -> FILTER_BY_FIELD (0.02)  <- corrected: AGGREGATE_BY_FK_AND_DATE returns mapping/scalar, but this method returns collection (list[OrderItem]) (was AGGREGATE_BY_FK_AND_DATE)  <- undecided (pattern): FILTER_WITH_PAGINATION at 0.00
+  [14/39] contract:OrderManagementService.get_customer_orders_summary -> AGGREGATE_BY_FK_AND_DATE (1.00)
+  [15/39] contract:OrderManagementService.reserve_stock_for_order -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [16/39] contract:OrderManagementService.release_reserved_stock -> NO_PATTERN_IN_DOMAIN (0.01)  <- UNKNOWN: AGGREGATE_BY_FK_AND_DATE returns mapping/scalar, but this method returns none (void)
+  [17/39] contract:OrderManagementService.get_order_status_history -> FILTER_BY_FIELD (0.48)
+  [18/39] contract:OrderManagementService.create_order_from_cart -> NO_PATTERN_IN_DOMAIN (0.00)  <- UNKNOWN: STOCK_SUFFICIENCY_GUARD returns boolean/none, but this method returns entity (models.Order)
+  [19/39] contract:OrderManagementService.get_orders_by_date_range -> FILTER_WITH_PAGINATION (0.04)  <- corrected: AGGREGATE_BY_FK_AND_DATE returns mapping/scalar, but this method returns collection (list[Order]) (was AGGREGATE_BY_FK_AND_DATE)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [20/39] contract:OrderManagementService.get_order_total_value -> AGGREGATE_BY_FK_AND_DATE (1.00)
+  [21/39] contract:OrderManagementService.validate_product_availability -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [22/39] contract:OrderManagementService.get_order_items_summary -> AGGREGATE_BY_FK_AND_DATE (1.00)
+  [23/39] contract:OrderManagementService.get_customer_order_count -> AGGREGATE_BY_FK (0.95)
+  [24/39] contract:CustomerRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [25/39] contract:CustomerRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [26/39] contract:CustomerRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [27/39] contract:OrderRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [28/39] contract:OrderRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [29/39] contract:OrderRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [30/39] contract:OrderRepository.createOrderWithValidation -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [31/39] contract:OrderItemRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [32/39] contract:OrderItemRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [33/39] contract:OrderItemRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [34/39] contract:OrderItemRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [35/39] contract:ProductRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [36/39] contract:ProductRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [37/39] contract:ProductRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [38/39] contract:ProductRepository.getProductStockByProductId -> AGGREGATE_BY_FK (0.43)  <- undecided (pattern): AGGREGATE_BY_FK_AND_DATE at 0.36
+  [39/39] contract:ProductRepository.updateProductStock -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+[ok] step patterns: 39 item(s) — 8 standard CRUD, 28 pattern(s), 3 gap(s)
+    gap [NO_PATTERN_IN_DOMAIN] contract:OrderManagementService.place_order: place_order(customer_id: int, order_items: list[OrderItem]) -> models.Order: Places a new order for a customer with specified products and quantities. Validates that all products have sufficient stock. If any product has insufficient stock, an InsufficientStockError is raised. On success, the stock quantities are decreased and the order is created with status 'confirmed'.
+    gap [NO_PATTERN_IN_DOMAIN] contract:OrderManagementService.release_reserved_stock: release_reserved_stock(order_id: int) -> void: Releases the reserved stock for a given order by restoring the original stock quantities for each product in the order.
+    gap [NO_PATTERN_IN_DOMAIN] contract:OrderManagementService.create_order_from_cart: create_order_from_cart(customer_id: int, cart_items: list[OrderItem]) -> models.Order: Creates an order from a customer's cart. Validates stock and updates quantities. On success, the order is confirmed and stock is reserved.
+[ok] step adapters: derived 1 command group(s) from 37 service method(s)
+[ok] step adapters: 7 adapter(s) derived mechanically from the model-chosen prose surface
+[ok] step adapters: orderconfirm.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: ordercancel.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderupdate.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: ordersearch.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderadd.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: retargeted 1 aggregate create adapter(s) to plain create
+[!] step adapters: 'orderconfirm' names confirm but the requirements never ask for it — removed
+[!] step adapters: 'ordersearch' names search but the requirements never ask for it — removed
+[!] step adapters: 'orderexport' names export but the requirements never ask for a file — removed
+[ok] step adapters: added capability method OrderManagementService.orderstock (stock)
+[ok] step persistence: 4 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: rebuilt prose-derived surface from 4 adapter(s)
+[ok] step components: added 4 CRUD subcommand(s) from the service contracts: Product update, OrderItem add, OrderItem update, Customer add
+[ok] step adapters: added 4 missing adapter(s) mechanically: Product update, OrderItem add, OrderItem update, Customer add
+[write] out/validation/runs/fresh-green1-20261130T131940Z/prompt_53/method_plans.json
+[!] method plans: 6 ambiguous question(s) — human review required
+[write] out/validation/runs/fresh-green1-20261130T131940Z/prompt_53/intentions.json
+[write] out/validation/runs/fresh-green1-20261130T131940Z/prompt_53/data_models.json
+[write] out/validation/runs/fresh-green1-20261130T131940Z/prompt_53/errors.json
+[write] out/validation/runs/fresh-green1-20261130T131940Z/prompt_53/invariants.json
+[write] out/validation/runs/fresh-green1-20261130T131940Z/prompt_53/components.json
+[write] out/validation/runs/fresh-green1-20261130T131940Z/prompt_53/service_contracts.json
+[write] out/validation/runs/fresh-green1-20261130T131940Z/prompt_53/persistence_ports.json
+[write] out/validation/runs/fresh-green1-20261130T131940Z/prompt_53/pattern_matches.json
+[write] out/validation/runs/fresh-green1-20261130T131940Z/prompt_53/interaction_adapters.json
+[write] out/validation/runs/fresh-green1-20261130T131940Z/prompt_53/requirements.txt
+[run] 7 steps, 4498 generated tokens in 30.7s

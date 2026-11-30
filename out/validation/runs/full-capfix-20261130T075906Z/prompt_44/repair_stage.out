@@ -1,0 +1,22 @@
+[write] out/validation/runs/full-capfix-20261130T075906Z/prompt_44/intentions.json
+[write] out/validation/runs/full-capfix-20261130T075906Z/prompt_44/invariants.json
+[write] out/validation/runs/full-capfix-20261130T075906Z/prompt_44/data_models.json
+[write] out/validation/runs/full-capfix-20261130T075906Z/prompt_44/errors.json
+[write] out/validation/runs/full-capfix-20261130T075906Z/prompt_44/components.json
+[write] out/validation/runs/full-capfix-20261130T075906Z/prompt_44/service_contracts.json
+[write] out/validation/runs/full-capfix-20261130T075906Z/prompt_44/pattern_matches.json
+[write] out/validation/runs/full-capfix-20261130T075906Z/prompt_44/interaction_adapters.json
+[write] out/validation/runs/full-capfix-20261130T075906Z/prompt_44/persistence_ports.json
+
+[ok] step components: aligned 3 option type(s) with the data model: --price -> float (2 models agreeing on float), --price -> float (2 models agreeing on float), --total_price -> float (2 models agreeing on float)
+[ok] step components: added 1 entity(ies) named by service signatures: Sale.update
+[ok] step contracts: added 1 missing standard repository method(s)
+[ok] step contracts: added the primary key to 1 parameterless lookup(s): ProductRepository.get_stock_summary(product_id)
+[ok] step components: added 1 CRUD subcommand(s) from the service contracts: Sale update
+[ok] step adapters: create_sale.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: create_sale.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productdelete.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: update_product.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: rebuilt prose-derived surface from 5 adapter(s)
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set

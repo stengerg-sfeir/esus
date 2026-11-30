@@ -1,0 +1,96 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "A customer can have multiple orders, but each order must belong to exactly one customer."
+    },
+    {
+      "kind": "rule",
+      "text": "A customer must have a unique email address."
+    },
+    {
+      "kind": "rule",
+      "text": "An order cannot be created without at least one order item."
+    },
+    {
+      "kind": "rule",
+      "text": "An order must be associated with a valid customer through the customer_id field."
+    },
+    {
+      "kind": "rule",
+      "text": "An order with status 'cancelled' cannot have any order items marked as fulfilled."
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.email must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.email must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.name must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "If an order status is changed to 'completed', all order items must be marked as fulfilled."
+    },
+    {
+      "kind": "rule",
+      "text": "Order items in the same order must have unique product identifiers."
+    },
+    {
+      "kind": "schema",
+      "text": "Order.customer_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.customer_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.customer_id must reference an existing Customer.id"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.order_items must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.order_items must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.status must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.status must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "The order status cannot be changed to 'completed' if any order item is missing or invalid."
+    },
+    {
+      "kind": "rule",
+      "text": "The status of an order must be one of 'pending', 'completed', or 'cancelled'."
+    },
+    {
+      "kind": "rule",
+      "text": "The total amount of an order is the sum of the prices of all order items in that order."
+    }
+  ]
+}

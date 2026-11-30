@@ -1,0 +1,25 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "taskupdate",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Task",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "status",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "TaskRepository"
+    }
+  ]
+}

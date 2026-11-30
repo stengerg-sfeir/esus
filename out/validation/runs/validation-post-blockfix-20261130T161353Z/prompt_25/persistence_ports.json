@@ -1,0 +1,226 @@
+{
+  "persistence_ports": {
+    "entity_mappings": [
+      {
+        "entity": "Department",
+        "indexes": [],
+        "primary_key": "department_id",
+        "table": "departments"
+      },
+      {
+        "entity": "Employee",
+        "indexes": [
+          "email",
+          "department_id"
+        ],
+        "primary_key": "employee_id",
+        "table": "employees"
+      }
+    ],
+    "repositories": [
+      {
+        "entity": "Department",
+        "interface_name": "DepartmentRepository",
+        "methods": [
+          {
+            "description": "Creates a new Department.",
+            "name": "create",
+            "params": [
+              {
+                "name": "department_name",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Department"
+          },
+          {
+            "description": "Lists every Department; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "department_name",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Department]"
+          },
+          {
+            "description": "Reads one Department by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "department_id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Department"
+          },
+          {
+            "description": "Updates an existing Department.",
+            "name": "update",
+            "params": [
+              {
+                "name": "department_id",
+                "type": "int"
+              },
+              {
+                "name": "department_name",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Department"
+          }
+        ]
+      },
+      {
+        "entity": "Employee",
+        "interface_name": "EmployeeRepository",
+        "methods": [
+          {
+            "description": "Creates a new Employee.",
+            "name": "create",
+            "params": [
+              {
+                "name": "first_name",
+                "type": "str"
+              },
+              {
+                "name": "last_name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              },
+              {
+                "name": "department_id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Employee"
+          },
+          {
+            "description": "Deletes an existing Employee.",
+            "name": "delete",
+            "params": [
+              {
+                "name": "employee_id",
+                "type": "int"
+              },
+              {
+                "name": "first_name",
+                "type": "str"
+              },
+              {
+                "name": "last_name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              },
+              {
+                "name": "department_id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "None"
+          },
+          {
+            "description": "Retrieve all employees belonging to a specific department by department ID.",
+            "name": "find_employees_by_department",
+            "params": [
+              {
+                "name": "department_id",
+                "type": "int"
+              }
+            ],
+            "return_type": "list[Employee]"
+          },
+          {
+            "description": "Lists the Employee records belonging to one Department.",
+            "name": "get_employees_by_department_id",
+            "params": [
+              {
+                "name": "department_id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Employee]"
+          },
+          {
+            "description": "Lists every Employee; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "first_name",
+                "type": "str"
+              },
+              {
+                "name": "last_name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              },
+              {
+                "name": "department_id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Employee]"
+          },
+          {
+            "description": "Reads one Employee by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "employee_id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Employee"
+          },
+          {
+            "description": "Updates an existing Employee.",
+            "name": "update",
+            "params": [
+              {
+                "name": "employee_id",
+                "type": "int"
+              },
+              {
+                "name": "first_name",
+                "type": "str"
+              },
+              {
+                "name": "last_name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              },
+              {
+                "name": "department_id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Employee"
+          }
+        ]
+      }
+    ]
+  }
+}

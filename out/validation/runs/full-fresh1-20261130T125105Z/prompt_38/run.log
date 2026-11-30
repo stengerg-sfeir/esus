@@ -1,0 +1,91 @@
+[run] requirements: 178 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 68 tokens in 0.5s (146.8 tok/s, 169.9 decode, 73 prompt)
+[data_models] 436 tokens in 2.8s (155.9 tok/s, 160.5 decode, 571 prompt)
+[ok] step data_models: User.user_id became the integer primary key id
+[ok] step data_models: Document.document_id became the integer primary key id
+[ok] step data_models: Document.owner_user_id retyped to int for its User key
+[ok] step data_models: uniqueness provenance — 2 explicit, 1 inferred (inferred fields are not enforced until confirmed)
+[errors] 223 tokens in 1.5s (150.3 tok/s, 165.2 decode, 485 prompt)
+[invariants] 239 tokens in 1.5s (155.5 tok/s, 166.4 decode, 277 prompt)
+[ok] step invariants: 20 invariant(s) — 13 schema generated mechanically, 7 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 1169 tokens in 8.2s (143.0 tok/s, 145.7 decode, 985 prompt)
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-email' to '--email'
+[ok] step components: normalized option '-password' to '--password'
+[ok] step components: normalized option '-title' to '--title'
+[ok] step components: normalized option '-content' to '--content'
+[ok] step components: normalized option '-id' to '--id'
+[ok] step components: normalized option '-email' to '--email'
+[ok] step components: normalized option '-password' to '--password'
+[ok] step components: normalized option '-id' to '--id'
+[ok] step components: normalized option '-email' to '--email'
+[ok] step components: normalized option '-password' to '--password'
+[ok] step components: normalized option '-id' to '--id'
+[ok] step components: normalized option '-title' to '--title'
+[ok] step components: normalized option '-content' to '--content'
+[ok] step components: normalized option '-owner-user-id' to '--owner-user-id'
+[ok] step components: normalized option '-owner-user-id' to '--owner-user-id'
+[ok] step components: normalized option '-id' to '--id'
+[ok] step components: normalized option '-content' to '--content'
+[ok] step components: normalized option '-id' to '--id'
+[ok] step components: normalized option '-id' to '--id'
+[ok] step components: added 1 persisted dependent entity(ies) to crud_services: Document
+[ok] step components: CRUD prose added 2 operation(s): Document.update, Document.delete
+[service_contracts] 10 tokens in 0.3s (32.5 tok/s, 181.0 decode, 602 prompt)
+[ok] step contracts: added 2 mechanical repository entries
+[ok] step contracts: normalized 6 generic type spelling(s) to Python annotations
+[ok] step errors: no method raises 'AuthenticationError' and it is named nowhere in the requirements — dropped
+[ok] step errors: no method raises 'PermissionError' and it is named nowhere in the requirements — dropped
+[ok] step errors: no method raises 'InvalidInputError' and it is a validation shape the requirements never name — dropped
+[persistence_ports] 476 tokens in 3.0s (158.4 tok/s, 164.1 decode, 408 prompt)
+[ok] step persistence: merged 5 custom repository method(s) into service_contracts
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: list_documents_for_user filters Document by user ID — added Document.user_id as an FK to User
+[ok] step persistence: DocumentRepository.create cannot receive required 'user_id' — added as int
+  [1/22] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [2/22] invariant -> STATE_TRANSITION_GUARD (0.45)  <- undecided (pattern): BUDGET_OVERFLOW_GUARD at 0.33
+  [3/22] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [4/22] invariant -> STOCK_SUFFICIENCY_GUARD (0.96)
+  [5/22] invariant -> STATE_TRANSITION_GUARD (0.68)
+  [6/22] invariant -> STATE_TRANSITION_GUARD (0.99)
+  [7/22] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [8/22] contract:DocumentRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [9/22] contract:DocumentRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [10/22] contract:DocumentRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [11/22] contract:DocumentRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [12/22] contract:DocumentRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [13/22] contract:DocumentRepository.find_document_by_owner_and_id -> READ_ONE_BY_ID (1.00)
+  [14/22] contract:DocumentRepository.list_documents_for_user -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [15/22] contract:UserRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [16/22] contract:UserRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [17/22] contract:UserRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [18/22] contract:UserRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [19/22] contract:UserRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [20/22] contract:UserRepository.find_user_by_email -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [21/22] contract:UserRepository.find_user_by_id -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [22/22] contract:UserRepository.authenticate_user -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+[ok] step patterns: 22 item(s) — 6 standard CRUD, 16 pattern(s), 0 gap(s)
+[ok] step adapters: derived 1 command group(s) from 15 service method(s)
+[ok] step adapters: 1 adapter(s) derived mechanically from the model-chosen prose surface
+[ok] step adapters: documentlist.user_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: documentlist.user_id targets an entity but spells no model field — renamed to 'owner_user_id'
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step components: added 6 CRUD subcommand(s) from the service contracts: User add, User update, User delete, Document add, Document update, Document delete
+[ok] step adapters: added 6 missing adapter(s) mechanically: Document add, Document update, Document delete, User add, User update, User delete
+[ok] step adapters: aligned 1 surface flag(s) with their adapter field spelling
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_38/method_plans.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_38/intentions.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_38/data_models.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_38/errors.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_38/invariants.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_38/components.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_38/service_contracts.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_38/persistence_ports.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_38/pattern_matches.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_38/interaction_adapters.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_38/requirements.txt
+[run] 7 steps, 2621 generated tokens in 17.8s

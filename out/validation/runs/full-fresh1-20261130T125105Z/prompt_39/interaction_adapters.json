@@ -1,0 +1,172 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "orderadd",
+      "input_fields": [
+        {
+          "field_name": "user_id",
+          "lookup_entity": "User",
+          "required": true,
+          "target_param": "user_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "order_date",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "order_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "status",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create_order",
+      "target_service": "OrderService"
+    },
+    {
+      "action_name": "orderupdate",
+      "input_fields": [
+        {
+          "field_name": "order_id",
+          "lookup_entity": "Order",
+          "required": true,
+          "target_param": "order_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "user_id",
+          "lookup_entity": "User",
+          "required": false,
+          "target_param": "user_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "order_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "order_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "status",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "OrderRepository"
+    },
+    {
+      "action_name": "productadd",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "price",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "price",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "description",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "description",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create_product",
+      "target_service": "ProductService"
+    },
+    {
+      "action_name": "useradd",
+      "input_fields": [
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "password_hash",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "password_hash",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "is_admin",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "is_admin",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create_user",
+      "target_service": "UserService"
+    },
+    {
+      "action_name": "userdelete",
+      "input_fields": [
+        {
+          "field_name": "user_id",
+          "lookup_entity": "User",
+          "required": true,
+          "target_param": "user_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "delete_user",
+      "target_service": "UserService"
+    },
+    {
+      "action_name": "userupdate",
+      "input_fields": [
+        {
+          "field_name": "user_id",
+          "lookup_entity": "User",
+          "required": false,
+          "target_param": "user_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "password_hash",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "password_hash",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "is_admin",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "is_admin",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update_user",
+      "target_service": "UserService"
+    }
+  ]
+}

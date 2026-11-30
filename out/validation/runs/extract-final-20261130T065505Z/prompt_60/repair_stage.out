@@ -1,0 +1,49 @@
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_60/intentions.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_60/invariants.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_60/data_models.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_60/errors.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_60/components.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_60/service_contracts.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_60/pattern_matches.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_60/interaction_adapters.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_60/persistence_ports.json
+
+[ok] step components: aligned 2 option type(s) with the data model: --total_amount -> float (2 models agreeing on float), --total_amount -> float (2 models agreeing on float)
+[ok] step components: added 1 entity(ies) named by service signatures: Order.update
+[ok] step contracts: added 2 missing standard repository method(s)
+[ok] step components: added 1 CRUD subcommand(s) from the service contracts: Order update
+[ok] step grounding: dropped InvoiceRepository.find_invoices_by_customer_email — parameter 'email' names no Invoice field
+[ok] step grounding: dropped OrderRepository.find_orders_by_customer_email — parameter 'email' names no Order field
+[ok] step grounding: dropped OrderService.validate_order — parameter 'order_items' names no Order field
+[ok] step grounding: dropped ProductRepository.find_products_by_name_like — parameter 'name_pattern' names no Product field
+[ok] step adapters: added capability method ProductService.productsearch (search)
+[ok] step adapters: cancel_order.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: confirm_order.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: create_category.category_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: create_invoice.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: create_order.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: create_product.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: create_product.category_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: delete_category.category_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: delete_customer.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: delete_product.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemadd.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemadd.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productsearch.category_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: search_invoices_by_order.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: search_orders_by_customer.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: ship_order.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: update_category.category_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: update_customer.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: update_product_stock.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: Order search lacked '--order-id' required by 'search_invoices_by_order' — added as int
+[ok] step adapters: Order update lacked '--category-id' required by 'update_category' — added as int
+[ok] step adapters: Order update lacked '--name' required by 'update_category' — added as str
+[ok] step adapters: Invoice search lacked '--category-id' required by 'productsearch' — added as int
+[ok] step adapters: OrderItem update lacked '--category-id' required by 'update_category' — added as int
+[ok] step adapters: OrderItem update lacked '--name' required by 'update_category' — added as str
+[ok] step adapters: rebuilt prose-derived surface from 17 adapter(s)
+[!] step adapters: mechanical re-derivation declined (Order search: ambiguous methods: SearchService.search_invoices_by_order, SearchService.search_orders_by_customer) — keeping the existing adapters
+[ok] step persistence: 6 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: dropped orphan capability method ProductService.productsearch
+[ok] step persistence: 6 repository interface(s) adopted from service_contracts, so both documents declare one method set

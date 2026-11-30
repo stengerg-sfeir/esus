@@ -1,0 +1,89 @@
+[run] requirements: 238 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 90 tokens in 0.7s (130.6 tok/s, 167.8 decode, 84 prompt)
+[data_models] 435 tokens in 2.8s (154.1 tok/s, 158.1 decode, 603 prompt)
+[ok] step data_models: uniqueness provenance — 2 explicit, 0 inferred (inferred fields are not enforced until confirmed)
+[errors] 8 tokens in 0.2s (43.4 tok/s, 184.4 decode, 498 prompt)
+[invariants] 348 tokens in 2.2s (158.2 tok/s, 165.1 decode, 290 prompt)
+[ok] step invariants: 23 invariant(s) — 13 schema generated mechanically, 10 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 933 tokens in 6.6s (142.1 tok/s, 145.2 decode, 998 prompt)
+[ok] step components: normalized option '-product' to '--product'
+[ok] step components: normalized option '-sale-report' to '--sale-report'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-name' to '--name'
+[ok] step components: normalized option '-price' to '--price'
+[ok] step components: normalized option '-id' to '--id'
+[ok] step components: normalized option '-name' to '--name'
+[ok] step components: normalized option '-price' to '--price'
+[ok] step components: normalized option '-id' to '--id'
+[ok] step components: normalized option '-product-id' to '--product-id'
+[ok] step components: normalized option '-quantity' to '--quantity'
+[ok] step components: normalized option '-sale-date' to '--sale-date'
+[ok] step components: normalized option '-product-id' to '--product-id'
+[ok] step components: added read_one to 1 persisted entity operation set(s)
+[ok] step components: CRUD prose added 2 operation(s): Sale.update, Sale.delete
+[service_contracts] 10 tokens in 0.3s (37.3 tok/s, 175.1 decode, 508 prompt)
+[ok] step contracts: added 2 mechanical repository entries
+[ok] step components: added 2 CRUD subcommand(s) from the service contracts: sale update, sale delete
+[ok] step contracts: normalized 6 generic type spelling(s) to Python annotations
+[persistence_ports] 778 tokens in 4.9s (159.1 tok/s, 162.0 decode, 421 prompt)
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+  [1/21] invariant -> AGGREGATE_BY_FK_AND_DATE (1.00)
+  [2/21] invariant -> COUNT_ACTIVE_BY_FK (0.98)
+  [3/21] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [4/21] invariant -> PRICE_MARGIN_GUARD (0.81)
+  [5/21] invariant -> STOCK_SUFFICIENCY_GUARD (0.99)
+  [6/21] invariant -> PRICE_MARGIN_GUARD (1.00)
+  [7/21] invariant -> STOCK_SUFFICIENCY_GUARD (0.94)
+  [8/21] invariant -> AGGREGATE_BY_FK_AND_DATE (0.99)
+  [9/21] invariant -> STOCK_SUFFICIENCY_GUARD (0.95)
+  [10/21] invariant -> AGGREGATE_BY_FK_AND_DATE (0.83)
+  [11/21] contract:ProductRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [12/21] contract:ProductRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [13/21] contract:ProductRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [14/21] contract:ProductRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [15/21] contract:ProductRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [16/21] contract:SaleRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [17/21] contract:SaleRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [18/21] contract:SaleRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [19/21] contract:SaleRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [20/21] contract:SaleRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [21/21] contract:SaleRepository.get_sales_by_product_id -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+[ok] step patterns: 21 item(s) — 6 standard CRUD, 15 pattern(s), 0 gap(s)
+[ok] step patterns: dropped price-margin guard with no price/cost pair
+[!] step adapters: mechanical derivation declined (sale report: no method matches the verb 'report'); retry after surface repairs declined (sale report: no method matches the verb 'report') — asking the model
+[interaction_adapters] 1605 tokens in 10.3s (155.4 tok/s, 157.0 decode, 595 prompt)
+[ok] step adapters: delete_product.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: read_product.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: update_product.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: create_sale.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: delete_sale.sale_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: delete_sale.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: get_sales_by_product.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: read_all_sales.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: read_sale.sale_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: update_sale.sale_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: update_sale.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[!] step adapters has 2 unreachable field(s) — retrying once
+[interaction_adapters] 130 tokens in 1.0s (123.9 tok/s, 165.1 decode, 647 prompt)
+[!] step interaction_adapters retry has 1 item(s) versus 11 in the first attempt — kept the fuller first attempt; its 2 unreachable field(s) stay reported
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: product delete lacked '--name' required by 'delete_product' — added as str
+[ok] step adapters: product delete lacked '--price' required by 'delete_product' — added as int
+[ok] step adapters: made 5 delete field(s) optional
+[ok] step adapters: rebuilt prose-derived surface from 6 adapter(s)
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_20/method_plans.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_20/intentions.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_20/data_models.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_20/errors.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_20/invariants.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_20/components.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_20/service_contracts.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_20/persistence_ports.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_20/pattern_matches.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_20/interaction_adapters.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_20/requirements.txt
+[run] 9 steps, 4337 generated tokens in 29.0s

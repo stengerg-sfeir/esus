@@ -1,0 +1,407 @@
+{
+  "prompt": "prompt_gui",
+  "status": "failed",
+  "checks": [
+    {
+      "name": "import",
+      "status": "passed"
+    },
+    {
+      "name": "stub:remove_storage_location",
+      "status": "skipped",
+      "reason": "generated method still raises NotImplementedError"
+    },
+    {
+      "name": "stub:assign_wine_to_location",
+      "status": "skipped",
+      "reason": "generated method still raises NotImplementedError"
+    },
+    {
+      "name": "stub:get_all_wines",
+      "status": "skipped",
+      "reason": "generated method still raises NotImplementedError"
+    },
+    {
+      "name": "stub:get_storage_location_by_id",
+      "status": "skipped",
+      "reason": "generated method still raises NotImplementedError"
+    },
+    {
+      "name": "stub:get_wine_by_id",
+      "status": "skipped",
+      "reason": "generated method still raises NotImplementedError"
+    },
+    {
+      "name": "stub:get_wine_by_name",
+      "status": "skipped",
+      "reason": "generated method still raises NotImplementedError"
+    },
+    {
+      "name": "code:modules",
+      "status": "passed",
+      "reason": "9 generated modules"
+    },
+    {
+      "name": "code:type-hints",
+      "status": "passed",
+      "reason": "annotated generated functions"
+    },
+    {
+      "name": "db:foreign-keys",
+      "status": "passed",
+      "reason": "SQLite foreign keys enabled"
+    },
+    {
+      "name": "db:persistence-across-executions",
+      "status": "passed",
+      "reason": "SQLite database file"
+    },
+    {
+      "name": "code:entry-point",
+      "status": "passed",
+      "reason": "main guard present"
+    },
+    {
+      "name": "models:primary-keys",
+      "status": "passed",
+      "reason": "every model declares a primary key"
+    },
+    {
+      "name": "api:StorageLocationRepository.create",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:StorageLocationRepository.read_all",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:StorageLocationRepository.read_one",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:StorageLocationRepository.update",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineRepository.create",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineRepository.delete",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineRepository.find_by_name",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineRepository.get_total_stock_value",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineRepository.get_wines_by_type",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineRepository.read_all",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineRepository.read_one",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineRepository.update",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineStorageAssignmentRepository.assign_wine_to_location",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineStorageAssignmentRepository.create",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineStorageAssignmentRepository.delete",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineStorageAssignmentRepository.get_location_utilization_rate",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineStorageAssignmentRepository.get_wines_in_location",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineStorageAssignmentRepository.read_all",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineStorageAssignmentRepository.read_one",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineStorageAssignmentRepository.update",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:StorageLocationService.add_storage_location",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:StorageLocationService.get_location_assignment_count",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:StorageLocationService.remove_storage_location",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:StorageLocationService.update_storage_location_capacity",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineManagementService.add_wine",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineManagementService.assign_wine_to_location",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineManagementService.get_all_storage_locations",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineManagementService.get_all_wines",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineManagementService.get_storage_location_by_id",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineManagementService.get_wine_by_id",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineManagementService.get_wine_by_name",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineManagementService.remove_wine_from_location",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineManagementService.update_wine_stock",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineManagementService.validate_location_capacity",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineManagementService.validate_stock_quantity",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:WineManagementService.validate_wine_pricing",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:StorageLocationRepository.create",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:StorageLocationRepository.read_all",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:StorageLocationRepository.read_one",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:StorageLocationRepository.update",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:WineRepository.create",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:WineRepository.delete",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:WineRepository.find_by_name",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:WineRepository.get_total_stock_value",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:WineRepository.get_wines_by_type",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:WineRepository.read_all",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:WineRepository.read_one",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:WineRepository.update",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:WineStorageAssignmentRepository.assign_wine_to_location",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:WineStorageAssignmentRepository.create",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:WineStorageAssignmentRepository.delete",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:WineStorageAssignmentRepository.get_location_utilization_rate",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:WineStorageAssignmentRepository.get_wines_in_location",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:WineStorageAssignmentRepository.read_all",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:WineStorageAssignmentRepository.read_one",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:WineStorageAssignmentRepository.update",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "cli-help",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "schema:StorageLocation",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "schema:Wine",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "schema:WineStorageAssignment",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "repository:StorageLocationRepository",
+      "status": "passed"
+    },
+    {
+      "name": "repository:WineRepository",
+      "status": "passed"
+    },
+    {
+      "name": "repository:WineStorageAssignmentRepository",
+      "status": "passed"
+    },
+    {
+      "name": "invariant:unique:Wine.name",
+      "status": "passed"
+    },
+    {
+      "name": "invariant:fk:WineStorageAssignment.wine_id",
+      "status": "passed"
+    },
+    {
+      "name": "invariant:fk:WineStorageAssignment.storagelocation_id",
+      "status": "passed"
+    },
+    {
+      "name": "contract:StorageLocationService.add_storage_location",
+      "status": "passed"
+    },
+    {
+      "name": "contract:WineManagementService.add_wine",
+      "status": "passed"
+    },
+    {
+      "name": "contract:WineManagementService.get_all_wines",
+      "status": "failed",
+      "reason": "valid call raised NotImplementedError: WineManagementService.get_all_wines: READ_ALL"
+    }
+  ]
+}

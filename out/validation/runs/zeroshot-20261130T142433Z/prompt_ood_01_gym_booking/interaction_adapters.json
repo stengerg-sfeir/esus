@@ -1,0 +1,130 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "bookingadd",
+      "input_fields": [
+        {
+          "field_name": "member_id",
+          "lookup_entity": "Member",
+          "required": true,
+          "target_param": "member_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "class_id",
+          "lookup_entity": "WorkoutClass",
+          "required": true,
+          "target_param": "class_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "booking_date",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "booking_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "status",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create_booking",
+      "target_service": "BookingService"
+    },
+    {
+      "action_name": "bookingdelete",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Booking",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "delete_booking",
+      "target_service": "BookingService"
+    },
+    {
+      "action_name": "bookingupdate",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Booking",
+          "required": false,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "member_id",
+          "lookup_entity": "Member",
+          "required": false,
+          "target_param": "member_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "class_id",
+          "lookup_entity": "WorkoutClass",
+          "required": false,
+          "target_param": "class_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "booking_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "booking_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "status",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update_booking",
+      "target_service": "BookingService"
+    },
+    {
+      "action_name": "memberupdate",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Member",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "subscription_status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "subscription_status",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "subscription_expiry_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "subscription_expiry_date",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "MemberRepository"
+    }
+  ]
+}

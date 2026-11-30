@@ -1,0 +1,227 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Creates a new Product.",
+          "name": "create",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            },
+            {
+              "name": "price",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Product"
+        },
+        {
+          "description": "Lists every Product; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            },
+            {
+              "name": "price",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Product]"
+        },
+        {
+          "description": "Reads one Product by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "ProductNotFoundError"
+          ],
+          "return_type": "models.Product"
+        },
+        {
+          "description": "Updates an existing Product.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            },
+            {
+              "name": "price",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "ProductNotFoundError"
+          ],
+          "return_type": "models.Product"
+        }
+      ],
+      "service_name": "ProductRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Sale.",
+          "name": "create",
+          "params": [
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            },
+            {
+              "name": "sale_timestamp",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Sale"
+        },
+        {
+          "description": "Creates a new sale record and immediately updates the product's stock quantity by subtracting the sold quantity, ensuring inventory accuracy.",
+          "name": "createSaleWithInventoryUpdate",
+          "params": [
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            },
+            {
+              "name": "sale_timestamp",
+              "type": "datetime"
+            }
+          ],
+          "return_type": "bool"
+        },
+        {
+          "description": "Retrieves all sales for a specific product within a given date range, enabling accurate inventory tracking over time.",
+          "name": "getSalesByProductAndDateRange",
+          "params": [
+            {
+              "name": "productId",
+              "type": "int"
+            },
+            {
+              "name": "startDate",
+              "type": "datetime"
+            },
+            {
+              "name": "endDate",
+              "type": "datetime"
+            }
+          ],
+          "return_type": "list[models.Sale]"
+        },
+        {
+          "description": "Reads one Sale by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Sale"
+        },
+        {
+          "description": "Updates an existing Sale.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            },
+            {
+              "name": "sale_timestamp",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Sale"
+        }
+      ],
+      "service_name": "SaleRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Sale.",
+          "mechanical": true,
+          "name": "create_sale",
+          "params": [
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            },
+            {
+              "name": "sale_timestamp",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Reads one Sale by its key.",
+          "mechanical": true,
+          "name": "read_sale_by_id",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "Sale | None"
+        }
+      ],
+      "service_name": "SaleService"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "A booking must be associated with a valid workout class and a member who has an active subscription."
+    },
+    {
+      "kind": "rule",
+      "text": "A member cannot book a workout class if the class's available spots are zero."
+    },
+    {
+      "kind": "rule",
+      "text": "A member cannot book a workout class if their subscription status is not active."
+    },
+    {
+      "kind": "schema",
+      "text": "Booking.class_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Booking.class_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Booking.class_id must reference an existing WorkoutClass.id"
+    },
+    {
+      "kind": "schema",
+      "text": "Booking.confirmed_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Booking.created_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Booking.created_at must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Booking.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Booking.member_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Booking.member_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Booking.member_id must reference an existing Member.id"
+    },
+    {
+      "kind": "schema",
+      "text": "Booking.status must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Booking.status must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.email must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.email must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.subscription_expiry_date must be a date"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.subscription_status must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.subscription_status must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "The available spots for a workout class must not go below zero at any time."
+    },
+    {
+      "kind": "rule",
+      "text": "When a booking is confirmed, the available spots for the associated workout class must decrease by one."
+    },
+    {
+      "kind": "schema",
+      "text": "WorkoutClass.available_spots must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "WorkoutClass.available_spots must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "WorkoutClass.class_name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "WorkoutClass.class_name must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "WorkoutClass.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "WorkoutClass.max_capacity must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "WorkoutClass.max_capacity must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "WorkoutClass.schedule_date must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "WorkoutClass.schedule_date must not be null"
+    }
+  ]
+}

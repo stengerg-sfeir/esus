@@ -1,0 +1,44 @@
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_52/intentions.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_52/invariants.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_52/data_models.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_52/errors.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_52/components.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_52/service_contracts.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_52/pattern_matches.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_52/interaction_adapters.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_52/persistence_ports.json
+
+[ok] step contracts: added the primary key to 2 parameterless lookup(s): BookRepository.findAvailableBooks(book_id), MemberRepository.getMembersWithBorrowHistory(member_id)
+[ok] step grounding: dropped AuditService.log_borrow_event — no requirement/intention evidence for verb `log`
+[ok] step grounding: dropped BorrowingExceptionHandlingService.handle_book_unavailability — no requirement/intention evidence for verb `handle`
+[ok] step grounding: dropped BorrowingExceptionService.handle_borrowing_failure — no requirement/intention evidence for verb `handle`
+[ok] step grounding: dropped BorrowingNotificationService.send_borrow_confirmation — no requirement/intention evidence for verb `send`
+[ok] step grounding: dropped BorrowingService.cancel_order — no requirement/intention evidence for verb `cancel`
+[ok] step grounding: dropped BorrowingService.confirm_order — no requirement/intention evidence for verb `confirm`
+[ok] step grounding: dropped BorrowingSyncService.sync_borrow_status_with_inventory — no requirement/intention evidence for verb `sync`
+[ok] step grounding: dropped ExportService.export_borrow_history — no requirement/intention evidence for verb `export`
+[ok] step grounding: dropped NotificationService.notify_member_of_return — no requirement/intention evidence for verb `notify`
+[ok] step grounding: dropped SearchService.search_available_books — no requirement/intention evidence for verb `search`
+[ok] step grounding: dropped StockService.reserve_book_for_borrowing — no requirement/intention evidence for verb `reserve`
+[ok] step grounding: dropped BorrowingAnalyticsService.get_most_borrowed_books — return type 'BookBorrowAnalytics' is not a declared model or prompt type
+[ok] step grounding: dropped BorrowingAuditService.get_borrow_audit_log — return type 'BorrowAuditEntry' is not a declared model or prompt type
+[ok] step grounding: dropped BorrowingConfigurationService.get_borrowing_rules — return type 'BorrowingRules' is not a declared model or prompt type
+[ok] step grounding: dropped BorrowingReportService.get_borrowed_books_report — return type 'BookBorrowReport' is not a declared model or prompt type
+[ok] step contracts: added 1 prose state action(s): BookRepository.borrow_book
+[ok] step adapters: bookdelete.book_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: bookupdate.book_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: borrowrecordadd.book_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: borrowrecordadd.member_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: borrowrecorddelete.borrow_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: borrowrecorddelete.book_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: borrowrecorddelete.member_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: borrowrecordupdate.borrow_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: borrowrecordupdate.book_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: borrowrecordupdate.member_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: memberdelete.member_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: memberupdate.member_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: borrowrecorddelete.borrow_id lookup entity 'Borrow' resolved to BorrowRecord
+[ok] step adapters: borrowrecordupdate.borrow_id lookup entity 'Borrow' resolved to BorrowRecord
+[ok] step adapters: rebuilt prose-derived surface from 9 adapter(s)
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set

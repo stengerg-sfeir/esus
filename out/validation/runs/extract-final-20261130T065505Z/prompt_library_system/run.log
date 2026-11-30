@@ -1,0 +1,127 @@
+[run] requirements: 4286 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 328 tokens in 2.3s (145.0 tok/s, 158.0 decode, 998 prompt)
+[data_models] 1296 tokens in 9.0s (143.6 tok/s, 149.5 decode, 1744 prompt)
+[ok] step data_models: uniqueness provenance — 6 explicit, 0 inferred (inferred fields are not enforced until confirmed)
+[errors] 690 tokens in 4.9s (140.3 tok/s, 154.0 decode, 1453 prompt)
+[invariants] 452 tokens in 3.3s (138.2 tok/s, 155.8 decode, 1245 prompt)
+[ok] step invariants: 54 invariant(s) — 44 schema generated mechanically, 10 rule(s) from the model
+[ok] step components: 15 command line(s) enumerated
+[components] 253 tokens in 2.1s (118.1 tok/s, 142.7 decode, 1564 prompt)
+[ok] step components: removed 1 exactly repeated name(s)
+[command_group] 533 tokens in 4.5s (118.3 tok/s, 127.8 decode, 1269 prompt)
+[command_group] 307 tokens in 2.7s (112.6 tok/s, 130.6 decode, 1211 prompt)
+[command_group] 104 tokens in 1.2s (84.2 tok/s, 115.1 decode, 1176 prompt)
+[command_group] 64 tokens in 0.9s (68.6 tok/s, 96.8 decode, 1170 prompt)
+[command_group] 124 tokens in 1.5s (81.4 tok/s, 100.0 decode, 1167 prompt)
+[command_group] 234 tokens in 2.2s (106.7 tok/s, 123.1 decode, 1177 prompt)
+[ok] step components: removed 4 exactly repeated name(s) from the merged split surface
+[!] step components: 3 command line(s) need judgment, left to the model
+[ok] step components: book add lacked '--title' the requirements pass — added as str (typed from Book.title)
+[ok] step components: book add lacked '--isbn' the requirements pass — added as str (typed from Book.isbn)
+[ok] step components: book add lacked '--published-year' the requirements pass — added as int (typed from Book.published_year)
+[ok] step components: book add lacked '--copies' the requirements pass — added as int (typed from Book.available_copies)
+[ok] step components: book list lacked optional '--available-only' the requirements pass — added as bool (typed from boolean flag name)
+[ok] step components: '--copies' is optional with default '1' (requirements/model default)
+[ok] step components: folded accidental subcommand 'overdue library' into flat 'overdue' (the program word is not a command path)
+[ok] step components: normalized option '-overdue' to '--overdue'
+[ok] step components: added 1 persisted dependent entity(ies) to crud_services: Loan
+[ok] step components: CRUD prose added 2 operation(s): Author.create, Author.read_one
+[service_contracts] 538 tokens in 4.1s (132.2 tok/s, 145.7 decode, 1815 prompt)
+[ok] step components: added 1 entity(ies) named by service signatures: Loan.update
+[ok] step contracts: added 4 mechanical repository entries
+[ok] step components: added 7 CRUD subcommand(s) from the service contracts: book update, book delete, member update, member delete, Loan add, Loan list, Loan update
+[ok] step contracts: normalized 10 generic type spelling(s) to Python annotations
+[ok] step errors: no method raises 'InvalidLoanStatusError' and it is a validation shape the requirements never name — dropped
+[ok] step errors: no method raises 'InvalidMemberEmailError' and it is a validation shape the requirements never name — dropped
+[ok] step errors: no method raises 'InvalidBookIsbnError' and it is a validation shape the requirements never name — dropped
+[ok] step errors: no method raises 'InvalidAuthorIdError' and it is a validation shape the requirements never name — dropped
+[ok] step errors: no method raises 'InvalidLoanBookIdError' and it is a validation shape the requirements never name — dropped
+[ok] step errors: no method raises 'InvalidLoanMemberIdError' and it is a validation shape the requirements never name — dropped
+[persistence_ports] 772 tokens in 5.5s (140.8 tok/s, 152.8 decode, 1395 prompt)
+[ok] step persistence: merged 10 custom repository method(s) into service_contracts
+[ok] step persistence: 4 repository interface(s) adopted from service_contracts, so both documents declare one method set
+  [1/40] invariant -> STATE_TRANSITION_GUARD (0.86)
+  [2/40] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [3/40] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [4/40] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [5/40] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [6/40] invariant -> STATE_TRANSITION_GUARD (0.58)
+  [7/40] invariant -> NO_PATTERN_IN_DOMAIN (0.87)  <- GAP: no pattern for this
+  [8/40] invariant -> FILTER_WITH_PAGINATION (1.00)
+  [9/40] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [10/40] invariant -> FILTER_BY_FIELD (0.75)
+  [11/40] contract:LibraryService.borrow_book -> STOCK_SUFFICIENCY_GUARD (0.50)  <- undecided (domain): REPO_QUERY at 0.50
+  [12/40] contract:LibraryService.return_book -> STATE_TRANSITION_GUARD (0.94)
+  [13/40] contract:LibraryService.get_overdue_loans -> THRESHOLD_SCAN (1.00)
+  [14/40] contract:LibraryService.renew_membership -> STATE_TRANSITION_GUARD (0.66)
+  [15/40] contract:LibraryService.search_books -> FILTER_WITH_PAGINATION (1.00)
+  [16/40] contract:AuthorRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [17/40] contract:AuthorRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [18/40] contract:AuthorRepository.find_books_by_author -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [19/40] contract:BookRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [20/40] contract:BookRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [21/40] contract:BookRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [22/40] contract:BookRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [23/40] contract:BookRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [24/40] contract:BookRepository.search_books -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [25/40] contract:BookRepository.filter_by_available_copies -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [26/40] contract:BookRepository.filter_by_author -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [27/40] contract:LoanRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [28/40] contract:LoanRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [29/40] contract:LoanRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [30/40] contract:LoanRepository.find_active_loans -> FILTER_BY_FIELD (0.00)  <- corrected: COUNT_ACTIVE_BY_FK returns scalar, but this method returns collection (list[Loan]) (was COUNT_ACTIVE_BY_FK)  <- undecided (pattern): THRESHOLD_SCAN at 0.00
+  [31/40] contract:LoanRepository.find_overdue_loans -> THRESHOLD_SCAN (1.00)
+  [32/40] contract:LoanRepository.get_member_loan_history -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [33/40] contract:LoanRepository.get_book_loan_history -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [34/40] contract:MemberRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [35/40] contract:MemberRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [36/40] contract:MemberRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [37/40] contract:MemberRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [38/40] contract:MemberRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [39/40] contract:MemberRepository.find_active_members -> FILTER_BY_FIELD (0.00)  <- corrected: COUNT_ACTIVE_BY_FK returns scalar, but this method returns collection (list[Member]) (was COUNT_ACTIVE_BY_FK)  <- undecided (pattern): THRESHOLD_SCAN at 0.00
+  [40/40] contract:MemberRepository.find_inactive_members -> FILTER_BY_FIELD (0.00)  <- corrected: COUNT_ACTIVE_BY_FK returns scalar, but this method returns collection (list[Member]) (was COUNT_ACTIVE_BY_FK)  <- undecided (pattern): FILTER_WITH_PAGINATION at 0.00
+[ok] step patterns: 40 item(s) — 8 standard CRUD, 31 pattern(s), 1 gap(s)
+    gap [NO_PATTERN_IN_DOMAIN] invariant: The due date for a loan is calculated as 14 calendar days after the loan_date and is set by the LibraryService, not derived from the book's published_year.
+[!] step components: 3 command line(s) need judgment, left to the model
+[!] step adapters: mechanical derivation declined (Loan update: ambiguous methods: BookRepository.update, MemberRepository.update); retry after surface repairs declined (Loan update: ambiguous methods: BookRepository.update, MemberRepository.update) — asking the model
+[interaction_adapters] 1128 tokens in 7.8s (145.0 tok/s, 149.7 decode, 1761 prompt)
+[ok] step adapters: librarybookadd.isbn was 'ISO_DATE' but its name or target type describes no such value — replaced with DIRECT
+[ok] step adapters: librarybookadd.copies was 'DECIMAL_TO_CENTS' but its name or target type describes no such value — replaced with DIRECT
+[ok] step adapters: librarybookadd.author_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: libraryborrow.member_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: libraryborrow.book_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: libraryreturn.loan_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: librarymemberhistory.member_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: librarybooklist.available_only duplicates the scalar parameter 'author_id' already filled — dropped
+[ok] step adapters: librarybookadd.copies targets an entity but spells no model field — renamed to 'available_copies'
+[ok] step adapters: librarybooklist.author targets an entity but spells no model field — renamed to 'author_id'
+[ok] step adapters: added 1 required create field(s)
+[ok] step adapters: added 1 missing method parameter(s) to adapters: librarymemberadd.is_active
+[!] step adapters has 2 unreachable field(s) — retrying once
+[interaction_adapters] 218 tokens in 1.5s (149.8 tok/s, 154.7 decode, 1817 prompt)
+[ok] step adapters: librarymemberadd.is_active was 'BOOL_TO_ONE' but its name or target type describes no such value — replaced with DIRECT
+[!] step interaction_adapters retry has 1 item(s) versus 10 in the first attempt — kept the fuller first attempt; its 2 unreachable field(s) stay reported
+[ok] step adapters: added capability method BookRepository.librarybooksearch (search)
+[ok] step persistence: 4 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: member add lacked '--membership-date' required by 'librarymemberadd' — added as str
+[ok] step adapters: member add lacked '--is-active' required by 'librarymemberadd' — added as bool
+[ok] step adapters: Loan add lacked '--name' required by 'libraryauthoradd' — added as str
+[ok] step adapters: Loan add lacked '--birth-year' required by 'libraryauthoradd' — added as int
+[ok] step components: dropped command group(s) not named by the CLI requirements: Loan
+[ok] step adapters: added 4 missing adapter(s) mechanically: book update, book delete, member update, member delete
+[ok] step adapters: aligned 2 surface flag(s) with their adapter field spelling
+[ok] step adapters: dropped 3 optional flag(s) no bound method can consume
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_library_system/method_plans.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_library_system/intentions.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_library_system/data_models.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_library_system/errors.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_library_system/invariants.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_library_system/components.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_library_system/command_group.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_library_system/service_contracts.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_library_system/persistence_ports.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_library_system/pattern_matches.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_library_system/interaction_adapters.json
+[write] out/validation/runs/extract-final-20261130T065505Z/prompt_library_system/requirements.txt
+[run] 15 steps, 7041 generated tokens in 53.5s

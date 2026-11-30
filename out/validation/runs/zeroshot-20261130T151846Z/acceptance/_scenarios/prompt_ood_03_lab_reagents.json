@@ -1,0 +1,247 @@
+{
+  "scenarios": [
+    {
+      "name": "cli:ExperimentAllocation add",
+      "when": {
+        "cli_variants": [
+          [
+            "ExperimentAllocation",
+            "add",
+            "--batch-id",
+            "1",
+            "--researcher-email",
+            "cli1@example.test",
+            "--vials-allocated",
+            "2",
+            "--status",
+            "value1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:ExperimentAllocation delete",
+      "when": {
+        "cli_variants": [
+          [
+            "ExperimentAllocation",
+            "delete",
+            "--id",
+            "1"
+          ],
+          [
+            "ExperimentAllocation",
+            "delete",
+            "--id",
+            "1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:ExperimentAllocation update",
+      "when": {
+        "cli_variants": [
+          [
+            "ExperimentAllocation",
+            "update",
+            "--id",
+            "1",
+            "--batch-id",
+            "1",
+            "--researcher-email",
+            "cli1@example.test",
+            "--vials-allocated",
+            "2",
+            "--status",
+            "value1"
+          ]
+        ],
+        "seed_overrides": {
+          "ExperimentAllocation": {
+            "batch_id": 1,
+            "researcher_email": "cli1@example.test",
+            "vials_allocated": 2,
+            "status": "value1"
+          }
+        }
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:ReagentBatch add",
+      "when": {
+        "cli_variants": [
+          [
+            "ReagentBatch",
+            "add",
+            "--lot-number",
+            "value1-2",
+            "--chemical-name",
+            "value1",
+            "--unit-cost",
+            "2",
+            "--internal-transfer-price",
+            "3",
+            "--vial-count",
+            "2",
+            "--min-temp-celsius",
+            "2",
+            "--max-temp-celsius",
+            "2",
+            "--storage-unit-id",
+            "1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:ReagentBatch delete",
+      "when": {
+        "cli_variants": [
+          [
+            "ReagentBatch",
+            "delete",
+            "--id",
+            "1"
+          ],
+          [
+            "ReagentBatch",
+            "delete",
+            "--id",
+            "1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:ReagentBatch update",
+      "when": {
+        "cli_variants": [
+          [
+            "ReagentBatch",
+            "update",
+            "--id",
+            "1",
+            "--lot-number",
+            "value1-3",
+            "--chemical-name",
+            "value1",
+            "--unit-cost",
+            "2",
+            "--internal-transfer-price",
+            "3",
+            "--vial-count",
+            "2",
+            "--min-temp-celsius",
+            "2",
+            "--max-temp-celsius",
+            "2",
+            "--storage-unit-id",
+            "1"
+          ]
+        ],
+        "seed_overrides": {
+          "ReagentBatch": {
+            "lot_number": "value1-3",
+            "chemical_name": "value1",
+            "unit_cost": 2.0,
+            "internal_transfer_price": 3.0,
+            "vial_count": 2,
+            "min_temp_celsius": 2.0,
+            "max_temp_celsius": 2.0,
+            "storage_unit_id": 1
+          }
+        }
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:StorageUnit add",
+      "when": {
+        "cli_variants": [
+          [
+            "StorageUnit",
+            "add",
+            "--unit-code",
+            "value1-4",
+            "--target-temp-celsius",
+            "2",
+            "--max-vials",
+            "2"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:StorageUnit delete",
+      "when": {
+        "cli_variants": [
+          [
+            "StorageUnit",
+            "delete",
+            "--id",
+            "1",
+            "--unit-code",
+            "value1",
+            "--target-temp-celsius",
+            "2.0",
+            "--max-vials",
+            "2"
+          ],
+          [
+            "StorageUnit",
+            "delete",
+            "--id",
+            "1"
+          ]
+        ],
+        "seed_overrides": {
+          "StorageUnit": {
+            "unit_code": "value1",
+            "target_temp_celsius": 2.0,
+            "max_vials": 2
+          }
+        }
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:StorageUnit update",
+      "when": {
+        "cli_variants": [
+          [
+            "StorageUnit",
+            "update",
+            "--id",
+            "1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    }
+  ]
+}

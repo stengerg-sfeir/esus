@@ -1,0 +1,86 @@
+[run] requirements: 252 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 85 tokens in 0.5s (160.3 tok/s, 169.2 decode, 80 prompt)
+[data_models] 688 tokens in 4.4s (155.7 tok/s, 159.4 decode, 593 prompt)
+[ok] step data_models: Customer.customer_id became the integer primary key id
+[ok] step data_models: Room.room_id became the integer primary key id
+[ok] step data_models: Reservation.reservation_id became the integer primary key id
+[ok] step data_models: Reservation.customer_id retyped to int for its Customer key
+[ok] step data_models: Reservation.room_id retyped to int for its Room key
+[ok] step data_models: uniqueness provenance — 3 explicit, 1 inferred (inferred fields are not enforced until confirmed)
+[errors] 273 tokens in 1.9s (145.3 tok/s, 164.1 decode, 504 prompt)
+[invariants] 247 tokens in 1.6s (153.4 tok/s, 165.9 decode, 296 prompt)
+[ok] step invariants: 28 invariant(s) — 21 schema generated mechanically, 7 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 945 tokens in 6.6s (142.4 tok/s, 146.2 decode, 1004 prompt)
+[ok] step components: aligned 1 option type(s) with the data model: --number -> str (Room.room_number)
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-output' to '--output'
+[ok] step components: normalized option '-name' to '--name'
+[ok] step components: normalized option '-email' to '--email'
+[ok] step components: normalized option '-id' to '--id'
+[ok] step components: normalized option '-number' to '--number'
+[ok] step components: normalized option '-capacity' to '--capacity'
+[ok] step components: normalized option '-id' to '--id'
+[ok] step components: normalized option '-start-date' to '--start-date'
+[ok] step components: normalized option '-end-date' to '--end-date'
+[ok] step components: normalized option '-id' to '--id'
+[ok] step components: added 1 persisted dependent entity(ies) to crud_services: Reservation
+[ok] step components: added 4 standard repository operation(s): Customer.update, Room.update, Reservation.update, Reservation.delete
+[service_contracts] 10 tokens in 0.3s (31.6 tok/s, 181.7 decode, 649 prompt)
+[ok] step contracts: added 3 mechanical repository entries
+[ok] step components: added 3 CRUD subcommand(s) from the service contracts: customer update, room update, reservation update
+[ok] step contracts: normalized 9 generic type spelling(s) to Python annotations
+[ok] step errors: no method raises 'InvalidStartDateError' and it is a validation shape the requirements never name — dropped
+[ok] step errors: no method raises 'InvalidEndDateError' and it is a validation shape the requirements never name — dropped
+[ok] step errors: no method raises 'InvalidRoomCapacityError' and it is a validation shape the requirements never name — dropped
+[persistence_ports] 346 tokens in 2.2s (155.8 tok/s, 164.5 decode, 441 prompt)
+[ok] step persistence: merged 2 custom repository method(s) into service_contracts
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+  [1/24] invariant -> QUOTA_CAPACITY_GUARD (1.00)
+  [2/24] invariant -> QUOTA_CAPACITY_GUARD (0.99)
+  [3/24] invariant -> QUOTA_CAPACITY_GUARD (0.98)
+  [4/24] invariant -> QUOTA_CAPACITY_GUARD (0.97)
+  [5/24] invariant -> AGGREGATE_BY_FK_AND_DATE (0.61)
+  [6/24] invariant -> STOCK_SUFFICIENCY_GUARD (0.96)
+  [7/24] invariant -> QUOTA_CAPACITY_GUARD (1.00)
+  [8/24] contract:CustomerRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [9/24] contract:CustomerRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [10/24] contract:CustomerRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [11/24] contract:CustomerRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [12/24] contract:CustomerRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [13/24] contract:ReservationRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [14/24] contract:ReservationRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [15/24] contract:ReservationRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [16/24] contract:ReservationRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [17/24] contract:ReservationRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [18/24] contract:ReservationRepository.create_reservation -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [19/24] contract:ReservationRepository.get_reservations_by_room_and_date_range -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [20/24] contract:RoomRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [21/24] contract:RoomRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [22/24] contract:RoomRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [23/24] contract:RoomRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [24/24] contract:RoomRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+[ok] step patterns: 24 item(s) — 10 standard CRUD, 14 pattern(s), 0 gap(s)
+[ok] step adapters: derived 1 command group(s) from 17 service method(s)
+[ok] step adapters: 1 adapter(s) derived mechanically from the model-chosen prose surface
+[ok] step adapters: reservationadd.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: reservationadd.room_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: rebuilt prose-derived surface from 1 adapter(s)
+[ok] step components: added 8 CRUD subcommand(s) from the service contracts: Customer add, Customer update, Customer delete, Room add, Room update, Room delete, Reservation update, Reservation delete
+[ok] step adapters: added 8 missing adapter(s) mechanically: Reservation update, Reservation delete, Customer add, Customer update, Customer delete, Room add, Room update, Room delete
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_27/method_plans.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_27/intentions.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_27/data_models.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_27/errors.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_27/invariants.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_27/components.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_27/service_contracts.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_27/persistence_ports.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_27/pattern_matches.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_27/interaction_adapters.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_27/requirements.txt
+[run] 7 steps, 2594 generated tokens in 17.6s

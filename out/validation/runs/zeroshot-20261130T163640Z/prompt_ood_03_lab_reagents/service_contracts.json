@@ -1,0 +1,655 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Creates a new ExperimentAllocation.",
+          "name": "create",
+          "params": [
+            {
+              "name": "batch_id",
+              "type": "int"
+            },
+            {
+              "name": "researcher_email",
+              "type": "str"
+            },
+            {
+              "name": "vials_allocated",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.ExperimentAllocation"
+        },
+        {
+          "description": "Deletes an existing ExperimentAllocation.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "batch_id",
+              "type": "int"
+            },
+            {
+              "name": "researcher_email",
+              "type": "str"
+            },
+            {
+              "name": "vials_allocated",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every ExperimentAllocation; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "batch_id",
+              "type": "int"
+            },
+            {
+              "name": "researcher_email",
+              "type": "str"
+            },
+            {
+              "name": "vials_allocated",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[ExperimentAllocation]"
+        },
+        {
+          "description": "Reads one ExperimentAllocation by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.ExperimentAllocation"
+        },
+        {
+          "description": "Updates an existing ExperimentAllocation.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "batch_id",
+              "type": "int"
+            },
+            {
+              "name": "researcher_email",
+              "type": "str"
+            },
+            {
+              "name": "vials_allocated",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.ExperimentAllocation"
+        }
+      ],
+      "service_name": "ExperimentAllocationRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new ExperimentAllocation.",
+          "mechanical": true,
+          "name": "create_experiment_allocation",
+          "params": [
+            {
+              "name": "batch_id",
+              "type": "int"
+            },
+            {
+              "name": "researcher_email",
+              "type": "str"
+            },
+            {
+              "name": "vials_allocated",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Deletes an existing ExperimentAllocation.",
+          "mechanical": true,
+          "name": "delete_experiment_allocation",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every ExperimentAllocation.",
+          "mechanical": true,
+          "name": "read_all_experiment_allocations",
+          "params": [],
+          "raises": [],
+          "return_type": "list[ExperimentAllocation]"
+        },
+        {
+          "description": "Reads one ExperimentAllocation by its key.",
+          "mechanical": true,
+          "name": "read_experiment_allocation_by_id",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "ExperimentAllocation | None"
+        },
+        {
+          "description": "Updates an existing ExperimentAllocation.",
+          "mechanical": true,
+          "name": "update_experiment_allocation",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "batch_id",
+              "type": "int"
+            },
+            {
+              "name": "researcher_email",
+              "type": "str"
+            },
+            {
+              "name": "vials_allocated",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        }
+      ],
+      "service_name": "ExperimentAllocationService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new ReagentBatch.",
+          "name": "create",
+          "params": [
+            {
+              "name": "lot_number",
+              "type": "str"
+            },
+            {
+              "name": "chemical_name",
+              "type": "str"
+            },
+            {
+              "name": "unit_cost",
+              "type": "float"
+            },
+            {
+              "name": "internal_transfer_price",
+              "type": "float"
+            },
+            {
+              "name": "vial_count",
+              "type": "int"
+            },
+            {
+              "name": "min_temp_celsius",
+              "type": "float"
+            },
+            {
+              "name": "max_temp_celsius",
+              "type": "float"
+            },
+            {
+              "name": "storage_unit_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.ReagentBatch"
+        },
+        {
+          "description": "Deletes an existing ReagentBatch.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "lot_number",
+              "type": "str"
+            },
+            {
+              "name": "chemical_name",
+              "type": "str"
+            },
+            {
+              "name": "unit_cost",
+              "type": "float"
+            },
+            {
+              "name": "internal_transfer_price",
+              "type": "float"
+            },
+            {
+              "name": "vial_count",
+              "type": "int"
+            },
+            {
+              "name": "min_temp_celsius",
+              "type": "float"
+            },
+            {
+              "name": "max_temp_celsius",
+              "type": "float"
+            },
+            {
+              "name": "storage_unit_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every ReagentBatch; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "lot_number",
+              "type": "str"
+            },
+            {
+              "name": "chemical_name",
+              "type": "str"
+            },
+            {
+              "name": "unit_cost",
+              "type": "float"
+            },
+            {
+              "name": "internal_transfer_price",
+              "type": "float"
+            },
+            {
+              "name": "vial_count",
+              "type": "int"
+            },
+            {
+              "name": "min_temp_celsius",
+              "type": "float"
+            },
+            {
+              "name": "max_temp_celsius",
+              "type": "float"
+            },
+            {
+              "name": "storage_unit_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[ReagentBatch]"
+        },
+        {
+          "description": "Reads one ReagentBatch by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.ReagentBatch"
+        },
+        {
+          "description": "Updates an existing ReagentBatch.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "lot_number",
+              "type": "str"
+            },
+            {
+              "name": "chemical_name",
+              "type": "str"
+            },
+            {
+              "name": "unit_cost",
+              "type": "float"
+            },
+            {
+              "name": "internal_transfer_price",
+              "type": "float"
+            },
+            {
+              "name": "vial_count",
+              "type": "int"
+            },
+            {
+              "name": "min_temp_celsius",
+              "type": "float"
+            },
+            {
+              "name": "max_temp_celsius",
+              "type": "float"
+            },
+            {
+              "name": "storage_unit_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.ReagentBatch"
+        }
+      ],
+      "service_name": "ReagentBatchRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new ReagentBatch.",
+          "mechanical": true,
+          "name": "create_reagent_batch",
+          "params": [
+            {
+              "name": "lot_number",
+              "type": "str"
+            },
+            {
+              "name": "chemical_name",
+              "type": "str"
+            },
+            {
+              "name": "unit_cost",
+              "type": "float"
+            },
+            {
+              "name": "internal_transfer_price",
+              "type": "float"
+            },
+            {
+              "name": "vial_count",
+              "type": "int"
+            },
+            {
+              "name": "min_temp_celsius",
+              "type": "float"
+            },
+            {
+              "name": "max_temp_celsius",
+              "type": "float"
+            },
+            {
+              "name": "storage_unit_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Deletes an existing ReagentBatch.",
+          "mechanical": true,
+          "name": "delete_reagent_batch",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every ReagentBatch.",
+          "mechanical": true,
+          "name": "read_all_reagent_batches",
+          "params": [],
+          "raises": [],
+          "return_type": "list[ReagentBatch]"
+        },
+        {
+          "description": "Reads one ReagentBatch by its key.",
+          "mechanical": true,
+          "name": "read_reagent_batch_by_id",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "ReagentBatch | None"
+        },
+        {
+          "description": "Updates an existing ReagentBatch.",
+          "mechanical": true,
+          "name": "update_reagent_batch",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "lot_number",
+              "type": "str"
+            },
+            {
+              "name": "chemical_name",
+              "type": "str"
+            },
+            {
+              "name": "unit_cost",
+              "type": "float"
+            },
+            {
+              "name": "internal_transfer_price",
+              "type": "float"
+            },
+            {
+              "name": "vial_count",
+              "type": "int"
+            },
+            {
+              "name": "min_temp_celsius",
+              "type": "float"
+            },
+            {
+              "name": "max_temp_celsius",
+              "type": "float"
+            },
+            {
+              "name": "storage_unit_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        }
+      ],
+      "service_name": "ReagentBatchService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new StorageUnit.",
+          "name": "create",
+          "params": [
+            {
+              "name": "unit_code",
+              "type": "str"
+            },
+            {
+              "name": "target_temp_celsius",
+              "type": "float"
+            },
+            {
+              "name": "max_vials",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.StorageUnit"
+        },
+        {
+          "description": "Deletes an existing StorageUnit.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "unit_code",
+              "type": "str"
+            },
+            {
+              "name": "target_temp_celsius",
+              "type": "float"
+            },
+            {
+              "name": "max_vials",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Retrieves a StorageUnit by its unique unit_code. Used to locate a storage unit for batch assignment or allocation.",
+          "name": "find_by_unit_code",
+          "params": [
+            {
+              "name": "unit_code",
+              "type": "str"
+            }
+          ],
+          "return_type": "StorageUnit | None"
+        },
+        {
+          "description": "Returns a list of StorageUnits that have available capacity (vial_count < max_vials) and are compatible with at least one reagent batch based on temperature constraints.",
+          "name": "get_available_storage_units",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "return_type": "list[StorageUnit]"
+        },
+        {
+          "description": "Lists every StorageUnit; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "unit_code",
+              "type": "str"
+            },
+            {
+              "name": "target_temp_celsius",
+              "type": "float"
+            },
+            {
+              "name": "max_vials",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[StorageUnit]"
+        },
+        {
+          "description": "Reads one StorageUnit by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.StorageUnit"
+        },
+        {
+          "description": "Updates an existing StorageUnit.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "unit_code",
+              "type": "str"
+            },
+            {
+              "name": "target_temp_celsius",
+              "type": "float"
+            },
+            {
+              "name": "max_vials",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.StorageUnit"
+        }
+      ],
+      "service_name": "StorageUnitRepository"
+    }
+  ]
+}

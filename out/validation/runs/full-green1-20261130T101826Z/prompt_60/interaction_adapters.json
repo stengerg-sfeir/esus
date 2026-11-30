@@ -1,0 +1,368 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "categoryadd",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "name",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "add_category",
+      "target_service": "CategoryService"
+    },
+    {
+      "action_name": "categorydelete",
+      "input_fields": [
+        {
+          "field_name": "category_id",
+          "lookup_entity": "Category",
+          "required": true,
+          "target_param": "category_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "delete_category",
+      "target_service": "CategoryService"
+    },
+    {
+      "action_name": "categoryupdate",
+      "input_fields": [
+        {
+          "field_name": "category_id",
+          "lookup_entity": "Category",
+          "required": false,
+          "target_param": "category_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update_category",
+      "target_service": "CategoryService"
+    },
+    {
+      "action_name": "customeradd",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "email",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create_customer",
+      "target_service": "CustomerService"
+    },
+    {
+      "action_name": "customerdelete",
+      "input_fields": [
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": true,
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "delete_customer",
+      "target_service": "CustomerService"
+    },
+    {
+      "action_name": "customerupdate",
+      "input_fields": [
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": false,
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update_customer",
+      "target_service": "CustomerService"
+    },
+    {
+      "action_name": "invoiceadd",
+      "input_fields": [
+        {
+          "field_name": "order_id",
+          "lookup_entity": "Order",
+          "required": true,
+          "target_param": "order_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "invoice_date",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "invoice_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "total_amount",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "total_amount",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "create_invoice",
+      "target_service": "InvoiceService"
+    },
+    {
+      "action_name": "invoicesearch",
+      "input_fields": [
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": false,
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "invoicesearch",
+      "target_service": "InvoiceService"
+    },
+    {
+      "action_name": "orderadd",
+      "input_fields": [
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": true,
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "status",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "confirmed_at",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "confirmed_at",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "shipped_at",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "shipped_at",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "cancelled_at",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "cancelled_at",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create_order",
+      "target_service": "OrderService"
+    },
+    {
+      "action_name": "ordercancel",
+      "input_fields": [
+        {
+          "field_name": "order_id",
+          "lookup_entity": "Order",
+          "required": true,
+          "target_param": "order_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "cancel_order",
+      "target_service": "OrderService"
+    },
+    {
+      "action_name": "orderconfirm",
+      "input_fields": [
+        {
+          "field_name": "order_id",
+          "lookup_entity": "Order",
+          "required": true,
+          "target_param": "order_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "confirm_order",
+      "target_service": "OrderService"
+    },
+    {
+      "action_name": "orderitemadd",
+      "input_fields": [
+        {
+          "field_name": "order_id",
+          "lookup_entity": "Order",
+          "required": true,
+          "target_param": "order_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "product_id",
+          "lookup_entity": "Product",
+          "required": true,
+          "target_param": "product_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "quantity",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "quantity",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "unit_price",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "unit_price",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "create_order_item",
+      "target_service": "OrderItemService"
+    },
+    {
+      "action_name": "ordersearch",
+      "input_fields": [
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": false,
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "ordersearch",
+      "target_service": "OrderService"
+    },
+    {
+      "action_name": "ordership",
+      "input_fields": [
+        {
+          "field_name": "order_id",
+          "lookup_entity": "Order",
+          "required": true,
+          "target_param": "order_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "ship_order",
+      "target_service": "OrderService"
+    },
+    {
+      "action_name": "productadd",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "category_id",
+          "lookup_entity": "Category",
+          "required": true,
+          "target_param": "category_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "stock_quantity",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "stock_quantity",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "price",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "price",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "add_product",
+      "target_service": "ProductService"
+    },
+    {
+      "action_name": "productdelete",
+      "input_fields": [
+        {
+          "field_name": "product_id",
+          "lookup_entity": "Product",
+          "required": true,
+          "target_param": "product_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "delete_product",
+      "target_service": "ProductService"
+    },
+    {
+      "action_name": "productupdate",
+      "input_fields": [
+        {
+          "field_name": "product_id",
+          "lookup_entity": "Product",
+          "required": false,
+          "target_param": "product_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "new_stock_quantity",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "new_stock_quantity",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update_product_stock",
+      "target_service": "ProductService"
+    }
+  ]
+}

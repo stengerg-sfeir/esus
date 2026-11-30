@@ -1,0 +1,80 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "All CRUD operations must be performed using SQLite and must respect the validation rules for email, age, and salary."
+    },
+    {
+      "kind": "rule",
+      "text": "An employee's age must be between 18 and 70, inclusive."
+    },
+    {
+      "kind": "rule",
+      "text": "An employee's email must be a valid email address format."
+    },
+    {
+      "kind": "rule",
+      "text": "An employee's salary must be a positive number."
+    },
+    {
+      "kind": "schema",
+      "text": "Employee.age must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Employee.age must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Employee.email must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Employee.email must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Employee.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Employee.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Employee.name must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Employee.salary must be a number"
+    },
+    {
+      "kind": "schema",
+      "text": "Employee.salary must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "The system must ensure that no employee record is created with an invalid email, age outside the 18–70 range, or non-positive salary."
+    },
+    {
+      "kind": "rule",
+      "text": "The total number of employees in the database must not exceed the system's defined capacity if constrained by storage or policy, though no explicit limit is stated in requirements."
+    },
+    {
+      "kind": "rule",
+      "text": "When creating a new employee, the system must validate that the email is valid, the age is between 18 and 70, and the salary is positive before saving the record."
+    },
+    {
+      "kind": "rule",
+      "text": "When updating an employee's age, the new age must remain between 18 and 70, inclusive."
+    },
+    {
+      "kind": "rule",
+      "text": "When updating an employee's email, the new email must be a valid email address format."
+    },
+    {
+      "kind": "rule",
+      "text": "When updating an employee's salary, the new salary must remain positive."
+    }
+  ]
+}

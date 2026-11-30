@@ -1,0 +1,136 @@
+[run] requirements: 180 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 109 tokens in 0.8s (137.8 tok/s, 168.1 decode, 73 prompt)
+[data_models] 848 tokens in 5.5s (153.8 tok/s, 156.7 decode, 611 prompt)
+[ok] step data_models: Room.room_id became the integer primary key id
+[ok] step data_models: Guest.guest_id became the integer primary key id
+[ok] step data_models: Booking.booking_id became the integer primary key id
+[ok] step data_models: Booking.room_id retyped to int for its Room key
+[ok] step data_models: Booking.guest_id retyped to int for its Guest key
+[ok] step data_models: uniqueness provenance — 3 explicit, 1 inferred (inferred fields are not enforced until confirmed)
+[errors] 271 tokens in 1.9s (143.5 tok/s, 160.9 decode, 510 prompt)
+[invariants] 387 tokens in 2.5s (157.2 tok/s, 164.7 decode, 302 prompt)
+[ok] step invariants: 36 invariant(s) — 26 schema generated mechanically, 10 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 2047 tokens in 14.2s (144.0 tok/s, 145.8 decode, 1010 prompt)
+[ok] step components: aligned 2 option type(s) with the data model: --availability_status -> bool (Room.availability_status), --availability_status -> bool (Room.availability_status)
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-room-id' to '--room-id'
+[ok] step components: normalized option '-guest-id' to '--guest-id'
+[ok] step components: normalized option '-check-in-date' to '--check-in-date'
+[ok] step components: normalized option '-check-out-date' to '--check-out-date'
+[ok] step components: normalized option '-status' to '--status'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-room-number' to '--room-number'
+[ok] step components: normalized option '-availability-status' to '--availability-status'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-room-number' to '--room-number'
+[ok] step components: normalized option '-availability-status' to '--availability-status'
+[ok] step components: normalized option '-room-number' to '--room-number'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-first-name' to '--first-name'
+[ok] step components: normalized option '-last-name' to '--last-name'
+[ok] step components: normalized option '-email' to '--email'
+[ok] step components: normalized option '-phone-number' to '--phone-number'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-guest-id' to '--guest-id'
+[ok] step components: normalized option '-first-name' to '--first-name'
+[ok] step components: normalized option '-last-name' to '--last-name'
+[ok] step components: normalized option '-email' to '--email'
+[ok] step components: normalized option '-phone-number' to '--phone-number'
+[ok] step components: normalized option '-guest-id' to '--guest-id'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-room-id' to '--room-id'
+[ok] step components: normalized option '-guest-id' to '--guest-id'
+[ok] step components: normalized option '-check-in-date' to '--check-in-date'
+[ok] step components: normalized option '-check-out-date' to '--check-out-date'
+[ok] step components: normalized option '-status' to '--status'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-booking-id' to '--booking-id'
+[ok] step components: normalized option '-status' to '--status'
+[ok] step components: normalized option '-booking-id' to '--booking-id'
+[ok] step components: added 1 persisted dependent entity(ies) to crud_services: Booking
+[ok] step components: CRUD prose added 7 operation(s): Guest.create, Guest.read_one, Guest.read_all, Guest.update, Guest.delete, Booking.update, Booking.delete
+[service_contracts] 335 tokens in 2.4s (139.5 tok/s, 162.2 decode, 653 prompt)
+[ok] step contracts: added 5 mechanical service method(s)
+[ok] step contracts: added 3 mechanical repository entries
+[ok] step contracts: normalized 9 generic type spelling(s) to Python annotations
+[persistence_ports] 325 tokens in 2.2s (151.0 tok/s, 164.0 decode, 447 prompt)
+[ok] step persistence: merged 3 custom repository method(s) into service_contracts
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step contracts: normalized 4 generic type spelling(s) to Python annotations
+[ok] step contracts: roomNumber is model field 'room_number' — canonicalized
+[ok] step contracts: checkInDate is model field 'check_in_date' — canonicalized
+[ok] step contracts: checkOutDate is model field 'check_out_date' — canonicalized
+  [1/36] invariant -> QUOTA_CAPACITY_GUARD (0.97)
+  [2/36] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [3/36] invariant -> STOCK_SUFFICIENCY_GUARD (0.99)
+  [4/36] invariant -> STOCK_SUFFICIENCY_GUARD (0.84)
+  [5/36] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [6/36] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [7/36] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [8/36] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [9/36] invariant -> QUOTA_CAPACITY_GUARD (0.99)
+  [10/36] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [11/36] contract:BookingService.confirm_order -> STATE_TRANSITION_GUARD (0.97)
+  [12/36] contract:BookingService.cancel_order -> NO_PATTERN_IN_DOMAIN (0.00)  <- UNKNOWN: READ_ONE_BY_ID returns entity, but this method returns none (void)
+  [13/36] contract:BookingService.validate_booking_period -> QUOTA_CAPACITY_GUARD (1.00)
+  [14/36] contract:BookingService.create_booking -> STANDARD_CRUD (1.00)
+  [15/36] contract:BookingService.read_booking_by_id -> STANDARD_CRUD (1.00)
+  [16/36] contract:BookingService.read_all_bookings -> READ_ALL (0.01)  <- corrected: READ_ONE_BY_ID returns entity, but this method returns collection (list[Booking]) (was READ_ONE_BY_ID)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [17/36] contract:BookingService.update_booking -> STANDARD_CRUD (1.00)
+  [18/36] contract:BookingService.delete_booking -> STANDARD_CRUD (1.00)
+  [19/36] contract:BookingRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [20/36] contract:BookingRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [21/36] contract:BookingRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [22/36] contract:BookingRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [23/36] contract:BookingRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [24/36] contract:GuestRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [25/36] contract:GuestRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [26/36] contract:GuestRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [27/36] contract:GuestRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [28/36] contract:GuestRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [29/36] contract:RoomRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [30/36] contract:RoomRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [31/36] contract:RoomRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [32/36] contract:RoomRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [33/36] contract:RoomRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [34/36] contract:RoomRepository.findRoomByNumber -> READ_ONE_BY_ID (1.00)
+  [35/36] contract:RoomRepository.getAvailableRoomsForCheckInDate -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [36/36] contract:RoomRepository.getAvailableRoomsForCheckOutDate -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+[ok] step patterns: 36 item(s) — 13 standard CRUD, 22 pattern(s), 1 gap(s)
+    gap [NO_PATTERN_IN_DOMAIN] contract:BookingService.cancel_order: cancel_order(booking_id: int) -> void: Cancels a confirmed booking by updating its status to cancelled and releases the reserved room for future bookings.
+[ok] step adapters: derived 1 command group(s) from 26 service method(s)
+[ok] step adapters: 3 adapter(s) derived mechanically from the model-chosen prose surface
+[ok] step adapters: bookingadd.room_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: bookingadd.guest_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: bookingupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: bookingupdate.room_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: bookingupdate.guest_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: bookingdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: rebuilt prose-derived surface from 3 adapter(s)
+[ok] step components: added 6 CRUD subcommand(s) from the service contracts: Room add, Room update, Room delete, Guest add, Guest update, Guest delete
+[ok] step adapters: added 6 missing adapter(s) mechanically: Room add, Room update, Room delete, Guest add, Guest update, Guest delete
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_45/method_plans.json
+[ok] method plans: 1 mechanical candidate(s)
+[!] method plans: 3 ambiguous question(s) — human review required
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_45/intentions.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_45/data_models.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_45/errors.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_45/invariants.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_45/components.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_45/service_contracts.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_45/persistence_ports.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_45/pattern_matches.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_45/interaction_adapters.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_45/requirements.txt
+[run] 7 steps, 4322 generated tokens in 29.4s

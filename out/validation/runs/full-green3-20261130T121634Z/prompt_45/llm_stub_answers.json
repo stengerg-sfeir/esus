@@ -1,0 +1,17 @@
+[
+  {
+    "label": "BookingService.validate_booking",
+    "status": "written",
+    "note": "",
+    "answer": "if check_in_date is None or check_out_date is None:\n        return False\n\n    check_in_date = _as_date(check_in_date)\n    check_out_date = _as_date(check_out_date)\n\n    if check_in_date >= check_out_date:\n        return False\n\n    # Read all bookings for the given room_id and guest_id during the date range\n    try:\n        bookings = self._repos['BookingRepository'].read_all(room_id=room_id, guest_id=guest_id, check_in_date=check_in_date, check_out_date=check_out_date)\n    except errors.BookingNotFoundError:\n        return True  # No conflicting bookings found\n\n    # Check if any booking overlaps with the new one\n    for booking in bookings:\n        if booking.check_in_date is not None and booking.check_out_date is not None:\n            # Overlap if the new booking's check_in_date is before the booking's check_out_date\n            # and the new booking's check_out_date is after the booking's check_in_date\n            if (check_in_date < booking.check_out_date and\n                check_out_date > booking.check_in_date):\n                return False\n\n    return True\n```",
+    "finish_reason": "stop",
+    "tokens": 243,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 2.356632947921753,
+    "decode_seconds": 1.645716,
+    "prompt_tokens": 2979,
+    "cached_tokens": 658,
+    "context": "exact"
+  }
+]

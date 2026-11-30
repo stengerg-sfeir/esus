@@ -1,0 +1,193 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "customeradd",
+      "input_fields": [
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "name",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create_customer",
+      "target_service": "CustomerService"
+    },
+    {
+      "action_name": "customerdelete",
+      "input_fields": [
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": true,
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "delete_customer",
+      "target_service": "CustomerService"
+    },
+    {
+      "action_name": "customerupdate",
+      "input_fields": [
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": false,
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update_customer",
+      "target_service": "CustomerService"
+    },
+    {
+      "action_name": "purchaseadd",
+      "input_fields": [
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": false,
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "amount",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "amount",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "purchase_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "purchase_date",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "PurchaseRepository"
+    },
+    {
+      "action_name": "purchasedelete",
+      "input_fields": [
+        {
+          "field_name": "purchase_id",
+          "lookup_entity": "Purchase",
+          "required": true,
+          "target_param": "purchase_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": false,
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "amount",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "amount",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "purchase_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "purchase_date",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "PurchaseRepository"
+    },
+    {
+      "action_name": "purchasesearch",
+      "input_fields": [
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": false,
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "start_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "start_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "end_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "end_date",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "purchasesearch",
+      "target_service": "PurchaseSearchService"
+    },
+    {
+      "action_name": "purchaseupdate",
+      "input_fields": [
+        {
+          "field_name": "purchase_id",
+          "lookup_entity": "Purchase",
+          "required": true,
+          "target_param": "purchase_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": false,
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "amount",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "amount",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "purchase_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "purchase_date",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "PurchaseRepository"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "A product's stock quantity after an update must reflect the new value provided in the bulk update request, and no intermediate state should be persisted."
+    },
+    {
+      "kind": "rule",
+      "text": "All product CRUD operations must maintain data integrity by ensuring that no product has a negative stock_quantity at any point in time."
+    },
+    {
+      "kind": "rule",
+      "text": "If a product ID in the bulk update list does not exist in the database, the bulk update operation must fail entirely and not apply any changes."
+    },
+    {
+      "kind": "rule",
+      "text": "If the bulk update operation is invoked, all products specified in the update must have their stock quantity modified atomically; if any product fails to update, the entire transaction must roll back and no changes must be applied to any product."
+    },
+    {
+      "kind": "schema",
+      "text": "Product.category must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.category must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.name must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.product_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.stock_quantity must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.stock_quantity must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "The bulk update operation must only accept a list of product IDs and a new stock quantity value to apply uniformly to all specified products."
+    },
+    {
+      "kind": "rule",
+      "text": "The bulk update operation must use a transaction that ensures all changes are committed together or none at all."
+    },
+    {
+      "kind": "rule",
+      "text": "The stock quantity of a product must not be reduced below zero during any update operation, whether individual or bulk."
+    },
+    {
+      "kind": "rule",
+      "text": "The total number of products affected by a bulk update must be consistent with the number of product IDs provided in the request."
+    },
+    {
+      "kind": "rule",
+      "text": "When a product is created, its stock_quantity must be non-negative."
+    },
+    {
+      "kind": "rule",
+      "text": "When a product is updated individually, the new stock_quantity must not be less than zero."
+    }
+  ]
+}

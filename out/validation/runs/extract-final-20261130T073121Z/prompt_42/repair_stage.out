@@ -1,0 +1,15 @@
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_42/intentions.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_42/invariants.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_42/data_models.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_42/errors.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_42/components.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_42/service_contracts.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_42/pattern_matches.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_42/interaction_adapters.json
+[write] out/validation/runs/extract-final-20261130T073121Z/prompt_42/persistence_ports.json
+
+[ok] step grounding: dropped CustomerRepository.read_all_with_purchase_history — return type 'CustomerWithPurchaseHistory' is not a declared model or prompt type
+[!] step adapters: mechanical re-derivation declined (history: no method matches the verb 'history') — keeping the existing adapters
+[ok] step components: dropped flat command(s) with no method behind them: history
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set

@@ -1,0 +1,19 @@
+{
+  "errors": [
+    {
+      "base": "RuntimeError",
+      "description": "Raised when a sale request requires more items than are currently in stock for the specified product.",
+      "name": "InsufficientStockError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a product is referenced in a sale but does not exist in the inventory.",
+      "name": "ProductNotFoundError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when the quantity in a sale is negative or zero, as sales must involve a positive number of items.",
+      "name": "SaleQuantityError"
+    }
+  ]
+}

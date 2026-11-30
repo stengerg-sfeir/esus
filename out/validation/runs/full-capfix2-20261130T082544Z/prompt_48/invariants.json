@@ -1,0 +1,108 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "A book cannot be added if it already exists in the collection with the same ISBN."
+    },
+    {
+      "kind": "rule",
+      "text": "A book's genre must be one of the predefined genres: Fiction, Non-Fiction, Science Fiction, Mystery, Romance, Biography."
+    },
+    {
+      "kind": "rule",
+      "text": "A book's ISBN must be unique across all books in the collection."
+    },
+    {
+      "kind": "rule",
+      "text": "A user can only add a book if they are authenticated."
+    },
+    {
+      "kind": "schema",
+      "text": "Book.author must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.author must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.genre must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.isbn must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.pages must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.publication_year must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.title must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.title must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "Each book must have a title and an author."
+    },
+    {
+      "kind": "rule",
+      "text": "The author of a book must not be empty."
+    },
+    {
+      "kind": "rule",
+      "text": "The publication year of a book must be greater than or equal to 1000 and less than or equal to 2100."
+    },
+    {
+      "kind": "rule",
+      "text": "The title of a book must not be empty."
+    },
+    {
+      "kind": "rule",
+      "text": "The total number of pages across all books must not exceed 1000000."
+    },
+    {
+      "kind": "schema",
+      "text": "User.created_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "User.created_at must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "User.email must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "User.email must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "User.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "User.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "User.name must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "When a user finds books, the results must be sorted by title in ascending order if no specific sorting criteria are provided."
+    }
+  ]
+}

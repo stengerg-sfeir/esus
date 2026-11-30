@@ -1,0 +1,24 @@
+{
+  "decisions": [
+    {
+      "text": "read_all_guests() -> list[Guest]: Lists every Guest.",
+      "chosen_pattern_id": "READ_ALL",
+      "candidates": [
+        "READ_ALL",
+        "FILTER_BY_FIELD"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "147019c760c4989f20ccec3f081c57bdb124515d1e1b3f62de8dcddb0db774d4"
+    },
+    {
+      "text": "read_all_reservations() -> list[Reservation]: Lists every Reservation.",
+      "chosen_pattern_id": "READ_ALL",
+      "candidates": [
+        "READ_ALL",
+        "FILTER_BY_FIELD"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "147019c760c4989f20ccec3f081c57bdb124515d1e1b3f62de8dcddb0db774d4"
+    }
+  ]
+}

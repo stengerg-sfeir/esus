@@ -1,0 +1,332 @@
+{
+  "components": {
+    "crud_services": [
+      {
+        "entity": "Guest",
+        "operations": [
+          "read_one",
+          "create",
+          "read_all",
+          "update",
+          "delete"
+        ]
+      },
+      {
+        "entity": "Reservation",
+        "operations": [
+          "create",
+          "read_one",
+          "read_all",
+          "update",
+          "delete"
+        ]
+      },
+      {
+        "entity": "Room",
+        "operations": [
+          "create",
+          "read_all",
+          "read_one",
+          "update",
+          "delete"
+        ]
+      }
+    ],
+    "external_access": [],
+    "facade": {
+      "invocation": {
+        "commands": [
+          {
+            "name": "room",
+            "options": [
+              {
+                "default": null,
+                "name": "--help",
+                "required": false,
+                "short": "-h",
+                "type": "bool"
+              }
+            ],
+            "subcommands": [
+              {
+                "name": "add",
+                "options": [
+                  {
+                    "default": null,
+                    "name": "--number",
+                    "required": true,
+                    "short": "-n",
+                    "type": "str"
+                  },
+                  {
+                    "default": null,
+                    "name": "--category",
+                    "required": true,
+                    "short": "-c",
+                    "type": "str"
+                  },
+                  {
+                    "default": null,
+                    "name": "--rate",
+                    "required": true,
+                    "short": "-r",
+                    "type": "float"
+                  }
+                ]
+              },
+              {
+                "name": "list",
+                "options": [
+                  {
+                    "default": null,
+                    "name": "--category",
+                    "required": false,
+                    "short": "-c",
+                    "type": "str"
+                  }
+                ]
+              },
+              {
+                "name": "update",
+                "options": [
+                  {
+                    "default": null,
+                    "name": "--id",
+                    "required": true,
+                    "short": null,
+                    "type": "int"
+                  },
+                  {
+                    "default": null,
+                    "name": "--number",
+                    "required": false,
+                    "short": null,
+                    "type": "str"
+                  },
+                  {
+                    "default": null,
+                    "name": "--category",
+                    "required": false,
+                    "short": null,
+                    "type": "str"
+                  },
+                  {
+                    "default": null,
+                    "name": "--rate",
+                    "required": false,
+                    "short": null,
+                    "type": "float"
+                  }
+                ]
+              },
+              {
+                "name": "delete",
+                "options": [
+                  {
+                    "default": null,
+                    "name": "--id",
+                    "required": true,
+                    "short": null,
+                    "type": "int"
+                  },
+                  {
+                    "default": null,
+                    "name": "--number",
+                    "required": false,
+                    "short": null,
+                    "type": "str"
+                  },
+                  {
+                    "default": null,
+                    "name": "--category",
+                    "required": false,
+                    "short": null,
+                    "type": "str"
+                  },
+                  {
+                    "default": null,
+                    "name": "--rate",
+                    "required": false,
+                    "short": null,
+                    "type": "float"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "guest",
+            "options": [
+              {
+                "default": null,
+                "name": "--help",
+                "required": false,
+                "short": "-h",
+                "type": "bool"
+              }
+            ],
+            "subcommands": [
+              {
+                "name": "register",
+                "options": [
+                  {
+                    "default": null,
+                    "name": "--name",
+                    "required": true,
+                    "short": "-n",
+                    "type": "str"
+                  },
+                  {
+                    "default": null,
+                    "name": "--email",
+                    "required": true,
+                    "short": "-e",
+                    "type": "str"
+                  }
+                ]
+              },
+              {
+                "name": "add",
+                "options": [
+                  {
+                    "default": null,
+                    "name": "--name",
+                    "required": false,
+                    "short": null,
+                    "type": "str"
+                  },
+                  {
+                    "default": null,
+                    "name": "--email",
+                    "required": false,
+                    "short": null,
+                    "type": "str"
+                  }
+                ]
+              },
+              {
+                "name": "list",
+                "options": [
+                  {
+                    "default": null,
+                    "name": "--name",
+                    "required": false,
+                    "short": null,
+                    "type": "str"
+                  },
+                  {
+                    "default": null,
+                    "name": "--email",
+                    "required": false,
+                    "short": null,
+                    "type": "str"
+                  }
+                ]
+              },
+              {
+                "name": "update",
+                "options": [
+                  {
+                    "default": null,
+                    "name": "--id",
+                    "required": true,
+                    "short": null,
+                    "type": "int"
+                  },
+                  {
+                    "default": null,
+                    "name": "--name",
+                    "required": false,
+                    "short": null,
+                    "type": "str"
+                  },
+                  {
+                    "default": null,
+                    "name": "--email",
+                    "required": false,
+                    "short": null,
+                    "type": "str"
+                  }
+                ]
+              },
+              {
+                "name": "delete",
+                "options": [
+                  {
+                    "default": null,
+                    "name": "--id",
+                    "required": true,
+                    "short": null,
+                    "type": "int"
+                  },
+                  {
+                    "default": null,
+                    "name": "--name",
+                    "required": false,
+                    "short": null,
+                    "type": "str"
+                  },
+                  {
+                    "default": null,
+                    "name": "--email",
+                    "required": false,
+                    "short": null,
+                    "type": "str"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "reserve",
+            "options": [
+              {
+                "default": null,
+                "name": "--guest-email",
+                "required": true,
+                "short": "-e",
+                "type": "str"
+              },
+              {
+                "default": null,
+                "name": "--room-number",
+                "required": true,
+                "short": "-r",
+                "type": "str"
+              },
+              {
+                "default": null,
+                "name": "--nights",
+                "required": true,
+                "short": "-n",
+                "type": "int"
+              }
+            ],
+            "subcommands": []
+          },
+          {
+            "name": "checkout",
+            "options": [
+              {
+                "default": null,
+                "name": "--reservation-id",
+                "required": true,
+                "short": "-r",
+                "type": "int"
+              }
+            ],
+            "subcommands": []
+          }
+        ],
+        "options": [],
+        "positional": []
+      },
+      "technology": "cli",
+      "type": "cli"
+    },
+    "persistence": {
+      "required": true,
+      "technology": "file"
+    }
+  }
+}

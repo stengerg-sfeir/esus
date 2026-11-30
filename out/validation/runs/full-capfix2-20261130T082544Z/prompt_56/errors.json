@@ -1,0 +1,49 @@
+{
+  "errors": [
+    {
+      "base": "LookupError",
+      "description": "Raised when a customer is requested but not found in the database by customer_id.",
+      "name": "CustomerNotFoundError"
+    },
+    {
+      "base": "OSError",
+      "description": "Raised when the application fails to connect to the SQLite database due to file access issues or system errors.",
+      "name": "DatabaseConnectionError"
+    },
+    {
+      "base": "PermissionError",
+      "description": "Raised when the application lacks permission to read or write the database file.",
+      "name": "FilePermissionError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when an invalid order status is provided during order creation or update.",
+      "name": "InvalidOrderStatusError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when a quantity in an order item is negative or non-numeric during order item creation or update.",
+      "name": "InvalidQuantityError"
+    },
+    {
+      "base": "RuntimeError",
+      "description": "Raised when an order cannot be cancelled due to an invalid state (e.g., already cancelled or in a status that does not allow cancellation).",
+      "name": "OrderCancellationError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when an order item is requested but not found in the database by order_item_id.",
+      "name": "OrderItemNotFoundError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when an order is requested but not found in the database by order_id.",
+      "name": "OrderNotFoundError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a product is requested but not found in the database by product_id.",
+      "name": "ProductNotFoundError"
+    }
+  ]
+}

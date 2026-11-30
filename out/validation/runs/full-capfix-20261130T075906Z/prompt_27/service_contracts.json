@@ -1,0 +1,285 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Creates a new Customer.",
+          "name": "create",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Customer"
+        },
+        {
+          "description": "Deletes an existing Customer.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [
+            "CustomerNotFoundError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Customer; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Customer]"
+        },
+        {
+          "description": "Reads one Customer by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "CustomerNotFoundError"
+          ],
+          "return_type": "models.Customer"
+        }
+      ],
+      "service_name": "CustomerRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Reservation.",
+          "name": "create",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "room_id",
+              "type": "int"
+            },
+            {
+              "name": "start_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "end_date",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Reservation"
+        },
+        {
+          "description": "Creates a new reservation if it does not overlap with any existing reservation in the same room. Returns True if successful, False otherwise.",
+          "name": "create_reservation",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "room_id",
+              "type": "int"
+            },
+            {
+              "name": "start_date",
+              "type": "datetime"
+            },
+            {
+              "name": "end_date",
+              "type": "datetime"
+            }
+          ],
+          "return_type": "bool"
+        },
+        {
+          "description": "Deletes an existing Reservation.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "room_id",
+              "type": "int"
+            },
+            {
+              "name": "start_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "end_date",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Returns all reservations for a given room within a specified date range, used to check for overlaps.",
+          "name": "get_reservations_by_room_and_date_range",
+          "params": [
+            {
+              "name": "room_id",
+              "type": "int"
+            },
+            {
+              "name": "start_date",
+              "type": "datetime"
+            },
+            {
+              "name": "end_date",
+              "type": "datetime"
+            }
+          ],
+          "return_type": "list[Reservation]"
+        },
+        {
+          "description": "Lists every Reservation; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "room_id",
+              "type": "int"
+            },
+            {
+              "name": "start_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "end_date",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Reservation]"
+        },
+        {
+          "description": "Reads one Reservation by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Reservation"
+        }
+      ],
+      "service_name": "ReservationRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Room.",
+          "name": "create",
+          "params": [
+            {
+              "name": "room_number",
+              "type": "str"
+            },
+            {
+              "name": "capacity",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Room"
+        },
+        {
+          "description": "Deletes an existing Room.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "room_number",
+              "type": "str"
+            },
+            {
+              "name": "capacity",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "RoomNotFoundError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Room; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "room_number",
+              "type": "str"
+            },
+            {
+              "name": "capacity",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Room]"
+        },
+        {
+          "description": "Reads one Room by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "RoomNotFoundError"
+          ],
+          "return_type": "models.Room"
+        }
+      ],
+      "service_name": "RoomRepository"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+[run] requirements: 1764 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 176 tokens in 1.2s (149.1 tok/s, 165.9 decode, 397 prompt)
+[data_models] 807 tokens in 5.4s (149.4 tok/s, 154.1 decode, 997 prompt)
+[ok] step data_models: Wine.primary_key became the integer primary key id
+[ok] step data_models: StorageLocation.primary_key became the integer primary key id
+[ok] step data_models: Wine.storage_location_id retyped to int for its StorageLocation key
+[ok] step data_models: uniqueness provenance — 3 explicit, 0 inferred (inferred fields are not enforced until confirmed)
+[errors] 323 tokens in 2.3s (139.0 tok/s, 160.2 decode, 835 prompt)
+[invariants] 166 tokens in 1.2s (139.7 tok/s, 164.8 decode, 627 prompt)
+[ok] step invariants: 33 invariant(s) — 28 schema generated mechanically, 5 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 119 tokens in 1.2s (99.6 tok/s, 117.6 decode, 1335 prompt)
+[components] 151 tokens in 1.3s (112.7 tok/s, 134.0 decode, 714 prompt)
+[ok] step components: prose facade is gui — kept the plan surface
+[ok] step components: GUI technology 'tkinter' has no emitter — using the supported pyimgui backend for the same panels
+[ok] step components: added read_one to 2 persisted entity operation set(s)
+[service_contracts] 10 tokens in 0.3s (32.2 tok/s, 172.7 decode, 1008 prompt)
+[ok] step contracts: added 2 mechanical repository entries
+[ok] step contracts: normalized 6 generic type spelling(s) to Python annotations
+[persistence_ports] 436 tokens in 2.9s (150.5 tok/s, 160.2 decode, 760 prompt)
+[ok] step persistence: merged 5 custom repository method(s) into service_contracts
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+  [1/20] invariant -> PRICE_MARGIN_GUARD (1.00)
+  [2/20] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [3/20] invariant -> QUOTA_CAPACITY_GUARD (1.00)
+  [4/20] invariant -> STOCK_SUFFICIENCY_GUARD (0.99)
+  [5/20] invariant -> QUOTA_CAPACITY_GUARD (0.99)
+  [6/20] contract:StorageLocationRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [7/20] contract:StorageLocationRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [8/20] contract:StorageLocationRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [9/20] contract:StorageLocationRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [10/20] contract:StorageLocationRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [11/20] contract:StorageLocationRepository.find_by_zone_name -> READ_ONE_BY_ID (1.00)
+  [12/20] contract:StorageLocationRepository.count_by_zone -> AGGREGATE_BY_FK_AND_DATE (1.00)
+  [13/20] contract:WineRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [14/20] contract:WineRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [15/20] contract:WineRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [16/20] contract:WineRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [17/20] contract:WineRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [18/20] contract:WineRepository.find_by_name -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [19/20] contract:WineRepository.count_by_wine_type -> AGGREGATE_BY_FK (0.94)
+  [20/20] contract:WineRepository.get_total_stock_value -> AGGREGATE_BY_FK_AND_DATE (0.90)
+[ok] step patterns: 20 item(s) — 6 standard CRUD, 14 pattern(s), 0 gap(s)
+[ok] step adapters: non-CLI facade — no CLI input adapters
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_gui/method_plans.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_gui/intentions.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_gui/data_models.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_gui/errors.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_gui/invariants.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_gui/components.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_gui/service_contracts.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_gui/persistence_ports.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_gui/pattern_matches.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_gui/interaction_adapters.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_gui/requirements.txt
+[run] 8 steps, 2188 generated tokens in 15.8s

@@ -1,0 +1,116 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "An artwork with status sold cannot be assigned to an exhibition room."
+    },
+    {
+      "kind": "rule",
+      "text": "An exhibition room cannot be deleted if it currently has any artworks assigned to it."
+    },
+    {
+      "kind": "schema",
+      "text": "Artwork.acquisition_cost must be a number"
+    },
+    {
+      "kind": "schema",
+      "text": "Artwork.acquisition_cost must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Artwork.artist_name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Artwork.artist_name must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Artwork.asking_price must be a number"
+    },
+    {
+      "kind": "schema",
+      "text": "Artwork.asking_price must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Artwork.catalog_ref must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Artwork.catalog_ref must be unique"
+    },
+    {
+      "kind": "schema",
+      "text": "Artwork.catalog_ref must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Artwork.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Artwork.room_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Artwork.room_id must reference an existing ExhibitionRoom.id"
+    },
+    {
+      "kind": "schema",
+      "text": "Artwork.status must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Artwork.status must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Artwork.title must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Artwork.title must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "ExhibitionRoom.floor must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "ExhibitionRoom.floor must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "ExhibitionRoom.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "ExhibitionRoom.max_artworks must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "ExhibitionRoom.max_artworks must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "ExhibitionRoom.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "ExhibitionRoom.name must be unique"
+    },
+    {
+      "kind": "schema",
+      "text": "ExhibitionRoom.name must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "The asking price of an artwork must be greater than its acquisition cost."
+    },
+    {
+      "kind": "rule",
+      "text": "The number of artworks with status on_display in an exhibition room must not exceed the room's max_artworks property."
+    }
+  ]
+}

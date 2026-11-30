@@ -1,0 +1,33 @@
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_01_gym_booking/intentions.json
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_01_gym_booking/invariants.json
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_01_gym_booking/data_models.json
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_01_gym_booking/errors.json
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_01_gym_booking/components.json
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_01_gym_booking/service_contracts.json
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_01_gym_booking/pattern_matches.json
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_01_gym_booking/interaction_adapters.json
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_01_gym_booking/persistence_ports.json
+
+[ok] step contracts: retyped 1 id parameter(s) to int
+[ok] step components: aligned 2 option type(s) with the data model: --booking_id -> int (3 models agreeing on int), --class_id -> int (4 models agreeing on int)
+[ok] step grounding: dropped BookingService.cancel_order — no requirement/intention evidence for verb `cancel`
+[ok] step grounding: dropped BookingService.reserve_and_confirm_booking — no requirement/intention evidence for verb `reserve`
+[ok] step grounding: dropped StockReservationService.reserve_class_spot — no requirement/intention evidence for verb `reserve`
+[ok] step adapters: 'confirm_booking' reuses existing BookingService.confirm_booking_with_validation
+[ok] step adapters: bookingadd.member_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: bookingadd.class_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: bookingdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: bookingdelete.member_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: bookingdelete.class_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: bookingupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: bookingupdate.member_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: bookingupdate.class_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: confirm_booking.booking_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: memberdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: memberupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: workoutclassdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: rebuilt prose-derived surface from 10 adapter(s)
+[!] step adapters: mechanical re-derivation declined (Booking confirm: ambiguous methods: BookingService.confirm_booking, BookingService.confirm_booking_with_validation, BookingService.confirm_order) — keeping the existing adapters
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: dropped orphan capability method BookingService.confirm_booking
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set

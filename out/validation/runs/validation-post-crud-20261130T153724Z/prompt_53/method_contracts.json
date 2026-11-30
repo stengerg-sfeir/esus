@@ -1,0 +1,27 @@
+{
+  "method_contracts": [
+    {
+      "holder": "ProductRepository",
+      "method": "updateProductStock",
+      "decided_by": "inferred",
+      "effects": [
+        {
+          "target": "product.stock_quantity",
+          "op": "decrement",
+          "by": "quantity",
+          "write": "ProductRepository.update"
+        }
+      ],
+      "bindings": [
+        {
+          "name": "product",
+          "repository": "ProductRepository",
+          "method": "read_one",
+          "args": [
+            "product_id"
+          ]
+        }
+      ]
+    }
+  ]
+}

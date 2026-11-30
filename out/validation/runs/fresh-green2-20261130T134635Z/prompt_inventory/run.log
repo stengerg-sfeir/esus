@@ -1,0 +1,86 @@
+[run] requirements: 2312 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 225 tokens in 1.5s (146.6 tok/s, 163.7 decode, 559 prompt)
+[data_models] 643 tokens in 4.4s (147.7 tok/s, 153.9 decode, 1208 prompt)
+[ok] step data_models: uniqueness provenance — 4 explicit, 0 inferred (inferred fields are not enforced until confirmed)
+[errors] 84 tokens in 0.8s (105.3 tok/s, 160.8 decode, 982 prompt)
+[invariants] 389 tokens in 2.6s (148.5 tok/s, 160.7 decode, 774 prompt)
+[ok] step invariants: 30 invariant(s) — 20 schema generated mechanically, 10 rule(s) from the model
+[ok] step components: 11 command line(s) enumerated
+[components] 197 tokens in 1.6s (124.3 tok/s, 147.7 decode, 1246 prompt)
+[command_group] 784 tokens in 5.7s (136.6 tok/s, 143.8 decode, 854 prompt)
+[command_group] 431 tokens in 3.3s (130.3 tok/s, 141.3 decode, 771 prompt)
+[ok] step components: removed 1 exactly repeated name(s) from the merged split surface
+[service_contracts] 740 tokens in 5.1s (143.9 tok/s, 150.9 decode, 1026 prompt)
+[ok] step contracts: added 2 mechanical repository entries
+[ok] step contracts: normalized 7 generic type spelling(s) to Python annotations
+[ok] step contracts: InventoryService.add_product is a create and cannot fail to find what it creates — dropped raises 'ProductNotFoundError'
+[persistence_ports] 247 tokens in 1.8s (134.1 tok/s, 160.1 decode, 905 prompt)
+[ok] step persistence: merged 3 custom repository method(s) into service_contracts
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+  [1/31] invariant -> BUDGET_OVERFLOW_GUARD (0.40)  <- undecided (pattern): QUOTA_CAPACITY_GUARD at 0.35
+  [2/31] invariant -> BUDGET_OVERFLOW_GUARD (0.65)
+  [3/31] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [4/31] invariant -> STATE_TRANSITION_GUARD (0.77)
+  [5/31] invariant -> AGGREGATE_BY_FK_AND_DATE (1.00)
+  [6/31] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [7/31] invariant -> THRESHOLD_SCAN (0.99)
+  [8/31] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [9/31] invariant -> BUDGET_OVERFLOW_GUARD (0.53)
+  [10/31] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [11/31] contract:InventoryService.add_product -> STOCK_SUFFICIENCY_GUARD (0.61)
+  [12/31] contract:InventoryService.update_product -> STANDARD_CRUD (1.00)
+  [13/31] contract:InventoryService.delete_product -> STANDARD_CRUD (1.00)
+  [14/31] contract:InventoryService.get_product_by_id -> STANDARD_CRUD (1.00)
+  [15/31] contract:InventoryService.list_products -> FILTER_WITH_PAGINATION (1.00)
+  [16/31] contract:InventoryService.restock -> STANDARD_CRUD (0.99)
+  [17/31] contract:InventoryService.low_stock_report -> THRESHOLD_SCAN (1.00)
+  [18/31] contract:InventoryService.stock_value_by_category -> AGGREGATE_BY_FK_AND_DATE (1.00)
+  [19/31] contract:CategoryRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [20/31] contract:CategoryRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [21/31] contract:CategoryRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [22/31] contract:CategoryRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [23/31] contract:CategoryRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [24/31] contract:ProductRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [25/31] contract:ProductRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [26/31] contract:ProductRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [27/31] contract:ProductRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [28/31] contract:ProductRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [29/31] contract:ProductRepository.find_products_by_category -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [30/31] contract:ProductRepository.find_low_stock_products -> THRESHOLD_SCAN (1.00)
+  [31/31] contract:ProductRepository.aggregate_stock_value_by_category -> AGGREGATE_BY_FK_AND_DATE (1.00)
+[ok] step patterns: 31 item(s) — 10 standard CRUD, 21 pattern(s), 0 gap(s)
+[ok] step adapters: 11 adapter(s) derived mechanically from the explicit surface
+[ok] step adapters: productupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productrestock.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: categoryupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: categorydelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productupdate.id lookup entity 'Inventory' resolved to Product
+[ok] step adapters: productdelete.id lookup entity 'Inventory' resolved to Product
+[ok] step adapters: productadd.category targets an entity but spells no model field — renamed to 'category_id'
+[ok] step adapters: productadd.price targets an entity but spells no model field — renamed to 'price_cents'
+[ok] step adapters: productadd.stock targets an entity but spells no model field — renamed to 'stock_qty'
+[ok] step adapters: productlist.category targets an entity but spells no model field — renamed to 'category_id'
+[ok] step adapters: categoryadd.threshold targets an entity but spells no model field — renamed to 'reorder_threshold'
+[ok] step adapters: categoryupdate.threshold targets an entity but spells no model field — renamed to 'reorder_threshold'
+[!] step adapters: 'productrestock' names Product but no owning service declares it; adapter removed rather than attached to the wrong service
+[!] step adapters: 'productreportlowstock' names Product but no owning service declares it; adapter removed rather than attached to the wrong service
+[!] step adapters: 'productreportvalue' names Product but no owning service declares it; adapter removed rather than attached to the wrong service
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: added 3 missing adapter(s) mechanically: product restock, product report low-stock, product report value
+[ok] step adapters: aligned 6 surface flag(s) with their adapter field spelling
+[write] out/validation/runs/fresh-green2-20261130T134635Z/prompt_inventory/method_plans.json
+[!] method plans: 4 ambiguous question(s) — human review required
+[write] out/validation/runs/fresh-green2-20261130T134635Z/prompt_inventory/intentions.json
+[write] out/validation/runs/fresh-green2-20261130T134635Z/prompt_inventory/data_models.json
+[write] out/validation/runs/fresh-green2-20261130T134635Z/prompt_inventory/errors.json
+[write] out/validation/runs/fresh-green2-20261130T134635Z/prompt_inventory/invariants.json
+[write] out/validation/runs/fresh-green2-20261130T134635Z/prompt_inventory/components.json
+[write] out/validation/runs/fresh-green2-20261130T134635Z/prompt_inventory/command_group.json
+[write] out/validation/runs/fresh-green2-20261130T134635Z/prompt_inventory/service_contracts.json
+[write] out/validation/runs/fresh-green2-20261130T134635Z/prompt_inventory/persistence_ports.json
+[write] out/validation/runs/fresh-green2-20261130T134635Z/prompt_inventory/pattern_matches.json
+[write] out/validation/runs/fresh-green2-20261130T134635Z/prompt_inventory/interaction_adapters.json
+[write] out/validation/runs/fresh-green2-20261130T134635Z/prompt_inventory/requirements.txt
+[run] 9 steps, 3740 generated tokens in 26.9s

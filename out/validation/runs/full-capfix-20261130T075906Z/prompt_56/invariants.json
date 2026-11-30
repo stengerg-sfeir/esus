@@ -1,0 +1,148 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "A product's stock_quantity must never go below zero after any operation."
+    },
+    {
+      "kind": "rule",
+      "text": "All modifications to customers, orders, or products must be persisted atomically in a single transaction to SQLite."
+    },
+    {
+      "kind": "rule",
+      "text": "An order must be associated with a valid customer via the customer_id field."
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.customer_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.email must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.email must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.name must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "Each order must contain at least one product with a positive quantity."
+    },
+    {
+      "kind": "schema",
+      "text": "Order.customer_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.customer_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.customer_id must reference an existing Customer.customer_id"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.order_date must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.order_date must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.order_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.status must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.status must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderProduct.order_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderProduct.product_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderProduct.product_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderProduct.product_id must reference an existing Product.product_id"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderProduct.quantity must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderProduct.quantity must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "Product searches and filters must return only products that match the specified criteria based on name or price."
+    },
+    {
+      "kind": "schema",
+      "text": "Product.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.name must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.price must be a number"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.price must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.product_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.stock_quantity must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.stock_quantity must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "The order_date field must be set to the current timestamp when a new order is created."
+    },
+    {
+      "kind": "rule",
+      "text": "The status of an order must be updated to 'cancelled' only if the order is successfully cancelled and all product quantities are restored to stock."
+    },
+    {
+      "kind": "rule",
+      "text": "The sum of quantities of products in an order must equal the total order quantity."
+    },
+    {
+      "kind": "rule",
+      "text": "The total quantity of a product across all orders must not exceed its stock_quantity unless the order is cancelled."
+    },
+    {
+      "kind": "rule",
+      "text": "When an order is cancelled, the quantity of each product in that order must be added back to the product's stock_quantity."
+    }
+  ]
+}

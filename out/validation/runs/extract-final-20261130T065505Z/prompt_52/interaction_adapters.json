@@ -1,0 +1,60 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "bookupdate",
+      "input_fields": [
+        {
+          "field_name": "bookId",
+          "lookup_entity": "Book",
+          "required": false,
+          "target_param": "bookId",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "newStatus",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "newStatus",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update_book_availability_status",
+      "target_service": "BookService"
+    },
+    {
+      "action_name": "borrowrecordadd",
+      "input_fields": [
+        {
+          "field_name": "book_id",
+          "lookup_entity": "Book",
+          "required": true,
+          "target_param": "book_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "member_id",
+          "lookup_entity": "Member",
+          "required": true,
+          "target_param": "member_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "borrow_date",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "borrow_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "return_date",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "return_date",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "BorrowRecordRepository"
+    }
+  ]
+}

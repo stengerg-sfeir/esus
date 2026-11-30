@@ -1,0 +1,42 @@
+{
+  "prompt": "prompt_07",
+  "run_id": "extract-final-20261130T062256Z",
+  "prompt_file": "prompts/validation/prompt_07.txt",
+  "output_dir": "out/validation/runs/extract-final-20261130T062256Z/prompt_07",
+  "sha256": "ff9bce408165bc1044dc083b437a0aef05dd956d1a1f3fc59758a871074241b0",
+  "bytes": 181,
+  "exit_code": 1,
+  "timed_out": false,
+  "seconds": 0.305,
+  "tokens": {
+    "calls": 0,
+    "tokens_out": 0,
+    "tokens_prompt": 0,
+    "decode_seconds": 0
+  },
+  "summary": null,
+  "classification": "not_generatable",
+  "outcome": "failed",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/validation/prompt_07.txt",
+      "--output",
+      "out/validation/runs/extract-final-20261130T062256Z/prompt_07",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--repair",
+      "--output",
+      "out/validation/runs/extract-final-20261130T062256Z/prompt_07",
+      "--check"
+    ]
+  }
+}

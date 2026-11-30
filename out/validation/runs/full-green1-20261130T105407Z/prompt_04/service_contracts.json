@@ -1,0 +1,193 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Creates a new Task.",
+          "name": "create",
+          "params": [
+            {
+              "name": "description",
+              "type": "str"
+            },
+            {
+              "name": "is_complete",
+              "type": "bool"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "updated_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Task"
+        },
+        {
+          "description": "Creates a new task with the given description, completion status, and timestamps.",
+          "name": "create_task",
+          "params": [
+            {
+              "name": "description",
+              "type": "str"
+            },
+            {
+              "name": "is_complete",
+              "type": "bool"
+            },
+            {
+              "name": "created_at",
+              "status": "deduced",
+              "type": "datetime"
+            },
+            {
+              "name": "updated_at",
+              "status": "deduced",
+              "type": "datetime"
+            }
+          ],
+          "return_type": "models.Task"
+        },
+        {
+          "description": "Deletes an existing Task.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "description",
+              "type": "str"
+            },
+            {
+              "name": "is_complete",
+              "type": "bool"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "updated_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Permanently removes a task from the database by its unique identifier.",
+          "name": "delete_task",
+          "params": [
+            {
+              "name": "task_id",
+              "type": "int"
+            }
+          ],
+          "return_type": "bool"
+        },
+        {
+          "description": "Lists every Task; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "description",
+              "type": "str"
+            },
+            {
+              "name": "is_complete",
+              "type": "bool"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "updated_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Task]"
+        },
+        {
+          "description": "Returns a list of all tasks, sorted by creation time in descending order.",
+          "name": "read_all_tasks",
+          "params": [],
+          "return_type": "list[Task]"
+        },
+        {
+          "description": "Reads one Task by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Task"
+        },
+        {
+          "description": "Retrieves a task by its unique identifier (id).",
+          "name": "read_task_by_id",
+          "params": [
+            {
+              "name": "task_id",
+              "type": "int"
+            }
+          ],
+          "return_type": "Task | None"
+        },
+        {
+          "description": "Updates an existing Task.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "description",
+              "type": "str"
+            },
+            {
+              "name": "is_complete",
+              "type": "bool"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "updated_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Task"
+        },
+        {
+          "description": "Marks a task as complete or incomplete by updating the is_complete field.",
+          "name": "update_task_completion",
+          "params": [
+            {
+              "name": "task_id",
+              "type": "int"
+            },
+            {
+              "name": "is_complete",
+              "type": "bool"
+            }
+          ],
+          "return_type": "bool"
+        }
+      ],
+      "service_name": "TaskRepository"
+    }
+  ]
+}

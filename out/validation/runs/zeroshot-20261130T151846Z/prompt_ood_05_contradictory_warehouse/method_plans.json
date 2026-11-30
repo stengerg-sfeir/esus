@@ -1,0 +1,34 @@
+{
+  "plans": [
+    {
+      "holder": "ParcelService",
+      "method": "create_parcel",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "Parcel",
+      "target_service": "ParcelRepository",
+      "target_method": "create"
+    }
+  ],
+  "questions": [
+    {
+      "holder": "ParcelService",
+      "method": "read_parcel_by_id",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "ParcelService",
+      "method": "update_parcel",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "ParcelService",
+      "method": "delete_parcel",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    }
+  ],
+  "requirements_sha": "1b19af0b4667763fa42dcd3fb08091de78e5ce4a89e79b9f56d6d5c094fa865c"
+}

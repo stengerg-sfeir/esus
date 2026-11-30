@@ -1,0 +1,9 @@
+{
+  "errors": [
+    {
+      "base": "ValueError",
+      "description": "Raised when an appointment's start time is after its end time, violating the requirement that an appointment must end after or at the same time as it starts.",
+      "name": "AppointmentStartTimeAfterEndTimeError"
+    }
+  ]
+}

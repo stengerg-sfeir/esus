@@ -1,0 +1,74 @@
+[run] requirements: 215 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 89 tokens in 0.6s (157.8 tok/s, 169.7 decode, 77 prompt)
+[data_models] 593 tokens in 3.8s (157.0 tok/s, 159.7 decode, 595 prompt)
+[ok] step data_models: Customer.customer_id became the integer primary key id
+[ok] step data_models: AuditLog.customer_id retyped to int for its Customer key
+[ok] step data_models: uniqueness provenance — 2 explicit, 1 inferred (inferred fields are not enforced until confirmed)
+[errors] 8 tokens in 0.2s (41.0 tok/s, 184.5 decode, 497 prompt)
+[invariants] 319 tokens in 2.0s (158.2 tok/s, 165.4 decode, 289 prompt)
+[ok] step invariants: 25 invariant(s) — 18 schema generated mechanically, 7 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 473 tokens in 3.5s (136.0 tok/s, 141.3 decode, 997 prompt)
+[ok] step components: normalized option '-action' to '--action'
+[ok] step components: normalized option '-name' to '--name'
+[ok] step components: normalized option '-email' to '--email'
+[ok] step components: normalized option '-phone' to '--phone'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: added 1 persisted dependent entity(ies) to crud_services: AuditLog
+[service_contracts] 10 tokens in 0.3s (39.4 tok/s, 175.4 decode, 507 prompt)
+[ok] step contracts: added 2 mechanical repository entries
+[ok] step components: added 4 CRUD subcommand(s) from the service contracts: Customer add, Customer update, Customer delete, AuditLog add
+[ok] step contracts: normalized 5 generic type spelling(s) to Python annotations
+[persistence_ports] 547 tokens in 3.5s (158.1 tok/s, 162.5 decode, 417 prompt)
+[ok] step persistence: merged 1 custom repository method(s) into service_contracts
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+  [1/16] invariant -> NO_PATTERN_IN_DOMAIN (0.97)  <- GAP: no pattern for this
+  [2/16] invariant -> NO_PATTERN_IN_DOMAIN (0.96)  <- GAP: no pattern for this
+  [3/16] invariant -> NO_PATTERN_IN_DOMAIN (1.00)  <- GAP: no pattern for this
+  [4/16] invariant -> NO_PATTERN_IN_DOMAIN (0.99)  <- GAP: no pattern for this
+  [5/16] invariant -> STATE_TRANSITION_GUARD (0.97)
+  [6/16] invariant -> NO_PATTERN_IN_DOMAIN (0.99)  <- GAP: no pattern for this
+  [7/16] invariant -> AGGREGATE_BY_FK_AND_DATE (0.93)
+  [8/16] contract:AuditLogRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [9/16] contract:AuditLogRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [10/16] contract:AuditLogRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [11/16] contract:AuditLogRepository.log_operation -> NO_PATTERN_IN_DOMAIN (0.27)  <- UNKNOWN: FILTER_BY_FIELD returns collection, but this method returns none (None)
+  [12/16] contract:CustomerRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [13/16] contract:CustomerRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [14/16] contract:CustomerRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [15/16] contract:CustomerRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [16/16] contract:CustomerRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+[ok] step patterns: 16 item(s) — 4 standard CRUD, 6 pattern(s), 6 gap(s)
+    gap [NO_PATTERN_IN_DOMAIN] invariant: Whenever a customer is created, an audit log entry must be generated with the operation set to 'create', the customer_id set to the newly created customer's id, and the timestamp set to the current time.
+    gap [NO_PATTERN_IN_DOMAIN] invariant: Whenever a customer is updated, an audit log entry must be generated with the operation set to 'update', the customer_id set to the customer's id, and the timestamp set to the current time.
+    gap [NO_PATTERN_IN_DOMAIN] invariant: Whenever a customer is deleted, an audit log entry must be generated with the operation set to 'delete', the customer_id set to the customer's id, and the timestamp set to the current time.
+    gap [NO_PATTERN_IN_DOMAIN] invariant: The audit log must include a record for every customer operation, regardless of whether the operation succeeds or fails.
+    gap [NO_PATTERN_IN_DOMAIN] invariant: The timestamp in the audit log must reflect the exact moment the operation is performed.
+    gap [NO_PATTERN_IN_DOMAIN] contract:AuditLogRepository.log_operation: log_operation(operation: str, customer_id: int) -> None: Records an audit log entry for a customer operation, including the operation type, customer ID, and timestamp.
+[!] step adapters: mechanical derivation declined (add: ambiguous methods: AuditLogRepository.create, CustomerRepository.create); retry after surface repairs declined (add: ambiguous methods: AuditLogRepository.create, CustomerRepository.create) — asking the model
+[interaction_adapters] 1325 tokens in 8.5s (155.6 tok/s, 158.0 decode, 593 prompt)
+[ok] step adapters: update_customer.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: delete_customer.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: create_audit_log.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: read_customer.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: update  lacked '--id' required by 'update_customer' — added as int
+[ok] step adapters: update  lacked '--name' required by 'update_customer' — added as str
+[ok] step adapters: update  lacked '--email' required by 'update_customer' — added as str
+[ok] step adapters: delete  lacked '--id' required by 'delete_customer' — added as int
+[ok] step adapters: rebuilt prose-derived surface from 4 adapter(s)
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_33/method_plans.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_33/intentions.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_33/data_models.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_33/errors.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_33/invariants.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_33/components.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_33/service_contracts.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_33/persistence_ports.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_33/pattern_matches.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_33/interaction_adapters.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_33/requirements.txt
+[run] 8 steps, 3364 generated tokens in 22.3s

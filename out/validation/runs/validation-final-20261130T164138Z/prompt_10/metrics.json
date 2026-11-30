@@ -1,0 +1,48 @@
+{
+  "prompt": "prompt_10",
+  "run_id": "validation-final-20261130T164138Z",
+  "prompt_file": "prompts/validation/prompt_10.txt",
+  "output_dir": "out/validation/runs/validation-final-20261130T164138Z/prompt_10",
+  "sha256": "f6c7bd5d406c0affdabc13bfb1d3f390a3c21a630b1eabb68229f9f2d595110e",
+  "bytes": 266,
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 7.387,
+  "tokens": {
+    "calls": 7,
+    "tokens_out": 928,
+    "tokens_prompt": 3393,
+    "decode_seconds": 6.138
+  },
+  "summary": {
+    "generatable": true,
+    "verdict_note": "post-repair",
+    "blockers": 0,
+    "open_ties": 0,
+    "rules": []
+  },
+  "classification": "successful",
+  "outcome": "successful",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/validation/prompt_10.txt",
+      "--output",
+      "out/validation/runs/validation-final-20261130T164138Z/prompt_10",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--repair",
+      "--output",
+      "out/validation/runs/validation-final-20261130T164138Z/prompt_10",
+      "--check"
+    ]
+  }
+}

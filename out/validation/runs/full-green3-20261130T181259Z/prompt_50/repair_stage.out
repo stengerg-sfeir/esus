@@ -1,0 +1,28 @@
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_50/intentions.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_50/invariants.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_50/data_models.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_50/errors.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_50/components.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_50/service_contracts.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_50/pattern_matches.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_50/interaction_adapters.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_50/persistence_ports.json
+
+[ok] step contracts: retyped 2 id parameter(s) to int
+[ok] step grounding: dropped EventRegistrationService.cancel_registration — no requirement/intention evidence for verb `cancel`
+[ok] step grounding: dropped EventRegistrationService.confirm_order — no requirement/intention evidence for verb `confirm`
+[ok] step adapters: eventdelete.event_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: eventupdate.event_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: registrationadd.event_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: registrationadd.user_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: registrationdelete.registration_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: registrationdelete.event_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: registrationdelete.user_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: registrationupdate.registration_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: registrationupdate.event_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: registrationupdate.user_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: userdelete.user_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: userupdate.user_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: rebuilt prose-derived surface from 9 adapter(s)
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set

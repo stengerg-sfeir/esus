@@ -1,0 +1,88 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "A task's created_at field must be set to the current timestamp when a new task is added, and cannot be null or set to a future date."
+    },
+    {
+      "kind": "rule",
+      "text": "A task's status must be one of 'pending', 'in-progress', 'completed', or 'cancelled'."
+    },
+    {
+      "kind": "rule",
+      "text": "If a task's due_date is in the past, it must be explicitly set and cannot be omitted or defaulted to a future date."
+    },
+    {
+      "kind": "rule",
+      "text": "If a task's due_date is set, it must be a valid date in the past or in the future, and cannot be null."
+    },
+    {
+      "kind": "schema",
+      "text": "Task.created_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.created_at must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.description must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.due_date must be a date"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.status must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.status must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.title must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.title must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.updated_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.updated_at must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "The export operation must include all tasks with their title, description, due_date, status, created_at, and updated_at fields in a JSON array."
+    },
+    {
+      "kind": "rule",
+      "text": "The import operation must validate that all imported tasks have a non-empty title and a valid due_date format before inserting them into the database."
+    },
+    {
+      "kind": "rule",
+      "text": "The total number of tasks in the database must remain consistent with the count of tasks in the exported JSON file after export and import operations."
+    },
+    {
+      "kind": "rule",
+      "text": "When a task is deleted, its status must be changed to 'cancelled' instead of being removed from the database."
+    },
+    {
+      "kind": "rule",
+      "text": "When a task is marked as completed, its status must be updated to 'completed' and the updated_at field must be set to the current timestamp."
+    },
+    {
+      "kind": "rule",
+      "text": "When a task is updated, its updated_at field must be set to the current timestamp."
+    }
+  ]
+}

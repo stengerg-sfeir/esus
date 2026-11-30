@@ -1,0 +1,138 @@
+{
+  "persistence_ports": {
+    "entity_mappings": [
+      {
+        "entity": "Employee",
+        "indexes": [
+          "email"
+        ],
+        "primary_key": "id",
+        "table": "employees"
+      }
+    ],
+    "repositories": [
+      {
+        "entity": "Employee",
+        "interface_name": "EmployeeRepository",
+        "methods": [
+          {
+            "description": "Creates a new Employee.",
+            "name": "create",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              },
+              {
+                "name": "age",
+                "type": "int"
+              },
+              {
+                "name": "salary",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Employee"
+          },
+          {
+            "description": "Deletes an existing Employee.",
+            "name": "delete",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              },
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              },
+              {
+                "name": "age",
+                "type": "int"
+              },
+              {
+                "name": "salary",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "None"
+          },
+          {
+            "description": "Lists every Employee; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              },
+              {
+                "name": "age",
+                "type": "int"
+              },
+              {
+                "name": "salary",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Employee]"
+          },
+          {
+            "description": "Reads one Employee by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Employee"
+          },
+          {
+            "description": "Updates an existing Employee.",
+            "name": "update",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              },
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              },
+              {
+                "name": "age",
+                "type": "int"
+              },
+              {
+                "name": "salary",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Employee"
+          }
+        ]
+      }
+    ]
+  }
+}

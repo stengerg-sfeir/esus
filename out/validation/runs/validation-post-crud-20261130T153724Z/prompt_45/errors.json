@@ -1,0 +1,34 @@
+{
+  "errors": [
+    {
+      "base": "LookupError",
+      "description": "Raised when a requested booking is not found in the system.",
+      "name": "BookingNotFoundError"
+    },
+    {
+      "base": "RuntimeError",
+      "description": "Raised when the same room is booked for the same period, indicating a conflict in the booking schedule.",
+      "name": "DuplicateBookingError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a requested guest is not found in the system.",
+      "name": "GuestNotFoundError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when check-in or check-out dates are invalid or improperly formatted.",
+      "name": "InvalidDateError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a requested room is not found in the system.",
+      "name": "RoomNotFoundError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when attempting to book a room during a period when it is already occupied.",
+      "name": "RoomOccupiedError"
+    }
+  ]
+}

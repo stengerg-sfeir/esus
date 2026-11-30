@@ -1,0 +1,45 @@
+{
+  "components": {
+    "crud_services": [
+      {
+        "entity": "StorageLocation",
+        "operations": [
+          "create",
+          "read_one",
+          "read_all",
+          "update"
+        ]
+      },
+      {
+        "entity": "Wine",
+        "operations": [
+          "create",
+          "read_one",
+          "read_all",
+          "update",
+          "delete"
+        ]
+      },
+      {
+        "entity": "WineStorageAssignment",
+        "operations": [
+          "create",
+          "read_one",
+          "read_all",
+          "update",
+          "delete"
+        ]
+      }
+    ],
+    "external_access": [],
+    "facade": {
+      "invocation": null,
+      "technology": "pyimgui",
+      "type": "gui"
+    },
+    "persistence": {
+      "required": true,
+      "technology": "sqlite"
+    }
+  }
+}

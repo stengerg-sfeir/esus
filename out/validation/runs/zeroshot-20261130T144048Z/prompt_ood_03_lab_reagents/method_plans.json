@@ -1,0 +1,42 @@
+{
+  "plans": [
+    {
+      "holder": "ReagentBatchService",
+      "method": "create_reagent_batch",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "ReagentBatch",
+      "target_service": "ReagentBatchRepository",
+      "target_method": "create"
+    },
+    {
+      "holder": "ReagentBatchService",
+      "method": "read_reagent_batch_by_id",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "ReagentBatch",
+      "target_service": "ReagentBatchRepository",
+      "target_method": "read_one"
+    },
+    {
+      "holder": "ExperimentAllocationService",
+      "method": "create_experiment_allocation",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "ExperimentAllocation",
+      "target_service": "ExperimentAllocationRepository",
+      "target_method": "create"
+    },
+    {
+      "holder": "ExperimentAllocationService",
+      "method": "read_experiment_allocation_by_id",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "ExperimentAllocation",
+      "target_service": "ExperimentAllocationRepository",
+      "target_method": "read_one"
+    }
+  ],
+  "questions": [],
+  "requirements_sha": "a212d5cf38b8b3f11ed9844a968043d60cb09fc6cf6b73a5281049ee635ee24c"
+}

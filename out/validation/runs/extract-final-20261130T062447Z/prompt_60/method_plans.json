@@ -1,0 +1,86 @@
+{
+  "plans": [
+    {
+      "holder": "OrderService",
+      "method": "create_order",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "Order",
+      "target_service": "OrderRepository",
+      "target_method": "create"
+    },
+    {
+      "holder": "InvoiceService",
+      "method": "generate_invoice",
+      "strategy": "mechanical",
+      "pattern": "AGGREGATE_BY_FK_AND_DATE",
+      "entity": "Invoice",
+      "slots": {
+        "fk_field": "order_id",
+        "date_field": "invoice_date",
+        "target_field": "total_amount",
+        "aggregate_func": "SUM"
+      }
+    },
+    {
+      "holder": "InvoiceService",
+      "method": "create_invoice",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "Invoice",
+      "target_service": "InvoiceRepository",
+      "target_method": "create"
+    }
+  ],
+  "questions": [
+    {
+      "holder": "OrderService",
+      "method": "read_order_by_id",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "ProductService",
+      "method": "update_product_stock",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "ProductService",
+      "method": "read_product_by_id",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "ProductService",
+      "method": "delete_product",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "CategoryService",
+      "method": "read_category_by_id",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "CategoryService",
+      "method": "update_category",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "CategoryService",
+      "method": "delete_category",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "InvoiceService",
+      "method": "read_invoice_by_id",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    }
+  ],
+  "requirements_sha": "009bd41c9b1bbcbf35e2a0ad999fde416e3655fdaf079841b11cac78d84edd9f"
+}

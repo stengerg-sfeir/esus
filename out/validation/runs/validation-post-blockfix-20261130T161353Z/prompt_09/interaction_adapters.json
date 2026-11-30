@@ -1,0 +1,123 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "employeeadd",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "age",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "age",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "salary",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "salary",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "EmployeeRepository"
+    },
+    {
+      "action_name": "employeedelete",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Employee",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "age",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "age",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "salary",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "salary",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "EmployeeRepository"
+    },
+    {
+      "action_name": "employeeupdate",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Employee",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "age",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "age",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "salary",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "salary",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "EmployeeRepository"
+    }
+  ]
+}

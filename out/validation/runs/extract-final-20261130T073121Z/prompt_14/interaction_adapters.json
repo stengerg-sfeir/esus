@@ -1,0 +1,88 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "projectadd",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "description",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "description",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "status",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "is_deleted",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "is_deleted",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "ProjectRepository"
+    },
+    {
+      "action_name": "projectdelete",
+      "input_fields": [
+        {
+          "field_name": "project_id",
+          "lookup_entity": "Project",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "ProjectRepository"
+    },
+    {
+      "action_name": "projectupdate",
+      "input_fields": [
+        {
+          "field_name": "project_id",
+          "lookup_entity": "Project",
+          "required": false,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "description",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "description",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "status",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "ProjectRepository"
+    }
+  ]
+}

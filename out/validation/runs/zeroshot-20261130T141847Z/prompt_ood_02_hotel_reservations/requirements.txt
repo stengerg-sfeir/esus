@@ -1,0 +1,15 @@
+Build a Python CLI tool (`hotel`) to manage boutique hotel rooms and guest reservations.
+
+Commands:
+- `hotel room add --number <str> --category <str> --rate <float>`
+- `hotel room list --category <str>`
+- `hotel guest register --name <str> --email <str>`
+- `hotel reserve --guest-email <str> --room-number <str> --nights <int>`
+- `hotel checkout --reservation-id <int>`
+
+Rules:
+- Room numbers and guest emails must be unique.
+- A room cannot be reserved if it is currently occupied.
+- A room cannot be deleted or taken out of service while an active reservation exists for it.
+- Checking out marks the reservation completed and frees the room.
+- Raise `RoomOccupiedError`, `DuplicateRoomError`, or `ReservationNotFoundError` when appropriate.

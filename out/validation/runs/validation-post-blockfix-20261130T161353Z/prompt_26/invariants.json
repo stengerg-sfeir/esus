@@ -1,0 +1,148 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "A book can have at most one active loan at any time."
+    },
+    {
+      "kind": "rule",
+      "text": "A book is considered available if it does not have an active loan."
+    },
+    {
+      "kind": "rule",
+      "text": "A loan cannot be created if the book is already in an active loan."
+    },
+    {
+      "kind": "rule",
+      "text": "A loan is considered active if its is_active field is true and return_date is null or not set."
+    },
+    {
+      "kind": "rule",
+      "text": "A loan must have a valid member_id and book_id to be created."
+    },
+    {
+      "kind": "rule",
+      "text": "A member can have multiple loans, but each loan must be associated with a valid book."
+    },
+    {
+      "kind": "schema",
+      "text": "Book.author must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.author must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.is_available must be a boolean"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.is_available must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.title must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.title must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "If a book has an active loan, no new loan can be created for that book until the active loan is closed."
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.book_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.book_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.book_id must reference an existing Book.id"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.due_date must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.due_date must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.is_active must be a boolean"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.is_active must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.loan_date must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.loan_date must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.member_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.member_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.member_id must reference an existing Member.id"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.return_date must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.email must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.email must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.name must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "The due_date for a loan is calculated as loan_date plus 14 days."
+    },
+    {
+      "kind": "rule",
+      "text": "When a loan is closed, the return_date is set and the is_active field is set to false."
+    },
+    {
+      "kind": "rule",
+      "text": "When a loan is created, the is_active field is set to true and return_date is set to null."
+    }
+  ]
+}

@@ -1,0 +1,303 @@
+{
+  "prompt": "prompt_ood_03_lab_reagents",
+  "status": "passed",
+  "checks": [
+    {
+      "name": "import",
+      "status": "passed"
+    },
+    {
+      "name": "code:modules",
+      "status": "passed",
+      "reason": "8 generated modules"
+    },
+    {
+      "name": "code:type-hints",
+      "status": "passed",
+      "reason": "annotated generated functions"
+    },
+    {
+      "name": "db:foreign-keys",
+      "status": "passed",
+      "reason": "SQLite foreign keys enabled"
+    },
+    {
+      "name": "db:persistence-across-executions",
+      "status": "passed",
+      "reason": "SQLite database file"
+    },
+    {
+      "name": "code:entry-point",
+      "status": "passed",
+      "reason": "main guard present"
+    },
+    {
+      "name": "models:primary-keys",
+      "status": "passed",
+      "reason": "every model declares a primary key"
+    },
+    {
+      "name": "api:ExperimentAllocationRepository.create",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExperimentAllocationRepository.find_by_batch_id",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExperimentAllocationRepository.find_by_researcher_email_and_status",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExperimentAllocationRepository.read_all",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExperimentAllocationRepository.read_one",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ReagentBatchRepository.create",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ReagentBatchRepository.find_by_lot_number",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ReagentBatchRepository.find_by_storage_unit_id",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ReagentBatchRepository.read_all",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ReagentBatchRepository.read_one",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:StorageUnitRepository.create",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:StorageUnitRepository.find_by_unit_code",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:StorageUnitRepository.get_available_vial_capacity",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:StorageUnitRepository.read_all",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:StorageUnitRepository.read_one",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExperimentAllocationService.create_experiment_allocation",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExperimentAllocationService.read_all_experiment_allocations",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExperimentAllocationService.read_experiment_allocation_by_id",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ReagentBatchService.create_reagent_batch",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ReagentBatchService.read_all_reagent_batches",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ReagentBatchService.read_reagent_batch_by_id",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExperimentAllocationRepository.create",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ExperimentAllocationRepository.find_by_batch_id",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ExperimentAllocationRepository.find_by_researcher_email_and_status",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ExperimentAllocationRepository.read_all",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ExperimentAllocationRepository.read_one",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ReagentBatchRepository.create",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ReagentBatchRepository.find_by_lot_number",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ReagentBatchRepository.find_by_storage_unit_id",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ReagentBatchRepository.read_all",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ReagentBatchRepository.read_one",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:StorageUnitRepository.create",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:StorageUnitRepository.find_by_unit_code",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:StorageUnitRepository.get_available_vial_capacity",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:StorageUnitRepository.read_all",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:StorageUnitRepository.read_one",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "cli-help",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "cli-leaf:ExperimentAllocation add",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "cli-leaf:ReagentBatch add",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "cli-leaf:StorageUnit add",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "schema:ExperimentAllocation",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "schema:ReagentBatch",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "schema:StorageUnit",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "repository:ExperimentAllocationRepository",
+      "status": "passed"
+    },
+    {
+      "name": "repository:ReagentBatchRepository",
+      "status": "passed"
+    },
+    {
+      "name": "repository:StorageUnitRepository",
+      "status": "passed"
+    },
+    {
+      "name": "invariant:fk:ExperimentAllocation.batch_id",
+      "status": "passed"
+    },
+    {
+      "name": "invariant:unique:ReagentBatch.lot_number",
+      "status": "passed"
+    },
+    {
+      "name": "invariant:fk:ReagentBatch.storage_unit_id",
+      "status": "passed"
+    },
+    {
+      "name": "invariant:unique:StorageUnit.unit_code",
+      "status": "passed"
+    },
+    {
+      "name": "contract:ExperimentAllocationService.create_experiment_allocation",
+      "status": "passed"
+    },
+    {
+      "name": "contract:ReagentBatchService.create_reagent_batch",
+      "status": "passed"
+    },
+    {
+      "name": "scenario:cli:ExperimentAllocation add",
+      "status": "passed"
+    },
+    {
+      "name": "scenario:cli:ReagentBatch add",
+      "status": "passed"
+    },
+    {
+      "name": "scenario:cli:StorageUnit add",
+      "status": "passed"
+    }
+  ]
+}

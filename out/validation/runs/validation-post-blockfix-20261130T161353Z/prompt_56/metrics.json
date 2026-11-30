@@ -1,0 +1,53 @@
+{
+  "prompt": "prompt_56",
+  "run_id": "validation-post-blockfix-20261130T161353Z",
+  "prompt_file": "prompts/validation/prompt_56.txt",
+  "output_dir": "out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_56",
+  "sha256": "a0be7f249b7d415b031de8e346e3b1bbce01d9306c78aa7748f1becdcf3f4707",
+  "bytes": 354,
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 52.093,
+  "tokens": {
+    "calls": 8,
+    "tokens_out": 7349,
+    "tokens_prompt": 5113,
+    "decode_seconds": 47.928
+  },
+  "summary": {
+    "generatable": false,
+    "verdict_note": "post-repair",
+    "blockers": 1,
+    "open_ties": 4,
+    "rules": [
+      {
+        "rule": "open_human_review",
+        "message": "1 unanswered method contracts; run the attended review before generation"
+      }
+    ]
+  },
+  "classification": "review",
+  "outcome": "review",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/validation/prompt_56.txt",
+      "--output",
+      "out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_56",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--repair",
+      "--output",
+      "out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_56",
+      "--check"
+    ]
+  }
+}

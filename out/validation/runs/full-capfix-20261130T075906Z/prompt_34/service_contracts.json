@@ -1,0 +1,249 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Creates a new OrderLine.",
+          "name": "create",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            },
+            {
+              "name": "unit_price",
+              "type": "int"
+            },
+            {
+              "name": "total_price",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.OrderLine"
+        },
+        {
+          "description": "Lists the OrderLine records belonging to one Order.",
+          "name": "get_order_lines_by_order_id",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[OrderLine]"
+        },
+        {
+          "description": "Reads one OrderLine by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "order_line_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "OrderLineNotFoundError"
+          ],
+          "return_type": "models.OrderLine"
+        },
+        {
+          "description": "Updates an existing OrderLine.",
+          "name": "update",
+          "params": [
+            {
+              "name": "order_line_id",
+              "type": "int"
+            },
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            },
+            {
+              "name": "unit_price",
+              "type": "int"
+            },
+            {
+              "name": "total_price",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [
+            "OrderLineNotFoundError"
+          ],
+          "return_type": "models.OrderLine"
+        }
+      ],
+      "service_name": "OrderLineRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Order.",
+          "name": "create",
+          "params": [
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "updated_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Creates an order and all its associated order lines in a single atomic transaction. If any order line is invalid, the entire operation fails and neither the order nor any order lines are persisted.",
+          "name": "create_order_with_lines",
+          "params": [
+            {
+              "name": "order_data",
+              "type": "OrderCreateDto"
+            },
+            {
+              "name": "order_lines_data",
+              "type": "List[OrderLineCreateDto]"
+            },
+            {
+              "name": "status",
+              "status": "deduced",
+              "type": "str"
+            }
+          ],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Reads one Order by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Updates an existing Order.",
+          "name": "update",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "updated_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Order"
+        }
+      ],
+      "service_name": "OrderRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates an order and all its order lines atomically. If any order line contains invalid data (e.g., negative quantity, invalid product ID), the entire operation fails and neither the order nor any order lines are persisted.",
+          "name": "create_order_with_lines",
+          "params": [
+            {
+              "name": "order_data",
+              "type": "OrderCreateRequest"
+            },
+            {
+              "name": "status",
+              "status": "deduced",
+              "type": "str"
+            }
+          ],
+          "raises": [
+            "InvalidOrderLineError",
+            "OrderLineNotFoundError"
+          ],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Reads one Order by its key.",
+          "mechanical": true,
+          "name": "read_order_by_id",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "Order | None"
+        },
+        {
+          "description": "Updates an existing Order.",
+          "mechanical": true,
+          "name": "update_order",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "updated_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        }
+      ],
+      "service_name": "OrderService"
+    }
+  ]
+}

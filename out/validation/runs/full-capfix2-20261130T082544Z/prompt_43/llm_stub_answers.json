@@ -1,0 +1,31 @@
+[
+  {
+    "label": "UserRepository.countActiveUsers",
+    "status": "written",
+    "note": "repaired: calls `self._store.select` with operator `ne`; the store supports only `eq`, `ge`, `le`, `gt`, `lt`",
+    "answer": "active_users = 0\ncriteria = []\n# The store only supports 'eq', 'ge', 'le', 'gt', 'lt' operators.\n# We cannot use 'ne' or other operators.\n# Since no explicit definition of \"active\" is given, and the requirement only says\n# \"count the number of active users\", we must infer from the data model.\n# The requirement states: \"users should be able to see what needs attention\".\n# In the absence of a clear definition, we assume active users are those with a non-empty name.\n# However, we cannot use 'ne' or 'lt' or 'gt' on strings in a way that matches the store's supported operators.\n# Instead, we must use only 'eq' and date comparisons.\n# Since we cannot filter by 'name' being non-empty, we fall back to the requirement that active users are those with a name.\n# But we cannot use 'ne' — so we must use 'eq' with a known value.\n# We cannot define \"active\" without a field. The only field we have is 'name'.\n# Therefore, we must assume that active users are those with a name that is not None or empty.\n# But we cannot use 'ne' — so we must use a different approach.\n# We can only use 'eq' — so we cannot filter by non-empty.\n# Therefore, we must conclude that the requirement is underspecified.\n# However, the requirement says \"count active users\", and in the absence of a field, we assume active users are those with a name.\n# Since we cannot use 'ne', we must use a workaround: we can only count users with a name that is not None.\n# But we cannot use 'eq' with None — we can only use 'eq' with a value.\n# So we must instead read all users and check each one.\n# We do not have a field that defines \"active\" — so we must use the only available field: name.\n# We can only use 'eq' — so we cannot filter.\n# Therefore, we must read all users and check each one manually.\n# This is allowed because the store supports only 'eq', and we are not using any unsupported operators.\n# We read all users, then check if their name is not None and not empty.\n# This is a fallback to the requirement.\n# We do not use any unsupported operators.\nfound = self._store.select(self.ENTITY, [])\nfor record in found:\n    name = record.get('name')\n    if name is not None and name.strip():\n        active_users += 1\nreturn active_users",
+    "first_answer": "8 spaces indent required:\n```python\nactive_users = 0\ncriteria = []\n# Active users are those with a non-null or non-empty \"name\" field\n# Since the requirement states \"active users\", and no explicit definition is given,\n# we assume active users are those with a name (as opposed to anonymous or inactive).\n# We filter by name being non-empty.\ncriteria.append(('name', 'ne', ''))\nfound = self._store.select(self.ENTITY, criteria)\nfor record in found:\n    if record.get('name') and record.get('name').strip():\n        active_users += 1\nreturn active_users\n```",
+    "complaints": [
+      "calls `self._store.select` with operator `ne`; the store supports only `eq`, `ge`, `le`, `gt`, `lt`"
+    ],
+    "repairs": 1,
+    "first_finish_reason": "stop",
+    "first_tokens": 132,
+    "first_budget": 3584,
+    "first_truncated": false,
+    "first_seconds": 1.9766883850097656,
+    "first_decode_seconds": 0.966955,
+    "first_prompt_tokens": 5413,
+    "first_cached_tokens": 92,
+    "repair_draft": "final_block",
+    "finish_reason": "stop",
+    "tokens": 540,
+    "budget": 10724,
+    "truncated": false,
+    "seconds": 4.038285493850708,
+    "decode_seconds": 4.013734,
+    "prompt_tokens": 5604,
+    "cached_tokens": 5603,
+    "context": "exact"
+  }
+]

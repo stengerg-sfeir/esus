@@ -1,0 +1,57 @@
+{
+  "prompt": "prompt_55",
+  "run_id": "validation-post-crud-20261130T153724Z",
+  "prompt_file": "prompts/validation/prompt_55.txt",
+  "output_dir": "out/validation/runs/validation-post-crud-20261130T153724Z/prompt_55",
+  "sha256": "6a106f2f3ea7e4c96d92fd1b96e126d5878ee4c0f9481dc34c1dc4769857931b",
+  "bytes": 160,
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 15.475,
+  "tokens": {
+    "calls": 7,
+    "tokens_out": 2076,
+    "tokens_prompt": 3307,
+    "decode_seconds": 13.295
+  },
+  "summary": {
+    "generatable": false,
+    "verdict_note": "post-repair",
+    "blockers": 2,
+    "open_ties": 1,
+    "rules": [
+      {
+        "rule": "open_human_review",
+        "message": "1 unanswered method contracts; run the attended review before generation"
+      },
+      {
+        "rule": "open_human_review",
+        "message": "1 unanswered pattern slots; run the attended review before generation"
+      }
+    ]
+  },
+  "classification": "review",
+  "outcome": "review",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/validation/prompt_55.txt",
+      "--output",
+      "out/validation/runs/validation-post-crud-20261130T153724Z/prompt_55",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--repair",
+      "--output",
+      "out/validation/runs/validation-post-crud-20261130T153724Z/prompt_55",
+      "--check"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "intentions": [
+    "Build a CLI interface using Click with nested command groups for product and category operations, including filtering and optional parameters",
+    "Define and manage category entities with unique names, descriptions, and optional reorder thresholds",
+    "Define and manage product entities with unique SKUs, category references, price in cents, stock quantity, and low-active flag",
+    "Develop an InventoryService with business logic for product management including validation, updates, deletions, restocking, and reporting",
+    "Ensure all monetary values are stored as integers (cents) to avoid floating-point inaccuracies",
+    "Ensure proper error handling throughout the system for invalid inputs, missing entities, and database constraints",
+    "Implement a CategoryRepository to handle CRUD operations and retrieve products within a category using SQLite with foreign key support",
+    "Implement a ProductRepository to handle CRUD operations, filter products by category, identify low-stock items, and compute total stock value per category",
+    "Implement custom exception classes for CategoryNotFoundError and ProductNotFoundError to handle missing resources",
+    "Use auto-incremented primary keys with optional ID fields in domain models"
+  ]
+}

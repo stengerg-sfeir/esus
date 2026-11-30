@@ -1,0 +1,76 @@
+{
+  "scenarios": [
+    {
+      "name": "cli:ExperimentAllocation add",
+      "when": {
+        "cli_variants": [
+          [
+            "ExperimentAllocation",
+            "add",
+            "--batch-id",
+            "1",
+            "--researcher-email",
+            "cli1@example.test",
+            "--vials-allocated",
+            "2",
+            "--status",
+            "value1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:ReagentBatch add",
+      "when": {
+        "cli_variants": [
+          [
+            "ReagentBatch",
+            "add",
+            "--lot-number",
+            "value1-1",
+            "--chemical-name",
+            "value1",
+            "--unit-cost",
+            "2",
+            "--internal-transfer-price",
+            "3",
+            "--vial-count",
+            "2",
+            "--min-temp-celsius",
+            "2",
+            "--max-temp-celsius",
+            "2",
+            "--storage-unit-id",
+            "1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:StorageUnit add",
+      "when": {
+        "cli_variants": [
+          [
+            "StorageUnit",
+            "add",
+            "--unit-code",
+            "value1-2",
+            "--target-temp-celsius",
+            "2",
+            "--max-vials",
+            "2"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    }
+  ]
+}

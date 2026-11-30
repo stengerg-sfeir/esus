@@ -1,0 +1,260 @@
+{
+  "scenarios": [
+    {
+      "name": "cli:Customer add",
+      "when": {
+        "cli_variants": [
+          [
+            "Customer",
+            "add",
+            "--name",
+            "value1",
+            "--email",
+            "cli1@example.test"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Customer delete",
+      "when": {
+        "cli_variants": [
+          [
+            "Customer",
+            "delete",
+            "--id",
+            "1",
+            "--name",
+            "value1",
+            "--email",
+            "seed1@example.test"
+          ],
+          [
+            "Customer",
+            "delete",
+            "--id",
+            "1"
+          ]
+        ],
+        "seed_overrides": {
+          "Customer": {
+            "name": "value1",
+            "email": "seed1@example.test"
+          }
+        }
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Customer update",
+      "when": {
+        "cli_variants": [
+          [
+            "Customer",
+            "update",
+            "--id",
+            "1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Invoice add",
+      "when": {
+        "cli_variants": [
+          [
+            "Invoice",
+            "add",
+            "--customer-id",
+            "1",
+            "--issue-date",
+            "2024-01-01",
+            "--total-amount",
+            "2"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Invoice delete",
+      "when": {
+        "cli_variants": [
+          [
+            "Invoice",
+            "delete"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Invoice update",
+      "when": {
+        "cli_variants": [
+          [
+            "Invoice",
+            "update"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:InvoiceLine add",
+      "when": {
+        "cli_variants": [
+          [
+            "InvoiceLine",
+            "add",
+            "--invoice-id",
+            "1",
+            "--product-id",
+            "1",
+            "--quantity",
+            "2",
+            "--line-total",
+            "2"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:InvoiceLine delete",
+      "when": {
+        "cli_variants": [
+          [
+            "InvoiceLine",
+            "delete",
+            "--line-id",
+            "1",
+            "--invoice-id",
+            "1",
+            "--product-id",
+            "1",
+            "--quantity",
+            "2",
+            "--line-total",
+            "2"
+          ],
+          [
+            "InvoiceLine",
+            "delete",
+            "--line-id",
+            "1"
+          ]
+        ],
+        "seed_overrides": {
+          "InvoiceLine": {
+            "invoice_id": 1,
+            "product_id": 1,
+            "quantity": 2,
+            "line_total": 2.0
+          }
+        }
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:InvoiceLine update",
+      "when": {
+        "cli_variants": [
+          [
+            "InvoiceLine",
+            "update",
+            "--line-id",
+            "1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Product add",
+      "when": {
+        "cli_variants": [
+          [
+            "Product",
+            "add",
+            "--name",
+            "value1",
+            "--price",
+            "2"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Product delete",
+      "when": {
+        "cli_variants": [
+          [
+            "Product",
+            "delete",
+            "--id",
+            "1",
+            "--name",
+            "value1",
+            "--price",
+            "2"
+          ],
+          [
+            "Product",
+            "delete",
+            "--id",
+            "1"
+          ]
+        ],
+        "seed_overrides": {
+          "Product": {
+            "name": "value1",
+            "price": 2.0
+          }
+        }
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Product update",
+      "when": {
+        "cli_variants": [
+          [
+            "Product",
+            "update",
+            "--id",
+            "1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    }
+  ]
+}

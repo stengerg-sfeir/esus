@@ -1,0 +1,733 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Updates the availability status of a book based on borrow or return events.",
+          "name": "update_book_availability",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            },
+            {
+              "name": "newStatus",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "void"
+        }
+      ],
+      "service_name": "AvailabilityService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Borrows a Book.",
+          "name": "borrow_book",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            },
+            {
+              "name": "member_id",
+              "type": "int"
+            }
+          ],
+          "provenance": "prose_state_action",
+          "raises": [],
+          "return_type": "None",
+          "review_required": true
+        },
+        {
+          "description": "Retrieves all books that are currently available (not currently borrowed) and have a borrow_status of 'available'.",
+          "name": "findAvailableBooks",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            }
+          ],
+          "return_type": "list[models.Book]"
+        },
+        {
+          "description": "Finds a book by its title, returning the book if found, otherwise null.",
+          "name": "findBookByTitle",
+          "params": [
+            {
+              "name": "title",
+              "type": "str"
+            }
+          ],
+          "return_type": "models.Book"
+        },
+        {
+          "description": "Lists every Book; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "author",
+              "type": "str"
+            },
+            {
+              "name": "isbn",
+              "type": "str"
+            },
+            {
+              "name": "available_status",
+              "type": "bool"
+            },
+            {
+              "name": "borrow_status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Book]"
+        },
+        {
+          "description": "Reads one Book by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Book"
+        },
+        {
+          "description": "Updates an existing Book.",
+          "name": "update",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "author",
+              "type": "str"
+            },
+            {
+              "name": "isbn",
+              "type": "str"
+            },
+            {
+              "name": "available_status",
+              "type": "bool"
+            },
+            {
+              "name": "borrow_status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Book"
+        }
+      ],
+      "service_name": "BookRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Retrieves a book by its book ID.",
+          "name": "get_book_by_id",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "BookNotFoundException"
+          ],
+          "return_type": "models.Book"
+        },
+        {
+          "description": "Lists every Book.",
+          "mechanical": true,
+          "name": "read_all_books",
+          "params": [],
+          "raises": [],
+          "return_type": "list[Book]"
+        },
+        {
+          "description": "Updates an existing Book.",
+          "mechanical": true,
+          "name": "update_book",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "author",
+              "type": "str"
+            },
+            {
+              "name": "isbn",
+              "type": "str"
+            },
+            {
+              "name": "available_status",
+              "type": "bool"
+            },
+            {
+              "name": "borrow_status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        }
+      ],
+      "service_name": "BookService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Booksearch.",
+          "name": "booksearch",
+          "params": [
+            {
+              "name": "title",
+              "type": "str"
+            }
+          ],
+          "provenance": "capability_adapter",
+          "raises": [],
+          "return_type": "list[Book]",
+          "review_required": true
+        },
+        {
+          "description": "Bookstock.",
+          "name": "bookstock",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            }
+          ],
+          "provenance": "capability_adapter",
+          "raises": [],
+          "return_type": "None",
+          "review_required": true
+        },
+        {
+          "description": "Checks if a book is currently available for borrowing.",
+          "name": "is_book_available",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "bool"
+        }
+      ],
+      "service_name": "BookStatusService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Retrieves the borrow history for a specific book.",
+          "name": "get_borrow_history_for_book",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[BorrowRecord]"
+        }
+      ],
+      "service_name": "BorrowHistoryService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Checks if a member has reached their maximum borrow limit.",
+          "name": "check_maximum_borrow_limit",
+          "params": [
+            {
+              "name": "member_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "bool"
+        }
+      ],
+      "service_name": "BorrowingPolicyService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Returns a borrowed book, updating its status to available and removing the borrow record.",
+          "name": "return_book",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            },
+            {
+              "name": "member_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "BookNotBorrowedException",
+            "MemberNotFoundException"
+          ],
+          "return_type": "void"
+        }
+      ],
+      "service_name": "BorrowingService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new BorrowRecord.",
+          "name": "create",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            },
+            {
+              "name": "member_id",
+              "type": "int"
+            },
+            {
+              "name": "borrow_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "return_date",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.BorrowRecord"
+        },
+        {
+          "description": "Creates a new borrow record for a book, ensuring that the book is not already borrowed and updates the book's borrow_status to 'borrowed'.",
+          "name": "createBorrowRecord",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "Long"
+            },
+            {
+              "name": "member_id",
+              "type": "Long"
+            },
+            {
+              "name": "borrow_date",
+              "type": "LocalDateTime"
+            },
+            {
+              "name": "return_date",
+              "type": "LocalDateTime"
+            }
+          ],
+          "return_type": "models.BorrowRecord"
+        },
+        {
+          "description": "Finds a borrow record for a specific book and member, ensuring that only one active borrow is tracked.",
+          "name": "findBorrowRecordByBookIdAndMemberId",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "Long"
+            },
+            {
+              "name": "member_id",
+              "type": "Long"
+            }
+          ],
+          "return_type": "models.BorrowRecord"
+        },
+        {
+          "description": "Lists the BorrowRecord records belonging to one Book.",
+          "name": "get_borrow_records_by_book_id",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[BorrowRecord]"
+        },
+        {
+          "description": "Lists every BorrowRecord; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            },
+            {
+              "name": "member_id",
+              "type": "int"
+            },
+            {
+              "name": "borrow_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "return_date",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[BorrowRecord]"
+        },
+        {
+          "description": "Reads one BorrowRecord by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "borrow_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.BorrowRecord"
+        },
+        {
+          "description": "Marks a book as returned by updating the borrow record's return_date and setting the book's borrow_status to 'available'.",
+          "name": "returnBook",
+          "params": [
+            {
+              "name": "borrow_id",
+              "type": "Long"
+            }
+          ],
+          "return_type": "models.BorrowRecord"
+        },
+        {
+          "description": "Updates an existing BorrowRecord.",
+          "name": "update",
+          "params": [
+            {
+              "name": "borrow_id",
+              "type": "int"
+            },
+            {
+              "name": "book_id",
+              "type": "int"
+            },
+            {
+              "name": "member_id",
+              "type": "int"
+            },
+            {
+              "name": "borrow_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "return_date",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.BorrowRecord"
+        }
+      ],
+      "service_name": "BorrowRecordRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new BorrowRecord.",
+          "mechanical": true,
+          "name": "create_borrow_record",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            },
+            {
+              "name": "member_id",
+              "type": "int"
+            },
+            {
+              "name": "borrow_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "return_date",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Retrieves all borrow records for a specific member.",
+          "name": "get_borrow_records_by_member",
+          "params": [
+            {
+              "name": "member_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[BorrowRecord]"
+        },
+        {
+          "description": "Lists every BorrowRecord.",
+          "mechanical": true,
+          "name": "read_all_borrow_records",
+          "params": [],
+          "raises": [],
+          "return_type": "list[BorrowRecord]"
+        },
+        {
+          "description": "Reads one BorrowRecord by its key.",
+          "mechanical": true,
+          "name": "read_borrow_record_by_id",
+          "params": [
+            {
+              "name": "borrow_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "BorrowRecord | None"
+        }
+      ],
+      "service_name": "BorrowRecordService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Gets the current borrow status of a book.",
+          "name": "get_borrow_status",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "BookNotFoundException"
+          ],
+          "return_type": "str"
+        }
+      ],
+      "service_name": "BorrowStatusService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Validates a return request to ensure the book was previously borrowed by the member.",
+          "name": "validate_return_request",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            },
+            {
+              "name": "member_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "bool"
+        }
+      ],
+      "service_name": "BorrowValidationService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Generates a report of all books currently overdue in borrow records.",
+          "name": "get_overdue_books_report",
+          "params": [],
+          "raises": [],
+          "return_type": "list[Book]"
+        }
+      ],
+      "service_name": "LibraryReportService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Finds a member by their email address, returning the member if found, otherwise null.",
+          "name": "findMemberByEmail",
+          "params": [
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "return_type": "models.Member"
+        },
+        {
+          "description": "Finds a member by their name, returning the member if found, otherwise null.",
+          "name": "findMemberByName",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            }
+          ],
+          "return_type": "models.Member"
+        },
+        {
+          "description": "Lists every Member; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Member]"
+        },
+        {
+          "description": "Reads one Member by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "member_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Member"
+        },
+        {
+          "description": "Updates an existing Member.",
+          "name": "update",
+          "params": [
+            {
+              "name": "member_id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Member"
+        }
+      ],
+      "service_name": "MemberRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Membersearch.",
+          "name": "membersearch",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            }
+          ],
+          "provenance": "capability_adapter",
+          "raises": [],
+          "return_type": "list[Member]",
+          "review_required": true
+        }
+      ],
+      "service_name": "MemberSearchService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Retrieves a member by their member ID.",
+          "name": "get_member_by_id",
+          "params": [
+            {
+              "name": "member_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "MemberNotFoundException"
+          ],
+          "return_type": "models.Member"
+        },
+        {
+          "description": "Lists every Member.",
+          "mechanical": true,
+          "name": "read_all_members",
+          "params": [],
+          "raises": [],
+          "return_type": "list[Member]"
+        }
+      ],
+      "service_name": "MemberService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Checks if a book has available stock for borrowing.",
+          "name": "check_stock_availability",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "bool"
+        }
+      ],
+      "service_name": "StockService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Validates a borrow request to ensure the book is available and the member exists.",
+          "name": "validate_borrow_request",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            },
+            {
+              "name": "member_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "bool"
+        }
+      ],
+      "service_name": "ValidationService"
+    }
+  ]
+}

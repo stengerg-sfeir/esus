@@ -1,0 +1,580 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Creates a new Customer.",
+          "name": "create",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Customer"
+        },
+        {
+          "description": "Lists every Customer; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Customer]"
+        },
+        {
+          "description": "Reads one Customer by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "CustomerNotFoundError"
+          ],
+          "return_type": "models.Customer"
+        },
+        {
+          "description": "Updates an existing Customer.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [
+            "CustomerNotFoundError"
+          ],
+          "return_type": "Customer"
+        }
+      ],
+      "service_name": "CustomerRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new OrderItem.",
+          "name": "create",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.OrderItem"
+        },
+        {
+          "description": "Lists every OrderItem; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[OrderItem]"
+        },
+        {
+          "description": "Reads one OrderItem by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "OrderItemNotFoundError"
+          ],
+          "return_type": "models.OrderItem"
+        },
+        {
+          "description": "Updates an existing OrderItem.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "OrderItemNotFoundError"
+          ],
+          "return_type": "models.OrderItem"
+        }
+      ],
+      "service_name": "OrderItemRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Checks if an order is valid based on current stock levels and order status rules.",
+          "name": "check_order_validity",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "bool"
+        },
+        {
+          "description": "Creates an order from a customer's cart. Validates stock and updates quantities. On success, the order is confirmed and stock is reserved.",
+          "name": "create_order_from_cart",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "cart_items",
+              "type": "list[OrderItem]"
+            }
+          ],
+          "raises": [
+            "CustomerNotFoundError",
+            "InsufficientStockError",
+            "ProductNotFoundError"
+          ],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Returns the number of orders placed by a customer.",
+          "name": "get_customer_order_count",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "CustomerNotFoundError"
+          ],
+          "return_type": "int"
+        },
+        {
+          "description": "Returns a summary of orders placed by a customer, including total quantity and total value.",
+          "name": "get_customer_orders_summary",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "CustomerNotFoundError"
+          ],
+          "return_type": "dict"
+        },
+        {
+          "description": "Retrieves an order by its ID. Returns the order details including customer and order items.",
+          "name": "get_order_by_id",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "OrderItemNotFoundError",
+            "CustomerNotFoundError"
+          ],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Returns all order items for a specific product across all orders.",
+          "name": "get_order_items_by_product",
+          "params": [
+            {
+              "name": "product_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "ProductNotFoundError"
+          ],
+          "return_type": "list[OrderItem]"
+        },
+        {
+          "description": "Returns a summary of all order items, including product names, quantities, and total value.",
+          "name": "get_order_items_summary",
+          "params": [],
+          "raises": [],
+          "return_type": "dict"
+        },
+        {
+          "description": "Returns the history of status changes for a given order.",
+          "name": "get_order_status_history",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "OrderItemNotFoundError",
+            "CustomerNotFoundError"
+          ],
+          "return_type": "list[string]"
+        },
+        {
+          "description": "Calculates the total value of an order based on product prices and quantities.",
+          "name": "get_order_total_value",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "OrderItemNotFoundError",
+            "ProductNotFoundError"
+          ],
+          "return_type": "float"
+        },
+        {
+          "description": "Returns all orders placed within a specific date range.",
+          "name": "get_orders_by_date_range",
+          "params": [
+            {
+              "name": "start_date",
+              "type": "datetime"
+            },
+            {
+              "name": "end_date",
+              "type": "datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Order]"
+        },
+        {
+          "description": "Retrieves the current stock quantity for a product.",
+          "name": "get_product_stock_status",
+          "params": [
+            {
+              "name": "product_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "ProductNotFoundError"
+          ],
+          "return_type": "int"
+        },
+        {
+          "description": "Orderstock.",
+          "name": "orderstock",
+          "params": [
+            {
+              "name": "order_items",
+              "type": "str"
+            }
+          ],
+          "provenance": "capability_adapter",
+          "raises": [],
+          "return_type": "None",
+          "review_required": true
+        },
+        {
+          "description": "Places a new order for a customer with specified products and quantities. Validates that all products have sufficient stock. If any product has insufficient stock, an InsufficientStockError is raised. On success, the stock quantities are decreased and the order is created with status 'confirmed'.",
+          "name": "place_order",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "order_items",
+              "type": "list[OrderItem]"
+            }
+          ],
+          "raises": [
+            "CustomerNotFoundError",
+            "InsufficientStockError",
+            "ProductNotFoundError"
+          ],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Updates the status of an existing order to a new status. Only valid transitions are allowed (e.g., from 'pending' to 'confirmed').",
+          "name": "update_order_status",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "new_status",
+              "type": "str"
+            }
+          ],
+          "raises": [
+            "OrderItemNotFoundError",
+            "CustomerNotFoundError"
+          ],
+          "return_type": "void"
+        },
+        {
+          "description": "Validates that all products in a given order have sufficient stock before placing the order.",
+          "name": "validate_order_stock",
+          "params": [
+            {
+              "name": "order_items",
+              "type": "list[OrderItem]"
+            }
+          ],
+          "raises": [
+            "InsufficientStockError"
+          ],
+          "return_type": "bool"
+        },
+        {
+          "description": "Validates that a product is available in sufficient stock for a given quantity.",
+          "name": "validate_product_availability",
+          "params": [
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "InsufficientStockError"
+          ],
+          "return_type": "bool"
+        }
+      ],
+      "service_name": "OrderManagementService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Order.",
+          "name": "create",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "order_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Creates a new order only if all products in the order have sufficient stock. If any product has insufficient stock, the order is not created and an error is returned. After successful creation, the stock quantities of the products are reduced by the ordered quantities.",
+          "name": "createOrderWithValidation",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "orderItems",
+              "type": "list[models.OrderItem]"
+            }
+          ],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Lists every Order; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "order_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Order]"
+        },
+        {
+          "description": "Reads one Order by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Updates an existing Order.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "order_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Order"
+        }
+      ],
+      "service_name": "OrderRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Retrieves the current stock quantity of a product by its product ID.",
+          "name": "getProductStockByProductId",
+          "params": [
+            {
+              "name": "product_id",
+              "type": "int"
+            }
+          ],
+          "return_type": "int"
+        },
+        {
+          "description": "Lists every Product; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            },
+            {
+              "name": "price",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Product]"
+        },
+        {
+          "description": "Reads one Product by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "ProductNotFoundError"
+          ],
+          "return_type": "models.Product"
+        },
+        {
+          "description": "Updates an existing Product.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            },
+            {
+              "name": "price",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "ProductNotFoundError"
+          ],
+          "return_type": "models.Product"
+        }
+      ],
+      "service_name": "ProductRepository"
+    }
+  ]
+}

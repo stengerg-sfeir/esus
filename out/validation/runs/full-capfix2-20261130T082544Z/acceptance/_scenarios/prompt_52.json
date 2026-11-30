@@ -1,0 +1,62 @@
+{
+  "scenarios": [
+    {
+      "name": "cli:Book search",
+      "when": {
+        "cli_variants": [
+          [
+            "Book",
+            "search",
+            "--query",
+            "value1",
+            "--max",
+            "value1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Book update",
+      "when": {
+        "cli_variants": [
+          [
+            "Book",
+            "update",
+            "--book",
+            "2",
+            "--new",
+            "value1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:BorrowRecord add",
+      "when": {
+        "cli_variants": [
+          [
+            "BorrowRecord",
+            "add",
+            "--book-id",
+            "1",
+            "--member-id",
+            "1",
+            "--borrow-date",
+            "2024-01-01T00:00:00",
+            "--return-date",
+            "2024-01-01T00:00:00"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "intentions": [
+    "Create a desktop GUI application using Python 3.12 for an art gallery to manage artworks and exhibition rooms.",
+    "Define and manage artwork entities with attributes including unique catalog reference, title, artist name, acquisition and asking prices, status, and optional room assignment.",
+    "Define and manage exhibition room entities with attributes including unique name, floor level, and maximum capacity for displayed artworks.",
+    "Enforce business rules during operations: validate asking price exceeds acquisition cost, ensure exhibition rooms do not exceed max artworks for on-display status, prevent assignment of sold artworks to rooms, and block deletion of exhibition rooms if artworks are still assigned to them.",
+    "Handle errors explicitly for invalid pricing, room capacity, and state transitions (e.g., sold artworks or active room assignments).",
+    "Implement a strict separation of concerns between the GUI, service layer, and data persistence layer using SQLite."
+  ]
+}

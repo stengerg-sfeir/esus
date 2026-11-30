@@ -1,0 +1,75 @@
+[run] requirements: 265 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 61 tokens in 0.5s (123.6 tok/s, 170.9 decode, 83 prompt)
+[data_models] 940 tokens in 6.0s (156.9 tok/s, 159.0 decode, 573 prompt)
+[ok] step data_models: Customer.customer_id became the integer primary key id
+[ok] step data_models: Product.product_id became the integer primary key id
+[ok] step data_models: Order.order_id became the integer primary key id
+[ok] step data_models: OrderItem.order_item_id became the integer primary key id
+[ok] step data_models: Order.customer_id retyped to int for its Customer key
+[ok] step data_models: OrderItem.order_id retyped to int for its Order key
+[ok] step data_models: OrderItem.product_id retyped to int for its Product key
+[ok] step data_models: uniqueness provenance — 4 explicit, 1 inferred (inferred fields are not enforced until confirmed)
+[errors] 180 tokens in 1.3s (140.5 tok/s, 165.7 decode, 518 prompt)
+[invariants] 100 tokens in 0.7s (140.7 tok/s, 167.7 decode, 310 prompt)
+[ok] step invariants: 31 invariant(s) — 29 schema generated mechanically, 2 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 341 tokens in 2.6s (130.5 tok/s, 138.3 decode, 1018 prompt)
+[ok] step components: normalized option '-output' to '--output'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: added 1 persisted dependent entity(ies) to crud_services: OrderItem
+[ok] step components: CRUD prose added 1 operation(s): Product.update
+[service_contracts] 141 tokens in 1.0s (135.4 tok/s, 165.4 decode, 614 prompt)
+[ok] step components: added 1 entity(ies) named by service signatures: OrderItem.update
+[ok] step contracts: added 3 mechanical repository entries
+[ok] step components: added 4 CRUD subcommand(s) from the service contracts: Order add, Product update, OrderItem add, OrderItem update
+[ok] step contracts: normalized 8 generic type spelling(s) to Python annotations
+[ok] step contracts: retyped 1 id parameter(s) to int
+[persistence_ports] 540 tokens in 3.4s (157.2 tok/s, 162.6 decode, 446 prompt)
+[ok] step persistence: merged 4 custom repository method(s) into service_contracts
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step contracts: normalized 7 generic type spelling(s) to Python annotations
+[ok] step contracts: customerId is model field 'customer_id' — canonicalized
+[ok] step contracts: orderId is model field 'order_id' — canonicalized
+[ok] step contracts: productId is model field 'product_id' — canonicalized
+[ok] step contracts: productId is model field 'product_id' — canonicalized
+[ok] step contracts: productId is model field 'product_id' — canonicalized
+  [1/17] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [2/17] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [3/17] contract:OrderManagementService.confirm_order -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [4/17] contract:OrderRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [5/17] contract:OrderRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [6/17] contract:OrderRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [7/17] contract:OrderRepository.createOrder -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [8/17] contract:OrderItemRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [9/17] contract:OrderItemRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [10/17] contract:OrderItemRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [11/17] contract:OrderItemRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [12/17] contract:OrderItemRepository.updateOrderItemQuantity -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [13/17] contract:ProductRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [14/17] contract:ProductRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [15/17] contract:ProductRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [16/17] contract:ProductRepository.getProductStockByProductId -> AGGREGATE_BY_FK (0.54)
+  [17/17] contract:ProductRepository.decreaseProductStock -> STOCK_SUFFICIENCY_GUARD (0.99)
+[ok] step patterns: 17 item(s) — 6 standard CRUD, 11 pattern(s), 0 gap(s)
+[ok] step adapters: derived 1 command group(s) from 15 service method(s)
+[ok] step adapters: 1 adapter(s) derived mechanically from the model-chosen prose surface
+[ok] step adapters: orderconfirm.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[!] step adapters: 'orderconfirm' names confirm but the requirements never ask for it — removed
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step components: added 4 CRUD subcommand(s) from the service contracts: Order add, Product update, OrderItem add, OrderItem update
+[ok] step adapters: added 5 missing adapter(s) mechanically: Order confirm, Order add, Product update, OrderItem add, OrderItem update
+[write] out/validation/runs/check-p53-order-20261130T105334Z/prompt_53/method_plans.json
+[write] out/validation/runs/check-p53-order-20261130T105334Z/prompt_53/intentions.json
+[write] out/validation/runs/check-p53-order-20261130T105334Z/prompt_53/data_models.json
+[write] out/validation/runs/check-p53-order-20261130T105334Z/prompt_53/errors.json
+[write] out/validation/runs/check-p53-order-20261130T105334Z/prompt_53/invariants.json
+[write] out/validation/runs/check-p53-order-20261130T105334Z/prompt_53/components.json
+[write] out/validation/runs/check-p53-order-20261130T105334Z/prompt_53/service_contracts.json
+[write] out/validation/runs/check-p53-order-20261130T105334Z/prompt_53/persistence_ports.json
+[write] out/validation/runs/check-p53-order-20261130T105334Z/prompt_53/pattern_matches.json
+[write] out/validation/runs/check-p53-order-20261130T105334Z/prompt_53/interaction_adapters.json
+[write] out/validation/runs/check-p53-order-20261130T105334Z/prompt_53/requirements.txt
+[run] 7 steps, 2303 generated tokens in 15.6s

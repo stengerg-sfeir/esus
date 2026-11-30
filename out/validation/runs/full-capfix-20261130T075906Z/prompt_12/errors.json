@@ -1,0 +1,14 @@
+{
+  "errors": [
+    {
+      "base": "LookupError",
+      "description": "Raised when a customer is requested by ID but not found in the database.",
+      "name": "CustomerNotFoundError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when attempting to add a customer with an email that is already in the database.",
+      "name": "EmailAlreadyExistsError"
+    }
+  ]
+}

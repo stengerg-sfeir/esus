@@ -1,0 +1,81 @@
+[run] requirements: 742 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 130 tokens in 0.9s (148.1 tok/s, 167.5 decode, 211 prompt)
+[data_models] 736 tokens in 4.8s (153.4 tok/s, 157.2 decode, 764 prompt)
+[ok] step data_models: Room.primary_key became the integer primary key id
+[ok] step data_models: Guest.primary_key became the integer primary key id
+[ok] step data_models: Reservation.primary_key became the integer primary key id
+[ok] step data_models: uniqueness provenance — 4 explicit, 1 inferred (inferred fields are not enforced until confirmed)
+[errors] 141 tokens in 1.1s (131.4 tok/s, 165.0 decode, 634 prompt)
+[invariants] 152 tokens in 1.0s (147.0 tok/s, 166.1 decode, 426 prompt)
+[ok] step invariants: 29 invariant(s) — 24 schema generated mechanically, 5 rule(s) from the model
+[ok] step components: 5 command line(s) enumerated
+[components] 171 tokens in 1.4s (121.6 tok/s, 146.9 decode, 761 prompt)
+[command_group] 258 tokens in 2.1s (123.2 tok/s, 133.7 decode, 394 prompt)
+[command_group] 163 tokens in 1.5s (107.1 tok/s, 116.9 decode, 360 prompt)
+[command_group] 241 tokens in 2.0s (118.3 tok/s, 125.5 decode, 373 prompt)
+[command_group] 122 tokens in 1.3s (97.5 tok/s, 108.0 decode, 349 prompt)
+[ok] step components: reserve  lacked '--guest-email' the requirements pass — added as str (typed from 2 models agreeing on str)
+[ok] step components: reserve  lacked '--room-number' the requirements pass — added as str (typed from 2 models agreeing on str)
+[ok] step components: reserve  lacked '--nights' the requirements pass — added as int (typed from Reservation.nights)
+[ok] step components: checkout  lacked '--reservation-id' the requirements pass — added as int (typed from 3 models agreeing on int)
+[!] step components still omits 3 surface item(s); split mode keeps the merged result
+[ok] step components: added 1 persisted dependent entity(ies) to crud_services: Reservation
+[ok] step components: CRUD prose added 1 operation(s): Guest.read_one
+[service_contracts] 579 tokens in 3.9s (147.8 tok/s, 151.1 decode, 713 prompt)
+[ok] step contracts: added 5 mechanical service method(s)
+[ok] step contracts: added 3 mechanical repository entries
+[ok] step components: added 4 CRUD subcommand(s) from the service contracts: room add, room list, Reservation add, Reservation list
+[ok] step contracts: normalized 5 generic type spelling(s) to Python annotations
+[persistence_ports] 598 tokens in 3.9s (154.0 tok/s, 161.8 decode, 554 prompt)
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+  [1/22] invariant -> QUOTA_CAPACITY_GUARD (0.99)
+  [2/22] invariant -> QUOTA_CAPACITY_GUARD (0.97)
+  [3/22] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [4/22] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [5/22] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [6/22] contract:RoomService.add_room -> NO_PATTERN_IN_DOMAIN (0.00)  <- UNKNOWN: EXISTS_BY_UNIQUE_COMPOSITE returns boolean, but this method returns none (None)
+  [7/22] contract:RoomService.list_rooms_by_category -> FILTER_BY_FIELD (0.71)
+  [8/22] contract:RoomService.read_room_by_id -> STANDARD_CRUD (1.00)
+  [9/22] contract:GuestService.register_guest -> STOCK_SUFFICIENCY_GUARD (0.93)
+  [10/22] contract:GuestService.read_guest_by_id -> STANDARD_CRUD (1.00)
+  [11/22] contract:ReservationService.reserve_room -> QUOTA_CAPACITY_GUARD (0.93)
+  [12/22] contract:ReservationService.checkout_reservation -> NO_PATTERN_IN_DOMAIN (0.00)  <- UNKNOWN: READ_ONE_BY_ID returns entity, but this method returns none (None)
+  [13/22] contract:ReservationService.create_reservation -> STANDARD_CRUD (1.00)
+  [14/22] contract:ReservationService.read_reservation_by_id -> STANDARD_CRUD (1.00)
+  [15/22] contract:ReservationService.read_all_reservations -> READ_ALL (0.02)  <- corrected: READ_ONE_BY_ID returns entity, but this method returns collection (list[Reservation]) (was READ_ONE_BY_ID)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [16/22] contract:GuestRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [17/22] contract:ReservationRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [18/22] contract:ReservationRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [19/22] contract:ReservationRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [20/22] contract:RoomRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [21/22] contract:RoomRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [22/22] contract:RoomRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+[ok] step patterns: 22 item(s) — 6 standard CRUD, 14 pattern(s), 2 gap(s)
+    gap [NO_PATTERN_IN_DOMAIN] contract:RoomService.add_room: add_room(number: str, category: str, rate: float) -> None: Adds a new room with the specified number, category, and rate. Ensures room number uniqueness.
+    gap [NO_PATTERN_IN_DOMAIN] contract:ReservationService.checkout_reservation: checkout_reservation(reservation_id: int) -> None: Marks a reservation as completed and frees the room for future use. Raises an error if the reservation does not exist.
+[!] step adapters: mechanical derivation declined (guest register <str> <str>: no method matches the verb 'str'); retry after surface repairs declined (guest register <str> <str>: no method matches the verb 'str') — asking the model
+[interaction_adapters] 619 tokens in 4.1s (152.2 tok/s, 158.3 decode, 778 prompt)
+[ok] step adapters: room_add.rate was 'DECIMAL_TO_CENTS' but its name or target type describes no such value — replaced with DIRECT
+[ok] step adapters: checkout.reservation_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: added 1 required create field(s)
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: reserve <str> <str> <int> lacked '--status' required by 'reserve' — added as str
+[ok] step adapters: Reservation list lacked '--category' required by 'room_list' — added as str
+[ok] step components: dropped command group(s) not named by the CLI requirements: Reservation
+[ok] step adapters: dropped 2 optional flag(s) no bound method can consume
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/method_plans.json
+[ok] method plans: 3 mechanical candidate(s)
+[!] method plans: 1 ambiguous question(s) — human review required
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/intentions.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/data_models.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/errors.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/invariants.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/components.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/command_group.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/service_contracts.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/persistence_ports.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/pattern_matches.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/interaction_adapters.json
+[write] out/validation/runs/zeroshot-20261130T141847Z/prompt_ood_02_hotel_reservations/requirements.txt
+[run] 12 steps, 3910 generated tokens in 28.0s

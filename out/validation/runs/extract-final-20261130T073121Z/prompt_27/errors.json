@@ -1,0 +1,24 @@
+{
+  "errors": [
+    {
+      "base": "LookupError",
+      "description": "Raised when a customer is requested but not found in the system by customer_id.",
+      "name": "CustomerNotFoundError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when attempting to create a reservation that overlaps with an existing reservation in the same room.",
+      "name": "OverlappingReservationError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a reservation is requested but not found in the system by reservation_id.",
+      "name": "ReservationNotFoundError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a room is requested but not found in the system by room_id.",
+      "name": "RoomNotFoundError"
+    }
+  ]
+}

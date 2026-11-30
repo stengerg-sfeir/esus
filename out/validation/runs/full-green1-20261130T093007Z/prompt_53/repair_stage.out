@@ -1,0 +1,26 @@
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_53/intentions.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_53/invariants.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_53/data_models.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_53/errors.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_53/components.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_53/service_contracts.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_53/pattern_matches.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_53/interaction_adapters.json
+[write] out/validation/runs/full-green1-20261130T093007Z/prompt_53/persistence_ports.json
+
+[ok] step contracts: retyped 3 id parameter(s) to int
+[ok] step components: added 1 entity(ies) named by service signatures: OrderItem.update
+[ok] step contracts: added 1 mechanical repository entries
+[ok] step contracts: added 1 missing standard repository method(s)
+[ok] step components: added 1 CRUD subcommand(s) from the service contracts: OrderItem update
+[ok] step grounding: dropped ProductRepository.updateProductStock — return type 'Void' is not a declared model or prompt type
+[ok] step adapters: create_order.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemadd.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemadd.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: added 2 required create field(s)
+[ok] step adapters: Order add lacked '--order-date' required by 'create_order' — added as str
+[ok] step adapters: Order add lacked '--status' required by 'create_order' — added as str
+[ok] step adapters: rebuilt prose-derived surface from 3 adapter(s)
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set

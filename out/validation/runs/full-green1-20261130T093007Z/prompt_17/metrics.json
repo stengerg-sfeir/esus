@@ -1,0 +1,53 @@
+{
+  "prompt": "prompt_17",
+  "run_id": "full-green1-20261130T093007Z",
+  "prompt_file": "prompts/validation/prompt_17.txt",
+  "output_dir": "out/validation/runs/full-green1-20261130T093007Z/prompt_17",
+  "sha256": "e425091c1c4366e01ea1cd6fbcfbeeb62004a6457c1128bbb48f3dd3dc727b90",
+  "bytes": 240,
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 26.536,
+  "tokens": {
+    "calls": 8,
+    "tokens_out": 3682,
+    "tokens_prompt": 3991,
+    "decode_seconds": 23.35
+  },
+  "summary": {
+    "generatable": false,
+    "verdict_note": "post-repair",
+    "blockers": 1,
+    "open_ties": 0,
+    "rules": [
+      {
+        "rule": "open_human_review",
+        "message": "1 unanswered pattern slots; run the attended review before generation"
+      }
+    ]
+  },
+  "classification": "review",
+  "outcome": "review",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/validation/prompt_17.txt",
+      "--output",
+      "out/validation/runs/full-green1-20261130T093007Z/prompt_17",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--repair",
+      "--output",
+      "out/validation/runs/full-green1-20261130T093007Z/prompt_17",
+      "--check"
+    ]
+  }
+}

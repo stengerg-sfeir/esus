@@ -1,0 +1,31 @@
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_03_lab_reagents/intentions.json
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_03_lab_reagents/invariants.json
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_03_lab_reagents/data_models.json
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_03_lab_reagents/errors.json
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_03_lab_reagents/components.json
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_03_lab_reagents/service_contracts.json
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_03_lab_reagents/pattern_matches.json
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_03_lab_reagents/interaction_adapters.json
+[write] out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_03_lab_reagents/persistence_ports.json
+
+[ok] step contracts: added the primary key to 1 parameterless lookup(s): StorageUnitRepository.get_available_storage_units(id)
+[ok] step grounding: dropped ExperimentAllocationService.cancel_order — no requirement/intention evidence for verb `cancel`
+[ok] step grounding: dropped ExperimentAllocationService.confirm_order — no requirement/intention evidence for verb `confirm`
+[ok] step grounding: dropped ReagentBatchService.validate_storage_compatibility — parameter 'batch' names no ReagentBatch field
+[ok] step grounding: dropped ReagentBatchService.validate_storage_unit_capacity — parameter 'storage_unit' names no ReagentBatch field
+[ok] step grounding: dropped ReagentBatchService.validate_transfer_pricing — parameter 'batch' names no ReagentBatch field
+[ok] step grounding: dropped ReagentBatchService.validate_vial_allocation — parameter 'batch' names no ReagentBatch field
+[ok] step grounding: dropped StorageUnitRepository.count_by_target_temp_range — parameter 'min_temp' names no StorageUnit field
+[ok] step adapters: experimentallocationadd.batch_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: experimentallocationdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: experimentallocationupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: experimentallocationupdate.batch_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: reagentbatchadd.storage_unit_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: reagentbatchdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: reagentbatchupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: reagentbatchupdate.storage_unit_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: storageunitdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: storageunitupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: rebuilt prose-derived surface from 9 adapter(s)
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set

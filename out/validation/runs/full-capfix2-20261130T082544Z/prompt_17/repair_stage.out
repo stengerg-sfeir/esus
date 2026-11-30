@@ -1,0 +1,16 @@
+[write] out/validation/runs/full-capfix2-20261130T082544Z/prompt_17/intentions.json
+[write] out/validation/runs/full-capfix2-20261130T082544Z/prompt_17/invariants.json
+[write] out/validation/runs/full-capfix2-20261130T082544Z/prompt_17/data_models.json
+[write] out/validation/runs/full-capfix2-20261130T082544Z/prompt_17/errors.json
+[write] out/validation/runs/full-capfix2-20261130T082544Z/prompt_17/components.json
+[write] out/validation/runs/full-capfix2-20261130T082544Z/prompt_17/service_contracts.json
+[write] out/validation/runs/full-capfix2-20261130T082544Z/prompt_17/pattern_matches.json
+[write] out/validation/runs/full-capfix2-20261130T082544Z/prompt_17/interaction_adapters.json
+[write] out/validation/runs/full-capfix2-20261130T082544Z/prompt_17/persistence_ports.json
+
+[ok] step adapters: search_by_category_and_max_price.max_price was 'DECIMAL_TO_CENTS' but its name or target type describes no such value — replaced with DIRECT
+[ok] step adapters: search_by_name_and_max_price.max_price was 'DECIMAL_TO_CENTS' but its name or target type describes no such value — replaced with DIRECT
+[ok] step adapters: read_product_by_id.id targets an integer key — changed DIRECT to LOOKUP_ID
+[!] step adapters: mechanical re-derivation declined (no CLI leaves) — keeping the existing adapters
+[ok] step persistence: 1 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 1 repository interface(s) adopted from service_contracts, so both documents declare one method set

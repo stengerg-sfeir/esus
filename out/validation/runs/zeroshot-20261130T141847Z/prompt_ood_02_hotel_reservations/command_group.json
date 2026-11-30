@@ -1,0 +1,27 @@
+{
+  "command_group": {
+    "options": [
+      {
+        "default": null,
+        "name": "--help",
+        "required": false,
+        "short": "-h",
+        "type": "bool"
+      }
+    ],
+    "subcommands": [
+      {
+        "name": "<int>",
+        "options": [
+          {
+            "default": null,
+            "name": "--reservation-id",
+            "required": true,
+            "short": "-r",
+            "type": "int"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,236 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "A customer can only place an order if they have a valid customer_id."
+    },
+    {
+      "kind": "rule",
+      "text": "A customer can search for orders and invoices using their customer_id or email."
+    },
+    {
+      "kind": "rule",
+      "text": "A product must belong to a valid category, as defined by a category_id that exists in the Category table."
+    },
+    {
+      "kind": "rule",
+      "text": "A product's stock_quantity cannot go below zero after any order confirmation or cancellation operation."
+    },
+    {
+      "kind": "rule",
+      "text": "An invoice must be created when an order is confirmed, and it must have the same order_id as the confirmed order."
+    },
+    {
+      "kind": "rule",
+      "text": "An order cannot be cancelled if it is not confirmed."
+    },
+    {
+      "kind": "rule",
+      "text": "An order cannot be confirmed if it is already confirmed or cancelled."
+    },
+    {
+      "kind": "schema",
+      "text": "Category.category_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Category.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Category.name must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.customer_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.email must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.email must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.name must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.generated_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.generated_at must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.invoice_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.order_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.order_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.order_id must reference an existing Order.order_id"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.total_amount must be a number"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.total_amount must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.cancelled_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.confirmed_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.created_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.created_at must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.customer_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.customer_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.customer_id must reference an existing Customer.customer_id"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.order_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.shipped_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.status must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.status must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderItem.order_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderItem.order_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderItem.order_id must reference an existing Order.order_id"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderItem.order_item_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderItem.product_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderItem.product_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderItem.product_id must reference an existing Product.product_id"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderItem.quantity must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderItem.quantity must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderItem.unit_price must be a number"
+    },
+    {
+      "kind": "schema",
+      "text": "OrderItem.unit_price must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.category_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.category_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.category_id must reference an existing Category.category_id"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.name must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.price must be a number"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.price must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.product_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.stock_quantity must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.stock_quantity must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "The total_amount of an invoice must equal the sum of (quantity * unit_price) for all order items in the corresponding order."
+    },
+    {
+      "kind": "rule",
+      "text": "When an order is cancelled, if the order was confirmed, the stock quantity of each product in the order is increased by the quantity specified in the order item."
+    },
+    {
+      "kind": "rule",
+      "text": "When an order is confirmed, the stock quantity of each product in the order is reduced by the quantity specified in the order item."
+    }
+  ]
+}

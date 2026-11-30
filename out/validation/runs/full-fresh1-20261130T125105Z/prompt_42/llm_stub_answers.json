@@ -1,0 +1,17 @@
+[
+  {
+    "label": "PurchaseHistoryService.get_customer_purchase_history",
+    "status": "written",
+    "note": "",
+    "answer": "purchases = self._repos['PurchaseRepository'].get_purchases_by_customer_id(customer_id)\n    total_spent = self._repos['PurchaseRepository'].get_total_spent_by_customer(customer_id) if customer_id else 0\n    return purchases",
+    "finish_reason": "stop",
+    "tokens": 51,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 0.8614368438720703,
+    "decode_seconds": 0.326229,
+    "prompt_tokens": 1969,
+    "cached_tokens": 658,
+    "context": "exact"
+  }
+]

@@ -1,0 +1,346 @@
+{
+  "scenarios": [
+    {
+      "name": "cancel_order_updates_status",
+      "setup": [
+        {
+          "entity": "Customer",
+          "as": "customer",
+          "values": {
+            "name": "Ada",
+            "email": "ada@example.test"
+          }
+        },
+        {
+          "entity": "Order",
+          "as": "order",
+          "values": {
+            "customer_id": {
+              "ref": "customer.id"
+            },
+            "status": "confirmed"
+          }
+        }
+      ],
+      "when": {
+        "repository": "OrderRepository",
+        "method": "cancel_order",
+        "args": [
+          {
+            "ref": "order.id"
+          }
+        ]
+      },
+      "expect": {
+        "fields": {
+          "order.status": "cancelled"
+        }
+      }
+    },
+    {
+      "name": "cli:Customer add",
+      "when": {
+        "cli_variants": [
+          [
+            "Customer",
+            "add",
+            "--name",
+            "value1",
+            "--email",
+            "cli1@example.test"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Customer delete",
+      "when": {
+        "cli_variants": [
+          [
+            "Customer",
+            "delete",
+            "--id",
+            "1",
+            "--name",
+            "value1",
+            "--email",
+            "seed1@example.test",
+            "--phone",
+            "value1"
+          ],
+          [
+            "Customer",
+            "delete",
+            "--id",
+            "1"
+          ]
+        ],
+        "seed_overrides": {
+          "Customer": {
+            "name": "value1",
+            "email": "seed1@example.test",
+            "phone": "value1"
+          }
+        }
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Customer update",
+      "when": {
+        "cli_variants": [
+          [
+            "Customer",
+            "update",
+            "--id",
+            "1",
+            "--name",
+            "value1",
+            "--email",
+            "cli1@example.test"
+          ]
+        ],
+        "seed_overrides": {
+          "Customer": {
+            "name": "value1",
+            "email": "cli1@example.test"
+          }
+        }
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Discount add",
+      "when": {
+        "cli_variants": [
+          [
+            "Discount",
+            "add",
+            "--name",
+            "value1",
+            "--discount-type",
+            "value1",
+            "--value",
+            "2",
+            "--applies-to",
+            "value1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Order add",
+      "when": {
+        "cli_variants": [
+          [
+            "Order",
+            "add",
+            "--customer-id",
+            "1",
+            "--order-date",
+            "2024-01-01T00:00:00",
+            "--status",
+            "value1",
+            "--total-amount",
+            "2"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:OrderLine add",
+      "when": {
+        "cli_variants": [
+          [
+            "OrderLine",
+            "add",
+            "--order-id",
+            "1",
+            "--product-id",
+            "1",
+            "--quantity",
+            "2",
+            "--unit-price",
+            "2",
+            "--line-total",
+            "4"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Product add",
+      "when": {
+        "cli_variants": [
+          [
+            "Product",
+            "add",
+            "--name",
+            "value1",
+            "--price",
+            "2",
+            "--stock-quantity",
+            "2"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Product delete",
+      "when": {
+        "cli_variants": [
+          [
+            "Product",
+            "delete",
+            "--id",
+            "1",
+            "--name",
+            "value1",
+            "--description",
+            "value1",
+            "--price",
+            "2",
+            "--stock-quantity",
+            "2"
+          ],
+          [
+            "Product",
+            "delete",
+            "--id",
+            "1"
+          ]
+        ],
+        "seed_overrides": {
+          "Product": {
+            "name": "value1",
+            "description": "value1",
+            "price": 2.0,
+            "stock_quantity": 2
+          }
+        }
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Product update",
+      "when": {
+        "cli_variants": [
+          [
+            "Product",
+            "update",
+            "--id",
+            "1",
+            "--name",
+            "value1",
+            "--price",
+            "2",
+            "--stock-quantity",
+            "2"
+          ]
+        ],
+        "seed_overrides": {
+          "Product": {
+            "name": "value1",
+            "price": 2.0,
+            "stock_quantity": 2
+          }
+        }
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Tax add",
+      "when": {
+        "cli_variants": [
+          [
+            "Tax",
+            "add",
+            "--name",
+            "value1",
+            "--rate",
+            "2",
+            "--taxable-type",
+            "value1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Tax delete",
+      "when": {
+        "cli_variants": [
+          [
+            "Tax",
+            "delete",
+            "--id",
+            "1",
+            "--name",
+            "value1",
+            "--rate",
+            "2",
+            "--taxable-type",
+            "value1"
+          ],
+          [
+            "Tax",
+            "delete",
+            "--id",
+            "1"
+          ]
+        ],
+        "seed_overrides": {
+          "Tax": {
+            "name": "value1",
+            "rate": 2.0,
+            "taxable_type": "value1"
+          }
+        }
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Tax update",
+      "when": {
+        "cli_variants": [
+          [
+            "Tax",
+            "update",
+            "--id",
+            "1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    }
+  ]
+}

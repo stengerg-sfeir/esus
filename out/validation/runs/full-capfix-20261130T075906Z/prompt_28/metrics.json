@@ -1,0 +1,48 @@
+{
+  "prompt": "prompt_28",
+  "run_id": "full-capfix-20261130T075906Z",
+  "prompt_file": "prompts/validation/prompt_28.txt",
+  "output_dir": "out/validation/runs/full-capfix-20261130T075906Z/prompt_28",
+  "sha256": "a0f81e7089d05a61ac625d60736849340d203263677fbb421710f83f8cea5b68",
+  "bytes": 212,
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 19.466,
+  "tokens": {
+    "calls": 8,
+    "tokens_out": 2752,
+    "tokens_prompt": 4268,
+    "decode_seconds": 17.437
+  },
+  "summary": {
+    "generatable": true,
+    "verdict_note": "post-repair",
+    "blockers": 0,
+    "open_ties": 0,
+    "rules": []
+  },
+  "classification": "successful",
+  "outcome": "successful",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/validation/prompt_28.txt",
+      "--output",
+      "out/validation/runs/full-capfix-20261130T075906Z/prompt_28",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--repair",
+      "--output",
+      "out/validation/runs/full-capfix-20261130T075906Z/prompt_28",
+      "--check"
+    ]
+  }
+}

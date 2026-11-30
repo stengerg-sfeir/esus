@@ -1,0 +1,36 @@
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_46/intentions.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_46/invariants.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_46/data_models.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_46/errors.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_46/components.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_46/service_contracts.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_46/pattern_matches.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_46/interaction_adapters.json
+[write] out/validation/runs/validation-post-blockfix-20261130T161353Z/prompt_46/persistence_ports.json
+
+[ok] step contracts: retyped 3 id parameter(s) to int
+[ok] step components: aligned 2 option type(s) with the data model: --amount -> float (2 models agreeing on float), --amount -> float (2 models agreeing on float)
+[ok] step persistence: getPaymentsByClient filters Payment by client ID — added Payment.client_id as an FK to Client
+[ok] step persistence: PaymentRepository.create cannot receive required 'client_id' — added as int
+[ok] step contracts: PaymentRepository.create cannot receive required 'client_id' — added
+[ok] step adapters: paymentdelete.payment_date was 'DECIMAL_TO_CENTS' but its name or target type describes no such value — replaced with DIRECT
+[ok] step adapters: paymentdelete.payment_method was 'DECIMAL_TO_CENTS' but its name or target type describes no such value — replaced with DIRECT
+[ok] step adapters: paymentupdate.payment_date was 'DECIMAL_TO_CENTS' but its name or target type describes no such value — replaced with DIRECT
+[ok] step adapters: paymentupdate.payment_method was 'DECIMAL_TO_CENTS' but its name or target type describes no such value — replaced with DIRECT
+[ok] step adapters: clientdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: clientupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: create_invoice.client_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: create_payment.invoice_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoicedelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoicedelete.client_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoiceupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoiceupdate.client_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: paymentdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: paymentdelete.invoice_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: paymentupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: paymentupdate.invoice_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: added 1 required create field(s)
+[ok] step adapters: Payment add lacked '--client-id' required by 'create_payment' — added as int
+[ok] step adapters: rebuilt prose-derived surface from 9 adapter(s)
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set

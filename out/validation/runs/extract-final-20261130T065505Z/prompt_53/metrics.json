@@ -1,0 +1,57 @@
+{
+  "prompt": "prompt_53",
+  "run_id": "extract-final-20261130T065505Z",
+  "prompt_file": "prompts/validation/prompt_53.txt",
+  "output_dir": "out/validation/runs/extract-final-20261130T065505Z/prompt_53",
+  "sha256": "08337609ba4bbf221cd663a650f159cb6f157f0ef666a344ff9b5e7f39d4c93a",
+  "bytes": 266,
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 42.496,
+  "tokens": {
+    "calls": 9,
+    "tokens_out": 5968,
+    "tokens_prompt": 5286,
+    "decode_seconds": 38.874
+  },
+  "summary": {
+    "generatable": false,
+    "verdict_note": "post-repair",
+    "blockers": 2,
+    "open_ties": 0,
+    "rules": [
+      {
+        "rule": "no_repository",
+        "message": "consistency: crud_services entity 'Customer' has no matching repository in persistence_ports"
+      },
+      {
+        "rule": "open_human_review",
+        "message": "3 unanswered method contracts; run the attended review before generation"
+      }
+    ]
+  },
+  "classification": "not_generatable",
+  "outcome": "failed",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/validation/prompt_53.txt",
+      "--output",
+      "out/validation/runs/extract-final-20261130T065505Z/prompt_53",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--repair",
+      "--output",
+      "out/validation/runs/extract-final-20261130T065505Z/prompt_53",
+      "--check"
+    ]
+  }
+}

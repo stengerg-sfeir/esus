@@ -1,0 +1,36 @@
+{
+  "plans": [],
+  "questions": [
+    {
+      "holder": "OrderManagementService",
+      "method": "get_order_by_id",
+      "pattern": "STANDARD_CRUD",
+      "reason": "no unambiguous CRUD target"
+    },
+    {
+      "holder": "OrderManagementService",
+      "method": "get_product_stock_status",
+      "pattern": "AGGREGATE_BY_FK",
+      "reason": "service does not map to one entity"
+    },
+    {
+      "holder": "OrderManagementService",
+      "method": "get_customer_order_count",
+      "pattern": "AGGREGATE_BY_FK",
+      "reason": "service does not map to one entity"
+    },
+    {
+      "holder": "OrderManagementService",
+      "method": "get_order_summary",
+      "pattern": "AGGREGATE_BY_FK_AND_DATE",
+      "reason": "report structure needs human review"
+    },
+    {
+      "holder": "OrderManagementService",
+      "method": "update_product_stock",
+      "pattern": "STANDARD_CRUD",
+      "reason": "no unambiguous CRUD target"
+    }
+  ],
+  "requirements_sha": "02506b4b27c3f5a7b1f9b68779584740126a82437a6d59d68c354813003de67e"
+}

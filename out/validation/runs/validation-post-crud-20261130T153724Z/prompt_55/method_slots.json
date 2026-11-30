@@ -1,0 +1,17 @@
+{
+  "slots": [
+    {
+      "holder": "SaleRepository",
+      "method": "getTotalSalesForProduct",
+      "pattern": "AGGREGATE_BY_FK_AND_DATE",
+      "slots": {
+        "fk_field": "product_id",
+        "aggregate_func": "SUM",
+        "target_field": "quantity",
+        "date_field": "sale_timestamp"
+      },
+      "decided_by": "user",
+      "requirements_sha": "5e84e88c3ed0fd74ae37c2d776db19e4aacac00f485d2cf6bf2cb0804b61d5fa"
+    }
+  ]
+}

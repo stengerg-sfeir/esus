@@ -1,0 +1,24 @@
+{
+  "decisions": [
+    {
+      "text": "The PostTag table must maintain a one-to-many relationship between posts and tags, where each post can have multiple tags but each tag can be used across multiple posts.",
+      "chosen_pattern_id": "AGGREGATE_BY_FK_AND_DATE",
+      "candidates": [
+        "AGGREGATE_BY_FK_AND_DATE",
+        "NO_PATTERN_IN_DOMAIN"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "f9d32c346b213a467643b767c191f4a77fb687ab8a686ef69e93b5848d3d6ca6"
+    },
+    {
+      "text": "When a post is deleted, all associated tags in the PostTag table must be removed unless the tag is referenced by other posts.",
+      "chosen_pattern_id": "STOCK_SUFFICIENCY_GUARD",
+      "candidates": [
+        "STOCK_SUFFICIENCY_GUARD",
+        "STATE_TRANSITION_GUARD"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "f9d32c346b213a467643b767c191f4a77fb687ab8a686ef69e93b5848d3d6ca6"
+    }
+  ]
+}

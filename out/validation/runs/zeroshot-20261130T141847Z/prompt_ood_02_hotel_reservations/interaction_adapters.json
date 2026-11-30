@@ -1,0 +1,117 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "checkout",
+      "input_fields": [
+        {
+          "field_name": "reservation_id",
+          "lookup_entity": "Reservation",
+          "required": true,
+          "target_param": "reservation_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "checkout_reservation",
+      "target_service": "ReservationService"
+    },
+    {
+      "action_name": "guest_register",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "email",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "register_guest",
+      "target_service": "GuestService"
+    },
+    {
+      "action_name": "reserve",
+      "input_fields": [
+        {
+          "field_name": "guest_email",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "guest_email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "room_number",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "room_number",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "nights",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "nights",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": true,
+          "status": "deduced",
+          "target_param": "status",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create_reservation",
+      "target_service": "ReservationService"
+    },
+    {
+      "action_name": "room_add",
+      "input_fields": [
+        {
+          "field_name": "number",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "number",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "category",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "category",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "rate",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "rate",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "add_room",
+      "target_service": "RoomService"
+    },
+    {
+      "action_name": "room_list",
+      "input_fields": [
+        {
+          "field_name": "category",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "category",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "list_rooms_by_category",
+      "target_service": "RoomService"
+    }
+  ]
+}

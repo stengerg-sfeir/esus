@@ -1,0 +1,28 @@
+{
+  "slots": [
+    {
+      "holder": "WorkoutClassRepository",
+      "method": "getClassMaxCapacity",
+      "pattern": "AGGREGATE_BY_FK_AND_DATE",
+      "slots": {
+        "aggregate_func": "SUM",
+        "target_field": "max_capacity",
+        "date_field": "schedule_date"
+      },
+      "decided_by": "user",
+      "requirements_sha": "833c8026de550e576a3ce4abbd18963d434d8a6721ec1e6f80188127799350ba"
+    },
+    {
+      "holder": "WorkoutClassRepository",
+      "method": "getClassRemainingSpots",
+      "pattern": "AGGREGATE_BY_FK_AND_DATE",
+      "slots": {
+        "aggregate_func": "SUM",
+        "target_field": "max_capacity",
+        "date_field": "schedule_date"
+      },
+      "decided_by": "user",
+      "requirements_sha": "833c8026de550e576a3ce4abbd18963d434d8a6721ec1e6f80188127799350ba"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+steps:
+  intentions: the program's own phrases from the requirements
+  data_models: entities and their fields
+  errors: application error types
+  invariants: rules the program must always hold
+  components: CLI surface and CRUD services
+  service_contracts: service methods with params and raises
+  errors_repair: deterministic error-registry fix (no model call)
+  pattern_matches: pattern classification of invariants and methods
+  interaction_adapters: CLI input to service-method mapping
+  persistence_ports: repository interfaces for the entities
+intentions: 5 phrase(s)
+data_models: 1 entities, 3 field(s)
+errors: 1 error(s)
+invariants: 6 invariant(s)
+components: 0 command(s)
+service_contracts: 1 service(s), 5 method(s)
+errors_repair: 1 error(s), 1 service(s) after repair
+persistence_ports: 1 repositor(y/ies)
+pattern_matches: 6 item(s)
+interaction_adapters: 3 adapter(s)
+[intentions] 76 tokens in 0.5s (157.7 tok/s, 168.9 decode, 76 prompt)
+[data_models] 9 tokens in 0.1s (62.8 tok/s, 183.4 decode, 581 prompt)
+[errors] 69 tokens in 0.5s (146.7 tok/s, 168.1 decode, 476 prompt)
+[invariants] 43 tokens in 0.3s (128.2 tok/s, 171.9 decode, 268 prompt)
+[components] 297 tokens in 2.2s (138.0 tok/s, 143.5 decode, 976 prompt)
+[service_contracts] 10 tokens in 0.2s (44.0 tok/s, 181.7 decode, 527 prompt)
+[persistence_ports] 44 tokens in 0.4s (124.2 tok/s, 171.0 decode, 385 prompt)
+[run] 7 steps, 548 generated tokens in 4.2s
+==== SUMMARY ====
+review: none — the documents are unreviewed
+blockers: 0, open tie(s): 0
+GENERATABLE: YES (UNREVIEWED) — `generator.py` can run, but no human review ran; the generated code may be incomplete or wrong

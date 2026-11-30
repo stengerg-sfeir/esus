@@ -1,0 +1,329 @@
+{
+  "persistence_ports": {
+    "entity_mappings": [
+      {
+        "entity": "Category",
+        "indexes": [
+          "created_at",
+          "updated_at"
+        ],
+        "primary_key": "category_id",
+        "table": "categories"
+      },
+      {
+        "entity": "Product",
+        "indexes": [
+          "category_id",
+          "created_at",
+          "updated_at"
+        ],
+        "primary_key": "product_id",
+        "table": "products"
+      }
+    ],
+    "repositories": [
+      {
+        "entity": "Category",
+        "interface_name": "CategoryRepository",
+        "methods": [
+          {
+            "description": "Creates a new Category.",
+            "name": "create",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "created_at",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "updated_at",
+                "type": "datetime.datetime"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Category"
+          },
+          {
+            "description": "Deletes an existing Category.",
+            "name": "delete",
+            "params": [
+              {
+                "name": "category_id",
+                "type": "int"
+              },
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "created_at",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "updated_at",
+                "type": "datetime.datetime"
+              }
+            ],
+            "raises": [
+              "CategoryNotFoundError"
+            ],
+            "return_type": "None"
+          },
+          {
+            "description": "Finds a category by its name, returning the category if found, otherwise None.",
+            "name": "find_category_by_name",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              }
+            ],
+            "return_type": "Category | None"
+          },
+          {
+            "description": "Returns the total number of categories in the system.",
+            "name": "get_category_count",
+            "params": [],
+            "return_type": "int"
+          },
+          {
+            "description": "Lists every Category; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "created_at",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "updated_at",
+                "type": "datetime.datetime"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Category]"
+          },
+          {
+            "description": "Reads one Category by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "category_id",
+                "type": "int"
+              }
+            ],
+            "raises": [
+              "CategoryNotFoundError"
+            ],
+            "return_type": "models.Category"
+          },
+          {
+            "description": "Updates an existing Category.",
+            "name": "update",
+            "params": [
+              {
+                "name": "category_id",
+                "type": "int"
+              },
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "created_at",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "updated_at",
+                "type": "datetime.datetime"
+              }
+            ],
+            "raises": [
+              "CategoryNotFoundError"
+            ],
+            "return_type": "models.Category"
+          }
+        ]
+      },
+      {
+        "entity": "Product",
+        "interface_name": "ProductRepository",
+        "methods": [
+          {
+            "description": "Creates a new Product.",
+            "name": "create",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "category_id",
+                "type": "int"
+              },
+              {
+                "name": "created_at",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "updated_at",
+                "type": "datetime.datetime"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Product"
+          },
+          {
+            "description": "Deletes an existing Product.",
+            "name": "delete",
+            "params": [
+              {
+                "name": "product_id",
+                "type": "int"
+              },
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "category_id",
+                "type": "int"
+              },
+              {
+                "name": "created_at",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "updated_at",
+                "type": "datetime.datetime"
+              }
+            ],
+            "raises": [
+              "ProductNotFoundError"
+            ],
+            "return_type": "None"
+          },
+          {
+            "description": "Finds a product by its name, returning the product if found, otherwise None.",
+            "name": "find_product_by_name",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              }
+            ],
+            "return_type": "Product | None"
+          },
+          {
+            "description": "Returns the number of products belonging to a specific category, identified by category_id.",
+            "name": "get_product_count_by_category",
+            "params": [
+              {
+                "name": "category_id",
+                "type": "int"
+              }
+            ],
+            "return_type": "int"
+          },
+          {
+            "description": "Lists the Product records belonging to one Category.",
+            "name": "get_products_by_category_id",
+            "params": [
+              {
+                "name": "category_id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Product]"
+          },
+          {
+            "description": "Returns a list of all products that belong to a given category, identified by category_id.",
+            "name": "get_products_in_category",
+            "params": [
+              {
+                "name": "category_id",
+                "type": "int"
+              }
+            ],
+            "return_type": "list[Product]"
+          },
+          {
+            "description": "Lists every Product; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "category_id",
+                "type": "int"
+              },
+              {
+                "name": "created_at",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "updated_at",
+                "type": "datetime.datetime"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Product]"
+          },
+          {
+            "description": "Reads one Product by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "product_id",
+                "type": "int"
+              }
+            ],
+            "raises": [
+              "ProductNotFoundError"
+            ],
+            "return_type": "models.Product"
+          },
+          {
+            "description": "Updates an existing Product.",
+            "name": "update",
+            "params": [
+              {
+                "name": "product_id",
+                "type": "int"
+              },
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "category_id",
+                "type": "int"
+              },
+              {
+                "name": "created_at",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "updated_at",
+                "type": "datetime.datetime"
+              }
+            ],
+            "raises": [
+              "ProductNotFoundError"
+            ],
+            "return_type": "models.Product"
+          }
+        ]
+      }
+    ]
+  }
+}

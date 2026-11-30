@@ -1,0 +1,803 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Creates a new Customer.",
+          "name": "create",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            },
+            {
+              "name": "phone",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Customer"
+        },
+        {
+          "description": "Deletes an existing Customer.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            },
+            {
+              "name": "phone",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Customer; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            },
+            {
+              "name": "phone",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Customer]"
+        },
+        {
+          "description": "Reads one Customer by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Customer"
+        },
+        {
+          "description": "Updates an existing Customer.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            },
+            {
+              "name": "phone",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Customer"
+        }
+      ],
+      "service_name": "CustomerRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Discount.",
+          "name": "create",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "discount_type",
+              "type": "str"
+            },
+            {
+              "name": "value",
+              "type": "int"
+            },
+            {
+              "name": "applies_to",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Discount"
+        },
+        {
+          "description": "Deletes an existing Discount.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "discount_type",
+              "type": "str"
+            },
+            {
+              "name": "value",
+              "type": "int"
+            },
+            {
+              "name": "applies_to",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Discount; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "discount_type",
+              "type": "str"
+            },
+            {
+              "name": "value",
+              "type": "int"
+            },
+            {
+              "name": "applies_to",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Discount]"
+        },
+        {
+          "description": "Reads one Discount by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Discount"
+        },
+        {
+          "description": "Updates an existing Discount.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "discount_type",
+              "type": "str"
+            },
+            {
+              "name": "value",
+              "type": "int"
+            },
+            {
+              "name": "applies_to",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Discount"
+        }
+      ],
+      "service_name": "DiscountRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new OrderLine.",
+          "name": "create",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            },
+            {
+              "name": "unit_price",
+              "type": "int"
+            },
+            {
+              "name": "line_total",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.OrderLine"
+        },
+        {
+          "description": "Deletes an existing OrderLine.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            },
+            {
+              "name": "unit_price",
+              "type": "int"
+            },
+            {
+              "name": "line_total",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Returns all order lines for a given order ID, including product name, quantity, and unit price.",
+          "name": "get_order_lines_by_order_id",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "return_type": "list"
+        },
+        {
+          "description": "Lists every OrderLine; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            },
+            {
+              "name": "unit_price",
+              "type": "int"
+            },
+            {
+              "name": "line_total",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[OrderLine]"
+        },
+        {
+          "description": "Reads one OrderLine by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.OrderLine"
+        },
+        {
+          "description": "Updates an existing OrderLine.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            },
+            {
+              "name": "unit_price",
+              "type": "int"
+            },
+            {
+              "name": "line_total",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.OrderLine"
+        }
+      ],
+      "service_name": "OrderLineRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Marks an order as canceled and updates its status. Triggers stock restoration for all products in the order lines.",
+          "name": "cancel_order",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "return_type": "bool"
+        },
+        {
+          "description": "Creates a new Order.",
+          "name": "create",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "order_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            },
+            {
+              "name": "total_amount",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Deletes an existing Order.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "order_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            },
+            {
+              "name": "total_amount",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Retrieves an order with its associated customer and order lines, including product details and pricing.",
+          "name": "get_order_with_lines_and_customer",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "return_type": "dict"
+        },
+        {
+          "description": "Lists every Order; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "order_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            },
+            {
+              "name": "total_amount",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Order]"
+        },
+        {
+          "description": "Reads one Order by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Updates an existing Order.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "order_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            },
+            {
+              "name": "total_amount",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Order"
+        }
+      ],
+      "service_name": "OrderRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Export orders to csv.",
+          "name": "export_orders_to_csv",
+          "params": [
+            {
+              "name": "file_path",
+              "type": "str"
+            }
+          ],
+          "provenance": "capability_adapter",
+          "raises": [],
+          "return_type": "None",
+          "review_required": true
+        }
+      ],
+      "service_name": "OrderService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Product.",
+          "name": "create",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "description",
+              "type": "str"
+            },
+            {
+              "name": "price",
+              "type": "int"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Product"
+        },
+        {
+          "description": "Deletes an existing Product.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "description",
+              "type": "str"
+            },
+            {
+              "name": "price",
+              "type": "int"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Finds a product by its name and returns its details including price and stock quantity.",
+          "name": "get_product_by_name",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            }
+          ],
+          "return_type": "dict"
+        },
+        {
+          "description": "Lists every Product; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "description",
+              "type": "str"
+            },
+            {
+              "name": "price",
+              "type": "int"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Product]"
+        },
+        {
+          "description": "Reads one Product by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Product"
+        },
+        {
+          "description": "Updates an existing Product.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "description",
+              "type": "str"
+            },
+            {
+              "name": "price",
+              "type": "int"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Product"
+        },
+        {
+          "description": "Updates the stock quantity of a product after a sale or return. Ensures stock is not negative.",
+          "name": "update_stock_quantity",
+          "params": [
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "new_quantity",
+              "type": "int"
+            }
+          ],
+          "return_type": "bool"
+        }
+      ],
+      "service_name": "ProductRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Tax.",
+          "name": "create",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "rate",
+              "type": "int"
+            },
+            {
+              "name": "taxable_type",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Tax"
+        },
+        {
+          "description": "Deletes an existing Tax.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "rate",
+              "type": "int"
+            },
+            {
+              "name": "taxable_type",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Retrieves a tax by its name, including the rate and taxable type.",
+          "name": "get_tax_by_name",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            }
+          ],
+          "return_type": "dict"
+        },
+        {
+          "description": "Lists every Tax; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "rate",
+              "type": "int"
+            },
+            {
+              "name": "taxable_type",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Tax]"
+        },
+        {
+          "description": "Reads one Tax by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Tax"
+        },
+        {
+          "description": "Updates an existing Tax.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "rate",
+              "type": "int"
+            },
+            {
+              "name": "taxable_type",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Tax"
+        }
+      ],
+      "service_name": "TaxRepository"
+    }
+  ]
+}

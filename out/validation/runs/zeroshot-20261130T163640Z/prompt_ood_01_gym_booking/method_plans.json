@@ -1,0 +1,100 @@
+{
+  "plans": [
+    {
+      "holder": "BookingService",
+      "method": "create_booking",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "Booking",
+      "target_service": "BookingRepository",
+      "target_method": "create"
+    },
+    {
+      "holder": "WorkoutClassService",
+      "method": "create_workout_class",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "WorkoutClass",
+      "target_service": "WorkoutClassRepository",
+      "target_method": "create"
+    },
+    {
+      "holder": "MemberService",
+      "method": "create_member",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "Member",
+      "target_service": "MemberRepository",
+      "target_method": "create"
+    }
+  ],
+  "questions": [
+    {
+      "holder": "BookingService",
+      "method": "read_booking_by_id",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "BookingService",
+      "method": "update_booking",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "BookingService",
+      "method": "delete_booking",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "WorkoutClassService",
+      "method": "read_workout_class_by_id",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "WorkoutClassService",
+      "method": "update_workout_class",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "WorkoutClassService",
+      "method": "delete_workout_class",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "MemberService",
+      "method": "read_member_by_id",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "MemberService",
+      "method": "update_member",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "MemberService",
+      "method": "delete_member",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "ClassAvailabilityService",
+      "method": "get_available_spots",
+      "pattern": "AGGREGATE_BY_FK_AND_DATE",
+      "reason": "service does not map to one entity"
+    },
+    {
+      "holder": "ClassManagementService",
+      "method": "update_class_capacity",
+      "pattern": "STANDARD_CRUD",
+      "reason": "no unambiguous CRUD target"
+    }
+  ],
+  "requirements_sha": "833c8026de550e576a3ce4abbd18963d434d8a6721ec1e6f80188127799350ba"
+}

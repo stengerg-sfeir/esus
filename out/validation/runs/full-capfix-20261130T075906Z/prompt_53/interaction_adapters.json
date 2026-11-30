@@ -1,0 +1,67 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "check_product_stock",
+      "input_fields": [
+        {
+          "field_name": "product_id",
+          "lookup_entity": "Product",
+          "required": true,
+          "target_param": "productId",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "check_product_stock",
+      "target_service": "ProductRepository"
+    },
+    {
+      "action_name": "create_order_with_validation",
+      "input_fields": [
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": true,
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "product_ids",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "orderItems",
+          "transform": "CSV_LIST"
+        }
+      ],
+      "target_method": "createOrderWithValidation",
+      "target_service": "OrderRepository"
+    },
+    {
+      "action_name": "orderitemadd",
+      "input_fields": [
+        {
+          "field_name": "order_id",
+          "lookup_entity": "Order",
+          "required": false,
+          "target_param": "order_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "product_id",
+          "lookup_entity": "Product",
+          "required": false,
+          "target_param": "product_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "quantity",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "quantity",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "OrderItemRepository"
+    }
+  ]
+}

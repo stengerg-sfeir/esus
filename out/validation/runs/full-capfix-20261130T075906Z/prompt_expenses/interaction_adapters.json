@@ -1,0 +1,514 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "budgetadd",
+      "input_fields": [
+        {
+          "field_name": "category_id",
+          "lookup_entity": "Category",
+          "required": true,
+          "target_param": "category_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "month",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "month",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "amount",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "amount_limit_cents",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "BudgetRepository"
+    },
+    {
+      "action_name": "budgetdelete",
+      "input_fields": [
+        {
+          "field_name": "category_id",
+          "lookup_entity": "Category",
+          "required": true,
+          "target_param": "category_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "month",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "month",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "BudgetRepository"
+    },
+    {
+      "action_name": "budgetlist",
+      "input_fields": [
+        {
+          "field_name": "category",
+          "lookup_entity": "Category",
+          "required": false,
+          "target_param": "category_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "month",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "month",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "read_all",
+      "target_service": "BudgetRepository"
+    },
+    {
+      "action_name": "budgetupdate",
+      "input_fields": [
+        {
+          "field_name": "category_id",
+          "lookup_entity": "Category",
+          "required": true,
+          "target_param": "category_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "month",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "month",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "amount",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "amount_limit_cents",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "BudgetRepository"
+    },
+    {
+      "action_name": "categoryadd",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "description",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "description",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "budget",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "monthly_budget",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "icon",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "icon",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "CategoryRepository"
+    },
+    {
+      "action_name": "categorydelete",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Category",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "description",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "description",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "monthly_budget",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "monthly_budget",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "icon",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "icon",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "CategoryRepository"
+    },
+    {
+      "action_name": "categorylist",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "description",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "description",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "monthly_budget",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "monthly_budget",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "icon",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "icon",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "read_all",
+      "target_service": "CategoryRepository"
+    },
+    {
+      "action_name": "categoryupdate",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Category",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "description",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "description",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "budget",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "monthly_budget",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "icon",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "icon",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "CategoryRepository"
+    },
+    {
+      "action_name": "expenseadd",
+      "input_fields": [
+        {
+          "field_name": "amount",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "amount_cents",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "description",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "description",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "category",
+          "lookup_entity": "Category",
+          "required": true,
+          "target_param": "category_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "expense_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "expense_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "method",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "payment_method",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "recurring",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "is_recurring",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "add_expense",
+      "target_service": "ExpenseService"
+    },
+    {
+      "action_name": "expensedelete",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Expense",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "amount_cents",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "amount_cents",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "description",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "description",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "expense_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "expense_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "category_id",
+          "lookup_entity": "Category",
+          "required": false,
+          "target_param": "category_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "payment_method",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "payment_method",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "is_recurring",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "is_recurring",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "ExpenseRepository"
+    },
+    {
+      "action_name": "expenseexport",
+      "input_fields": [
+        {
+          "field_name": "from_date",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "from_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "to_date",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "to_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "output",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "output",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "expenseexport",
+      "target_service": "ExpenseService"
+    },
+    {
+      "action_name": "expenselist",
+      "input_fields": [
+        {
+          "field_name": "category",
+          "lookup_entity": "Category",
+          "required": false,
+          "target_param": "category_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "from_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "start_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "to_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "end_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "method",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "payment_method",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "list_expenses",
+      "target_service": "ExpenseService"
+    },
+    {
+      "action_name": "expenserecurringdetect",
+      "input_fields": [],
+      "target_method": "detect_recurring",
+      "target_service": "ExpenseService"
+    },
+    {
+      "action_name": "expensereportmonthly",
+      "input_fields": [
+        {
+          "field_name": "month",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "month",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "expensereportmonthly",
+      "target_service": "ExpenseService"
+    },
+    {
+      "action_name": "expensereportyearly",
+      "input_fields": [
+        {
+          "field_name": "year",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "year",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "expensereportyearly",
+      "target_service": "ExpenseService"
+    },
+    {
+      "action_name": "expenseupdate",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Expense",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "amount_cents",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "amount_cents",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "description",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "description",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "expense_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "expense_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "category_id",
+          "lookup_entity": "Category",
+          "required": false,
+          "target_param": "category_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "payment_method",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "payment_method",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "is_recurring",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "is_recurring",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update_expense",
+      "target_service": "ExpenseService"
+    }
+  ]
+}

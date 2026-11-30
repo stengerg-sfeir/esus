@@ -1,0 +1,74 @@
+{
+  "errors": [
+    {
+      "base": "LookupError",
+      "description": "Raised when a requested category is not found in the database.",
+      "name": "CategoryNotFoundError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a requested customer is not found in the database.",
+      "name": "CustomerNotFoundError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when attempting to confirm an order that would result in insufficient stock for one or more products.",
+      "name": "InsufficientStockError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when an order item references a product that does not exist.",
+      "name": "InvalidOrderItemProductError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when an order item has a quantity that is less than or equal to zero.",
+      "name": "InvalidOrderItemQuantityError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when a product is assigned to a category that does not exist.",
+      "name": "InvalidProductCategoryError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a requested invoice is not found in the database.",
+      "name": "InvoiceNotFoundError"
+    },
+    {
+      "base": "RuntimeError",
+      "description": "Raised when attempting to confirm an order that is already confirmed.",
+      "name": "OrderAlreadyConfirmedError"
+    },
+    {
+      "base": "RuntimeError",
+      "description": "Raised when attempting to cancel an order that has already been shipped.",
+      "name": "OrderCannotBeCancelledAfterShipmentError"
+    },
+    {
+      "base": "RuntimeError",
+      "description": "Raised when attempting to cancel an order that is not confirmed.",
+      "name": "OrderCannotBeCancelledError"
+    },
+    {
+      "base": "RuntimeError",
+      "description": "Raised when attempting to ship an order that is not confirmed.",
+      "name": "OrderCannotBeShippedError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a requested order item is not found in the database.",
+      "name": "OrderItemNotFoundError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a requested order is not found in the database.",
+      "name": "OrderNotFoundError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a requested product is not found in the database.",
+      "name": "ProductNotFoundError"
+    }
+  ]
+}

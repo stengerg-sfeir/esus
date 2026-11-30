@@ -1,0 +1,39 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "customerexternaldataadd",
+      "input_fields": [
+        {
+          "field_name": "external_data_id",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "external_data_id",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "last_fetched",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "last_fetched",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "is_fresh",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "is_fresh",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "error_message",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "error_message",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "CustomerExternalDataRepository"
+    }
+  ]
+}

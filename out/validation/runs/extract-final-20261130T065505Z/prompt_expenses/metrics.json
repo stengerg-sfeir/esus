@@ -1,0 +1,57 @@
+{
+  "prompt": "prompt_expenses",
+  "run_id": "extract-final-20261130T065505Z",
+  "prompt_file": "prompts/initial/prompt_expenses.txt",
+  "output_dir": "out/validation/runs/extract-final-20261130T065505Z/prompt_expenses",
+  "sha256": "38b30610273d844426a4e802cd7e39375cb141e3e00034ab726ac9720817f537",
+  "bytes": 3320,
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 44.105,
+  "tokens": {
+    "calls": 9,
+    "tokens_out": 5684,
+    "tokens_prompt": 10864,
+    "decode_seconds": 37.946
+  },
+  "summary": {
+    "generatable": false,
+    "verdict_note": "post-repair",
+    "blockers": 2,
+    "open_ties": 0,
+    "rules": [
+      {
+        "rule": "open_human_review",
+        "message": "1 unanswered method contracts; run the attended review before generation"
+      },
+      {
+        "rule": "open_human_review",
+        "message": "3 unanswered pattern slots; run the attended review before generation"
+      }
+    ]
+  },
+  "classification": "review",
+  "outcome": "review",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/initial/prompt_expenses.txt",
+      "--output",
+      "out/validation/runs/extract-final-20261130T065505Z/prompt_expenses",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--repair",
+      "--output",
+      "out/validation/runs/extract-final-20261130T065505Z/prompt_expenses",
+      "--check"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+[run] requirements: 222 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 76 tokens in 0.5s (150.5 tok/s, 169.3 decode, 74 prompt)
+[data_models] 622 tokens in 4.0s (156.6 tok/s, 158.3 decode, 579 prompt)
+[ok] step data_models: Customer.customer_id became the integer primary key id
+[ok] step data_models: ExternalServiceResponse.customer_id became the integer primary key id
+[ok] step data_models: uniqueness provenance — 2 explicit, 1 inferred (inferred fields are not enforced until confirmed)
+[errors] 8 tokens in 0.2s (40.3 tok/s, 185.8 decode, 497 prompt)
+[invariants] 7 tokens in 0.1s (92.7 tok/s, 189.4 decode, 289 prompt)
+[ok] step invariants: 17 invariant(s) — 17 schema generated mechanically, 0 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 262 tokens in 2.0s (129.6 tok/s, 135.4 decode, 997 prompt)
+[ok] step components: normalized option '-output' to '--output'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[service_contracts] 10 tokens in 0.2s (44.2 tok/s, 175.2 decode, 507 prompt)
+[ok] step contracts: added 1 mechanical repository entries
+[ok] step contracts: normalized 1 generic type spelling(s) to Python annotations
+[persistence_ports] 127 tokens in 0.8s (150.1 tok/s, 166.6 decode, 397 prompt)
+[ok] step persistence: 1 repository interface(s) adopted from service_contracts, so both documents declare one method set
+  [1/1] contract:CustomerRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+[ok] step patterns: 1 item(s) — 0 standard CRUD, 1 pattern(s), 0 gap(s)
+[!] step adapters: mechanical derivation declined (no CLI leaves); retry after surface repairs declined (no CLI leaves) — asking the model
+[interaction_adapters] 180 tokens in 1.2s (147.4 tok/s, 161.9 decode, 487 prompt)
+[ok] step adapters: read_customer.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: fetch_additional_customer_info.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: removed 1 duplicate adapter(s)
+[ok] step persistence: 1 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_58/method_plans.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_58/intentions.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_58/data_models.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_58/errors.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_58/invariants.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_58/components.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_58/service_contracts.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_58/persistence_ports.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_58/pattern_matches.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_58/interaction_adapters.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_58/requirements.txt
+[run] 8 steps, 1292 generated tokens in 9.1s

@@ -1,0 +1,320 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "customeradd",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "CustomerRepository"
+    },
+    {
+      "action_name": "customerdelete",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Customer",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "CustomerRepository"
+    },
+    {
+      "action_name": "customerupdate",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Customer",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "CustomerRepository"
+    },
+    {
+      "action_name": "invoiceadd",
+      "input_fields": [
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": true,
+          "status": "explicit",
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "issue_date",
+          "lookup_entity": null,
+          "required": true,
+          "status": "explicit",
+          "target_param": "issue_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "total_amount",
+          "lookup_entity": null,
+          "required": true,
+          "status": "deduced",
+          "target_param": "total_amount",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "InvoiceRepository"
+    },
+    {
+      "action_name": "invoicedelete",
+      "input_fields": [],
+      "target_method": "delete",
+      "target_service": "InvoiceRepository"
+    },
+    {
+      "action_name": "invoicelineadd",
+      "input_fields": [
+        {
+          "field_name": "invoice_id",
+          "lookup_entity": "Invoice",
+          "required": false,
+          "target_param": "invoice_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "product_id",
+          "lookup_entity": "Product",
+          "required": false,
+          "target_param": "product_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "quantity",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "quantity",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "line_total",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "line_total",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "InvoiceLineRepository"
+    },
+    {
+      "action_name": "invoicelinedelete",
+      "input_fields": [
+        {
+          "field_name": "line_id",
+          "lookup_entity": "InvoiceLine",
+          "required": true,
+          "target_param": "line_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "invoice_id",
+          "lookup_entity": "Invoice",
+          "required": false,
+          "target_param": "invoice_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "product_id",
+          "lookup_entity": "Product",
+          "required": false,
+          "target_param": "product_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "quantity",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "quantity",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "line_total",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "line_total",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "InvoiceLineRepository"
+    },
+    {
+      "action_name": "invoicelineupdate",
+      "input_fields": [
+        {
+          "field_name": "line_id",
+          "lookup_entity": "InvoiceLine",
+          "required": true,
+          "target_param": "line_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "invoice_id",
+          "lookup_entity": "Invoice",
+          "required": false,
+          "target_param": "invoice_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "product_id",
+          "lookup_entity": "Product",
+          "required": false,
+          "target_param": "product_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "quantity",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "quantity",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "line_total",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "line_total",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "InvoiceLineRepository"
+    },
+    {
+      "action_name": "invoiceupdate",
+      "input_fields": [],
+      "target_method": "update",
+      "target_service": "InvoiceRepository"
+    },
+    {
+      "action_name": "productadd",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "price",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "price",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "ProductRepository"
+    },
+    {
+      "action_name": "productdelete",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Product",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "price",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "price",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "ProductRepository"
+    },
+    {
+      "action_name": "productupdate",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Product",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "price",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "price",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "ProductRepository"
+    }
+  ]
+}

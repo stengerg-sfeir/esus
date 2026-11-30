@@ -1,0 +1,188 @@
+{
+  "data_models": [
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "name",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "email",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false,
+          "unique_status": "rejected"
+        },
+        {
+          "foreign_key": null,
+          "name": "phone",
+          "nullable": true,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "account_status",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        }
+      ],
+      "name": "Client"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": {
+            "relationship": "one_to_many",
+            "target_entity": "Client",
+            "target_field": "id"
+          },
+          "name": "client_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "invoice_date",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "date",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "due_date",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "date",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "amount",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "decimal",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "description",
+          "nullable": true,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "text",
+          "unique": false
+        }
+      ],
+      "name": "Invoice"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": {
+            "relationship": "one_to_many",
+            "target_entity": "Invoice",
+            "target_field": "id"
+          },
+          "name": "invoice_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "payment_date",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "date",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "amount",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "decimal",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "payment_method",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": {
+            "relationship": "many_to_one",
+            "target_entity": "Client",
+            "target_field": "id"
+          },
+          "name": "client_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "int",
+          "unique": false
+        }
+      ],
+      "name": "Payment"
+    }
+  ]
+}

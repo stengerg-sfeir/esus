@@ -1,0 +1,8 @@
+"""Generated program. Do not edit by hand: regenerate with `generator.py`."""
+
+from __future__ import annotations
+
+# Source documents: out/validation/runs/zeroshot-20261130T144048Z/prompt_ood_01_gym_booking
+# Methods: 19 implemented, 2 stubs (each stub names its work order in its docstring).
+# CLI backend: argparse.
+

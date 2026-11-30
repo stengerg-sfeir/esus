@@ -1,0 +1,64 @@
+{
+  "decisions": [
+    {
+      "text": "create_product(product_id: int, name: str, description: str, price: float, stock_quantity: int, category_id: int) -> None: Creates a new product with a name, description, price, stock quantity, and category ID. Ensures the category exists and does not violate duplicate product ID constraints.",
+      "chosen_pattern_id": "BUDGET_OVERFLOW_GUARD",
+      "candidates": [
+        "BUDGET_OVERFLOW_GUARD",
+        "STOCK_SUFFICIENCY_GUARD"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "009bd41c9b1bbcbf35e2a0ad999fde416e3655fdaf079841b11cac78d84edd9f"
+    },
+    {
+      "text": "read_all_categories() -> list[Category]: Lists every Category.",
+      "chosen_pattern_id": "READ_ALL",
+      "candidates": [
+        "READ_ALL",
+        "FILTER_BY_FIELD"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "009bd41c9b1bbcbf35e2a0ad999fde416e3655fdaf079841b11cac78d84edd9f"
+    },
+    {
+      "text": "read_all_invoices() -> list[Invoice]: Lists every Invoice.",
+      "chosen_pattern_id": "READ_ALL",
+      "candidates": [
+        "READ_ALL",
+        "FILTER_BY_FIELD"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "009bd41c9b1bbcbf35e2a0ad999fde416e3655fdaf079841b11cac78d84edd9f"
+    },
+    {
+      "text": "read_all_orders() -> list[Order]: Lists every Order.",
+      "chosen_pattern_id": "READ_ALL",
+      "candidates": [
+        "READ_ALL",
+        "FILTER_BY_FIELD"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "009bd41c9b1bbcbf35e2a0ad999fde416e3655fdaf079841b11cac78d84edd9f"
+    },
+    {
+      "text": "read_all_products() -> list[Product]: Lists every Product.",
+      "chosen_pattern_id": "READ_ALL",
+      "candidates": [
+        "READ_ALL",
+        "FILTER_BY_FIELD"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "009bd41c9b1bbcbf35e2a0ad999fde416e3655fdaf079841b11cac78d84edd9f"
+    },
+    {
+      "text": "search_products_by_category(category_id: int) -> list[dict]: Searches for products belonging to a specific category.",
+      "chosen_pattern_id": "FILTER_BY_FIELD",
+      "candidates": [
+        "FILTER_BY_FIELD",
+        "THRESHOLD_SCAN"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "009bd41c9b1bbcbf35e2a0ad999fde416e3655fdaf079841b11cac78d84edd9f"
+    }
+  ]
+}

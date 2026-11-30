@@ -1,0 +1,377 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Returns the total number of storage locations within a given zone name, useful for reporting and inventory planning.",
+          "name": "count_by_zone",
+          "params": [
+            {
+              "name": "zone_name",
+              "type": "str"
+            }
+          ],
+          "return_type": "int"
+        },
+        {
+          "description": "Creates a new StorageLocation.",
+          "name": "create",
+          "params": [
+            {
+              "name": "zone_name",
+              "type": "str"
+            },
+            {
+              "name": "row_number",
+              "type": "int"
+            },
+            {
+              "name": "shelf_number",
+              "type": "int"
+            },
+            {
+              "name": "maximum_capacity",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.StorageLocation"
+        },
+        {
+          "description": "Deletes an existing StorageLocation.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "zone_name",
+              "type": "str"
+            },
+            {
+              "name": "row_number",
+              "type": "int"
+            },
+            {
+              "name": "shelf_number",
+              "type": "int"
+            },
+            {
+              "name": "maximum_capacity",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "StorageLocationNotFoundError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Retrieves a storage location by its zone name (e.g., 'Main Cellar') to allow quick lookup by user-defined zone.",
+          "name": "find_by_zone_name",
+          "params": [
+            {
+              "name": "zone_name",
+              "type": "str"
+            }
+          ],
+          "return_type": "StorageLocation | None"
+        },
+        {
+          "description": "Lists every StorageLocation; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "zone_name",
+              "type": "str"
+            },
+            {
+              "name": "row_number",
+              "type": "int"
+            },
+            {
+              "name": "shelf_number",
+              "type": "int"
+            },
+            {
+              "name": "maximum_capacity",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[StorageLocation]"
+        },
+        {
+          "description": "Reads one StorageLocation by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "StorageLocationNotFoundError"
+          ],
+          "return_type": "models.StorageLocation"
+        },
+        {
+          "description": "Updates an existing StorageLocation.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "zone_name",
+              "type": "str"
+            },
+            {
+              "name": "row_number",
+              "type": "int"
+            },
+            {
+              "name": "shelf_number",
+              "type": "int"
+            },
+            {
+              "name": "maximum_capacity",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "StorageLocationNotFoundError"
+          ],
+          "return_type": "models.StorageLocation"
+        }
+      ],
+      "service_name": "StorageLocationRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Returns the total number of wines of a specific type (e.g., red, white), enabling type-based inventory analytics.",
+          "name": "count_by_wine_type",
+          "params": [
+            {
+              "name": "wine_type",
+              "type": "str"
+            }
+          ],
+          "return_type": "int"
+        },
+        {
+          "description": "Creates a new Wine.",
+          "name": "create",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "vintage_year",
+              "type": "int"
+            },
+            {
+              "name": "wine_type",
+              "type": "str"
+            },
+            {
+              "name": "country_of_origin",
+              "type": "str"
+            },
+            {
+              "name": "cost_price",
+              "type": "int"
+            },
+            {
+              "name": "selling_price",
+              "type": "int"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            },
+            {
+              "name": "storage_location_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Wine"
+        },
+        {
+          "description": "Deletes an existing Wine.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "vintage_year",
+              "type": "int"
+            },
+            {
+              "name": "wine_type",
+              "type": "str"
+            },
+            {
+              "name": "country_of_origin",
+              "type": "str"
+            },
+            {
+              "name": "cost_price",
+              "type": "int"
+            },
+            {
+              "name": "selling_price",
+              "type": "int"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            },
+            {
+              "name": "storage_location_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "WineNotFoundError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Retrieves a wine by its unique name to support search functionality in the GUI for quick lookup.",
+          "name": "find_by_name",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            }
+          ],
+          "return_type": "Wine | None"
+        },
+        {
+          "description": "Calculates the total market value of all wines in stock based on their selling prices and quantities.",
+          "name": "get_total_stock_value",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "return_type": "float"
+        },
+        {
+          "description": "Lists every Wine; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "vintage_year",
+              "type": "int"
+            },
+            {
+              "name": "wine_type",
+              "type": "str"
+            },
+            {
+              "name": "country_of_origin",
+              "type": "str"
+            },
+            {
+              "name": "cost_price",
+              "type": "int"
+            },
+            {
+              "name": "selling_price",
+              "type": "int"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            },
+            {
+              "name": "storage_location_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Wine]"
+        },
+        {
+          "description": "Reads one Wine by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "WineNotFoundError"
+          ],
+          "return_type": "models.Wine"
+        },
+        {
+          "description": "Updates an existing Wine.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "vintage_year",
+              "type": "int"
+            },
+            {
+              "name": "wine_type",
+              "type": "str"
+            },
+            {
+              "name": "country_of_origin",
+              "type": "str"
+            },
+            {
+              "name": "cost_price",
+              "type": "int"
+            },
+            {
+              "name": "selling_price",
+              "type": "int"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            },
+            {
+              "name": "storage_location_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "WineNotFoundError"
+          ],
+          "return_type": "models.Wine"
+        }
+      ],
+      "service_name": "WineRepository"
+    }
+  ]
+}

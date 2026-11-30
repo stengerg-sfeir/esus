@@ -1,0 +1,425 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Confirms a Booking.",
+          "name": "confirm_booking",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "provenance": "prose_state_action",
+          "raises": [],
+          "return_type": "None",
+          "review_required": true
+        },
+        {
+          "description": "Creates a new Booking.",
+          "name": "create",
+          "params": [
+            {
+              "name": "member_id",
+              "type": "int"
+            },
+            {
+              "name": "class_id",
+              "type": "int"
+            },
+            {
+              "name": "booking_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Booking"
+        },
+        {
+          "description": "Deletes an existing Booking.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "member_id",
+              "type": "int"
+            },
+            {
+              "name": "class_id",
+              "type": "int"
+            },
+            {
+              "name": "booking_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [
+            "BookingNotFoundError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Booking; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "member_id",
+              "type": "int"
+            },
+            {
+              "name": "class_id",
+              "type": "int"
+            },
+            {
+              "name": "booking_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Booking]"
+        },
+        {
+          "description": "Reads one Booking by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "BookingNotFoundError"
+          ],
+          "return_type": "models.Booking"
+        },
+        {
+          "description": "Updates an existing Booking.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "member_id",
+              "type": "int"
+            },
+            {
+              "name": "class_id",
+              "type": "int"
+            },
+            {
+              "name": "booking_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [
+            "BookingNotFoundError"
+          ],
+          "return_type": "models.Booking"
+        }
+      ],
+      "service_name": "BookingRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Confirms a booking and reserves a spot in the workout class by reducing the available spots.",
+          "name": "confirm_order",
+          "params": [
+            {
+              "name": "booking_id",
+              "type": "int"
+            },
+            {
+              "name": "member_id",
+              "type": "int"
+            },
+            {
+              "name": "class_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "BookingNotFoundError",
+            "ClassCapacityExceededError",
+            "InvalidBookingDateError",
+            "SubscriptionExpiredError",
+            "WorkoutClassNotFoundError"
+          ],
+          "return_type": "void"
+        },
+        {
+          "description": "Creates a new Booking.",
+          "mechanical": true,
+          "name": "create_booking",
+          "params": [
+            {
+              "name": "member_id",
+              "type": "int"
+            },
+            {
+              "name": "class_id",
+              "type": "int"
+            },
+            {
+              "name": "booking_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Deletes an existing Booking.",
+          "mechanical": true,
+          "name": "delete_booking",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "BookingNotFoundError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Booking.",
+          "mechanical": true,
+          "name": "read_all_bookings",
+          "params": [],
+          "raises": [],
+          "return_type": "list[Booking]"
+        },
+        {
+          "description": "Reads one Booking by its key.",
+          "mechanical": true,
+          "name": "read_booking_by_id",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "BookingNotFoundError"
+          ],
+          "return_type": "Booking | None"
+        },
+        {
+          "description": "Updates an existing Booking.",
+          "mechanical": true,
+          "name": "update_booking",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "member_id",
+              "type": "int"
+            },
+            {
+              "name": "class_id",
+              "type": "int"
+            },
+            {
+              "name": "booking_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [
+            "BookingNotFoundError"
+          ],
+          "return_type": "None"
+        }
+      ],
+      "service_name": "BookingService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Returns the total number of members with an active subscription.",
+          "name": "countActiveMembers",
+          "params": [],
+          "return_type": "int"
+        },
+        {
+          "description": "Retrieves a member by their email address, ensuring the subscription is active before allowing booking operations.",
+          "name": "findMemberByEmail",
+          "params": [
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "return_type": "models.Member"
+        },
+        {
+          "description": "Lists every Member; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "email",
+              "type": "str"
+            },
+            {
+              "name": "subscription_status",
+              "type": "str"
+            },
+            {
+              "name": "subscription_expiry_date",
+              "type": "datetime.date"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Member]"
+        },
+        {
+          "description": "Reads one Member by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "MemberNotFoundError"
+          ],
+          "return_type": "models.Member"
+        },
+        {
+          "description": "Updates an existing Member.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            },
+            {
+              "name": "subscription_status",
+              "type": "str"
+            },
+            {
+              "name": "subscription_expiry_date",
+              "type": "datetime.date"
+            }
+          ],
+          "raises": [
+            "MemberNotFoundError"
+          ],
+          "return_type": "models.Member"
+        }
+      ],
+      "service_name": "MemberRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Retrieves a workout class by its schedule date and class ID, used to check availability and capacity before booking.",
+          "name": "findClassByScheduleDateAndClassId",
+          "params": [
+            {
+              "name": "schedule_date",
+              "type": "Date"
+            },
+            {
+              "name": "class_id",
+              "type": "int"
+            }
+          ],
+          "return_type": "models.WorkoutClass"
+        },
+        {
+          "description": "Returns the number of available spots in a workout class, calculated as max_capacity minus current bookings.",
+          "name": "getAvailableSpotsForClass",
+          "params": [
+            {
+              "name": "schedule_date",
+              "type": "Date"
+            },
+            {
+              "name": "class_id",
+              "type": "int"
+            }
+          ],
+          "return_type": "int"
+        },
+        {
+          "description": "Lists every WorkoutClass; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "class_name",
+              "type": "str"
+            },
+            {
+              "name": "max_capacity",
+              "type": "int"
+            },
+            {
+              "name": "available_spots",
+              "type": "int"
+            },
+            {
+              "name": "schedule_date",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[WorkoutClass]"
+        },
+        {
+          "description": "Reads one WorkoutClass by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "WorkoutClassNotFoundError"
+          ],
+          "return_type": "models.WorkoutClass"
+        }
+      ],
+      "service_name": "WorkoutClassRepository"
+    }
+  ]
+}

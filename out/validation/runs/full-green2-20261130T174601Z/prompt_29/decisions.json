@@ -1,0 +1,14 @@
+{
+  "decisions": [
+    {
+      "text": "The total_amount in an Order must equal the sum of the prices of all items in its order_items list.",
+      "chosen_pattern_id": "BUDGET_OVERFLOW_GUARD",
+      "candidates": [
+        "BUDGET_OVERFLOW_GUARD",
+        "STOCK_SUFFICIENCY_GUARD"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "aabefd702c536a1b7490854d996b070b37a04f2e88cb5f40515b0013ae8da09a"
+    }
+  ]
+}

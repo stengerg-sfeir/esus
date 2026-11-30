@@ -1,0 +1,43 @@
+steps:
+  intentions: the program's own phrases from the requirements
+  data_models: entities and their fields
+  errors: application error types
+  invariants: rules the program must always hold
+  components: CLI surface and CRUD services
+  service_contracts: service methods with params and raises
+  errors_repair: deterministic error-registry fix (no model call)
+  pattern_matches: pattern classification of invariants and methods
+  interaction_adapters: CLI input to service-method mapping
+  persistence_ports: repository interfaces for the entities
+intentions: 15 phrase(s)
+data_models: 4 entities, 22 field(s)
+errors: 14 error(s)
+invariants: 54 invariant(s)
+components: 6 command(s)
+service_contracts: 5 service(s), 25 method(s)
+errors_repair: 10 error(s), 5 service(s) after repair
+persistence_ports: 4 repositor(y/ies)
+pattern_matches: 45 item(s)
+interaction_adapters: 21 adapter(s)
+[intentions] 360 tokens in 2.5s (146.0 tok/s, 157.7 decode, 998 prompt)
+[data_models] 1296 tokens in 9.1s (143.1 tok/s, 149.3 decode, 1775 prompt)
+[errors] 617 tokens in 4.5s (138.0 tok/s, 153.8 decode, 1453 prompt)
+[invariants] 439 tokens in 3.2s (139.1 tok/s, 156.2 decode, 1245 prompt)
+[components] 253 tokens in 2.1s (118.2 tok/s, 143.5 decode, 1564 prompt)
+[command_group] 533 tokens in 4.5s (118.1 tok/s, 128.3 decode, 1269 prompt)
+[command_group] 307 tokens in 2.7s (112.9 tok/s, 130.7 decode, 1211 prompt)
+[command_group] 104 tokens in 1.2s (86.5 tok/s, 115.8 decode, 1176 prompt)
+[command_group] 64 tokens in 1.0s (66.6 tok/s, 96.6 decode, 1170 prompt)
+[command_group] 124 tokens in 1.5s (82.3 tok/s, 100.7 decode, 1167 prompt)
+[command_group] 234 tokens in 2.2s (106.6 tok/s, 123.2 decode, 1177 prompt)
+[service_contracts] 547 tokens in 4.1s (134.1 tok/s, 147.2 decode, 1766 prompt)
+[persistence_ports] 777 tokens in 5.5s (140.8 tok/s, 153.1 decode, 1404 prompt)
+[interaction_adapters] 217 tokens in 1.7s (129.9 tok/s, 153.7 decode, 1901 prompt)
+[run] 14 steps, 5872 generated tokens in 45.7s
+==== SUMMARY ====
+review: none — the documents are unreviewed
+blockers: 2, open tie(s): 4
+GENERATABLE: NO — `generator.py` will refuse this output
+  - [open_human_review] 1 unanswered pattern slots; run the attended review before generation
+  - [open_human_review] 4 unanswered method contracts; run the attended review before generation
+  - 4 tie(s) still need a human answer (`review_ties.py`)

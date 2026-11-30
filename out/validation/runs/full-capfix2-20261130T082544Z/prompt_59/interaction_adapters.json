@@ -1,0 +1,447 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "create_customer",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "phone",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "phone",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "CustomerRepository"
+    },
+    {
+      "action_name": "create_discount",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "discount_type",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "discount_type",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "value",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "value",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "applies_to",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "applies_to",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "DiscountRepository"
+    },
+    {
+      "action_name": "create_order",
+      "input_fields": [
+        {
+          "field_name": "customer_id",
+          "lookup_entity": "Customer",
+          "required": true,
+          "target_param": "customer_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "order_date",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "order_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "status",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "total_amount",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "total_amount",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "OrderRepository"
+    },
+    {
+      "action_name": "create_order_line",
+      "input_fields": [
+        {
+          "field_name": "order_id",
+          "lookup_entity": "Order",
+          "required": true,
+          "target_param": "order_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "product_id",
+          "lookup_entity": "Product",
+          "required": true,
+          "target_param": "product_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "quantity",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "quantity",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "unit_price",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "unit_price",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "line_total",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "line_total",
+          "transform": "DECIMAL_TO_CENTS"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "OrderLineRepository"
+    },
+    {
+      "action_name": "create_product",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "description",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "description",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "price",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "price",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "stock_quantity",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "stock_quantity",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "ProductRepository"
+    },
+    {
+      "action_name": "create_tax",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "rate",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "rate",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "applies_to",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "applies_to",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "TaxRepository"
+    },
+    {
+      "action_name": "delete_customer",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Customer",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "phone",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "phone",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "CustomerRepository"
+    },
+    {
+      "action_name": "delete_product",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Product",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "description",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "description",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "price",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "price",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "stock_quantity",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "stock_quantity",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "ProductRepository"
+    },
+    {
+      "action_name": "export_customers_to_csv",
+      "input_fields": [
+        {
+          "field_name": "file_path",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "file_path",
+          "transform": "DIRECT"
+        }
+      ],
+      "provenance": "capability_adapter",
+      "review_required": true,
+      "target_method": "export_customers_to_csv",
+      "target_service": "CustomerService"
+    },
+    {
+      "action_name": "taxdelete",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Tax",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "rate",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "rate",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "applies_to",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "applies_to",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "TaxRepository"
+    },
+    {
+      "action_name": "update_customer",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Customer",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "phone",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "phone",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "CustomerRepository"
+    },
+    {
+      "action_name": "update_product",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Product",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "description",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "description",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "price",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "price",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "stock_quantity",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "stock_quantity",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "ProductRepository"
+    },
+    {
+      "action_name": "update_tax",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Tax",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "rate",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "rate",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "applies_to",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "applies_to",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "TaxRepository"
+    }
+  ]
+}

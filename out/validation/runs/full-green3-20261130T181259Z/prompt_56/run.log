@@ -1,0 +1,127 @@
+[run] requirements: 353 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 117 tokens in 0.8s (149.0 tok/s, 169.0 decode, 103 prompt)
+[data_models] 659 tokens in 4.2s (155.7 tok/s, 158.7 decode, 644 prompt)
+[ok] step data_models: uniqueness provenance — 3 explicit, 1 inferred (inferred fields are not enforced until confirmed)
+[errors] 484 tokens in 3.2s (152.8 tok/s, 161.6 decode, 528 prompt)
+[invariants] 371 tokens in 2.4s (154.8 tok/s, 163.8 decode, 320 prompt)
+[ok] step invariants: 30 invariant(s) — 20 schema generated mechanically, 10 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 1319 tokens in 9.2s (144.1 tok/s, 145.9 decode, 1028 prompt)
+[ok] step components: aligned 1 option type(s) with the data model: --product_id -> int (Product.product_id)
+[ok] step components: normalized option '-search' to '--search'
+[ok] step components: normalized option '-filter' to '--filter'
+[ok] step components: normalized option '-cancel' to '--cancel'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-name' to '--name'
+[ok] step components: normalized option '-email' to '--email'
+[ok] step components: normalized option '-name' to '--name'
+[ok] step components: normalized option '-email' to '--email'
+[ok] step components: normalized option '-product-id' to '--product-id'
+[ok] step components: normalized option '-quantity' to '--quantity'
+[ok] step components: normalized option '-status' to '--status'
+[ok] step components: normalized option '-name' to '--name'
+[ok] step components: normalized option '-price' to '--price'
+[ok] step components: normalized option '-stock' to '--stock'
+[ok] step components: normalized option '-name' to '--name'
+[ok] step components: normalized option '-price' to '--price'
+[ok] step components: normalized option '-name' to '--name'
+[ok] step components: normalized option '-price' to '--price'
+[ok] step components: normalized option '-stock-min' to '--stock-min'
+[ok] step components: normalized option '-stock-max' to '--stock-max'
+[service_contracts] 561 tokens in 3.9s (144.8 tok/s, 158.0 decode, 793 prompt)
+[ok] step contracts: added 14 mechanical service method(s)
+[ok] step contracts: added 3 mechanical repository entries
+[ok] step components: added 6 CRUD subcommand(s) from the service contracts: customer update, customer delete, order update, order delete, product update, product delete
+[ok] step contracts: normalized 9 generic type spelling(s) to Python annotations
+[ok] step errors: no method raises 'InvalidProductPriceError' and it is a validation shape the requirements never name — dropped
+[ok] step errors: no method raises 'DatabaseConnectionError' and it is named nowhere in the requirements — dropped
+[ok] step errors: no method raises 'MissingRequiredFieldError' and it is named nowhere in the requirements — dropped
+[persistence_ports] 347 tokens in 2.3s (149.5 tok/s, 162.5 decode, 465 prompt)
+[ok] step persistence: merged 3 custom repository method(s) into service_contracts
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+  [1/48] invariant -> STOCK_SUFFICIENCY_GUARD (0.99)
+  [2/48] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [3/48] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [4/48] invariant -> FILTER_WITH_PAGINATION (1.00)
+  [5/48] invariant -> NO_PATTERN_IN_DOMAIN (0.97)  <- GAP: no pattern for this
+  [6/48] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [7/48] invariant -> STATE_TRANSITION_GUARD (0.66)
+  [8/48] invariant -> PRICE_MARGIN_GUARD (1.00)
+  [9/48] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [10/48] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [11/48] contract:OrderService.confirm_order -> STATE_TRANSITION_GUARD (0.91)
+  [12/48] contract:OrderService.cancel_order -> NO_PATTERN_IN_DOMAIN (0.01)  <- UNKNOWN: READ_ONE_BY_ID returns entity, but this method returns none (None)
+  [13/48] contract:OrderService.create_order -> STANDARD_CRUD (1.00)
+  [14/48] contract:OrderService.read_all_orders -> READ_ALL (0.01)  <- corrected: READ_ONE_BY_ID returns entity, but this method returns collection (list[Order]) (was READ_ONE_BY_ID)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [15/48] contract:OrderService.read_order_by_id -> STANDARD_CRUD (1.00)
+  [16/48] contract:OrderService.update_order -> STANDARD_CRUD (1.00)
+  [17/48] contract:OrderService.delete_order -> STANDARD_CRUD (1.00)
+  [18/48] contract:ProductService.search_products -> FILTER_WITH_PAGINATION (1.00)
+  [19/48] contract:ProductService.update_product_stock -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [20/48] contract:ProductService.create_product -> STANDARD_CRUD (1.00)
+  [21/48] contract:ProductService.read_all_products -> READ_ALL (0.00)  <- corrected: READ_ONE_BY_ID returns entity, but this method returns collection (list[Product]) (was READ_ONE_BY_ID)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [22/48] contract:ProductService.read_product_by_id -> STANDARD_CRUD (1.00)
+  [23/48] contract:ProductService.delete_product -> STANDARD_CRUD (1.00)
+  [24/48] contract:CustomerService.get_customer_orders -> FILTER_BY_FIELD (0.04)  <- corrected: AGGREGATE_BY_FK_AND_DATE returns mapping/scalar, but this method returns collection (list[Order]) (was AGGREGATE_BY_FK_AND_DATE)  <- undecided (pattern): FILTER_WITH_PAGINATION at 0.00
+  [25/48] contract:CustomerService.create_customer -> STANDARD_CRUD (1.00)
+  [26/48] contract:CustomerService.read_all_customers -> READ_ALL (0.00)  <- corrected: READ_ONE_BY_ID returns entity, but this method returns collection (list[Customer]) (was READ_ONE_BY_ID)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [27/48] contract:CustomerService.read_customer_by_id -> STANDARD_CRUD (1.00)
+  [28/48] contract:CustomerService.update_customer -> STANDARD_CRUD (1.00)
+  [29/48] contract:CustomerService.delete_customer -> STANDARD_CRUD (1.00)
+  [30/48] contract:CustomerRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [31/48] contract:CustomerRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [32/48] contract:CustomerRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [33/48] contract:CustomerRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [34/48] contract:CustomerRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [35/48] contract:OrderRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [36/48] contract:OrderRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [37/48] contract:OrderRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [38/48] contract:OrderRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [39/48] contract:OrderRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [40/48] contract:OrderRepository.get_orders_by_customer_id -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [41/48] contract:OrderRepository.cancel_order -> NO_PATTERN_IN_DOMAIN (0.23)  <- UNKNOWN: AGGREGATE_BY_FK_AND_DATE returns mapping/scalar, but this method returns boolean (bool)
+  [42/48] contract:ProductRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [43/48] contract:ProductRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [44/48] contract:ProductRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [45/48] contract:ProductRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [46/48] contract:ProductRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [47/48] contract:ProductRepository.search_products -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [48/48] contract:ProductRepository.filter_products_by_stock -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+[ok] step patterns: 48 item(s) — 20 standard CRUD, 25 pattern(s), 3 gap(s)
+    gap [NO_PATTERN_IN_DOMAIN] invariant: All modifications to customers, orders, or products must be persisted atomically in the SQLite database.
+    gap [NO_PATTERN_IN_DOMAIN] contract:OrderService.cancel_order: cancel_order(order_id: int) -> None: Cancels an order by updating its status to 'cancelled' and releases the reserved product stock quantities.
+    gap [NO_PATTERN_IN_DOMAIN] contract:OrderRepository.cancel_order: cancel_order(order_id: int) -> bool: Cancels an order and restores the stock quantities of all products in that order.
+[ok] step adapters: derived 3 command group(s) from 38 service method(s)
+[ok] step adapters: 13 adapter(s) derived mechanically from the model-chosen prose surface
+[ok] step adapters: orderconfirm.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: ordercancel.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderadd.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderupdate.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderupdate.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderdelete.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productupdate.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productdelete.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: customerupdate.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: customerdelete.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: removed 1 duplicate adapter(s)
+[!] step adapters: 'orderconfirm' names confirm but the requirements never ask for it — removed
+[ok] step adapters: added capability method ProductService.productsearch (search)
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: rebuilt prose-derived surface from 11 adapter(s)
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_56/method_plans.json
+[ok] method plans: 3 mechanical candidate(s)
+[!] method plans: 8 ambiguous question(s) — human review required
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_56/intentions.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_56/data_models.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_56/errors.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_56/invariants.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_56/components.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_56/service_contracts.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_56/persistence_ports.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_56/pattern_matches.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_56/interaction_adapters.json
+[write] out/validation/runs/full-green3-20261130T181259Z/prompt_56/requirements.txt
+[run] 7 steps, 3858 generated tokens in 25.9s

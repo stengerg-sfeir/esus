@@ -1,0 +1,20 @@
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_26/intentions.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_26/invariants.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_26/data_models.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_26/errors.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_26/components.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_26/service_contracts.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_26/pattern_matches.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_26/interaction_adapters.json
+[write] out/validation/runs/extract-final-20261130T062447Z/prompt_26/persistence_ports.json
+
+[ok] step contracts: added 3 missing standard repository method(s)
+[ok] step contracts: added the primary key to 1 parameterless lookup(s): BookRepository.get_available_books(id)
+[ok] step components: added 3 CRUD subcommand(s) from the service contracts: Book update, Loan update, Member update
+[ok] step grounding: dropped LoanService.cancel_order — no requirement/intention evidence for verb `cancel`
+[ok] step grounding: dropped LoanService.confirm_order — no requirement/intention evidence for verb `confirm`
+[ok] step adapters: loanadd.member_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: loanadd.book_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: rebuilt prose-derived surface from 3 adapter(s)
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set

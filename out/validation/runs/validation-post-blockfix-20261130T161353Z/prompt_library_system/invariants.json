@@ -1,0 +1,220 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "A book must have exactly one author, identified by author_id, and deleting an author cascades to remove all books associated with that author."
+    },
+    {
+      "kind": "rule",
+      "text": "A book search by query performs case-insensitive substring matching across title, author name, and ISBN, and returns each matching book only once even if multiple fields match."
+    },
+    {
+      "kind": "rule",
+      "text": "A book's available_copies must be non-negative; borrowing a book reduces its available_copies by one, and borrowing the final copy sets it to zero."
+    },
+    {
+      "kind": "rule",
+      "text": "A loan is considered overdue if its due_date is earlier than today and its return_date is null."
+    },
+    {
+      "kind": "rule",
+      "text": "A member's is_active field defaults to True when created, and renewing membership toggles its active status."
+    },
+    {
+      "kind": "schema",
+      "text": "Author.biography must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Author.birth_year must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Author.birth_year must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Author.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Author.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Author.name must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.author_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.author_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.author_id must reference an existing Author.id"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.available_copies must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.available_copies must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.isbn must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.isbn must be unique"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.isbn must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.published_year must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.published_year must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.title must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Book.title must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "Borrowing a book and creating a loan occur in a single database transaction; if any part fails, all changes are rolled back."
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.book_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.book_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.book_id must reference an existing Book.id"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.due_date must be a date"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.due_date must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.loan_date must be a date"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.loan_date must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.member_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.member_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.member_id must reference an existing Member.id"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.return_date must be a date"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.status must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.status must be one of 'active', 'returned', 'overdue'"
+    },
+    {
+      "kind": "schema",
+      "text": "Loan.status must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.email must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.email must be unique"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.email must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.is_active must be a boolean"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.is_active must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.membership_date must be a date"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.membership_date must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Member.name must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "Returning a loan sets its return_date to today, updates its status to 'returned', and increments the available_copies of the associated book by one."
+    },
+    {
+      "kind": "rule",
+      "text": "Returning an already returned loan raises an AlreadyReturnedLoanError and does not modify the loan or book inventory."
+    },
+    {
+      "kind": "rule",
+      "text": "The book list command with --available-only filters to include only books with at least one available copy; without this flag, all books are returned regardless of copy count."
+    },
+    {
+      "kind": "rule",
+      "text": "The due date for a loan is calculated as 14 calendar days after the loan_date and is set by the LibraryService, not derived from the book's published_year."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+[
+  {
+    "label": "ProductService.create_product",
+    "status": "kept",
+    "note": "still refused: parameter `name` is never used in the body",
+    "answer": "if product_name is None or category_id is None or stock_quantity is None:\n    raise ValueError('missing required field')\ncategory = self._repos['CategoryRepository'].read_one(category_id=category_id)\nif category is None:\n    raise errors.CategoryNotFoundError(f'Category with id {category_id} not found')\nif stock_quantity < 0:\n    raise ValueError('stock quantity must be non-negative')\nself._repos['ProductRepository'].create(name=product_name, category_id=category_id, stock_quantity=stock_quantity, price=price)",
+    "first_answer": "if product_name is None or category_id is None or stock_quantity is None:\n            raise ValueError('missing required field')\n        category = self._repos['CategoryRepository'].read_one(category_id=category_id)\n        if category is None:\n            raise errors.CategoryNotFoundError(f'Category with id {category_id} not found')\n        if stock_quantity < 0:\n            raise ValueError('stock quantity must be non-negative')\n        self._repos['ProductRepository'].create(name=product_name, category_id=category_id, stock_quantity=stock_quantity, price=price)",
+    "complaints": [
+      "parameter `name` is never used in the body"
+    ],
+    "second_complaints": [
+      "parameter `name` is never used in the body"
+    ],
+    "repairs": 1,
+    "first_finish_reason": "stop",
+    "first_tokens": 116,
+    "first_budget": 3584,
+    "first_truncated": false,
+    "first_seconds": 2.128671884536743,
+    "first_decode_seconds": 0.868679,
+    "first_prompt_tokens": 6252,
+    "first_cached_tokens": 658,
+    "finish_reason": "stop",
+    "tokens": 111,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 0.8950154781341553,
+    "decode_seconds": 0.832647,
+    "prompt_tokens": 6411,
+    "cached_tokens": 6223,
+    "context": "exact"
+  },
+  {
+    "label": "OrderService.orderconfirm",
+    "status": "written",
+    "note": "",
+    "answer": "order = self._repos['OrderRepository'].read_one(order_id)\n        if order is None:\n            raise errors.OrderNotFoundError\n        if order.status != 'pending':\n            raise errors.OrderAlreadyConfirmedError\n        lines = self._repos['OrderItemRepository'].get_order_items_by_order_id(order_id=order_id)\n        total = 0\n        for line in lines:\n            product = self._repos['ProductRepository'].read_one(product_id=line.product_id)\n            if product is None:\n                raise errors.ProductNotFoundError\n            if product.stock_quantity < line.quantity:\n                raise errors.InsufficientStockError\n            self._repos['ProductRepository'].update(product_id=product.product_id, stock_quantity=product.stock_quantity - line.quantity)\n            total += line.quantity * getattr(line, 'unit_price', 0)\n        self._repos['OrderRepository'].update(order_id=order.order_id, status='confirmed', confirmed_at=datetime.datetime.now())\n        self._repos['InvoiceRepository'].create(order_id=order.order_id, total_amount=total, generated_at=datetime.datetime.now())",
+    "finish_reason": "stop",
+    "tokens": 222,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.714853048324585,
+    "decode_seconds": 1.655095,
+    "prompt_tokens": 6016,
+    "cached_tokens": 5849,
+    "context": "exact"
+  },
+  {
+    "label": "InvoiceService.invoicesearch",
+    "status": "written",
+    "note": "",
+    "answer": "records = self._repos['InvoiceRepository'].read_all()\n        result = []\n        for record in records:\n            if customer_id is not None and record.order_id != customer_id:\n                continue\n            result.append(record)\n        return result",
+    "finish_reason": "stop",
+    "tokens": 50,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 0.6202149391174316,
+    "decode_seconds": 0.372327,
+    "prompt_tokens": 6352,
+    "cached_tokens": 4869,
+    "context": "exact"
+  },
+  {
+    "label": "CustomerService.search_invoices",
+    "status": "written",
+    "note": "",
+    "answer": "records = self._repos['InvoiceRepository'].read_all()\n        result = []\n        for record in records:\n            if customer_id is not None and record.order_id != customer_id:\n                continue\n            result.append({\n                'total_amount': float(record.total_amount) if record.total_amount is not None else 0,\n                'generated_at': record.generated_at.isoformat() if record.generated_at is not None else None\n            })\n        return result",
+    "finish_reason": "stop",
+    "tokens": 93,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.056147813796997,
+    "decode_seconds": 0.698295,
+    "prompt_tokens": 6312,
+    "cached_tokens": 4021,
+    "context": "exact"
+  },
+  {
+    "label": "CategoryService.create_category",
+    "status": "written",
+    "note": "",
+    "answer": "if category_name is None or name is None:\n            raise ValueError('missing required field')\n        self._repos['CategoryRepository'].create(name=name)",
+    "finish_reason": "stop",
+    "tokens": 32,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 0.6636092662811279,
+    "decode_seconds": 0.23718199999999998,
+    "prompt_tokens": 6455,
+    "cached_tokens": 3542,
+    "context": "exact"
+  }
+]

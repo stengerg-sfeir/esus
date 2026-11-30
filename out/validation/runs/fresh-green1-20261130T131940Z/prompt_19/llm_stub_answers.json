@@ -1,0 +1,33 @@
+[
+  {
+    "label": "TaskService.import_tasks_from_json",
+    "status": "kept",
+    "note": "still refused: `create(...)` runs before `raise AppError(...)`; the record is stored even when the operation is refused — validate first, create, then update; do not move the update ahead of the create",
+    "answer": "with open(file_path, 'r', encoding='utf-8') as handle:\n    data = json.load(handle)\nif not isinstance(data, list):\n    raise errors.AppError('Invalid JSON: expected a list of tasks')\nfor task_data in data:\n    if not isinstance(task_data, dict):\n        raise errors.AppError('Invalid task entry: must be an object')\n    title = task_data.get('title')\n    description = task_data.get('description')\n    due_date_str = task_data.get('due_date')\n    status = task_data.get('status')\n    created_at_str = task_data.get('created_at')\n    updated_at_str = task_data.get('updated_at')\n    if not title or not status:\n        raise errors.AppError('Task must have a title and status')\n    due_date = None\n    if due_date_str:\n        try:\n            due_date = _as_date(due_date_str)\n        except ValueError:\n            raise errors.AppError(f'Invalid due_date format: {due_date_str}')\n    created_at = None\n    if created_at_str:\n        try:\n            created_at = datetime.datetime.fromisoformat(created_at_str)\n        except ValueError:\n            raise errors.AppError(f'Invalid created_at format: {created_at_str}')\n    updated_at = None\n    if updated_at_str:\n        try:\n            updated_at = datetime.datetime.fromisoformat(updated_at_str)\n        except ValueError:\n            raise errors.AppError(f'Invalid updated_at format: {updated_at_str}')\n    new_task = self._repos['TaskRepository'].create(title=title, description=description, due_date=due_date, status=status, created_at=created_at, updated_at=updated_at)\n    if new_task is None:\n        raise errors.AppError('Failed to create task')\nreturn len(data)",
+    "first_answer": "with open(file_path, 'r', encoding='utf-8') as handle:\n            data = json.load(handle)\n        \n        # Validate input structure\n        if not isinstance(data, list):\n            raise errors.AppError(\"Invalid JSON: expected a list of tasks\")\n        \n        # Validate each task entry\n        for task_data in data:\n            # Validate required fields\n            if not isinstance(task_data, dict):\n                raise errors.AppError(\"Invalid task entry: must be an object\")\n            \n            title = task_data.get('title')\n            description = task_data.get('description')\n            due_date_str = task_data.get('due_date')\n            status = task_data.get('status')\n            created_at_str = task_data.get('created_at')\n            updated_at_str = task_data.get('updated_at')\n            \n            # Validate required fields: title and status\n            if not title or not status:\n                raise errors.AppError(\"Task must have a title and status\")\n            \n            # Parse dates\n            due_date = None\n            if due_date_str:\n                try:\n                    due_date = _as_date(due_date_str)\n                except ValueError:\n                    raise errors.AppError(f\"Invalid due_date format: {due_date_str}\")\n            \n            created_at = None\n            if created_at_str:\n                try:\n                    created_at = datetime.datetime.fromisoformat(created_at_str)\n                except ValueError:\n                    raise errors.AppError(f\"Invalid created_at format: {created_at_str}\")\n            \n            updated_at = None\n            if updated_at_str:\n                try:\n                    updated_at = datetime.datetime.fromisoformat(updated_at_str)\n                except ValueError:\n                    raise errors.AppError(f\"Invalid updated_at format: {updated_at_str}\")\n            \n            # Create new task\n            new_task = self._repos['TaskRepository'].create(\n                title=title,\n                description=description,\n                due_date=due_date,\n                status=status,\n                created_at=created_at,\n                updated_at=updated_at\n            )\n            \n            # If create returns None, it's an error (should not happen)\n            if new_task is None:\n                raise errors.AppError(\"Failed to create task\")\n        \n        # Return the total number of imported tasks\n        return len(data)",
+    "complaints": [
+      "`create(...)` runs before `raise AppError(...)`; the record is stored even when the operation is refused — validate first, create, then update; do not move the update ahead of the create"
+    ],
+    "second_complaints": [
+      "`create(...)` runs before `raise AppError(...)`; the record is stored even when the operation is refused — validate first, create, then update; do not move the update ahead of the create"
+    ],
+    "repairs": 1,
+    "first_finish_reason": "stop",
+    "first_tokens": 459,
+    "first_budget": 3584,
+    "first_truncated": false,
+    "first_seconds": 3.579951524734497,
+    "first_decode_seconds": 3.044667,
+    "first_prompt_tokens": 2162,
+    "first_cached_tokens": 658,
+    "finish_reason": "stop",
+    "tokens": 370,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 2.549755573272705,
+    "decode_seconds": 2.4792289999999997,
+    "prompt_tokens": 2611,
+    "cached_tokens": 2131,
+    "context": "exact"
+  }
+]

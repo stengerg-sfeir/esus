@@ -1,0 +1,34 @@
+{
+  "decisions": [
+    {
+      "text": "A book is considered available if it has no active loan.",
+      "chosen_pattern_id": "STATE_TRANSITION_GUARD",
+      "candidates": [
+        "STATE_TRANSITION_GUARD",
+        "STOCK_SUFFICIENCY_GUARD"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "9ea71871235b2a6bd25aa1eeeb662e5b0caeee7c48bea99d28dcd505033fe4ff"
+    },
+    {
+      "text": "read_all_books() -> list[Book]: Lists every Book.",
+      "chosen_pattern_id": "READ_ALL",
+      "candidates": [
+        "READ_ALL",
+        "FILTER_BY_FIELD"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "9ea71871235b2a6bd25aa1eeeb662e5b0caeee7c48bea99d28dcd505033fe4ff"
+    },
+    {
+      "text": "read_all_loans() -> list[Loan]: Lists every Loan.",
+      "chosen_pattern_id": "READ_ALL",
+      "candidates": [
+        "READ_ALL",
+        "FILTER_BY_FIELD"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "9ea71871235b2a6bd25aa1eeeb662e5b0caeee7c48bea99d28dcd505033fe4ff"
+    }
+  ]
+}

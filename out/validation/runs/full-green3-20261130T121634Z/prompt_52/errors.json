@@ -1,0 +1,29 @@
+{
+  "errors": [
+    {
+      "base": "RuntimeError",
+      "description": "Raised by BorrowingService.confirm_order when the requested operation is not valid.",
+      "name": "BookAlreadyBorrowedException"
+    },
+    {
+      "base": "RuntimeError",
+      "description": "Raised by BorrowingService.confirm_order when the requested operation is not valid.",
+      "name": "BookNotAvailableException"
+    },
+    {
+      "base": "RuntimeError",
+      "description": "Raised by BorrowingService.cancel_order when the requested operation is not valid.",
+      "name": "BookNotBorrowedException"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised by BookService.get_book_by_id when the requested operation is not valid.",
+      "name": "BookNotFoundException"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised by BorrowingService.confirm_order when the requested operation is not valid.",
+      "name": "MemberNotFoundException"
+    }
+  ]
+}

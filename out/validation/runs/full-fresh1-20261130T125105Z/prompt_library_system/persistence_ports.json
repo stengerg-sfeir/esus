@@ -1,0 +1,604 @@
+{
+  "persistence_ports": {
+    "entity_mappings": [
+      {
+        "entity": "Author",
+        "indexes": [],
+        "primary_key": "id",
+        "table": "authors"
+      },
+      {
+        "entity": "Book",
+        "indexes": [
+          "isbn",
+          "author_id"
+        ],
+        "primary_key": "id",
+        "table": "books"
+      },
+      {
+        "entity": "Loan",
+        "indexes": [
+          "book_id",
+          "member_id",
+          "loan_date",
+          "due_date",
+          "return_date",
+          "status"
+        ],
+        "primary_key": "id",
+        "table": "loans"
+      },
+      {
+        "entity": "Member",
+        "indexes": [
+          "email",
+          "membership_date"
+        ],
+        "primary_key": "id",
+        "table": "members"
+      }
+    ],
+    "repositories": [
+      {
+        "entity": "Author",
+        "interface_name": "AuthorRepository",
+        "methods": [
+          {
+            "description": "Creates a new Author.",
+            "name": "create",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "birth_year",
+                "type": "int"
+              },
+              {
+                "name": "biography",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Author"
+          },
+          {
+            "description": "Returns all books authored by a given author ID, including title, ISBN, published_year, and available_copies.",
+            "name": "find_books_by_author",
+            "params": [
+              {
+                "name": "author_id",
+                "type": "int"
+              }
+            ],
+            "return_type": "list[Book]"
+          },
+          {
+            "description": "Reads one Author by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "raises": [
+              "AuthorNotFoundError"
+            ],
+            "return_type": "models.Author"
+          },
+          {
+            "description": "Updates an existing Author.",
+            "name": "update",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              },
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "birth_year",
+                "type": "int"
+              },
+              {
+                "name": "biography",
+                "type": "str"
+              }
+            ],
+            "raises": [
+              "AuthorNotFoundError"
+            ],
+            "return_type": "models.Author"
+          }
+        ]
+      },
+      {
+        "entity": "Book",
+        "interface_name": "BookRepository",
+        "methods": [
+          {
+            "description": "Creates a new Book.",
+            "name": "create",
+            "params": [
+              {
+                "name": "title",
+                "type": "str"
+              },
+              {
+                "name": "isbn",
+                "type": "str"
+              },
+              {
+                "name": "published_year",
+                "type": "int"
+              },
+              {
+                "name": "available_copies",
+                "type": "int"
+              },
+              {
+                "name": "author_id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Book"
+          },
+          {
+            "description": "Deletes an existing Book.",
+            "name": "delete",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              },
+              {
+                "name": "title",
+                "type": "str"
+              },
+              {
+                "name": "isbn",
+                "type": "str"
+              },
+              {
+                "name": "published_year",
+                "type": "int"
+              },
+              {
+                "name": "available_copies",
+                "type": "int"
+              },
+              {
+                "name": "author_id",
+                "type": "int"
+              }
+            ],
+            "raises": [
+              "BookNotFoundError"
+            ],
+            "return_type": "None"
+          },
+          {
+            "description": "Returns books belonging to a specific author, identified by author_id.",
+            "name": "filter_by_author",
+            "params": [
+              {
+                "name": "author_id",
+                "type": "int"
+              }
+            ],
+            "return_type": "list[Book]"
+          },
+          {
+            "description": "Lists every Book; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "title",
+                "type": "str"
+              },
+              {
+                "name": "isbn",
+                "type": "str"
+              },
+              {
+                "name": "published_year",
+                "type": "int"
+              },
+              {
+                "name": "available_copies",
+                "type": "int"
+              },
+              {
+                "name": "author_id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Book]"
+          },
+          {
+            "description": "Reads one Book by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "raises": [
+              "BookNotFoundError"
+            ],
+            "return_type": "models.Book"
+          },
+          {
+            "description": "Performs case-insensitive substring matching across book title, author name, and ISBN. Returns all matching books, one per entry, even if multiple fields match. Returns empty list if ISBN is not found.",
+            "name": "search_books",
+            "params": [
+              {
+                "name": "query",
+                "type": "str"
+              }
+            ],
+            "return_type": "list[Book]"
+          },
+          {
+            "description": "Updates an existing Book.",
+            "name": "update",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              },
+              {
+                "name": "title",
+                "type": "str"
+              },
+              {
+                "name": "isbn",
+                "type": "str"
+              },
+              {
+                "name": "published_year",
+                "type": "int"
+              },
+              {
+                "name": "available_copies",
+                "type": "int"
+              },
+              {
+                "name": "author_id",
+                "type": "int"
+              }
+            ],
+            "raises": [
+              "BookNotFoundError"
+            ],
+            "return_type": "models.Book"
+          }
+        ]
+      },
+      {
+        "entity": "Loan",
+        "interface_name": "LoanRepository",
+        "methods": [
+          {
+            "description": "Creates a new Loan.",
+            "name": "create",
+            "params": [
+              {
+                "name": "book_id",
+                "type": "int"
+              },
+              {
+                "name": "member_id",
+                "type": "int"
+              },
+              {
+                "name": "loan_date",
+                "type": "datetime.date"
+              },
+              {
+                "name": "due_date",
+                "type": "datetime.date"
+              },
+              {
+                "name": "return_date",
+                "type": "datetime.date"
+              },
+              {
+                "name": "status",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Loan"
+          },
+          {
+            "description": "Returns all loans with status 'active' and no return_date set.",
+            "name": "find_active_loans",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "return_type": "list[Loan]"
+          },
+          {
+            "description": "Returns loans that are overdue: due_date < today and return_date is null.",
+            "name": "find_overdue_loans",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "return_type": "list[Loan]"
+          },
+          {
+            "description": "Returns all loans involving a specific book, ordered by loan_date descending.",
+            "name": "get_book_loan_history",
+            "params": [
+              {
+                "name": "book_id",
+                "type": "int"
+              }
+            ],
+            "return_type": "list[Loan]"
+          },
+          {
+            "description": "Returns all loans made by a specific member, ordered by loan_date descending.",
+            "name": "get_member_loan_history",
+            "params": [
+              {
+                "name": "member_id",
+                "type": "int"
+              }
+            ],
+            "return_type": "list[Loan]"
+          },
+          {
+            "description": "Lists every Loan; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "book_id",
+                "type": "int"
+              },
+              {
+                "name": "member_id",
+                "type": "int"
+              },
+              {
+                "name": "loan_date",
+                "type": "datetime.date"
+              },
+              {
+                "name": "due_date",
+                "type": "datetime.date"
+              },
+              {
+                "name": "return_date",
+                "type": "datetime.date"
+              },
+              {
+                "name": "status",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Loan]"
+          },
+          {
+            "description": "Reads one Loan by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "raises": [
+              "LoanNotFoundError"
+            ],
+            "return_type": "models.Loan"
+          },
+          {
+            "description": "Updates an existing Loan.",
+            "name": "update",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              },
+              {
+                "name": "book_id",
+                "type": "int"
+              },
+              {
+                "name": "member_id",
+                "type": "int"
+              },
+              {
+                "name": "loan_date",
+                "type": "datetime.date"
+              },
+              {
+                "name": "due_date",
+                "type": "datetime.date"
+              },
+              {
+                "name": "return_date",
+                "type": "datetime.date"
+              },
+              {
+                "name": "status",
+                "type": "str"
+              }
+            ],
+            "raises": [
+              "LoanNotFoundError"
+            ],
+            "return_type": "models.Loan"
+          }
+        ]
+      },
+      {
+        "entity": "Member",
+        "interface_name": "MemberRepository",
+        "methods": [
+          {
+            "description": "Creates a new Member.",
+            "name": "create",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              },
+              {
+                "name": "membership_date",
+                "type": "datetime.date"
+              },
+              {
+                "name": "is_active",
+                "type": "bool"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Member"
+          },
+          {
+            "description": "Deletes an existing Member.",
+            "name": "delete",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              },
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              },
+              {
+                "name": "membership_date",
+                "type": "datetime.date"
+              },
+              {
+                "name": "is_active",
+                "type": "bool"
+              }
+            ],
+            "raises": [
+              "MemberNotFoundError"
+            ],
+            "return_type": "None"
+          },
+          {
+            "description": "Returns all members with is_active = True.",
+            "name": "find_active_members",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "return_type": "list[Member]"
+          },
+          {
+            "description": "Returns all members with is_active = False.",
+            "name": "find_inactive_members",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "return_type": "list[Member]"
+          },
+          {
+            "description": "Lists every Member; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              },
+              {
+                "name": "membership_date",
+                "type": "datetime.date"
+              },
+              {
+                "name": "is_active",
+                "type": "bool"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Member]"
+          },
+          {
+            "description": "Reads one Member by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "raises": [
+              "MemberNotFoundError"
+            ],
+            "return_type": "models.Member"
+          },
+          {
+            "description": "Updates an existing Member.",
+            "name": "update",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              },
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              },
+              {
+                "name": "membership_date",
+                "type": "datetime.date"
+              },
+              {
+                "name": "is_active",
+                "type": "bool"
+              }
+            ],
+            "raises": [
+              "MemberNotFoundError"
+            ],
+            "return_type": "models.Member"
+          }
+        ]
+      }
+    ]
+  }
+}

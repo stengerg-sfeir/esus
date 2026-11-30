@@ -1,0 +1,62 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Creates a new CustomerExternalData.",
+          "name": "create",
+          "params": [
+            {
+              "name": "external_data_id",
+              "type": "str"
+            },
+            {
+              "name": "last_fetched",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "is_fresh",
+              "type": "bool"
+            },
+            {
+              "name": "error_message",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.CustomerExternalData"
+        },
+        {
+          "description": "Reads one CustomerExternalData by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.CustomerExternalData"
+        }
+      ],
+      "service_name": "CustomerExternalDataRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Reads one Customer by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Customer"
+        }
+      ],
+      "service_name": "CustomerRepository"
+    }
+  ]
+}

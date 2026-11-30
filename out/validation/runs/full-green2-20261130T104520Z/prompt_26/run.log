@@ -1,0 +1,97 @@
+[run] requirements: 252 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 80 tokens in 0.6s (144.6 tok/s, 168.3 decode, 90 prompt)
+[data_models] 793 tokens in 5.1s (156.3 tok/s, 158.6 decode, 598 prompt)
+[ok] step data_models: Member.member_id became the integer primary key id
+[ok] step data_models: Book.book_id became the integer primary key id
+[ok] step data_models: Loan.loan_id became the integer primary key id
+[ok] step data_models: Loan.member_id retyped to int for its Member key
+[ok] step data_models: Loan.book_id retyped to int for its Book key
+[ok] step data_models: uniqueness provenance — 3 explicit, 1 inferred (inferred fields are not enforced until confirmed)
+[errors] 338 tokens in 2.2s (150.9 tok/s, 164.0 decode, 519 prompt)
+[invariants] 260 tokens in 1.7s (154.2 tok/s, 165.7 decode, 311 prompt)
+[ok] step invariants: 32 invariant(s) — 24 schema generated mechanically, 8 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 908 tokens in 6.5s (140.6 tok/s, 143.6 decode, 1019 prompt)
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-member-id' to '--member-id'
+[ok] step components: normalized option '-book-id' to '--book-id'
+[ok] step components: normalized option '-loan-date' to '--loan-date'
+[ok] step components: normalized option '-return-date' to '--return-date'
+[ok] step components: normalized option '-name' to '--name'
+[ok] step components: normalized option '-email' to '--email'
+[ok] step components: normalized option '-title' to '--title'
+[ok] step components: normalized option '-author' to '--author'
+[ok] step components: normalized option '-member-id' to '--member-id'
+[ok] step components: normalized option '-book-id' to '--book-id'
+[ok] step components: normalized option '-loan-date' to '--loan-date'
+[ok] step components: normalized option '-return-date' to '--return-date'
+[ok] step components: normalized option '-loan-id' to '--loan-id'
+[ok] step components: added 1 persisted dependent entity(ies) to crud_services: Loan
+[ok] step components: added read_one to 1 persisted entity operation set(s)
+[ok] step components: CRUD prose added 3 operation(s): Book.create, Book.read_one, Book.read_all
+[service_contracts] 380 tokens in 2.7s (140.9 tok/s, 155.0 decode, 685 prompt)
+[ok] step contracts: added 6 mechanical service method(s)
+[ok] step components: added 3 entity(ies) named by service signatures: Member.update, Book.update, Loan.update
+[ok] step contracts: added 3 mechanical repository entries
+[ok] step contracts: normalized 6 generic type spelling(s) to Python annotations
+[persistence_ports] 332 tokens in 2.2s (152.7 tok/s, 164.0 decode, 450 prompt)
+[ok] step persistence: merged 3 custom repository method(s) into service_contracts
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step contracts: normalized 2 generic type spelling(s) to Python annotations
+[ok] step persistence: LoanRepository.create cannot receive required 'loan_date' — added as datetime
+[ok] step persistence: LoanRepository.create cannot receive required 'is_active' — added as bool
+  [1/29] invariant -> QUOTA_CAPACITY_GUARD (1.00)
+  [2/29] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [3/29] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [4/29] invariant -> QUOTA_CAPACITY_GUARD (0.99)
+  [5/29] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [6/29] invariant -> STATE_TRANSITION_GUARD (0.53)  <- undecided (pattern): STOCK_SUFFICIENCY_GUARD at 0.47
+  [7/29] invariant -> STOCK_SUFFICIENCY_GUARD (0.98)
+  [8/29] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [9/29] contract:LoanService.confirm_order -> STOCK_SUFFICIENCY_GUARD (0.99)
+  [10/29] contract:LoanService.cancel_order -> STATE_TRANSITION_GUARD (0.99)
+  [11/29] contract:LoanService.create_loan -> STANDARD_CRUD (1.00)
+  [12/29] contract:LoanService.read_loan_by_id -> STANDARD_CRUD (1.00)
+  [13/29] contract:LoanService.read_all_loans -> READ_ALL (0.00)  <- corrected: READ_ONE_BY_ID returns entity, but this method returns collection (list[Loan]) (was READ_ONE_BY_ID)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [14/29] contract:BookService.get_available_books -> FILTER_BY_FIELD (0.53)
+  [15/29] contract:BookService.create_book -> STANDARD_CRUD (1.00)
+  [16/29] contract:BookService.read_book_by_id -> STANDARD_CRUD (1.00)
+  [17/29] contract:BookService.read_all_books -> READ_ALL (0.00)  <- corrected: READ_ONE_BY_ID returns entity, but this method returns collection (list[Book]) (was READ_ONE_BY_ID)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [18/29] contract:BookRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [19/29] contract:BookRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [20/29] contract:BookRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [21/29] contract:BookRepository.get_available_books -> FILTER_BY_FIELD (0.81)
+  [22/29] contract:LoanRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [23/29] contract:LoanRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [24/29] contract:LoanRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [25/29] contract:LoanRepository.create_loan_and_mark_book_inactive -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [26/29] contract:LoanRepository.close_loan_by_id -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [27/29] contract:MemberRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [28/29] contract:MemberRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [29/29] contract:MemberRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+[ok] step patterns: 29 item(s) — 8 standard CRUD, 21 pattern(s), 0 gap(s)
+[ok] step adapters: derived 2 command group(s) from 21 service method(s)
+[ok] step adapters: 2 adapter(s) derived mechanically from the model-chosen prose surface
+[ok] step adapters: loanadd.member_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: loanadd.book_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: rebuilt prose-derived surface from 2 adapter(s)
+[ok] step components: added 1 CRUD subcommand(s) from the service contracts: Member add
+[ok] step adapters: added 1 missing adapter(s) mechanically: Member add
+[write] out/validation/runs/full-green2-20261130T104520Z/prompt_26/method_plans.json
+[ok] method plans: 2 mechanical candidate(s)
+[!] method plans: 2 ambiguous question(s) — human review required
+[write] out/validation/runs/full-green2-20261130T104520Z/prompt_26/intentions.json
+[write] out/validation/runs/full-green2-20261130T104520Z/prompt_26/data_models.json
+[write] out/validation/runs/full-green2-20261130T104520Z/prompt_26/errors.json
+[write] out/validation/runs/full-green2-20261130T104520Z/prompt_26/invariants.json
+[write] out/validation/runs/full-green2-20261130T104520Z/prompt_26/components.json
+[write] out/validation/runs/full-green2-20261130T104520Z/prompt_26/service_contracts.json
+[write] out/validation/runs/full-green2-20261130T104520Z/prompt_26/persistence_ports.json
+[write] out/validation/runs/full-green2-20261130T104520Z/prompt_26/pattern_matches.json
+[write] out/validation/runs/full-green2-20261130T104520Z/prompt_26/interaction_adapters.json
+[write] out/validation/runs/full-green2-20261130T104520Z/prompt_26/requirements.txt
+[run] 7 steps, 3091 generated tokens in 20.9s

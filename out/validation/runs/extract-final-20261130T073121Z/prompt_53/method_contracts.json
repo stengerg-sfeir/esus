@@ -1,0 +1,138 @@
+{
+  "method_contracts": [
+    {
+      "holder": "OrderManagementService",
+      "method": "create_order_from_cart",
+      "decided_by": "user",
+      "requirements_sha": "02506b4b27c3f5a7b1f9b68779584740126a82437a6d59d68c354813003de67e",
+      "preconditions": [
+        {
+          "check": "customer exists",
+          "error": "CustomerNotFoundError",
+          "raise_when": "false"
+        },
+        {
+          "check": "product exists",
+          "error": "ProductNotFoundError",
+          "raise_when": "false"
+        }
+      ],
+      "bindings": [
+        {
+          "name": "customer",
+          "repository": "CustomerRepository",
+          "method": "read_one",
+          "args": [
+            "customer_id"
+          ]
+        }
+      ]
+    },
+    {
+      "holder": "OrderManagementService",
+      "method": "place_order",
+      "decided_by": "user",
+      "requirements_sha": "02506b4b27c3f5a7b1f9b68779584740126a82437a6d59d68c354813003de67e",
+      "effects": [
+        {
+          "target": "product.stock_quantity",
+          "op": "decrement",
+          "by": "quantity",
+          "write": "ProductRepository.update"
+        }
+      ],
+      "creates": [
+        {
+          "class": "OrderItem",
+          "call": "OrderItemRepository.create"
+        }
+      ],
+      "preconditions": [
+        {
+          "check": "customer exists",
+          "error": "CustomerNotFoundError",
+          "raise_when": "false"
+        },
+        {
+          "check": "product exists",
+          "error": "ProductNotFoundError",
+          "raise_when": "false"
+        }
+      ],
+      "bindings": [
+        {
+          "name": "customer",
+          "repository": "CustomerRepository",
+          "method": "read_one",
+          "args": [
+            "customer_id"
+          ]
+        }
+      ]
+    },
+    {
+      "holder": "OrderManagementService",
+      "method": "update_product_stock",
+      "decided_by": "inferred",
+      "effects": [
+        {
+          "target": "product.stock_quantity",
+          "op": "increment",
+          "by": "1",
+          "write": "ProductRepository.update"
+        }
+      ],
+      "bindings": [
+        {
+          "name": "product",
+          "repository": "ProductRepository",
+          "method": "read_one",
+          "args": [
+            "product_id"
+          ]
+        }
+      ]
+    },
+    {
+      "holder": "OrderRepository",
+      "method": "createOrderWithValidation",
+      "decided_by": "inferred",
+      "effects": [
+        {
+          "target": "product.stock_quantity",
+          "op": "decrement",
+          "by": "quantity",
+          "write": "ProductRepository.update"
+        }
+      ],
+      "creates": [
+        {
+          "class": "OrderItem",
+          "call": "OrderItemRepository.create"
+        }
+      ],
+      "bindings": [
+        {
+          "name": "customer",
+          "repository": "CustomerRepository",
+          "method": "read_one",
+          "args": [
+            "customer_id"
+          ]
+        }
+      ]
+    },
+    {
+      "holder": "OrderManagementService",
+      "method": "validate_order_stock",
+      "decided_by": "inferred",
+      "creates": [
+        {
+          "class": "OrderItem",
+          "call": "OrderItemRepository.create"
+        }
+      ],
+      "bindings": []
+    }
+  ]
+}

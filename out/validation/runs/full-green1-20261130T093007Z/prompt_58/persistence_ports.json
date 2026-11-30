@@ -1,0 +1,86 @@
+{
+  "persistence_ports": {
+    "entity_mappings": [
+      {
+        "entity": "Customer",
+        "indexes": [
+          "email",
+          "created_at",
+          "updated_at"
+        ],
+        "primary_key": "id",
+        "table": "customers"
+      },
+      {
+        "entity": "CustomerExternalData",
+        "indexes": [
+          "last_fetched"
+        ],
+        "primary_key": "id",
+        "table": "customer_external_datas"
+      }
+    ],
+    "repositories": [
+      {
+        "entity": "CustomerExternalData",
+        "interface_name": "CustomerExternalDataRepository",
+        "methods": [
+          {
+            "description": "Creates a new CustomerExternalData.",
+            "name": "create",
+            "params": [
+              {
+                "name": "external_data_id",
+                "type": "str"
+              },
+              {
+                "name": "last_fetched",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "is_fresh",
+                "type": "bool"
+              },
+              {
+                "name": "error_message",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.CustomerExternalData"
+          },
+          {
+            "description": "Reads one CustomerExternalData by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.CustomerExternalData"
+          }
+        ]
+      },
+      {
+        "entity": "Customer",
+        "interface_name": "CustomerRepository",
+        "methods": [
+          {
+            "description": "Reads one Customer by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Customer"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "components": {
+    "crud_services": [
+      {
+        "entity": "Product",
+        "operations": [
+          "read_all",
+          "read_one"
+        ]
+      }
+    ],
+    "external_access": [],
+    "facade": {
+      "invocation": {
+        "commands": [],
+        "options": [
+          {
+            "default": null,
+            "name": "--category",
+            "required": false,
+            "short": "-c",
+            "type": "str"
+          },
+          {
+            "default": null,
+            "name": "--max-price",
+            "required": false,
+            "short": "-m",
+            "type": "float"
+          },
+          {
+            "default": null,
+            "name": "--min-quantity",
+            "required": false,
+            "short": "-q",
+            "type": "int"
+          },
+          {
+            "default": null,
+            "name": "--help",
+            "required": false,
+            "short": "-h",
+            "type": "bool"
+          },
+          {
+            "default": null,
+            "name": "--version",
+            "required": false,
+            "short": "-v",
+            "type": "bool"
+          }
+        ],
+        "positional": [
+          {
+            "name": "query",
+            "required": false,
+            "type": "str"
+          }
+        ]
+      },
+      "technology": "argparse",
+      "type": "cli"
+    },
+    "persistence": {
+      "required": true,
+      "technology": "sqlite"
+    }
+  }
+}

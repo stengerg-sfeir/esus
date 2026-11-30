@@ -1,0 +1,88 @@
+{
+  "persistence_ports": {
+    "entity_mappings": [
+      {
+        "entity": "Order",
+        "indexes": [
+          "status"
+        ],
+        "primary_key": "id",
+        "table": "orders"
+      }
+    ],
+    "repositories": [
+      {
+        "entity": "Order",
+        "interface_name": "OrderRepository",
+        "methods": [
+          {
+            "description": "Confirms a Order.",
+            "name": "confirm_order",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "provenance": "prose_state_action",
+            "raises": [],
+            "return_type": "None",
+            "review_required": true
+          },
+          {
+            "description": "Creates a new Order.",
+            "name": "create",
+            "params": [
+              {
+                "name": "status",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Order"
+          },
+          {
+            "description": "Lists every Order; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "status",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Order]"
+          },
+          {
+            "description": "Reads one Order by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Order"
+          },
+          {
+            "description": "Updates an existing Order.",
+            "name": "update",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              },
+              {
+                "name": "status",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Order"
+          }
+        ]
+      }
+    ]
+  }
+}

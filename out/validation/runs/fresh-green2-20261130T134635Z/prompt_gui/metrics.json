@@ -1,0 +1,53 @@
+{
+  "prompt": "prompt_gui",
+  "run_id": "fresh-green2-20261130T134635Z",
+  "prompt_file": "prompts/initial/prompt_gui.txt",
+  "output_dir": "out/validation/runs/fresh-green2-20261130T134635Z/prompt_gui",
+  "sha256": "ee9db1c875cda6fca11a2dfb5a032db9aaccbef5264f9d5a1a9273a1b59dca88",
+  "bytes": 1767,
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 31.606,
+  "tokens": {
+    "calls": 8,
+    "tokens_out": 4179,
+    "tokens_prompt": 6716,
+    "decode_seconds": 27.317
+  },
+  "summary": {
+    "generatable": false,
+    "verdict_note": "post-repair",
+    "blockers": 1,
+    "open_ties": 2,
+    "rules": [
+      {
+        "rule": "open_human_review",
+        "message": "3 unanswered method contracts; run the attended review before generation"
+      }
+    ]
+  },
+  "classification": "review",
+  "outcome": "review",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/initial/prompt_gui.txt",
+      "--output",
+      "out/validation/runs/fresh-green2-20261130T134635Z/prompt_gui",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--repair",
+      "--output",
+      "out/validation/runs/fresh-green2-20261130T134635Z/prompt_gui",
+      "--check"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "intentions": [
+    "Allow administrators to add, edit, and remove products and categories",
+    "Allow customers to place orders with multiple products",
+    "Enable customer search for orders and invoices",
+    "Expose core functionality through a command-line interface (CLI)",
+    "Generate invoices upon order confirmation",
+    "Handle errors gracefully with clear user feedback",
+    "Maintain a modular and reasonably structured codebase",
+    "Manage product categories and associated products with stock levels",
+    "Persist all data using SQLite",
+    "Separate business logic from data persistence layers",
+    "Track order status (pending, confirmed, shipped, cancelled) and handle stock reservation and release",
+    "Validate user inputs to ensure data integrity"
+  ]
+}

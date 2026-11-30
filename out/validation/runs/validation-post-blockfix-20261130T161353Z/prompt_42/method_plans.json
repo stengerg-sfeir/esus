@@ -1,0 +1,71 @@
+{
+  "plans": [
+    {
+      "holder": "CustomerService",
+      "method": "read_customer_by_id",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "Customer",
+      "target_service": "CustomerRepository",
+      "target_method": "read_one"
+    },
+    {
+      "holder": "CustomerService",
+      "method": "create_customer",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "Customer",
+      "target_service": "CustomerRepository",
+      "target_method": "create"
+    },
+    {
+      "holder": "CustomerService",
+      "method": "update_customer",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "Customer",
+      "target_service": "CustomerRepository",
+      "target_method": "update"
+    },
+    {
+      "holder": "CustomerService",
+      "method": "delete_customer",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "Customer",
+      "target_service": "CustomerRepository",
+      "target_method": "delete"
+    }
+  ],
+  "questions": [
+    {
+      "holder": "PurchaseHistoryService",
+      "method": "calculate_total_spent_by_customer",
+      "pattern": "AGGREGATE_BY_FK_AND_DATE",
+      "reason": "service does not map to one entity"
+    },
+    {
+      "reason": "aggregate target or date field is ambiguous",
+      "candidates": {
+        "date_field": [],
+        "target_field": []
+      },
+      "holder": "CustomerService",
+      "method": "get_customer_total_spending",
+      "pattern": "AGGREGATE_BY_FK_AND_DATE"
+    },
+    {
+      "holder": "PurchaseAnalyticsService",
+      "method": "get_monthly_spending_trend",
+      "pattern": "AGGREGATE_BY_FK_AND_DATE",
+      "reason": "service does not map to one entity"
+    },
+    {
+      "holder": "PurchaseReportService",
+      "method": "generate_customer_spending_report",
+      "pattern": "AGGREGATE_BY_FK_AND_DATE",
+      "reason": "report structure needs human review"
+    }
+  ],
+  "requirements_sha": "62c0f6d4baa7cb4c23f2b81aad1763b4fea31d309a4791267f72f1030e9a80b0"
+}

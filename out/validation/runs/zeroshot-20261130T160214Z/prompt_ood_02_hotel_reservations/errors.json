@@ -1,0 +1,19 @@
+{
+  "errors": [
+    {
+      "base": "ValueError",
+      "description": "Raised when trying to add a room with a number that already exists in the system.",
+      "name": "DuplicateRoomError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when attempting to check out a reservation using a reservation ID that does not exist in the system.",
+      "name": "ReservationNotFoundError"
+    },
+    {
+      "base": "RuntimeError",
+      "description": "Raised when attempting to reserve a room that is currently occupied by an active reservation.",
+      "name": "RoomOccupiedError"
+    }
+  ]
+}

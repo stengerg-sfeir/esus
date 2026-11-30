@@ -1,0 +1,12 @@
+{
+  "intentions": [
+    "Block deletion of exhibition rooms if any artworks are currently assigned to them",
+    "Create a desktop GUI application using Python 3.12 for an art gallery to manage artworks and exhibition rooms",
+    "Define and enforce business rules for artwork and exhibition room management",
+    "Ensure exhibition rooms do not exceed their max_artworks limit for on-display artworks",
+    "Implement a strict separation of concerns between the GUI, service layer, and data persistence layer",
+    "Prevent assignment of sold artworks to exhibition rooms",
+    "Store all data locally using SQLite with clear repository boundaries",
+    "Validate that asking price exceeds acquisition cost"
+  ]
+}

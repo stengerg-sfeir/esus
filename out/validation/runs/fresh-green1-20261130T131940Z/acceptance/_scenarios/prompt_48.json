@@ -1,0 +1,89 @@
+{
+  "scenarios": [
+    {
+      "name": "cli:Book add",
+      "when": {
+        "cli_variants": [
+          [
+            "Book",
+            "add",
+            "--title",
+            "value1",
+            "--author",
+            "value1",
+            "--genre",
+            "value1",
+            "--isbn",
+            "value1",
+            "--publication-year",
+            "2",
+            "--available"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Book delete",
+      "when": {
+        "cli_variants": [
+          [
+            "Book",
+            "delete",
+            "--id",
+            "1",
+            "--title",
+            "value1",
+            "--author",
+            "value1",
+            "--genre",
+            "value1",
+            "--isbn",
+            "value1",
+            "--publication-year",
+            "2",
+            "--available",
+            "false"
+          ],
+          [
+            "Book",
+            "delete",
+            "--id",
+            "1"
+          ]
+        ],
+        "seed_overrides": {
+          "Book": {
+            "title": "value1",
+            "author": "value1",
+            "genre": "value1",
+            "isbn": "value1",
+            "publication_year": 2,
+            "available": false
+          }
+        }
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Book update",
+      "when": {
+        "cli_variants": [
+          [
+            "Book",
+            "update",
+            "--id",
+            "1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    }
+  ]
+}

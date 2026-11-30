@@ -1,0 +1,137 @@
+{
+  "method_contracts": [
+    {
+      "holder": "ClassService",
+      "method": "update_available_spots",
+      "decided_by": "user",
+      "requirements_sha": "833c8026de550e576a3ce4abbd18963d434d8a6721ec1e6f80188127799350ba",
+      "effects": [
+        {
+          "target": "workoutclass.available_spots",
+          "op": "increment",
+          "by": "delta",
+          "write": "WorkoutClassRepository.update"
+        }
+      ],
+      "preconditions": [
+        {
+          "check": "workoutclass exists",
+          "error": "WorkoutClassNotFoundError",
+          "raise_when": "false"
+        }
+      ],
+      "bindings": []
+    },
+    {
+      "holder": "WorkoutClassService",
+      "method": "create_workout_class",
+      "decided_by": "user",
+      "requirements_sha": "833c8026de550e576a3ce4abbd18963d434d8a6721ec1e6f80188127799350ba",
+      "creates": [
+        {
+          "class": "WorkoutClass",
+          "call": "WorkoutClassRepository.create"
+        }
+      ],
+      "bindings": []
+    },
+    {
+      "holder": "BookingConfirmationService",
+      "method": "confirm_booking",
+      "decided_by": "auto",
+      "bindings": [
+        {
+          "name": "booking",
+          "repository": "BookingRepository",
+          "method": "read_one",
+          "args": [
+            "booking_id"
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "target": "booking.status",
+          "op": "set",
+          "value": "'confirmed'",
+          "write": "BookingRepository.update"
+        }
+      ],
+      "preconditions": [
+        {
+          "check": "booking.status == 'pending'",
+          "raise_when": "false",
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "holder": "BookingService",
+      "method": "confirm_booking_with_validation",
+      "decided_by": "auto",
+      "bindings": [
+        {
+          "name": "booking",
+          "repository": "BookingRepository",
+          "method": "read_one",
+          "args": [
+            "booking_id"
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "target": "booking.status",
+          "op": "set",
+          "value": "'confirmed'",
+          "write": "BookingRepository.update"
+        }
+      ],
+      "preconditions": [
+        {
+          "check": "booking.status == 'pending'",
+          "raise_when": "false",
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "holder": "BookingService",
+      "method": "confirm_order",
+      "decided_by": "auto",
+      "bindings": [
+        {
+          "name": "booking",
+          "repository": "BookingRepository",
+          "method": "read_one",
+          "args": [
+            "booking_id"
+          ]
+        },
+        {
+          "name": "member",
+          "repository": "MemberRepository",
+          "method": "read_one",
+          "args": [
+            "member_id"
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "target": "booking.status",
+          "op": "set",
+          "value": "'confirmed'",
+          "write": "BookingRepository.update"
+        }
+      ],
+      "preconditions": [
+        {
+          "check": "booking.status == 'pending'",
+          "raise_when": "false",
+          "error": "ValueError"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+[run] requirements: 755 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 151 tokens in 1.0s (149.9 tok/s, 166.5 decode, 173 prompt)
+[data_models] 1601 tokens in 10.5s (153.1 tok/s, 154.8 decode, 745 prompt)
+[ok] step data_models: uniqueness provenance — 6 explicit, 2 inferred (inferred fields are not enforced until confirmed)
+[errors] 897 tokens in 6.0s (149.2 tok/s, 158.9 decode, 648 prompt)
+[invariants] 381 tokens in 2.5s (150.6 tok/s, 163.2 decode, 440 prompt)
+[ok] step invariants: 59 invariant(s) — 49 schema generated mechanically, 10 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 2310 tokens in 16.3s (141.3 tok/s, 143.5 decode, 1148 prompt)
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-search' to '--search'
+[ok] step components: normalized option '-category' to '--category'
+[ok] step components: normalized option '-product' to '--product'
+[ok] step components: normalized option '-status' to '--status'
+[ok] step components: normalized option '-order-id' to '--order-id'
+[ok] step components: normalized option '-customer-id' to '--customer-id'
+[ok] step components: normalized option '-name' to '--name'
+[ok] step components: normalized option '-email' to '--email'
+[ok] step components: normalized option '-phone' to '--phone'
+[ok] step components: normalized option '-stock-quantity' to '--stock-quantity'
+[ok] step components: normalized option '-price' to '--price'
+[ok] step components: normalized option '-description' to '--description'
+[ok] step components: normalized option '-category-id' to '--category-id'
+[ok] step components: normalized option '-order-date' to '--order-date'
+[ok] step components: normalized option '-invoice-date' to '--invoice-date'
+[ok] step components: normalized option '-total-amount' to '--total-amount'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-search' to '--search'
+[ok] step components: normalized option '-email' to '--email'
+[ok] step components: normalized option '-phone' to '--phone'
+[ok] step components: normalized option '-name' to '--name'
+[ok] step components: normalized option '-id' to '--id'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-search' to '--search'
+[ok] step components: normalized option '-name' to '--name'
+[ok] step components: normalized option '-description' to '--description'
+[ok] step components: normalized option '-price' to '--price'
+[ok] step components: normalized option '-stock-quantity' to '--stock-quantity'
+[ok] step components: normalized option '-category-id' to '--category-id'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-search' to '--search'
+[ok] step components: normalized option '-status' to '--status'
+[ok] step components: normalized option '-customer-id' to '--customer-id'
+[ok] step components: normalized option '-order-date' to '--order-date'
+[ok] step components: normalized option '-total-amount' to '--total-amount'
+[ok] step components: normalized option '-order-id' to '--order-id'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-search' to '--search'
+[ok] step components: normalized option '-order-id' to '--order-id'
+[ok] step components: normalized option '-invoice-date' to '--invoice-date'
+[ok] step components: normalized option '-total-amount' to '--total-amount'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-search' to '--search'
+[ok] step components: normalized option '-name' to '--name'
+[ok] step components: normalized option '-id' to '--id'
+[ok] step components: added 3 persisted dependent entity(ies) to crud_services: Order, OrderItem, Invoice
+[ok] step components: added 6 standard repository operation(s): Order.update, Order.delete, OrderItem.update, OrderItem.delete, Invoice.update, Invoice.delete
+[service_contracts] 1247 tokens in 8.5s (145.9 tok/s, 153.6 decode, 1087 prompt)
+[ok] step contracts: added 17 mechanical service method(s)
+[ok] step components: added 1 entity(ies) named by service signatures: Category
+[ok] step contracts: InvoiceService.create_invoice cannot receive required 'invoice_date' — added
+[ok] step contracts: InvoiceService.create_invoice cannot receive required 'total_amount' — added
+[ok] step contracts: added 6 mechanical repository entries
+[ok] step components: added 16 CRUD subcommand(s) from the service contracts: customer add, customer update, customer delete, product add, product update, product delete, order add, order update
+[ok] step contracts: normalized 17 generic type spelling(s) to Python annotations
+[ok] step contracts: removed 2 create key parameter(s) the store generates: ProductService.add_product.product_id, CategoryService.add_category.category_id
+[ok] step contracts: ProductService.add_product is a create and cannot fail to find what it creates — dropped raises 'ProductNotFoundError'
+[ok] step errors: no method raises 'MissingRequiredFieldError' and it is named nowhere in the requirements — dropped
+[ok] step errors: no method raises 'InvalidDateError' and it is a validation shape the requirements never name — dropped
+[ok] step errors: no method raises 'PermissionError' and it is named nowhere in the requirements — dropped
+[ok] step errors: no method raises 'FileNotFoundError' and it is named nowhere in the requirements — dropped
+[persistence_ports] 171 tokens in 1.3s (127.5 tok/s, 164.1 decode, 624 prompt)
+[ok] step persistence: 6 repository interface(s) adopted from service_contracts, so both documents declare one method set
+  [1/69] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [2/69] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [3/69] invariant -> STATE_TRANSITION_GUARD (0.99)
+  [4/69] invariant -> STATE_TRANSITION_GUARD (0.95)
+  [5/69] invariant -> BUDGET_OVERFLOW_GUARD (0.83)
+  [6/69] invariant -> PRICE_MARGIN_GUARD (0.93)
+  [7/69] invariant -> BUDGET_OVERFLOW_GUARD (0.72)
+  [8/69] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [9/69] invariant -> STATE_TRANSITION_GUARD (0.57)  <- undecided (pattern): NO_PATTERN_IN_DOMAIN at 0.43
+  [10/69] invariant -> STOCK_SUFFICIENCY_GUARD (0.93)
+  [11/69] contract:OrderService.confirm_order -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [12/69] contract:OrderService.cancel_order -> STATE_TRANSITION_GUARD (1.00)
+  [13/69] contract:OrderService.ship_order -> STATE_TRANSITION_GUARD (1.00)
+  [14/69] contract:OrderService.create_order -> STANDARD_CRUD (1.00)
+  [15/69] contract:OrderService.read_order_by_id -> STANDARD_CRUD (1.00)
+  [16/69] contract:OrderService.read_all_orders -> READ_ALL (0.01)  <- corrected: READ_ONE_BY_ID returns entity, but this method returns collection (list[Order]) (was READ_ONE_BY_ID)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [17/69] contract:OrderService.update_order -> STANDARD_CRUD (1.00)
+  [18/69] contract:OrderService.delete_order -> STANDARD_CRUD (1.00)
+  [19/69] contract:ProductService.add_product -> STANDARD_CRUD (0.99)
+  [20/69] contract:ProductService.update_product_stock -> STANDARD_CRUD (0.99)
+  [21/69] contract:ProductService.read_product_by_id -> STANDARD_CRUD (1.00)
+  [22/69] contract:ProductService.read_all_products -> READ_ALL (0.00)  <- corrected: READ_ONE_BY_ID returns entity, but this method returns collection (list[Product]) (was READ_ONE_BY_ID)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [23/69] contract:ProductService.delete_product -> STANDARD_CRUD (1.00)
+  [24/69] contract:CategoryService.add_category -> BUDGET_OVERFLOW_GUARD (0.92)
+  [25/69] contract:OrderItemService.validate_order_item -> STOCK_SUFFICIENCY_GUARD (0.98)
+  [26/69] contract:OrderItemService.create_order_item -> STANDARD_CRUD (1.00)
+  [27/69] contract:OrderItemService.read_order_item_by_id -> STANDARD_CRUD (1.00)
+  [28/69] contract:OrderItemService.read_all_order_items -> READ_ALL (0.01)  <- corrected: READ_ONE_BY_ID returns entity, but this method returns collection (list[OrderItem]) (was READ_ONE_BY_ID)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [29/69] contract:OrderItemService.update_order_item -> STANDARD_CRUD (1.00)
+  [30/69] contract:OrderItemService.delete_order_item -> STANDARD_CRUD (1.00)
+  [31/69] contract:SearchService.search_orders_by_customer -> FILTER_BY_FIELD (0.00)  <- corrected: AGGREGATE_BY_FK_AND_DATE returns mapping/scalar, but this method returns collection (list[dict]) (was AGGREGATE_BY_FK_AND_DATE)  <- undecided (pattern): FILTER_WITH_PAGINATION at 0.00
+  [32/69] contract:SearchService.search_invoices_by_order -> FILTER_BY_FIELD (0.00)  <- corrected: AGGREGATE_BY_FK_AND_DATE returns mapping/scalar, but this method returns collection (list[dict]) (was AGGREGATE_BY_FK_AND_DATE)  <- undecided (pattern): FILTER_WITH_PAGINATION at 0.00
+  [33/69] contract:InvoiceService.create_invoice -> AGGREGATE_BY_FK_AND_DATE (0.52)  <- undecided (domain): STANDARD_CRUD at 0.47
+  [34/69] contract:InvoiceService.read_invoice_by_id -> STANDARD_CRUD (1.00)
+  [35/69] contract:InvoiceService.read_all_invoices -> READ_ALL (0.04)  <- corrected: READ_ONE_BY_ID returns entity, but this method returns collection (list[Invoice]) (was READ_ONE_BY_ID)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [36/69] contract:InvoiceService.update_invoice -> STANDARD_CRUD (1.00)
+  [37/69] contract:InvoiceService.delete_invoice -> STANDARD_CRUD (1.00)
+  [38/69] contract:CategoryRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [39/69] contract:CategoryRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [40/69] contract:CategoryRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [41/69] contract:CustomerRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [42/69] contract:CustomerRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [43/69] contract:CustomerRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [44/69] contract:CustomerRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [45/69] contract:CustomerRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [46/69] contract:InvoiceRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [47/69] contract:InvoiceRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [48/69] contract:InvoiceRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [49/69] contract:InvoiceRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [50/69] contract:InvoiceRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [51/69] contract:InvoiceRepository.get_invoices_by_order_id -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [52/69] contract:OrderRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [53/69] contract:OrderRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [54/69] contract:OrderRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [55/69] contract:OrderRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [56/69] contract:OrderRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [57/69] contract:OrderRepository.get_orders_by_customer_id -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [58/69] contract:OrderItemRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [59/69] contract:OrderItemRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [60/69] contract:OrderItemRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [61/69] contract:OrderItemRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [62/69] contract:OrderItemRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [63/69] contract:OrderItemRepository.get_order_items_by_order_id -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [64/69] contract:ProductRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [65/69] contract:ProductRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [66/69] contract:ProductRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [67/69] contract:ProductRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [68/69] contract:ProductRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [69/69] contract:ProductRepository.get_products_by_category_id -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+[ok] step patterns: 69 item(s) — 31 standard CRUD, 38 pattern(s), 0 gap(s)
+[ok] step adapters: derived 5 command group(s) from 59 service method(s)
+[ok] step adapters: 18 adapter(s) derived mechanically from the model-chosen prose surface
+[ok] step adapters: orderconfirm.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: ordercancel.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: ordership.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderadd.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderupdate.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderupdate.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderdelete.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: ordersearch.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productadd.category_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productupdate.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productdelete.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemadd.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemadd.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemupdate.order_item_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemupdate.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemupdate.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemdelete.order_item_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoicesearch.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoiceadd.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoiceupdate.invoice_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoiceupdate.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoicedelete.invoice_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemupdate.order_item_id lookup entity 'Order_item' canonicalized to OrderItem
+[ok] step adapters: orderitemdelete.order_item_id lookup entity 'Order_item' canonicalized to OrderItem
+[ok] step adapters: 'orderconfirm' reuses existing OrderService.confirm_order
+[ok] step adapters: added capability method OrderService.ordersearch (search)
+[ok] step adapters: added capability method InvoiceService.invoicesearch (search)
+[ok] step persistence: 6 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: rebuilt prose-derived surface from 18 adapter(s)
+[ok] step components: added 3 CRUD subcommand(s) from the service contracts: Customer add, Customer update, Customer delete
+[ok] step adapters: added 3 missing adapter(s) mechanically: Customer add, Customer update, Customer delete
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_60/method_plans.json
+[ok] method plans: 3 mechanical candidate(s)
+[!] method plans: 13 ambiguous question(s) — human review required
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_60/intentions.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_60/data_models.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_60/errors.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_60/invariants.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_60/components.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_60/service_contracts.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_60/persistence_ports.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_60/pattern_matches.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_60/interaction_adapters.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_60/requirements.txt
+[run] 7 steps, 6758 generated tokens in 46.2s

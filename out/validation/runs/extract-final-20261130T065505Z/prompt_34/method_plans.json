@@ -1,0 +1,61 @@
+{
+  "plans": [
+    {
+      "holder": "OrderService",
+      "method": "read_order_by_id",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "Order",
+      "target_service": "OrderRepository",
+      "target_method": "read_one"
+    },
+    {
+      "holder": "OrderService",
+      "method": "update_order",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "Order",
+      "target_service": "OrderRepository",
+      "target_method": "update"
+    },
+    {
+      "holder": "OrderService",
+      "method": "delete_order",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "Order",
+      "target_service": "OrderRepository",
+      "target_method": "delete"
+    },
+    {
+      "holder": "OrderLineService",
+      "method": "create_order_line",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "OrderLine",
+      "target_service": "OrderLineRepository",
+      "target_method": "create"
+    }
+  ],
+  "questions": [
+    {
+      "holder": "OrderLineService",
+      "method": "read_order_line_by_id",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "OrderLineService",
+      "method": "update_order_line",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "OrderLineService",
+      "method": "delete_order_line",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    }
+  ],
+  "requirements_sha": "3d7660bcd4f99fd883a16b3d79a413c3bc49dfc825889998c3fb8e16e4932e72"
+}

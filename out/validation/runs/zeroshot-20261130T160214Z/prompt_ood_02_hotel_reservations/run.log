@@ -1,0 +1,105 @@
+[run] requirements: 742 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 130 tokens in 1.0s (135.3 tok/s, 167.1 decode, 211 prompt)
+[data_models] 736 tokens in 4.8s (153.4 tok/s, 157.2 decode, 764 prompt)
+[ok] step data_models: Room.primary_key became the integer primary key id
+[ok] step data_models: Guest.primary_key became the integer primary key id
+[ok] step data_models: Reservation.primary_key became the integer primary key id
+[ok] step data_models: uniqueness provenance — 5 explicit, 0 inferred (inferred fields are not enforced until confirmed)
+[errors] 141 tokens in 1.1s (130.7 tok/s, 163.3 decode, 634 prompt)
+[invariants] 152 tokens in 1.1s (140.5 tok/s, 167.0 decode, 426 prompt)
+[ok] step invariants: 30 invariant(s) — 25 schema generated mechanically, 5 rule(s) from the model
+[ok] step components: 5 command line(s) enumerated
+[components] 171 tokens in 1.3s (133.1 tok/s, 147.9 decode, 665 prompt)
+[command_group] 248 tokens in 2.0s (123.1 tok/s, 132.5 decode, 382 prompt)
+[command_group] 157 tokens in 1.5s (105.1 tok/s, 118.0 decode, 354 prompt)
+[command_group] 149 tokens in 1.4s (105.0 tok/s, 114.3 decode, 371 prompt)
+[command_group] 64 tokens in 0.8s (80.9 tok/s, 94.7 decode, 353 prompt)
+[ok] step components: added 1 persisted dependent entity(ies) to crud_services: Reservation
+[ok] step components: added 4 standard repository operation(s): Room.update, Room.delete, Reservation.update, Reservation.delete
+[ok] step components: CRUD prose added 2 operation(s): Guest.read_one, Guest.create
+[ok] step components: added 3 standard repository operation(s): Guest.read_all, Guest.update, Guest.delete
+[service_contracts] 573 tokens in 4.0s (143.5 tok/s, 149.5 decode, 713 prompt)
+[ok] step contracts: added 12 mechanical service method(s)
+[ok] step contracts: added 3 mechanical repository entries
+[ok] step components: added 10 CRUD subcommand(s) from the service contracts: room update, room delete, Reservation add, Reservation list, Reservation update, Reservation delete, guest add, guest list
+[ok] step contracts: normalized 9 generic type spelling(s) to Python annotations
+[persistence_ports] 856 tokens in 5.5s (155.6 tok/s, 160.9 decode, 571 prompt)
+[ok] step persistence: merged 10 custom repository method(s) into service_contracts
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step contracts: normalized 3 generic type spelling(s) to Python annotations
+[ok] step persistence: ReservationRepository.create describes 'status' but takes no such parameter — added as str
+  [1/47] invariant -> QUOTA_CAPACITY_GUARD (0.99)
+  [2/47] invariant -> QUOTA_CAPACITY_GUARD (0.96)
+  [3/47] invariant -> STOCK_SUFFICIENCY_GUARD (0.99)
+  [4/47] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [5/47] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [6/47] contract:RoomService.add_room -> NO_PATTERN_IN_DOMAIN (0.00)  <- UNKNOWN: EXISTS_BY_UNIQUE_COMPOSITE returns boolean, but this method returns none (None)
+  [7/47] contract:RoomService.list_rooms_by_category -> FILTER_BY_FIELD (0.69)
+  [8/47] contract:RoomService.read_room_by_id -> STANDARD_CRUD (1.00)
+  [9/47] contract:RoomService.update_room -> STANDARD_CRUD (1.00)
+  [10/47] contract:RoomService.delete_room -> STANDARD_CRUD (1.00)
+  [11/47] contract:GuestService.register_guest -> STOCK_SUFFICIENCY_GUARD (0.96)
+  [12/47] contract:GuestService.read_guest_by_id -> STANDARD_CRUD (1.00)
+  [13/47] contract:GuestService.read_all_guests -> READ_ALL (0.00)  <- corrected: READ_ONE_BY_ID returns entity, but this method returns collection (list[Guest]) (was READ_ONE_BY_ID)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [14/47] contract:GuestService.update_guest -> STANDARD_CRUD (1.00)
+  [15/47] contract:GuestService.delete_guest -> STANDARD_CRUD (1.00)
+  [16/47] contract:ReservationService.reserve_room -> QUOTA_CAPACITY_GUARD (0.80)
+  [17/47] contract:ReservationService.checkout_reservation -> STATE_TRANSITION_GUARD (0.75)
+  [18/47] contract:ReservationService.create_reservation -> STANDARD_CRUD (1.00)
+  [19/47] contract:ReservationService.read_reservation_by_id -> STANDARD_CRUD (1.00)
+  [20/47] contract:ReservationService.read_all_reservations -> READ_ALL (0.01)  <- corrected: READ_ONE_BY_ID returns entity, but this method returns collection (list[Reservation]) (was READ_ONE_BY_ID)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [21/47] contract:ReservationService.update_reservation -> STANDARD_CRUD (1.00)
+  [22/47] contract:ReservationService.delete_reservation -> STANDARD_CRUD (1.00)
+  [23/47] contract:GuestRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [24/47] contract:GuestRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [25/47] contract:GuestRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [26/47] contract:GuestRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [27/47] contract:GuestRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [28/47] contract:GuestRepository.find_by_email -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [29/47] contract:GuestRepository.create_guest -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [30/47] contract:ReservationRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [31/47] contract:ReservationRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [32/47] contract:ReservationRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [33/47] contract:ReservationRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [34/47] contract:ReservationRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [35/47] contract:ReservationRepository.find_by_id -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [36/47] contract:ReservationRepository.find_by_guest_email_and_room_number -> READ_ONE_BY_ID (0.58)
+  [37/47] contract:ReservationRepository.create_reservation -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [38/47] contract:ReservationRepository.mark_as_checked_out -> STATE_TRANSITION_GUARD (1.00)
+  [39/47] contract:RoomRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [40/47] contract:RoomRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [41/47] contract:RoomRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [42/47] contract:RoomRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [43/47] contract:RoomRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [44/47] contract:RoomRepository.find_by_number -> READ_ONE_BY_ID (1.00)
+  [45/47] contract:RoomRepository.find_by_category -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [46/47] contract:RoomRepository.create_room -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [47/47] contract:RoomRepository.is_room_occupied -> EXISTS_BY_UNIQUE_COMPOSITE (1.00)
+[ok] step patterns: 47 item(s) — 22 standard CRUD, 24 pattern(s), 1 gap(s)
+    gap [NO_PATTERN_IN_DOMAIN] contract:RoomService.add_room: add_room(number: str, category: str, rate: float) -> None: Adds a new room with the specified number, category, and rate. Ensures room number uniqueness.
+[ok] step adapters: 15 adapter(s) derived mechanically from the explicit surface
+[ok] step adapters: roomupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: roomdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: guestupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: guestdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: checkout.reservation_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: reservationupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: reservationdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step components: dropped command group(s) not named by the CLI requirements: Reservation
+[write] out/validation/runs/zeroshot-20261130T160214Z/prompt_ood_02_hotel_reservations/method_plans.json
+[ok] method plans: 7 mechanical candidate(s)
+[!] method plans: 3 ambiguous question(s) — human review required
+[write] out/validation/runs/zeroshot-20261130T160214Z/prompt_ood_02_hotel_reservations/intentions.json
+[write] out/validation/runs/zeroshot-20261130T160214Z/prompt_ood_02_hotel_reservations/data_models.json
+[write] out/validation/runs/zeroshot-20261130T160214Z/prompt_ood_02_hotel_reservations/errors.json
+[write] out/validation/runs/zeroshot-20261130T160214Z/prompt_ood_02_hotel_reservations/invariants.json
+[write] out/validation/runs/zeroshot-20261130T160214Z/prompt_ood_02_hotel_reservations/components.json
+[write] out/validation/runs/zeroshot-20261130T160214Z/prompt_ood_02_hotel_reservations/command_group.json
+[write] out/validation/runs/zeroshot-20261130T160214Z/prompt_ood_02_hotel_reservations/service_contracts.json
+[write] out/validation/runs/zeroshot-20261130T160214Z/prompt_ood_02_hotel_reservations/persistence_ports.json
+[write] out/validation/runs/zeroshot-20261130T160214Z/prompt_ood_02_hotel_reservations/pattern_matches.json
+[write] out/validation/runs/zeroshot-20261130T160214Z/prompt_ood_02_hotel_reservations/interaction_adapters.json
+[write] out/validation/runs/zeroshot-20261130T160214Z/prompt_ood_02_hotel_reservations/requirements.txt
+[run] 11 steps, 3377 generated tokens in 24.4s

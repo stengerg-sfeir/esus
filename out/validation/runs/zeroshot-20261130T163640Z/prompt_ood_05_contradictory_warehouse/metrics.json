@@ -1,0 +1,48 @@
+{
+  "prompt": "prompt_ood_05_contradictory_warehouse",
+  "run_id": "zeroshot-20261130T163640Z",
+  "prompt_file": "prompts/zeroshot/prompt_ood_05_contradictory_warehouse.txt",
+  "output_dir": "out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_05_contradictory_warehouse",
+  "sha256": "0b5d34a37ba5a00e76ed804806a075bd3ebf2eabeeaf1c4fabe1d292512a7b50",
+  "bytes": 593,
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 12.058,
+  "tokens": {
+    "calls": 7,
+    "tokens_out": 1509,
+    "tokens_prompt": 3936,
+    "decode_seconds": 9.762
+  },
+  "summary": {
+    "generatable": true,
+    "verdict_note": "post-repair",
+    "blockers": 0,
+    "open_ties": 0,
+    "rules": []
+  },
+  "classification": "successful",
+  "outcome": "successful",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/zeroshot/prompt_ood_05_contradictory_warehouse.txt",
+      "--output",
+      "out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_05_contradictory_warehouse",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--repair",
+      "--output",
+      "out/validation/runs/zeroshot-20261130T163640Z/prompt_ood_05_contradictory_warehouse",
+      "--check"
+    ]
+  }
+}

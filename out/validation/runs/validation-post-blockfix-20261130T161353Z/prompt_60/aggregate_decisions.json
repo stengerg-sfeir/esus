@@ -1,0 +1,15 @@
+{
+  "decided_by": "user",
+  "requirements_sha": "009bd41c9b1bbcbf35e2a0ad999fde416e3655fdaf079841b11cac78d84edd9f",
+  "decisions": [
+    {
+      "holder": "ReportService",
+      "include_empty_groups": true,
+      "key_field": "order_id",
+      "layer": "service",
+      "method": "generate_order_summary_report",
+      "parent_entity": "Order",
+      "question": "Should groups with no child rows appear with zero, or be omitted?"
+    }
+  ]
+}

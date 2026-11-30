@@ -1,0 +1,389 @@
+{
+  "prompt": "prompt_52",
+  "status": "failed",
+  "checks": [
+    {
+      "name": "import",
+      "status": "passed"
+    },
+    {
+      "name": "stub:borrow_book",
+      "status": "skipped",
+      "reason": "generated method still raises NotImplementedError"
+    },
+    {
+      "name": "code:modules",
+      "status": "passed",
+      "reason": "8 generated modules"
+    },
+    {
+      "name": "code:type-hints",
+      "status": "passed",
+      "reason": "annotated generated functions"
+    },
+    {
+      "name": "db:foreign-keys",
+      "status": "passed",
+      "reason": "SQLite foreign keys enabled"
+    },
+    {
+      "name": "db:persistence-across-executions",
+      "status": "passed",
+      "reason": "SQLite database file"
+    },
+    {
+      "name": "code:entry-point",
+      "status": "passed",
+      "reason": "main guard present"
+    },
+    {
+      "name": "models:primary-keys",
+      "status": "passed",
+      "reason": "every model declares a primary key"
+    },
+    {
+      "name": "api:BookRepository.read_all",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BookRepository.read_all_available",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BookRepository.read_one",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BookRepository.read_one_by_title",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BookRepository.update",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BorrowRecordRepository.create",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BorrowRecordRepository.create_borrow_record",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BorrowRecordRepository.get_borrow_records_by_book_id",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BorrowRecordRepository.read_all",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BorrowRecordRepository.read_all_borrowed_by_member",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BorrowRecordRepository.read_one",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BorrowRecordRepository.read_one_by_book_and_member",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BorrowRecordRepository.update",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:MemberRepository.read_all",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:MemberRepository.read_all_active",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:MemberRepository.read_one",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:MemberRepository.read_one_by_email",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:MemberRepository.update",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BookAvailabilityCheckService.check_book_availability_for_borrow",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BookAvailabilityService.booksearch",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BookAvailabilityService.is_book_available",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BookBorrowingService.borrow_book",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BookService.read_all_books",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BookService.read_book_by_id",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BookService.update_book_availability_status",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BookStatusService.set_book_status",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BorrowingAnalyticsService.get_most_borrowed_books",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BorrowingService.return_book",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BorrowingStatusService.get_current_borrow_status",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BorrowingStatusUpdateService.update_borrow_status_after_return",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BorrowingValidationGuardService.validate_borrow_request_precondition",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BorrowingValidationService.validate_borrow_request",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:MemberBorrowingHistoryService.get_member_borrow_history",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:MemberBorrowingService.get_member_borrow_count",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:MemberService.read_all_members",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:MemberService.read_member_by_id",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:MemberService.validate_member_borrowing_eligibility",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:BookRepository.read_all",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:BookRepository.read_all_available",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:BookRepository.read_one",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:BookRepository.read_one_by_title",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:BookRepository.update",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:BorrowRecordRepository.create",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:BorrowRecordRepository.create_borrow_record",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:BorrowRecordRepository.get_borrow_records_by_book_id",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:BorrowRecordRepository.read_all",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:BorrowRecordRepository.read_all_borrowed_by_member",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:BorrowRecordRepository.read_one",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:BorrowRecordRepository.read_one_by_book_and_member",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:BorrowRecordRepository.update",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:MemberRepository.read_all",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:MemberRepository.read_all_active",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:MemberRepository.read_one",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:MemberRepository.read_one_by_email",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:MemberRepository.update",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "cli-help",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "cli-leaf:Book search",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "cli-leaf:Book update",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "cli-leaf:BorrowRecord add",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "schema:Book",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "schema:BorrowRecord",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "schema:Member",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "repository:BookRepository:store",
+      "status": "passed"
+    },
+    {
+      "name": "repository:BorrowRecordRepository",
+      "status": "passed"
+    },
+    {
+      "name": "repository:MemberRepository:store",
+      "status": "passed"
+    },
+    {
+      "name": "invariant:fk:BorrowRecord.book_id",
+      "status": "passed"
+    },
+    {
+      "name": "invariant:fk:BorrowRecord.member_id",
+      "status": "passed"
+    },
+    {
+      "name": "scenario:cli:Book search",
+      "status": "failed",
+      "reason": "error: ValueError: invalid literal for int() with base 10: 'value1'\n"
+    },
+    {
+      "name": "scenario:cli:Book update",
+      "status": "failed",
+      "reason": "error: TypeError: BorrowRecordRepository.read_all() got an unexpected keyword argument 'bookId'\n"
+    },
+    {
+      "name": "scenario:cli:BorrowRecord add",
+      "status": "passed"
+    }
+  ]
+}

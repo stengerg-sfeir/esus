@@ -1,0 +1,28 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "An appointment's end time must be greater than or equal to its start time."
+    },
+    {
+      "kind": "schema",
+      "text": "Appointment.created_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Appointment.created_at must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Appointment.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Appointment.status must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Appointment.status must not be null"
+    }
+  ]
+}

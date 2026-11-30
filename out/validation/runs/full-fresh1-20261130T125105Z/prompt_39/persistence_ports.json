@@ -1,0 +1,375 @@
+{
+  "persistence_ports": {
+    "entity_mappings": [
+      {
+        "entity": "Order",
+        "indexes": [
+          "user_id",
+          "order_date",
+          "status"
+        ],
+        "primary_key": "order_id",
+        "table": "orders"
+      },
+      {
+        "entity": "Product",
+        "indexes": [],
+        "primary_key": "product_id",
+        "table": "products"
+      },
+      {
+        "entity": "User",
+        "indexes": [
+          "email"
+        ],
+        "primary_key": "user_id",
+        "table": "users"
+      }
+    ],
+    "repositories": [
+      {
+        "entity": "Order",
+        "interface_name": "OrderRepository",
+        "methods": [
+          {
+            "description": "Creates a new Order.",
+            "name": "create",
+            "params": [
+              {
+                "name": "user_id",
+                "type": "int"
+              },
+              {
+                "name": "order_date",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "status",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Order"
+          },
+          {
+            "description": "Lists the Order records belonging to one User.",
+            "name": "get_orders_by_user_id",
+            "params": [
+              {
+                "name": "user_id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Order]"
+          },
+          {
+            "description": "Lists every Order; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "user_id",
+                "type": "int"
+              },
+              {
+                "name": "order_date",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "status",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Order]"
+          },
+          {
+            "description": "Reads one Order by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "order_id",
+                "type": "int"
+              }
+            ],
+            "raises": [
+              "OrderNotFoundError"
+            ],
+            "return_type": "models.Order"
+          },
+          {
+            "description": "Retrieves a single order by its order_id.",
+            "name": "read_order_by_id",
+            "params": [
+              {
+                "name": "order_id",
+                "type": "int"
+              }
+            ],
+            "return_type": "Order | None"
+          },
+          {
+            "description": "Retrieves all orders for a specific user identified by user_id.",
+            "name": "read_orders_by_user_id",
+            "params": [
+              {
+                "name": "user_id",
+                "type": "int"
+              }
+            ],
+            "return_type": "list[Order]"
+          },
+          {
+            "description": "Updates an existing Order.",
+            "name": "update",
+            "params": [
+              {
+                "name": "order_id",
+                "type": "int"
+              },
+              {
+                "name": "user_id",
+                "type": "int"
+              },
+              {
+                "name": "order_date",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "status",
+                "type": "str"
+              }
+            ],
+            "raises": [
+              "OrderNotFoundError"
+            ],
+            "return_type": "models.Order"
+          }
+        ]
+      },
+      {
+        "entity": "Product",
+        "interface_name": "ProductRepository",
+        "methods": [
+          {
+            "description": "Creates a new Product.",
+            "name": "create",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "price",
+                "type": "int"
+              },
+              {
+                "name": "description",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Product"
+          },
+          {
+            "description": "Lists every Product; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "price",
+                "type": "int"
+              },
+              {
+                "name": "description",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Product]"
+          },
+          {
+            "description": "Retrieves a list of all products.",
+            "name": "read_all_products",
+            "params": [],
+            "return_type": "list[Product]"
+          },
+          {
+            "description": "Reads one Product by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "product_id",
+                "type": "int"
+              }
+            ],
+            "raises": [
+              "ProductNotFoundError"
+            ],
+            "return_type": "models.Product"
+          },
+          {
+            "description": "Retrieves a single product by its product_id.",
+            "name": "read_product_by_id",
+            "params": [
+              {
+                "name": "product_id",
+                "type": "int"
+              }
+            ],
+            "return_type": "Product | None"
+          }
+        ]
+      },
+      {
+        "entity": "User",
+        "interface_name": "UserRepository",
+        "methods": [
+          {
+            "description": "Returns the number of active users (where is_admin is False).",
+            "name": "count_active_users",
+            "params": [],
+            "return_type": "int"
+          },
+          {
+            "description": "Returns the total number of users in the system.",
+            "name": "count_total_users",
+            "params": [],
+            "return_type": "int"
+          },
+          {
+            "description": "Creates a new User.",
+            "name": "create",
+            "params": [
+              {
+                "name": "email",
+                "type": "str"
+              },
+              {
+                "name": "password_hash",
+                "type": "str"
+              },
+              {
+                "name": "is_admin",
+                "type": "bool"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.User"
+          },
+          {
+            "description": "Deletes an existing User.",
+            "name": "delete",
+            "params": [
+              {
+                "name": "user_id",
+                "type": "int"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              },
+              {
+                "name": "password_hash",
+                "type": "str"
+              },
+              {
+                "name": "is_admin",
+                "type": "bool"
+              }
+            ],
+            "raises": [
+              "UserNotFoundError"
+            ],
+            "return_type": "None"
+          },
+          {
+            "description": "Lists every User; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "email",
+                "type": "str"
+              },
+              {
+                "name": "password_hash",
+                "type": "str"
+              },
+              {
+                "name": "is_admin",
+                "type": "bool"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[User]"
+          },
+          {
+            "description": "Reads one User by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "user_id",
+                "type": "int"
+              }
+            ],
+            "raises": [
+              "UserNotFoundError"
+            ],
+            "return_type": "models.User"
+          },
+          {
+            "description": "Retrieves a user by their email address.",
+            "name": "read_user_by_email",
+            "params": [
+              {
+                "name": "email",
+                "type": "str"
+              }
+            ],
+            "return_type": "User | None"
+          },
+          {
+            "description": "Retrieves a user by their user_id.",
+            "name": "read_user_by_id",
+            "params": [
+              {
+                "name": "user_id",
+                "type": "int"
+              }
+            ],
+            "return_type": "User | None"
+          },
+          {
+            "description": "Updates an existing User.",
+            "name": "update",
+            "params": [
+              {
+                "name": "user_id",
+                "type": "int"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              },
+              {
+                "name": "password_hash",
+                "type": "str"
+              },
+              {
+                "name": "is_admin",
+                "type": "bool"
+              }
+            ],
+            "raises": [
+              "UserNotFoundError"
+            ],
+            "return_type": "models.User"
+          }
+        ]
+      }
+    ]
+  }
+}

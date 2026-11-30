@@ -1,0 +1,320 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Reads one Guest by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Guest"
+        }
+      ],
+      "service_name": "GuestRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Reads one Guest by its key.",
+          "mechanical": true,
+          "name": "read_guest_by_id",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "Guest | None"
+        },
+        {
+          "description": "Registers a new guest with the specified name and email. Ensures email uniqueness.",
+          "name": "register_guest",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        }
+      ],
+      "service_name": "GuestService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Reservation.",
+          "name": "create",
+          "params": [
+            {
+              "name": "guest_email",
+              "type": "str"
+            },
+            {
+              "name": "room_number",
+              "type": "str"
+            },
+            {
+              "name": "nights",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Reservation"
+        },
+        {
+          "description": "Lists every Reservation; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "guest_email",
+              "type": "str"
+            },
+            {
+              "name": "room_number",
+              "type": "str"
+            },
+            {
+              "name": "nights",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Reservation]"
+        },
+        {
+          "description": "Reads one Reservation by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "ReservationNotFoundError"
+          ],
+          "return_type": "models.Reservation"
+        }
+      ],
+      "service_name": "ReservationRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Marks a reservation as completed and frees the room for future use. Raises an error if the reservation does not exist.",
+          "name": "checkout_reservation",
+          "params": [
+            {
+              "name": "reservation_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "ReservationNotFoundError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Creates a new Reservation.",
+          "mechanical": true,
+          "name": "create_reservation",
+          "params": [
+            {
+              "name": "guest_email",
+              "type": "str"
+            },
+            {
+              "name": "room_number",
+              "type": "str"
+            },
+            {
+              "name": "nights",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Reservation.",
+          "mechanical": true,
+          "name": "read_all_reservations",
+          "params": [],
+          "raises": [],
+          "return_type": "list[Reservation]"
+        },
+        {
+          "description": "Reads one Reservation by its key.",
+          "mechanical": true,
+          "name": "read_reservation_by_id",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "ReservationNotFoundError"
+          ],
+          "return_type": "Reservation | None"
+        },
+        {
+          "description": "Reserves a room for a guest for the specified number of nights. Checks that the room is not currently occupied and that the guest email is valid.",
+          "name": "reserve_room",
+          "params": [
+            {
+              "name": "guest_email",
+              "type": "str"
+            },
+            {
+              "name": "room_number",
+              "type": "str"
+            },
+            {
+              "name": "nights",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "RoomOccupiedError"
+          ],
+          "return_type": "None"
+        }
+      ],
+      "service_name": "ReservationService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Room.",
+          "name": "create",
+          "params": [
+            {
+              "name": "number",
+              "type": "str"
+            },
+            {
+              "name": "category",
+              "type": "str"
+            },
+            {
+              "name": "rate",
+              "type": "float"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Room"
+        },
+        {
+          "description": "Lists every Room; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "number",
+              "type": "str"
+            },
+            {
+              "name": "category",
+              "type": "str"
+            },
+            {
+              "name": "rate",
+              "type": "float"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Room]"
+        },
+        {
+          "description": "Reads one Room by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Room"
+        }
+      ],
+      "service_name": "RoomRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Adds a new room with the specified number, category, and rate. Ensures room number uniqueness.",
+          "name": "add_room",
+          "params": [
+            {
+              "name": "number",
+              "type": "str"
+            },
+            {
+              "name": "category",
+              "type": "str"
+            },
+            {
+              "name": "rate",
+              "type": "float"
+            }
+          ],
+          "raises": [
+            "DuplicateRoomError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists all rooms that match the specified category.",
+          "name": "list_rooms_by_category",
+          "params": [
+            {
+              "name": "category",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Room]"
+        },
+        {
+          "description": "Reads one Room by its key.",
+          "mechanical": true,
+          "name": "read_room_by_id",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "Room | None"
+        }
+      ],
+      "service_name": "RoomService"
+    }
+  ]
+}

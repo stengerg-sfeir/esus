@@ -1,0 +1,48 @@
+{
+  "prompt": "prompt_27",
+  "run_id": "full-green1-20261130T093007Z",
+  "prompt_file": "prompts/validation/prompt_27.txt",
+  "output_dir": "out/validation/runs/full-green1-20261130T093007Z/prompt_27",
+  "sha256": "329f8d79a44ba00ff36768f88afcec6ba1cfee54ab3d0c6b7d10855e00e94e96",
+  "bytes": 253,
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 22.153,
+  "tokens": {
+    "calls": 7,
+    "tokens_out": 3047,
+    "tokens_prompt": 3570,
+    "decode_seconds": 19.718
+  },
+  "summary": {
+    "generatable": true,
+    "verdict_note": "post-repair",
+    "blockers": 0,
+    "open_ties": 0,
+    "rules": []
+  },
+  "classification": "successful",
+  "outcome": "successful",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/validation/prompt_27.txt",
+      "--output",
+      "out/validation/runs/full-green1-20261130T093007Z/prompt_27",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--repair",
+      "--output",
+      "out/validation/runs/full-green1-20261130T093007Z/prompt_27",
+      "--check"
+    ]
+  }
+}

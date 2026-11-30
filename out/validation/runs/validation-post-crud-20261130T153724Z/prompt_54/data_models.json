@@ -1,0 +1,40 @@
+{
+  "data_models": [
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "inferred",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "status",
+          "nullable": false,
+          "primary_key": false,
+          "status": "inferred",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "created_at",
+          "nullable": false,
+          "primary_key": false,
+          "status": "inferred",
+          "type": "datetime",
+          "unique": false
+        }
+      ],
+      "name": "Appointment",
+      "provenance": "empty_domain_repair",
+      "review_required": true,
+      "status": "inferred from prose"
+    }
+  ]
+}

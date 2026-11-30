@@ -1,0 +1,88 @@
+[run] requirements: 159 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 67 tokens in 0.4s (157.3 tok/s, 168.2 decode, 64 prompt)
+[data_models] 489 tokens in 3.1s (158.0 tok/s, 160.1 decode, 558 prompt)
+[ok] step data_models: Product.product_id became the integer primary key id
+[ok] step data_models: Sale.sale_id became the integer primary key id
+[ok] step data_models: Sale.product_id retyped to int for its Product key
+[ok] step data_models: uniqueness provenance — 2 explicit, 0 inferred (inferred fields are not enforced until confirmed)
+[errors] 142 tokens in 1.0s (142.3 tok/s, 165.9 decode, 478 prompt)
+[invariants] 173 tokens in 1.1s (153.3 tok/s, 166.6 decode, 270 prompt)
+[ok] step invariants: 20 invariant(s) — 15 schema generated mechanically, 5 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 534 tokens in 3.9s (135.2 tok/s, 138.2 decode, 978 prompt)
+[ok] step components: normalized option '-action' to '--action'
+[ok] step components: normalized option '-stock' to '--stock'
+[ok] step components: normalized option '-sale-quantity' to '--sale-quantity'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-sale-quantity' to '--sale-quantity'
+[ok] step components: normalized option '-stock' to '--stock'
+[ok] step components: added read_one to 2 persisted entity operation set(s)
+[ok] step components: added 3 standard repository operation(s): Sale.read_all, Sale.update, Sale.delete
+[service_contracts] 266 tokens in 1.8s (146.2 tok/s, 164.0 decode, 558 prompt)
+[ok] step contracts: added 5 mechanical service method(s)
+[ok] step contracts: productId is model field 'product_id' — canonicalized
+[ok] step contracts: productId is model field 'product_id' — canonicalized
+[ok] step contracts: added 2 mechanical repository entries
+[ok] step components: added 6 CRUD subcommand(s) from the service contracts: Product add, Product update, Product delete, Sale add, Sale update, Sale delete
+[ok] step contracts: normalized 8 generic type spelling(s) to Python annotations
+[ok] step contracts: retyped 2 id parameter(s) to int
+[persistence_ports] 405 tokens in 2.6s (157.2 tok/s, 164.5 decode, 401 prompt)
+[ok] step persistence: merged 4 custom repository method(s) into service_contracts
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step contracts: normalized 2 generic type spelling(s) to Python annotations
+[ok] step contracts: stockQuantity is model field 'stock_quantity' — canonicalized
+[ok] step contracts: productId is model field 'product_id' — canonicalized
+[ok] step contracts: productId is model field 'product_id' — canonicalized
+  [1/26] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [2/26] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [3/26] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [4/26] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [5/26] invariant -> STOCK_SUFFICIENCY_GUARD (0.99)
+  [6/26] contract:SaleService.confirm_order -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [7/26] contract:SaleService.cancel_order -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [8/26] contract:SaleService.create_sale -> STANDARD_CRUD (1.00)
+  [9/26] contract:SaleService.read_sale_by_id -> STANDARD_CRUD (1.00)
+  [10/26] contract:SaleService.read_all_sales -> READ_ALL (0.01)  <- corrected: READ_ONE_BY_ID returns entity, but this method returns collection (list[Sale]) (was READ_ONE_BY_ID)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [11/26] contract:SaleService.update_sale -> STANDARD_CRUD (1.00)
+  [12/26] contract:SaleService.delete_sale -> STANDARD_CRUD (1.00)
+  [13/26] contract:ProductRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [14/26] contract:ProductRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [15/26] contract:ProductRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [16/26] contract:ProductRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [17/26] contract:ProductRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [18/26] contract:ProductRepository.findProductByProductName -> READ_ONE_BY_ID (0.04)  <- corrected: FILTER_BY_FIELD returns collection, but this method returns entity (models.Product) (was FILTER_BY_FIELD)
+  [19/26] contract:ProductRepository.findProductByStockQuantity -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [20/26] contract:SaleRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [21/26] contract:SaleRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [22/26] contract:SaleRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [23/26] contract:SaleRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [24/26] contract:SaleRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [25/26] contract:SaleRepository.findSaleByProductAndDate -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [26/26] contract:SaleRepository.getTotalSalesForProduct -> AGGREGATE_BY_FK_AND_DATE (1.00)
+[ok] step patterns: 26 item(s) — 10 standard CRUD, 16 pattern(s), 0 gap(s)
+[ok] step adapters: derived 1 command group(s) from 21 service method(s)
+[ok] step adapters: 3 adapter(s) derived mechanically from the model-chosen prose surface
+[ok] step adapters: saleadd.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: saleupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: saleupdate.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: saledelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: rebuilt prose-derived surface from 3 adapter(s)
+[ok] step components: added 3 CRUD subcommand(s) from the service contracts: Product add, Product update, Product delete
+[ok] step adapters: added 3 missing adapter(s) mechanically: Product add, Product update, Product delete
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_55/method_plans.json
+[ok] method plans: 4 mechanical candidate(s)
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_55/intentions.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_55/data_models.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_55/errors.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_55/invariants.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_55/components.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_55/service_contracts.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_55/persistence_ports.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_55/pattern_matches.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_55/interaction_adapters.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_55/requirements.txt
+[run] 7 steps, 2076 generated tokens in 14.0s

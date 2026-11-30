@@ -1,0 +1,14 @@
+{
+  "errors": [
+    {
+      "base": "LookupError",
+      "description": "Raised when a document with the specified id is not found in the system.",
+      "name": "DocumentNotFoundError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a user with the specified id is not found in the system.",
+      "name": "UserNotFoundError"
+    }
+  ]
+}

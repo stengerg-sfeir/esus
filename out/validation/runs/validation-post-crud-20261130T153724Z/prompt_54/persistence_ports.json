@@ -1,0 +1,107 @@
+{
+  "persistence_ports": {
+    "entity_mappings": [
+      {
+        "entity": "Appointment",
+        "indexes": [
+          "status",
+          "created_at"
+        ],
+        "primary_key": "id",
+        "table": "appointments"
+      }
+    ],
+    "repositories": [
+      {
+        "entity": "Appointment",
+        "interface_name": "AppointmentRepository",
+        "methods": [
+          {
+            "description": "Creates a new Appointment.",
+            "name": "create",
+            "params": [
+              {
+                "name": "status",
+                "type": "str"
+              },
+              {
+                "name": "created_at",
+                "type": "datetime.datetime"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Appointment"
+          },
+          {
+            "description": "Deletes an existing Appointment.",
+            "name": "delete",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              },
+              {
+                "name": "status",
+                "type": "str"
+              },
+              {
+                "name": "created_at",
+                "type": "datetime.datetime"
+              }
+            ],
+            "raises": [],
+            "return_type": "None"
+          },
+          {
+            "description": "Lists every Appointment; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "status",
+                "type": "str"
+              },
+              {
+                "name": "created_at",
+                "type": "datetime.datetime"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Appointment]"
+          },
+          {
+            "description": "Reads one Appointment by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Appointment"
+          },
+          {
+            "description": "Updates an existing Appointment.",
+            "name": "update",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              },
+              {
+                "name": "status",
+                "type": "str"
+              },
+              {
+                "name": "created_at",
+                "type": "datetime.datetime"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Appointment"
+          }
+        ]
+      }
+    ]
+  }
+}

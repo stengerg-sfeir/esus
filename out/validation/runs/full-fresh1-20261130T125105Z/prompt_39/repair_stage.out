@@ -1,0 +1,20 @@
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_39/intentions.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_39/invariants.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_39/data_models.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_39/errors.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_39/components.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_39/service_contracts.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_39/pattern_matches.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_39/interaction_adapters.json
+[write] out/validation/runs/full-fresh1-20261130T125105Z/prompt_39/persistence_ports.json
+
+[ok] step grounding: dropped OrderService.cancel_order — no requirement/intention evidence for verb `cancel`
+[ok] step grounding: dropped OrderService.confirm_order — no requirement/intention evidence for verb `confirm`
+[ok] step adapters: orderadd.user_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderupdate.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderupdate.user_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: userdelete.user_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: userupdate.user_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: rebuilt prose-derived surface from 6 adapter(s)
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set

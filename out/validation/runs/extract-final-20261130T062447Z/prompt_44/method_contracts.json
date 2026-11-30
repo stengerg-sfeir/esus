@@ -1,0 +1,41 @@
+{
+  "method_contracts": [
+    {
+      "holder": "ProductRepository",
+      "method": "find_products_below_threshold",
+      "decided_by": "inferred",
+      "effects": [
+        {
+          "target": "product.stock_quantity",
+          "op": "increment",
+          "by": "1",
+          "write": "ProductRepository.update"
+        }
+      ],
+      "bindings": []
+    },
+    {
+      "holder": "ProductRepository",
+      "method": "get_stock_summary",
+      "decided_by": "inferred",
+      "effects": [
+        {
+          "target": "product.stock_quantity",
+          "op": "increment",
+          "by": "1",
+          "write": "ProductRepository.update"
+        }
+      ],
+      "bindings": [
+        {
+          "name": "product",
+          "repository": "ProductRepository",
+          "method": "read_one",
+          "args": [
+            "product_id"
+          ]
+        }
+      ]
+    }
+  ]
+}

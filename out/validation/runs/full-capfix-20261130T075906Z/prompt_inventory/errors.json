@@ -1,0 +1,14 @@
+{
+  "errors": [
+    {
+      "base": "LookupError",
+      "description": "Raised when a requested category is not found in the database.",
+      "name": "CategoryNotFoundError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a requested product is not found in the database.",
+      "name": "ProductNotFoundError"
+    }
+  ]
+}

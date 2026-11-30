@@ -1,0 +1,116 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "A customer can have multiple reservations across different rooms."
+    },
+    {
+      "kind": "rule",
+      "text": "A reservation must be associated with a room that has sufficient capacity to accommodate the reservation duration."
+    },
+    {
+      "kind": "rule",
+      "text": "A reservation must have a valid start time that is before its end time."
+    },
+    {
+      "kind": "rule",
+      "text": "A reservation must not overlap with another reservation for the same room."
+    },
+    {
+      "kind": "rule",
+      "text": "A room cannot have two reservations where one reservation starts before the end of another and ends after the start of the other."
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.customer_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.email must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.email must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.name must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "If a reservation ends at or before the start time of an existing reservation in the same room, it does not overlap."
+    },
+    {
+      "kind": "rule",
+      "text": "If a reservation starts at or after the end time of an existing reservation in the same room, it does not overlap."
+    },
+    {
+      "kind": "schema",
+      "text": "Reservation.customer_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Reservation.customer_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Reservation.customer_id must reference an existing Customer.customer_id"
+    },
+    {
+      "kind": "schema",
+      "text": "Reservation.end_time must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Reservation.end_time must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Reservation.reservation_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Reservation.room_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Reservation.room_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Reservation.room_id must reference an existing Room.room_id"
+    },
+    {
+      "kind": "schema",
+      "text": "Reservation.start_time must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Reservation.start_time must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Room.capacity must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Room.capacity must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Room.room_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Room.room_number must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Room.room_number must not be null"
+    }
+  ]
+}

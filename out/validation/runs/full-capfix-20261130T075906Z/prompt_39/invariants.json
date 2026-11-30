@@ -1,0 +1,128 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "A product must have a unique name across all products."
+    },
+    {
+      "kind": "rule",
+      "text": "A user can only create orders if they exist in the User table."
+    },
+    {
+      "kind": "rule",
+      "text": "A user can only view orders that are associated with their own user_id."
+    },
+    {
+      "kind": "rule",
+      "text": "An order must have a status that is either 'pending', 'completed', or 'cancelled'."
+    },
+    {
+      "kind": "rule",
+      "text": "An order must have a user_id that corresponds to a valid user in the User table."
+    },
+    {
+      "kind": "rule",
+      "text": "An order status change from 'completed' to any other status is not allowed."
+    },
+    {
+      "kind": "rule",
+      "text": "Only users with is_admin = true can modify products in the Product table."
+    },
+    {
+      "kind": "rule",
+      "text": "Only users with is_admin = true can modify users in the User table."
+    },
+    {
+      "kind": "schema",
+      "text": "Order.order_date must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.order_date must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.order_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.status must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.status must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.user_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.user_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Order.user_id must reference an existing User.user_id"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.description must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.name must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.price must be a number"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.price must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Product.product_id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "rule",
+      "text": "The order_date of an order must be on or after the current date and time."
+    },
+    {
+      "kind": "rule",
+      "text": "The price of a product must be greater than zero."
+    },
+    {
+      "kind": "schema",
+      "text": "User.email must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "User.email must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "User.is_admin must be a boolean"
+    },
+    {
+      "kind": "schema",
+      "text": "User.is_admin must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "User.password_hash must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "User.password_hash must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "User.user_id must be an auto-incremented integer primary key with default value None"
+    }
+  ]
+}

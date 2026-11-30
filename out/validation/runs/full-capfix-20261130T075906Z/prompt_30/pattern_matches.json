@@ -1,0 +1,40 @@
+{
+  "pattern_matches": [
+    {
+      "claimed_confidence": null,
+      "claimed_pattern_id": "READ_ONE_BY_ID",
+      "confidence": 1.0,
+      "decision": "decided",
+      "domain": "REPO_QUERY",
+      "domain_margin": 1.0,
+      "domain_runner_up": null,
+      "domain_runner_up_confidence": 0.0,
+      "margin": null,
+      "pattern_id": "READ_ONE_BY_ID",
+      "rejection": null,
+      "runner_up_confidence": 0.0,
+      "runner_up_pattern_id": null,
+      "source": "contract:TaskRepository.read_one",
+      "text": "read_one(id: int) -> models.Task: Reads one Task by its key.",
+      "undecided_stage": null
+    },
+    {
+      "claimed_confidence": null,
+      "claimed_pattern_id": "STANDARD_CRUD",
+      "confidence": 1.0,
+      "decision": "decided",
+      "domain": "STANDARD_CRUD",
+      "domain_margin": 1.0,
+      "domain_runner_up": null,
+      "domain_runner_up_confidence": 0.0,
+      "margin": null,
+      "pattern_id": "STANDARD_CRUD",
+      "rejection": null,
+      "runner_up_confidence": 0.0,
+      "runner_up_pattern_id": null,
+      "source": "contract:TaskRepository.update",
+      "text": "update(id: int, status: str) -> models.Task: Updates an existing Task.",
+      "undecided_stage": null
+    }
+  ]
+}

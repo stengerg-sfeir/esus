@@ -1,0 +1,15 @@
+[write] out/validation/runs/full-green1-20261130T101826Z/prompt_16/intentions.json
+[write] out/validation/runs/full-green1-20261130T101826Z/prompt_16/invariants.json
+[write] out/validation/runs/full-green1-20261130T101826Z/prompt_16/data_models.json
+[write] out/validation/runs/full-green1-20261130T101826Z/prompt_16/errors.json
+[write] out/validation/runs/full-green1-20261130T101826Z/prompt_16/components.json
+[write] out/validation/runs/full-green1-20261130T101826Z/prompt_16/service_contracts.json
+[write] out/validation/runs/full-green1-20261130T101826Z/prompt_16/pattern_matches.json
+[write] out/validation/runs/full-green1-20261130T101826Z/prompt_16/interaction_adapters.json
+[write] out/validation/runs/full-green1-20261130T101826Z/prompt_16/persistence_ports.json
+
+[ok] step adapters: delete_customer.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: update_customer.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: rebuilt prose-derived surface from 3 adapter(s)
+[ok] step persistence: 1 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 1 repository interface(s) adopted from service_contracts, so both documents declare one method set

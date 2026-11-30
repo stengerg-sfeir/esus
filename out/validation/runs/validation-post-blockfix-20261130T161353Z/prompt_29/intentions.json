@@ -1,0 +1,11 @@
+{
+  "intentions": [
+    "Create a command-line interface (CLI) to allow users to add, view, update, and delete customers and orders.",
+    "Define customer and order data models with attributes such as name, email, order ID, items, and status.",
+    "Ensure dependency injection between modules so that services use repositories without tight coupling.",
+    "Implement business rules in the service layer, such as validating order totals, enforcing order status transitions, and ensuring data consistency.",
+    "Provide error handling and validation at both the service and repository levels to maintain data integrity.",
+    "Separate data access logic into repositories for customer and order persistence using a database or file storage.",
+    "Structure the application into modular components: models, repositories, services, and CLI, each with clear responsibilities."
+  ]
+}

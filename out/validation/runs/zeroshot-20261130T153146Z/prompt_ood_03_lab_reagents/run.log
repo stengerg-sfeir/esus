@@ -1,0 +1,121 @@
+[run] requirements: 1163 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 135 tokens in 0.9s (154.9 tok/s, 166.4 decode, 315 prompt)
+[data_models] 1068 tokens in 7.0s (151.8 tok/s, 155.5 decode, 877 prompt)
+[ok] step data_models: uniqueness provenance — 5 explicit, 0 inferred (inferred fields are not enforced until confirmed)
+[errors] 218 tokens in 1.6s (135.8 tok/s, 163.0 decode, 777 prompt)
+[invariants] 187 tokens in 1.3s (145.6 tok/s, 165.8 decode, 569 prompt)
+[ok] step invariants: 42 invariant(s) — 37 schema generated mechanically, 5 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 1479 tokens in 10.5s (141.4 tok/s, 143.8 decode, 1277 prompt)
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-storage-unit-code' to '--storage-unit-code'
+[ok] step components: normalized option '-lot-number' to '--lot-number'
+[ok] step components: normalized option '-chemical-name' to '--chemical-name'
+[ok] step components: normalized option '-unit-cost' to '--unit-cost'
+[ok] step components: normalized option '-internal-transfer-price' to '--internal-transfer-price'
+[ok] step components: normalized option '-vial-count' to '--vial-count'
+[ok] step components: normalized option '-min-temp-celsius' to '--min-temp-celsius'
+[ok] step components: normalized option '-max-temp-celsius' to '--max-temp-celsius'
+[ok] step components: normalized option '-researcher-email' to '--researcher-email'
+[ok] step components: normalized option '-vials-allocated' to '--vials-allocated'
+[ok] step components: normalized option '-status' to '--status'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-storage-unit-code' to '--storage-unit-code'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-lot-number' to '--lot-number'
+[ok] step components: normalized option '-chemical-name' to '--chemical-name'
+[ok] step components: normalized option '-unit-cost' to '--unit-cost'
+[ok] step components: normalized option '-internal-transfer-price' to '--internal-transfer-price'
+[ok] step components: normalized option '-vial-count' to '--vial-count'
+[ok] step components: normalized option '-min-temp-celsius' to '--min-temp-celsius'
+[ok] step components: normalized option '-max-temp-celsius' to '--max-temp-celsius'
+[ok] step components: normalized option '-storage-unit-id' to '--storage-unit-id'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[ok] step components: normalized option '-batch-id' to '--batch-id'
+[ok] step components: normalized option '-researcher-email' to '--researcher-email'
+[ok] step components: normalized option '-vials-allocated' to '--vials-allocated'
+[ok] step components: normalized option '-status' to '--status'
+[ok] step components: added 2 persisted dependent entity(ies) to crud_services: ReagentBatch, ExperimentAllocation
+[ok] step components: added 6 standard repository operation(s): StorageUnit.update, StorageUnit.delete, ReagentBatch.update, ReagentBatch.delete, ExperimentAllocation.update, ExperimentAllocation.delete
+[service_contracts] 656 tokens in 4.6s (143.4 tok/s, 156.4 decode, 911 prompt)
+[ok] step contracts: added 10 mechanical service method(s)
+[ok] step contracts: added 3 mechanical repository entries
+[ok] step components: added 9 CRUD subcommand(s) from the service contracts: storageunit add, storageunit update, storageunit delete, reagentbatch add, reagentbatch update, reagentbatch delete, experimentallocation add, experimentallocation update
+[ok] step contracts: normalized 15 generic type spelling(s) to Python annotations
+[persistence_ports] 424 tokens in 2.9s (148.4 tok/s, 161.2 decode, 718 prompt)
+[ok] step persistence: merged 4 custom repository method(s) into service_contracts
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+  [1/40] invariant -> PRICE_MARGIN_GUARD (1.00)
+  [2/40] invariant -> BUDGET_OVERFLOW_GUARD (0.88)
+  [3/40] invariant -> STOCK_SUFFICIENCY_GUARD (0.98)
+  [4/40] invariant -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [5/40] invariant -> QUOTA_CAPACITY_GUARD (1.00)
+  [6/40] contract:ReagentBatchService.validate_transfer_pricing -> PRICE_MARGIN_GUARD (1.00)
+  [7/40] contract:ReagentBatchService.validate_storage_compatibility -> QUOTA_CAPACITY_GUARD (1.00)
+  [8/40] contract:ReagentBatchService.validate_vial_allocation -> STOCK_SUFFICIENCY_GUARD (1.00)
+  [9/40] contract:ReagentBatchService.validate_storage_unit_capacity -> QUOTA_CAPACITY_GUARD (1.00)
+  [10/40] contract:ReagentBatchService.create_reagent_batch -> STANDARD_CRUD (1.00)
+  [11/40] contract:ReagentBatchService.read_reagent_batch_by_id -> STANDARD_CRUD (1.00)
+  [12/40] contract:ReagentBatchService.read_all_reagent_batches -> READ_ALL (0.01)  <- corrected: READ_ONE_BY_ID returns entity, but this method returns collection (list[ReagentBatch]) (was READ_ONE_BY_ID)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [13/40] contract:ReagentBatchService.update_reagent_batch -> STANDARD_CRUD (1.00)
+  [14/40] contract:ReagentBatchService.delete_reagent_batch -> STANDARD_CRUD (1.00)
+  [15/40] contract:ExperimentAllocationService.confirm_order -> STOCK_SUFFICIENCY_GUARD (0.92)
+  [16/40] contract:ExperimentAllocationService.cancel_order -> STATE_TRANSITION_GUARD (1.00)
+  [17/40] contract:ExperimentAllocationService.create_experiment_allocation -> STANDARD_CRUD (1.00)
+  [18/40] contract:ExperimentAllocationService.read_experiment_allocation_by_id -> STANDARD_CRUD (1.00)
+  [19/40] contract:ExperimentAllocationService.read_all_experiment_allocations -> READ_ALL (0.02)  <- corrected: READ_ONE_BY_ID returns entity, but this method returns collection (list[ExperimentAllocation]) (was READ_ONE_BY_ID)  <- undecided (pattern): FILTER_BY_FIELD at 0.00
+  [20/40] contract:ExperimentAllocationService.update_experiment_allocation -> STANDARD_CRUD (1.00)
+  [21/40] contract:ExperimentAllocationService.delete_experiment_allocation -> STANDARD_CRUD (1.00)
+  [22/40] contract:ExperimentAllocationRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [23/40] contract:ExperimentAllocationRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [24/40] contract:ExperimentAllocationRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [25/40] contract:ExperimentAllocationRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [26/40] contract:ExperimentAllocationRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [27/40] contract:ReagentBatchRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [28/40] contract:ReagentBatchRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [29/40] contract:ReagentBatchRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [30/40] contract:ReagentBatchRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [31/40] contract:ReagentBatchRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [32/40] contract:StorageUnitRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [33/40] contract:StorageUnitRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [34/40] contract:StorageUnitRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [35/40] contract:StorageUnitRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [36/40] contract:StorageUnitRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [37/40] contract:StorageUnitRepository.find_by_unit_code -> READ_ONE_BY_ID (1.00)
+  [38/40] contract:StorageUnitRepository.count_batches_by_storage_unit -> COUNT_ACTIVE_BY_FK (0.75)
+  [39/40] contract:StorageUnitRepository.get_total_vials_in_storage_unit -> AGGREGATE_BY_FK_AND_DATE (1.00)
+  [40/40] contract:StorageUnitRepository.is_storage_unit_occupied -> EXISTS_BY_UNIQUE_COMPOSITE (0.92)
+[ok] step patterns: 40 item(s) — 17 standard CRUD, 23 pattern(s), 0 gap(s)
+[ok] step adapters: derived 2 command group(s) from 35 service method(s)
+[ok] step adapters: 6 adapter(s) derived mechanically from the model-chosen prose surface
+[ok] step adapters: reagentbatchadd.storage_unit_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: reagentbatchupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: reagentbatchupdate.storage_unit_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: reagentbatchdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: experimentallocationadd.batch_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: experimentallocationupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: experimentallocationupdate.batch_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: experimentallocationdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: rebuilt prose-derived surface from 6 adapter(s)
+[ok] step components: added 3 CRUD subcommand(s) from the service contracts: StorageUnit add, StorageUnit update, StorageUnit delete
+[ok] step adapters: added 3 missing adapter(s) mechanically: StorageUnit add, StorageUnit update, StorageUnit delete
+[write] out/validation/runs/zeroshot-20261130T153146Z/prompt_ood_03_lab_reagents/method_plans.json
+[ok] method plans: 8 mechanical candidate(s)
+[write] out/validation/runs/zeroshot-20261130T153146Z/prompt_ood_03_lab_reagents/intentions.json
+[write] out/validation/runs/zeroshot-20261130T153146Z/prompt_ood_03_lab_reagents/data_models.json
+[write] out/validation/runs/zeroshot-20261130T153146Z/prompt_ood_03_lab_reagents/errors.json
+[write] out/validation/runs/zeroshot-20261130T153146Z/prompt_ood_03_lab_reagents/invariants.json
+[write] out/validation/runs/zeroshot-20261130T153146Z/prompt_ood_03_lab_reagents/components.json
+[write] out/validation/runs/zeroshot-20261130T153146Z/prompt_ood_03_lab_reagents/service_contracts.json
+[write] out/validation/runs/zeroshot-20261130T153146Z/prompt_ood_03_lab_reagents/persistence_ports.json
+[write] out/validation/runs/zeroshot-20261130T153146Z/prompt_ood_03_lab_reagents/pattern_matches.json
+[write] out/validation/runs/zeroshot-20261130T153146Z/prompt_ood_03_lab_reagents/interaction_adapters.json
+[write] out/validation/runs/zeroshot-20261130T153146Z/prompt_ood_03_lab_reagents/requirements.txt
+[run] 7 steps, 4167 generated tokens in 28.7s

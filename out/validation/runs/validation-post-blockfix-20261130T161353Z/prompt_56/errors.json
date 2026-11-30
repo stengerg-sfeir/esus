@@ -1,0 +1,49 @@
+{
+  "errors": [
+    {
+      "base": "LookupError",
+      "description": "Raised when a customer is requested by an ID that does not exist in the database.",
+      "name": "CustomerNotFoundError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when a customer email is malformed (e.g., missing '@', invalid format).",
+      "name": "InvalidCustomerEmailError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when a filter query for products or orders contains invalid or unsupported criteria.",
+      "name": "InvalidFilterCriteriaError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when an order status is set to a value that is not one of the valid statuses (e.g., 'pending', 'confirmed', 'cancelled').",
+      "name": "InvalidOrderStatusError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when a product stock quantity is set to a negative value.",
+      "name": "InvalidProductStockError"
+    },
+    {
+      "base": "RuntimeError",
+      "description": "Raised when attempting to cancel an order that is already cancelled or in a status that does not allow cancellation.",
+      "name": "OrderCancellationConflictError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when an order is requested by an ID that does not exist in the database.",
+      "name": "OrderNotFoundError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a product entry in an order is requested by an order ID and product ID combination that does not exist.",
+      "name": "OrderProductNotFoundError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a product is requested by an ID that does not exist in the database.",
+      "name": "ProductNotFoundError"
+    }
+  ]
+}

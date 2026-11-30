@@ -1,0 +1,62 @@
+{
+  "scenarios": [
+    {
+      "name": "cancel_order_updates_status",
+      "setup": [
+        {
+          "entity": "Customer",
+          "as": "customer",
+          "values": {
+            "name": "Ada",
+            "email": "ada@example.test"
+          }
+        },
+        {
+          "entity": "Order",
+          "as": "order",
+          "values": {
+            "customer_id": {
+              "ref": "customer.id"
+            },
+            "status": "confirmed"
+          }
+        }
+      ],
+      "when": {
+        "repository": "OrderRepository",
+        "method": "cancel_order",
+        "args": [
+          {
+            "ref": "order.id"
+          }
+        ]
+      },
+      "expect": {
+        "fields": {
+          "order.status": "cancelled"
+        }
+      }
+    },
+    {
+      "name": "cli:Order cancel",
+      "when": {
+        "cli_variants": [
+          [
+            "Order",
+            "cancel",
+            "--order-id",
+            "1"
+          ]
+        ],
+        "seed_overrides": {
+          "Order": {
+            "status": "confirmed"
+          }
+        }
+      },
+      "expect": {
+        "exit": 0
+      }
+    }
+  ]
+}

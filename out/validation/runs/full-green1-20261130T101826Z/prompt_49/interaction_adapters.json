@@ -1,0 +1,39 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "list_all_employees",
+      "input_fields": [
+        {
+          "field_name": "first_name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "first_name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "last_name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "last_name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "department_id",
+          "lookup_entity": "Department",
+          "required": false,
+          "target_param": "department_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "read_all",
+      "target_service": "EmployeeRepository"
+    }
+  ]
+}

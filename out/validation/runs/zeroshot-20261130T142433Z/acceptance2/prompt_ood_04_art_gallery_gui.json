@@ -1,0 +1,340 @@
+{
+  "prompt": "prompt_ood_04_art_gallery_gui",
+  "status": "incomplete",
+  "checks": [
+    {
+      "name": "import",
+      "status": "passed"
+    },
+    {
+      "name": "stub:update_artwork_status",
+      "status": "skipped",
+      "reason": "generated method still raises NotImplementedError"
+    },
+    {
+      "name": "code:modules",
+      "status": "passed",
+      "reason": "9 generated modules"
+    },
+    {
+      "name": "code:type-hints",
+      "status": "passed",
+      "reason": "annotated generated functions"
+    },
+    {
+      "name": "db:foreign-keys",
+      "status": "passed",
+      "reason": "SQLite foreign keys enabled"
+    },
+    {
+      "name": "db:persistence-across-executions",
+      "status": "passed",
+      "reason": "SQLite database file"
+    },
+    {
+      "name": "code:entry-point",
+      "status": "passed",
+      "reason": "main guard present"
+    },
+    {
+      "name": "models:primary-keys",
+      "status": "passed",
+      "reason": "every model declares a primary key"
+    },
+    {
+      "name": "api:ArtworkRepository.create",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ArtworkRepository.create_artwork",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ArtworkRepository.delete",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ArtworkRepository.delete_artwork",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ArtworkRepository.read_all",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ArtworkRepository.read_all_artworks",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ArtworkRepository.read_artwork_by_catalog_ref",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ArtworkRepository.read_one",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ArtworkRepository.update",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ArtworkRepository.update_artwork_status",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.create",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.create_exhibition_room",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.delete",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.delete_exhibition_room",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.read_all",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.read_all_exhibition_rooms",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.read_exhibition_room_by_id",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.read_one",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.update",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.update_exhibition_room_capacity",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ArtworkService.create_artwork",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ArtworkService.delete_artwork",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ArtworkService.read_all_artworks",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ArtworkService.read_artwork_by_id",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ArtworkService.update_artwork",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ArtworkService.validate_artwork_pricing",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExhibitionRoomService.create_exhibition_room",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExhibitionRoomService.delete_exhibition_room",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExhibitionRoomService.read_all_exhibition_rooms",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExhibitionRoomService.read_exhibition_room_by_id",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ExhibitionRoomService.update_exhibition_room",
+      "status": "passed",
+      "reason": "generated service API present"
+    },
+    {
+      "name": "api:ArtworkRepository.create",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ArtworkRepository.create_artwork",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ArtworkRepository.delete",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ArtworkRepository.delete_artwork",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ArtworkRepository.read_all",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ArtworkRepository.read_all_artworks",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ArtworkRepository.read_artwork_by_catalog_ref",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ArtworkRepository.read_one",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ArtworkRepository.update",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ArtworkRepository.update_artwork_status",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.create",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.create_exhibition_room",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.delete",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.delete_exhibition_room",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.read_all",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.read_all_exhibition_rooms",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.read_exhibition_room_by_id",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.read_one",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.update",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "api:ExhibitionRoomRepository.update_exhibition_room_capacity",
+      "status": "passed",
+      "reason": "generated repository API present"
+    },
+    {
+      "name": "cli-help",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "schema:Artwork",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "schema:ExhibitionRoom",
+      "status": "passed",
+      "reason": ""
+    },
+    {
+      "name": "repository:ArtworkRepository",
+      "status": "passed"
+    },
+    {
+      "name": "repository:ExhibitionRoomRepository",
+      "status": "passed"
+    },
+    {
+      "name": "invariant:unique:Artwork.catalog_ref",
+      "status": "passed"
+    },
+    {
+      "name": "invariant:fk:Artwork.room_id",
+      "status": "passed"
+    },
+    {
+      "name": "invariant:unique:ExhibitionRoom.name",
+      "status": "passed"
+    },
+    {
+      "name": "contract:ArtworkRepository.update_artwork_status",
+      "status": "not_applicable",
+      "reason": "state effect has no documented starting state"
+    }
+  ]
+}

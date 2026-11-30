@@ -1,0 +1,34 @@
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_53/intentions.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_53/invariants.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_53/data_models.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_53/errors.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_53/components.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_53/service_contracts.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_53/pattern_matches.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_53/interaction_adapters.json
+[write] out/validation/runs/validation-post-crud-20261130T153724Z/prompt_53/persistence_ports.json
+
+[ok] step components: added 2 entity(ies) named by service signatures: Customer, Customer.update
+[ok] step contracts: added 1 mechanical repository entries
+[ok] step persistence: completed 1 missing repository port(s): CustomerRepository
+[ok] step components: added 2 CRUD subcommand(s) from the service contracts: Customer add, Customer update
+[ok] step grounding: dropped OrderManagementService.confirm_order — no requirement/intention evidence for verb `confirm`
+[ok] step adapters: orderdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemadd.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemadd.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemdelete.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemdelete.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemupdate.order_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderitemupdate.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: orderupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: added 3 required create field(s)
+[ok] step adapters: Order add lacked '--customer-id' required by 'orderadd' — added as int
+[ok] step adapters: Order add lacked '--order-date' required by 'orderadd' — added as str
+[ok] step adapters: Order add lacked '--status' required by 'orderadd' — added as str
+[ok] step adapters: rebuilt prose-derived surface from 9 adapter(s)
+[ok] step persistence: 4 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 4 repository interface(s) adopted from service_contracts, so both documents declare one method set

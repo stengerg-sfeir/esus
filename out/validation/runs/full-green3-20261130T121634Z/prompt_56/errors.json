@@ -1,0 +1,44 @@
+{
+  "errors": [
+    {
+      "base": "LookupError",
+      "description": "Raised when a customer is requested but not found in the database by customer_id.",
+      "name": "CustomerNotFoundError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when attempting to add a product to an order that exceeds its available stock quantity.",
+      "name": "InsufficientStockError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when an invalid filter parameter (e.g., unsupported search criteria) is provided during product search.",
+      "name": "InvalidFilterParameterError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when a product quantity is negative or zero during order product addition.",
+      "name": "InvalidProductQuantityError"
+    },
+    {
+      "base": "RuntimeError",
+      "description": "Raised when an order cancellation fails due to an inconsistent database state or transaction rollback.",
+      "name": "OrderCancellationFailedError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when an order is requested but not found in the database by order_id.",
+      "name": "OrderNotFoundError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when an invalid order status is provided during order creation or update.",
+      "name": "OrderStatusError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a product is requested but not found in the database by product_id.",
+      "name": "ProductNotFoundError"
+    }
+  ]
+}

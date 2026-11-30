@@ -1,0 +1,24 @@
+{
+  "decisions": [
+    {
+      "text": "get_all_storage_locations() -> list[dict]: Returns a list of all storage locations with their zone name, row, shelf, and capacity.",
+      "chosen_pattern_id": "READ_ALL",
+      "candidates": [
+        "READ_ALL",
+        "FILTER_BY_FIELD"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "797396aa6da996f220987f5713e3e5fb3a1a89d1ab6e7a626d17c853eca87cba"
+    },
+    {
+      "text": "get_all_wines() -> list[dict]: Returns a list of all wines in the inventory with their current stock and storage location details.",
+      "chosen_pattern_id": "READ_ALL",
+      "candidates": [
+        "READ_ALL",
+        "FILTER_BY_FIELD"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "797396aa6da996f220987f5713e3e5fb3a1a89d1ab6e7a626d17c853eca87cba"
+    }
+  ]
+}

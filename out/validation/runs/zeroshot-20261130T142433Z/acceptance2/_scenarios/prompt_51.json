@@ -1,0 +1,104 @@
+{
+  "scenarios": [
+    {
+      "name": "cli:Product add",
+      "when": {
+        "cli_variants": [
+          [
+            "Product",
+            "add",
+            "--category-id",
+            "1",
+            "--name",
+            "value1",
+            "--sku",
+            "value1",
+            "--description",
+            "value1",
+            "--price",
+            "2",
+            "--created-at",
+            "2024-01-01T00:00:00",
+            "--updated-at",
+            "2024-01-01T00:00:00"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Product update",
+      "when": {
+        "cli_variants": [
+          [
+            "Product",
+            "update",
+            "--category-id",
+            "1",
+            "--name",
+            "value1",
+            "--sku",
+            "value1",
+            "--description",
+            "value1",
+            "--price",
+            "2"
+          ]
+        ],
+        "seed_overrides": {
+          "Product": {
+            "category_id": 1,
+            "sku": "value1",
+            "description": "value1",
+            "price": 2.0
+          }
+        }
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Product delete",
+      "when": {
+        "cli_variants": [
+          [
+            "Product",
+            "delete",
+            "--product-id",
+            "1"
+          ],
+          [
+            "Product",
+            "delete",
+            "--product-id",
+            "1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Category add",
+      "when": {
+        "cli_variants": [
+          [
+            "Category",
+            "add",
+            "--name",
+            "value1",
+            "--description",
+            "value1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    }
+  ]
+}

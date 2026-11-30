@@ -1,0 +1,350 @@
+{
+  "persistence_ports": {
+    "entity_mappings": [
+      {
+        "entity": "Book",
+        "indexes": [],
+        "primary_key": "id",
+        "table": "books"
+      },
+      {
+        "entity": "Loan",
+        "indexes": [
+          "member_id",
+          "book_id",
+          "loan_date",
+          "return_date"
+        ],
+        "primary_key": "id",
+        "table": "loans"
+      },
+      {
+        "entity": "Member",
+        "indexes": [
+          "email"
+        ],
+        "primary_key": "id",
+        "table": "members"
+      }
+    ],
+    "repositories": [
+      {
+        "entity": "Book",
+        "interface_name": "BookRepository",
+        "methods": [
+          {
+            "description": "Creates a new Book.",
+            "name": "create",
+            "params": [
+              {
+                "name": "title",
+                "type": "str"
+              },
+              {
+                "name": "author",
+                "type": "str"
+              },
+              {
+                "name": "is_available",
+                "type": "bool"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Book"
+          },
+          {
+            "description": "Returns a list of all books that are currently available (not currently loaned out).",
+            "name": "get_available_books",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "return_type": "List[Book]"
+          },
+          {
+            "description": "Lists every Book; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "title",
+                "type": "str"
+              },
+              {
+                "name": "author",
+                "type": "str"
+              },
+              {
+                "name": "is_available",
+                "type": "bool"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Book]"
+          },
+          {
+            "description": "Reads one Book by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "raises": [
+              "BookNotFoundError"
+            ],
+            "return_type": "models.Book"
+          },
+          {
+            "description": "Updates an existing Book.",
+            "name": "update",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              },
+              {
+                "name": "title",
+                "type": "str"
+              },
+              {
+                "name": "author",
+                "type": "str"
+              },
+              {
+                "name": "is_available",
+                "type": "bool"
+              }
+            ],
+            "raises": [
+              "BookNotFoundError"
+            ],
+            "return_type": "Book"
+          }
+        ]
+      },
+      {
+        "entity": "Loan",
+        "interface_name": "LoanRepository",
+        "methods": [
+          {
+            "description": "Marks a loan as closed by updating the return_date and setting is_active to false. Returns the updated loan record.",
+            "name": "close_loan_by_id",
+            "params": [
+              {
+                "name": "loan_id",
+                "type": "int"
+              }
+            ],
+            "return_type": "models.Loan"
+          },
+          {
+            "description": "Creates a new Loan.",
+            "name": "create",
+            "params": [
+              {
+                "name": "member_id",
+                "type": "int"
+              },
+              {
+                "name": "book_id",
+                "type": "int"
+              },
+              {
+                "name": "loan_date",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "return_date",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "is_active",
+                "type": "bool"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Loan"
+          },
+          {
+            "description": "Creates a new loan record for a member and a book, marking the book as not available by setting its is_available flag to false. Returns the created loan record.",
+            "name": "create_loan_and_mark_book_inactive",
+            "params": [
+              {
+                "name": "member_id",
+                "type": "int"
+              },
+              {
+                "name": "book_id",
+                "type": "int"
+              },
+              {
+                "name": "loan_date",
+                "status": "explicit",
+                "type": "datetime"
+              },
+              {
+                "name": "is_active",
+                "status": "deduced",
+                "type": "bool"
+              }
+            ],
+            "return_type": "models.Loan"
+          },
+          {
+            "description": "Lists every Loan; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "member_id",
+                "type": "int"
+              },
+              {
+                "name": "book_id",
+                "type": "int"
+              },
+              {
+                "name": "loan_date",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "return_date",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "is_active",
+                "type": "bool"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Loan]"
+          },
+          {
+            "description": "Reads one Loan by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "raises": [
+              "LoanNotFoundError"
+            ],
+            "return_type": "models.Loan"
+          },
+          {
+            "description": "Updates an existing Loan.",
+            "name": "update",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              },
+              {
+                "name": "member_id",
+                "type": "int"
+              },
+              {
+                "name": "book_id",
+                "type": "int"
+              },
+              {
+                "name": "loan_date",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "return_date",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "is_active",
+                "type": "bool"
+              }
+            ],
+            "raises": [
+              "LoanNotFoundError"
+            ],
+            "return_type": "Loan"
+          }
+        ]
+      },
+      {
+        "entity": "Member",
+        "interface_name": "MemberRepository",
+        "methods": [
+          {
+            "description": "Creates a new Member.",
+            "name": "create",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Member"
+          },
+          {
+            "description": "Lists every Member; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Member]"
+          },
+          {
+            "description": "Reads one Member by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "raises": [
+              "MemberNotFoundError"
+            ],
+            "return_type": "models.Member"
+          },
+          {
+            "description": "Updates an existing Member.",
+            "name": "update",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              },
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              }
+            ],
+            "raises": [
+              "MemberNotFoundError"
+            ],
+            "return_type": "Member"
+          }
+        ]
+      }
+    ]
+  }
+}

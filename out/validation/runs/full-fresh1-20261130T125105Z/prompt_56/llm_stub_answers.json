@@ -1,0 +1,62 @@
+[
+  {
+    "label": "OrderItemService.validate_order_item_quantity",
+    "status": "written",
+    "note": "",
+    "answer": "if quantity is None or quantity <= 0:\n        raise ValueError(\"Quantity must be a positive integer\")\n    return True",
+    "finish_reason": "stop",
+    "tokens": 26,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.1869444847106934,
+    "decode_seconds": 0.181065,
+    "prompt_tokens": 4467,
+    "cached_tokens": 692,
+    "context": "exact"
+  },
+  {
+    "label": "OrderItemService.update_order_item",
+    "status": "written",
+    "note": "",
+    "answer": "if quantity is None or quantity <= 0:\n            raise ValueError(\"Quantity must be a positive integer\")\n        self._repos['OrderItemRepository'].update(order_item_id=order_item_id, order_id=order_id, product_id=product_id, quantity=quantity)",
+    "finish_reason": "stop",
+    "tokens": 57,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 0.6384289264678955,
+    "decode_seconds": 0.401949,
+    "prompt_tokens": 4453,
+    "cached_tokens": 2812,
+    "context": "exact"
+  },
+  {
+    "label": "OrderItemService.delete_order_item",
+    "status": "written",
+    "note": "",
+    "answer": "self._repos['OrderItemRepository'].delete(order_item_id=order_item_id)",
+    "finish_reason": "stop",
+    "tokens": 19,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 0.36087679862976074,
+    "decode_seconds": 0.129969,
+    "prompt_tokens": 4361,
+    "cached_tokens": 2751,
+    "context": "exact"
+  },
+  {
+    "label": "OrderItemService.create_order_item",
+    "status": "written",
+    "note": "",
+    "answer": "if order_id is None or product_id is None or quantity is None:\n            raise ValueError('missing required field')\n        if quantity <= 0:\n            raise ValueError('Quantity must be a positive integer')\n        order = self._repos['OrderRepository'].read_one(order_id=order_id)\n        if order is None:\n            raise errors.OrderNotFoundError(f'Order not found')\n        product = self._repos['ProductRepository'].read_one(product_id=product_id)\n        if product is None:\n            raise errors.ProductNotFoundError(f'Product not found')\n        self._repos['OrderItemRepository'].create(order_id=order_id, product_id=product_id, quantity=quantity)",
+    "finish_reason": "stop",
+    "tokens": 139,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.292067527770996,
+    "decode_seconds": 0.990425,
+    "prompt_tokens": 4633,
+    "cached_tokens": 2495,
+    "context": "exact"
+  }
+]

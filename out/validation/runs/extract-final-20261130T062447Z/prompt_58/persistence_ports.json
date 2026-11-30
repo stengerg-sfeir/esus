@@ -1,0 +1,36 @@
+{
+  "persistence_ports": {
+    "entity_mappings": [
+      {
+        "entity": "Customer",
+        "indexes": [
+          "email",
+          "created_at",
+          "updated_at"
+        ],
+        "primary_key": "id",
+        "table": "customers"
+      }
+    ],
+    "repositories": [
+      {
+        "entity": "Customer",
+        "interface_name": "CustomerRepository",
+        "methods": [
+          {
+            "description": "Reads one Customer by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Customer"
+          }
+        ]
+      }
+    ]
+  }
+}

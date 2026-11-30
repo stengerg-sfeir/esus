@@ -1,0 +1,1089 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Creates a new Category.",
+          "name": "create",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Category"
+        },
+        {
+          "description": "Deletes an existing Category.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "category_id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            }
+          ],
+          "raises": [
+            "CategoryNotFoundError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Category; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Category]"
+        },
+        {
+          "description": "Reads one Category by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "category_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "CategoryNotFoundError"
+          ],
+          "return_type": "models.Category"
+        },
+        {
+          "description": "Updates an existing Category.",
+          "name": "update",
+          "params": [
+            {
+              "name": "category_id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            }
+          ],
+          "raises": [
+            "CategoryNotFoundError"
+          ],
+          "return_type": "models.Category"
+        }
+      ],
+      "service_name": "CategoryRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new category with a specified name. Ensures no duplicate category_id exists.",
+          "name": "create_category",
+          "params": [
+            {
+              "name": "category_id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            }
+          ],
+          "raises": [
+            "DuplicateCategoryError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Deletes an existing Category.",
+          "mechanical": true,
+          "name": "delete_category",
+          "params": [
+            {
+              "name": "category_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "CategoryNotFoundError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Category.",
+          "mechanical": true,
+          "name": "read_all_categories",
+          "params": [],
+          "raises": [],
+          "return_type": "list[Category]"
+        },
+        {
+          "description": "Reads one Category by its key.",
+          "mechanical": true,
+          "name": "read_category_by_id",
+          "params": [
+            {
+              "name": "category_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "CategoryNotFoundError"
+          ],
+          "return_type": "Category | None"
+        },
+        {
+          "description": "Updates an existing Category.",
+          "mechanical": true,
+          "name": "update_category",
+          "params": [
+            {
+              "name": "category_id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            }
+          ],
+          "raises": [
+            "CategoryNotFoundError"
+          ],
+          "return_type": "None"
+        }
+      ],
+      "service_name": "CategoryService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Customer.",
+          "name": "create",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Customer"
+        },
+        {
+          "description": "Deletes an existing Customer.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [
+            "CustomerNotFoundError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Customer; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Customer]"
+        },
+        {
+          "description": "Reads one Customer by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "CustomerNotFoundError"
+          ],
+          "return_type": "models.Customer"
+        },
+        {
+          "description": "Updates an existing Customer.",
+          "name": "update",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [
+            "CustomerNotFoundError"
+          ],
+          "return_type": "models.Customer"
+        }
+      ],
+      "service_name": "CustomerRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Customer.",
+          "mechanical": true,
+          "name": "create_customer",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Deletes an existing Customer.",
+          "mechanical": true,
+          "name": "delete_customer",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "CustomerNotFoundError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Customer.",
+          "mechanical": true,
+          "name": "read_all_customers",
+          "params": [],
+          "raises": [],
+          "return_type": "list[Customer]"
+        },
+        {
+          "description": "Reads one Customer by its key.",
+          "mechanical": true,
+          "name": "read_customer_by_id",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "CustomerNotFoundError"
+          ],
+          "return_type": "Customer | None"
+        },
+        {
+          "description": "Updates an existing Customer.",
+          "mechanical": true,
+          "name": "update_customer",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [
+            "CustomerNotFoundError"
+          ],
+          "return_type": "None"
+        }
+      ],
+      "service_name": "CustomerService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Invoice.",
+          "name": "create",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "total_amount",
+              "type": "int"
+            },
+            {
+              "name": "generated_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Invoice"
+        },
+        {
+          "description": "Lists the Invoice records belonging to one Order.",
+          "name": "get_invoices_by_order_id",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Invoice]"
+        },
+        {
+          "description": "Lists every Invoice; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "total_amount",
+              "type": "int"
+            },
+            {
+              "name": "generated_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Invoice]"
+        },
+        {
+          "description": "Reads one Invoice by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "invoice_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "InvoiceNotFoundError"
+          ],
+          "return_type": "models.Invoice"
+        }
+      ],
+      "service_name": "InvoiceRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Invoice.",
+          "mechanical": true,
+          "name": "create_invoice",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "total_amount",
+              "type": "int"
+            },
+            {
+              "name": "generated_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Generates an invoice when an order is confirmed. The invoice includes order details and total amount.",
+          "name": "generate_invoice",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "OrderNotFoundError",
+            "InvalidOrderStatusError"
+          ],
+          "return_type": "dict"
+        },
+        {
+          "description": "Lists every Invoice.",
+          "mechanical": true,
+          "name": "read_all_invoices",
+          "params": [],
+          "raises": [],
+          "return_type": "list[Invoice]"
+        },
+        {
+          "description": "Reads one Invoice by its key.",
+          "mechanical": true,
+          "name": "read_invoice_by_id",
+          "params": [
+            {
+              "name": "invoice_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "InvoiceNotFoundError"
+          ],
+          "return_type": "Invoice | None"
+        }
+      ],
+      "service_name": "InvoiceService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new OrderItem.",
+          "name": "create",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            },
+            {
+              "name": "unit_price",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.OrderItem"
+        },
+        {
+          "description": "Lists the OrderItem records belonging to one Order.",
+          "name": "get_order_items_by_order_id",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[OrderItem]"
+        },
+        {
+          "description": "Lists every OrderItem; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            },
+            {
+              "name": "unit_price",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[OrderItem]"
+        },
+        {
+          "description": "Reads one OrderItem by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "order_item_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "OrderItemNotFoundError"
+          ],
+          "return_type": "models.OrderItem"
+        },
+        {
+          "description": "Updates an existing OrderItem.",
+          "name": "update",
+          "params": [
+            {
+              "name": "order_item_id",
+              "type": "int"
+            },
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            },
+            {
+              "name": "unit_price",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "OrderItemNotFoundError"
+          ],
+          "return_type": "models.OrderItem"
+        }
+      ],
+      "service_name": "OrderItemRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Order.",
+          "name": "create",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "confirmed_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "shipped_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "cancelled_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Lists the Order records belonging to one Customer.",
+          "name": "get_orders_by_customer_id",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Order]"
+        },
+        {
+          "description": "Lists every Order; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "confirmed_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "shipped_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "cancelled_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Order]"
+        },
+        {
+          "description": "Reads one Order by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "OrderNotFoundError"
+          ],
+          "return_type": "models.Order"
+        },
+        {
+          "description": "Searches Order records across their text fields.",
+          "name": "search_orders",
+          "params": [
+            {
+              "name": "query",
+              "type": "str"
+            }
+          ],
+          "provenance": "prose_query",
+          "raises": [],
+          "return_type": "list[Order]",
+          "review_required": true
+        },
+        {
+          "description": "Updates an existing Order.",
+          "name": "update",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            },
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "confirmed_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "shipped_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "cancelled_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [
+            "OrderNotFoundError"
+          ],
+          "return_type": "models.Order"
+        }
+      ],
+      "service_name": "OrderRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Cancels a confirmed order, releasing the reserved stock. Cannot cancel an order that has been shipped or is not confirmed.",
+          "name": "cancel_order",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "OrderCannotBeCancelledError",
+            "OrderCannotBeCancelledAfterShipmentError",
+            "OrderNotFoundError",
+            "InvalidOrderStatusError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Confirms an order, reserving stock for the products in the order. An invoice is created at this point.",
+          "name": "confirm_order",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "OrderAlreadyConfirmedError",
+            "InsufficientStockError",
+            "OrderNotFoundError",
+            "InvalidOrderStatusError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Creates a new Order.",
+          "mechanical": true,
+          "name": "create_order",
+          "params": [
+            {
+              "name": "customer_id",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "confirmed_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "shipped_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "cancelled_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Orderconfirm.",
+          "name": "orderconfirm",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "provenance": "capability_adapter",
+          "raises": [],
+          "return_type": "None",
+          "review_required": true
+        },
+        {
+          "description": "Lists every Order.",
+          "mechanical": true,
+          "name": "read_all_orders",
+          "params": [],
+          "raises": [],
+          "return_type": "list[Order]"
+        },
+        {
+          "description": "Reads one Order by its key.",
+          "mechanical": true,
+          "name": "read_order_by_id",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "OrderNotFoundError"
+          ],
+          "return_type": "Order | None"
+        },
+        {
+          "description": "Marks an order as shipped. Only allowed after confirmation.",
+          "name": "ship_order",
+          "params": [
+            {
+              "name": "order_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "OrderCannotBeShippedError",
+            "OrderNotFoundError",
+            "InvalidOrderStatusError"
+          ],
+          "return_type": "None"
+        }
+      ],
+      "service_name": "OrderService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Product.",
+          "name": "create",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "category_id",
+              "type": "int"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            },
+            {
+              "name": "price",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Product"
+        },
+        {
+          "description": "Deletes an existing Product.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "category_id",
+              "type": "int"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            },
+            {
+              "name": "price",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "ProductNotFoundError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists the Product records belonging to one Category.",
+          "name": "get_products_by_category_id",
+          "params": [
+            {
+              "name": "category_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Product]"
+        },
+        {
+          "description": "Lists every Product; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "category_id",
+              "type": "int"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            },
+            {
+              "name": "price",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Product]"
+        },
+        {
+          "description": "Reads one Product by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "product_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "ProductNotFoundError"
+          ],
+          "return_type": "models.Product"
+        },
+        {
+          "description": "Updates an existing Product.",
+          "name": "update",
+          "params": [
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "category_id",
+              "type": "int"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            },
+            {
+              "name": "price",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "ProductNotFoundError"
+          ],
+          "return_type": "models.Product"
+        }
+      ],
+      "service_name": "ProductRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new product with a specified name, category, and stock quantity. Validates that the category exists and that the product ID is unique.",
+          "name": "create_product",
+          "params": [
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "category_id",
+              "type": "int"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            },
+            {
+              "name": "price",
+              "type": "float"
+            }
+          ],
+          "raises": [
+            "DuplicateProductError",
+            "CategoryNotFoundError",
+            "InvalidProductCategoryError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Deletes an existing Product.",
+          "mechanical": true,
+          "name": "delete_product",
+          "params": [
+            {
+              "name": "product_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "ProductNotFoundError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Product.",
+          "mechanical": true,
+          "name": "read_all_products",
+          "params": [],
+          "raises": [],
+          "return_type": "list[Product]"
+        },
+        {
+          "description": "Reads one Product by its key.",
+          "mechanical": true,
+          "name": "read_product_by_id",
+          "params": [
+            {
+              "name": "product_id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "ProductNotFoundError"
+          ],
+          "return_type": "Product | None"
+        },
+        {
+          "description": "Updates the stock quantity of a product. Does not modify other fields.",
+          "name": "update_product_stock",
+          "params": [
+            {
+              "name": "product_id",
+              "type": "int"
+            },
+            {
+              "name": "stock_quantity",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "ProductNotFoundError"
+          ],
+          "return_type": "None"
+        }
+      ],
+      "service_name": "ProductService"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "label": "BookingService.validate_booking_period",
+    "status": "written",
+    "note": "",
+    "answer": "if check_in_date is None or check_out_date is None:\n        return False\n\n    check_in_date = _as_date(check_in_date)\n    check_out_date = _as_date(check_out_date)\n\n    if check_in_date >= check_out_date:\n        return False\n\n    existing_bookings = self._repos['BookingRepository'].read_all(room_id=room_id, check_in_date=check_in_date, check_out_date=check_out_date)\n\n    for booking in existing_bookings:\n        if booking.check_in_date < check_out_date and booking.check_out_date > check_in_date:\n            return False\n\n    return True\n```",
+    "finish_reason": "stop",
+    "tokens": 130,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.6715707778930664,
+    "decode_seconds": 0.878505,
+    "prompt_tokens": 2978,
+    "cached_tokens": 658,
+    "context": "exact"
+  }
+]
