@@ -241,5 +241,24 @@ Then rerun the extraction/sidecar/repair/probe cycle three times and verify:
 
 ## Status
 
-No code changes are made by this review. The current extraction run continues
-while this document records the findings.
+The first resolver pass is implemented:
+
+- adapter binding now scores the leaf's declared flags against the adapter's
+  input fields, including exact field and target-parameter matches;
+- nested path bindings pass their leaf options through to the scorer;
+- a genuine tie is refused instead of resolved by action-name sort order;
+- mechanical method choice treats the selector fallback as boolean-only and
+  compares identifier words, so a generic `id` token cannot make every
+  `*_id` parameter look covered;
+- path bindings are scored by their own nouns, matching the stated rule that
+  the command word is only a fallback.
+
+Regression tests cover the `Order search --customer-id` shape, a genuine tie,
+nested-path flag forwarding, and the same-service search tie.
+
+Remaining from the findings above:
+
+- surface reconstruction still keeps the first adapter for an entity/verb;
+- repository/interface unification still relies on exact normalized names;
+- contract stock effects still choose the first stock-bearing model;
+- some prose repairs still choose the first plausible subject.

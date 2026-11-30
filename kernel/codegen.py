@@ -584,7 +584,8 @@ def bind_commands(adapters, invocation, verb_stems):
                 if isinstance(s, dict) and s.get("name")]
         if not subs:
             bindings[(command["name"], None)] = _best_adapter(
-                adapters, verb_stems, command["name"], None, unmapped)
+                adapters, verb_stems, command["name"], None, unmapped,
+                leaf_options(invocation, command["name"], None))
             continue
         # The components document can represent both a group and options on
         # that group. If its name is itself a known action verb, preserve that
@@ -593,11 +594,63 @@ def bind_commands(adapters, invocation, verb_stems):
         parent_verb = command["name"].strip().lower()
         if command.get("options") and parent_verb in verb_stems:
             bindings[(command["name"], None)] = _best_adapter(
-                adapters, verb_stems, command["name"], None, unmapped)
+                adapters, verb_stems, command["name"], None, unmapped,
+                leaf_options(invocation, command["name"], None))
         for sub in subs:
             bindings[(command["name"], sub["name"])] = _best_adapter(
-                adapters, verb_stems, command["name"], sub["name"], unmapped)
+                adapters, verb_stems, command["name"], sub["name"], unmapped,
+                leaf_options(invocation, command["name"], sub["name"]))
     return bindings, unmapped
+
+
+def _option_names(options):
+    return [name for name in
+            (option_dest(option) for option in options or [])
+            if name]
+
+
+def _flag_score(adapter, options):
+    """How well an adapter's declared fields explain the leaf's flags.
+
+    Coverage and exactness, never the action-name sort order.  A command that
+    already says `--customer-id` must prefer the adapter whose input field is
+    `customer_id` over one that needs `order_id`, even when both spell the
+    same verb and entity.  A required adapter field the leaf cannot supply is
+    negative evidence; an optional flag the adapter cannot consume is weaker
+    negative evidence.  With no flags or no declared fields there is no
+    evidence either way, so the older name-based score is left untouched.
+    """
+    dests = _option_names(options)
+    if not dests or not isinstance(adapter, dict):
+        return 0
+    fields = [field for field in adapter.get("input_fields") or []
+              if isinstance(field, dict)]
+    if not fields:
+        return 0
+    used = set()
+    score = 0
+    for field in fields:
+        field_name = field.get("field_name")
+        target = field.get("target_param")
+        hit = None
+        for name in (field_name, target):
+            if isinstance(name, str):
+                hit = bind_field(dests, name)
+                if hit is not None:
+                    break
+        if hit is None:
+            if field.get("required"):
+                score -= 3
+            continue
+        used.add(hit)
+        score += 3
+        if isinstance(field_name, str) \
+                and normalize(field_name) == normalize(hit):
+            score += 2
+        if isinstance(target, str) and normalize(target) == normalize(hit):
+            score += 1
+    score -= sum(1 for dest in dests if dest not in used)
+    return score
 
 
 def _word_tokens(value):
@@ -621,7 +674,8 @@ def _adapter_words(adapter):
     return words
 
 
-def _best_path_adapter(adapters, verb_stems, command, sub, unmapped):
+def _best_path_adapter(adapters, verb_stems, command, sub, unmapped,
+                       options=()):
     """The adapter for a path subcommand (`category add` under `expense`).
 
     The verb is the last word that is a known verb, and the other words name
@@ -633,7 +687,7 @@ def _best_path_adapter(adapters, verb_stems, command, sub, unmapped):
     """
     words = sub.strip().lower().split()
     verb = next((word for word in reversed(words) if word in verb_stems), None)
-    nouns = [word for word in words if word != verb] or [(command or "").strip().lower()]
+    nouns = [word for word in words if word != verb]
     stems = verb_stems.get(verb, (verb,)) if verb else None
     scored = []
     for adapter in adapters:
@@ -646,28 +700,53 @@ def _best_path_adapter(adapters, verb_stems, command, sub, unmapped):
             continue
         words_in_adapter = _adapter_words(adapter)
         score = 0
-        if any(_word_tokens(noun) <= words_in_adapter for noun in nouns):
+        if nouns and any(_word_tokens(noun) <= words_in_adapter
+                         for noun in nouns):
             score += 4
-        # `expense category add` and a top-level `category add` share the
-        # path nouns; the command word disambiguates the two adapters.
-        if _word_tokens(command) <= words_in_adapter \
-                or normalize(command) in action:
+        # The command word is the fallback only when the path itself names no
+        # thing: `expense category add` acts on `category`, not on `expense`.
+        if not nouns and (_word_tokens(command) <= words_in_adapter
+                          or normalize(command) in action):
             score += 1
         if verb and verb in method:
             score += 2
         if verb and verb in action:
             score += 1
+        score += _flag_score(adapter, options)
         scored.append((score, adapter.get("action_name"), adapter))
     if not scored:
         unmapped.append(f"{command} {sub}")
         return None
+    choice = _unambiguous_choice(scored)
+    if choice is None:
+        unmapped.append(f"{command} {sub}")
+        return None
+    return choice
+
+
+def _unambiguous_choice(scored):
+    """The best scored adapter, or None when the best score is a real tie.
+
+    Sorting by action name is not a decision: two adapters with the same
+    evidence must be refused so the probe can ask for the missing distinction.
+    The same adapter reached twice is not a tie.
+    """
     scored.sort(key=lambda item: (-item[0], item[1] or ""))
-    return (scored[0][1], scored[0][0])
+    best = scored[0]
+    best_names = {best[1]}
+    for item in scored[1:]:
+        if item[0] != best[0]:
+            break
+        best_names.add(item[1])
+    if len(best_names) > 1:
+        return None
+    return (best[1], best[0])
 
 
-def _best_adapter(adapters, verb_stems, command, sub, unmapped):
+def _best_adapter(adapters, verb_stems, command, sub, unmapped, options=()):
     if sub and " " in sub.strip():
-        return _best_path_adapter(adapters, verb_stems, command, sub, unmapped)
+        return _best_path_adapter(adapters, verb_stems, command, sub, unmapped,
+                                  options)
     command_verb = (command or "").strip().lower()
     sub_verb = (sub or "").strip().lower()
     # Prefer the leaf token when it is a recognized verb (`member history`,
@@ -706,12 +785,16 @@ def _best_adapter(adapters, verb_stems, command, sub, unmapped):
             score += 2
         if verb and verb in action:
             score += 1
+        score += _flag_score(adapter, options)
         scored.append((score, adapter.get("action_name"), adapter))
     if not scored:
         unmapped.append(f"{command} {sub}" if sub else f"{command}")
         return None
-    scored.sort(key=lambda item: (-item[0], item[1] or ""))
-    return (scored[0][1], scored[0][0])
+    choice = _unambiguous_choice(scored)
+    if choice is None:
+        unmapped.append(f"{command} {sub}" if sub else f"{command}")
+        return None
+    return choice
 
 
 def _method_returns_nothing(method):

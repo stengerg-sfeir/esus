@@ -161,6 +161,26 @@ class DeriveTests(unittest.TestCase):
         self.assertEqual(adapters[0]["target_service"], "CustomerService")
         self.assertEqual(adapters[0]["target_method"], "search_orders_by_customer")
 
+    def test_a_non_boolean_id_flag_does_not_match_every_id_parameter(self):
+        """`--customer-id` is not a selector for `order_id` or `category_id`.
+
+        The boolean-selector fallback used to match the generic `id` token in
+        any parameter, making three different searches look equally covered.
+        """
+        adapters, reason = adapters_mechanical.derive_adapters(
+            components(("order", "search", [option("customer-id", "int")])),
+            services(("SearchService", [
+                method("search_invoices_by_order", ("order_id", "int")),
+                method("search_orders_by_customer", ("customer_id", "int")),
+                method("search_products_by_category", ("category_id", "int")),
+            ])),
+            [],
+            "Run `order search --customer-id`.",
+        )
+        self.assertIsNone(reason)
+        self.assertEqual(adapters[0]["target_method"],
+                         "search_orders_by_customer")
+
     def test_an_unresolved_optional_flag_is_left_to_the_surface_review(self):
         adapters, reason = adapters_mechanical.derive_adapters(
             components(("overdue", None, [option("overdue", "bool",
@@ -184,9 +204,11 @@ class DeriveTests(unittest.TestCase):
         self.assertIn("maps to no parameter", reason)
 
     def test_a_tied_method_declines(self):
+        # Neither service is named after the command, so both methods have
+        # exactly the same evidence and the choice must be refused.
         adapters, reason = adapters_mechanical.derive_adapters(
             components(("report", None, [])),
-            services(("ReportService", [method("build_report")]),
+            services(("AnalyticsService", [method("build_report")]),
                      ("OtherService", [method("summary_report")])),
             [],
             "Run `system report`.",

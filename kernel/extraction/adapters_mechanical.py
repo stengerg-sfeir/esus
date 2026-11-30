@@ -225,7 +225,9 @@ def _coverage(options, method):
     for option in options:
         dest = option_dest(option)
         available = [name for name in params if name not in used]
-        target = bind_field(available, dest) or _selector_param(available, dest)
+        target = bind_field(available, dest)
+        if target is None and option.get("type") == "bool":
+            target = _selector_param(available, dest)
         if target is None:
             unmatched += 1
             continue
@@ -313,16 +315,25 @@ def _fields_for(options, method, service_name, model_fields):
     return fields, None
 
 
+SELECTOR_GENERIC_TOKENS = frozenset({"id", "ids", "key", "keys"})
+
+
 def _selector_param(param_names, dest):
-    """A boolean selector's noun meeting exactly one parameter."""
+    """A boolean selector's noun meeting exactly one parameter.
+
+    Compare identifier words, not substrings: `customer` must not meet
+    `order_id` merely because the selector also says `id`.  A selector with no
+    distinctive noun is not evidence for any parameter.
+    """
     tokens = [token for token in re.split(r"[_-]+", dest.lower())
-              if token and token not in SELECTOR_STOPWORDS]
+              if token and token not in SELECTOR_STOPWORDS
+              and token not in SELECTOR_GENERIC_TOKENS]
     if not tokens:
         return None
     matches = []
     for name in param_names:
-        flat = normalize(name)
-        if any(token in flat for token in tokens):
+        param_tokens = set(_tokens(name))
+        if any(token in param_tokens for token in tokens):
             matches.append(name)
     return matches[0] if len(matches) == 1 else None
 

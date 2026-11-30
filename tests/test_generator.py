@@ -984,6 +984,106 @@ class ServiceCompositionTests(unittest.TestCase):
         self.assertEqual(bindings[("budget", "add")][0], "create_budget")
         self.assertEqual(unmapped, [])
 
+    def test_a_flag_reaches_the_search_that_declares_it(self):
+        """`Order search --customer-id` is not the order-id search.
+
+        Both methods spell the same surface words, so only the declared field
+        distinguishes them. Refusing here would strand a command whose flag
+        already names the answer.
+        """
+        from kernel.consistency.checks_surface import COMMAND_VERB_STEMS
+        adapters = [
+            {"action_name": "search_invoices_by_order",
+             "target_service": "SearchService",
+             "target_method": "search_invoices_by_order",
+             "input_fields": [{"field_name": "order_id",
+                               "target_param": "order_id",
+                               "transform": "DIRECT", "required": True}]},
+            {"action_name": "search_orders_by_customer",
+             "target_service": "SearchService",
+             "target_method": "search_orders_by_customer",
+             "input_fields": [{"field_name": "customer_id",
+                               "target_param": "customer_id",
+                               "transform": "DIRECT", "required": True}]},
+        ]
+        invocation = {"commands": [{
+            "name": "Order", "options": [], "subcommands": [{
+                "name": "search",
+                "options": [{"name": "--customer-id", "type": "int",
+                             "required": True, "default": None}]}]}]}
+        bindings, unmapped = codegen.bind_commands(
+            adapters, invocation, COMMAND_VERB_STEMS)
+        self.assertEqual(bindings[("Order", "search")][0],
+                         "search_orders_by_customer")
+        self.assertEqual(unmapped, [])
+
+    def test_a_real_tie_is_refused_not_sorted(self):
+        """Equal evidence is a decision for the review, not the alphabet."""
+        from kernel.consistency.checks_surface import COMMAND_VERB_STEMS
+        adapters = [
+            {"action_name": "alpha_search", "target_service": "SearchService",
+             "target_method": "alpha_search",
+             "input_fields": [{"field_name": "customer_id",
+                               "target_param": "customer_id",
+                               "transform": "DIRECT", "required": True}]},
+            {"action_name": "beta_search", "target_service": "SearchService",
+             "target_method": "beta_search",
+             "input_fields": [{"field_name": "customer_id",
+                               "target_param": "customer_id",
+                               "transform": "DIRECT", "required": True}]},
+        ]
+        invocation = {"commands": [{
+            "name": "Order", "options": [], "subcommands": [{
+                "name": "search",
+                "options": [{"name": "--customer-id", "type": "int",
+                             "required": True, "default": None}]}]}]}
+        bindings, unmapped = codegen.bind_commands(
+            adapters, invocation, COMMAND_VERB_STEMS)
+        self.assertIsNone(bindings[("Order", "search")])
+        self.assertEqual(unmapped, ["Order search"])
+
+    def test_a_nested_path_passes_its_flags_to_the_resolver(self):
+        """`expense category add --name --description` chooses by flags.
+
+        Both adapters spell the path noun and verb; without the leaf flags
+        they tie. The forwarding through the path scorer is what lets the
+        declared fields decide.
+        """
+        from kernel.consistency.checks_surface import COMMAND_VERB_STEMS
+        adapters = [
+            {"action_name": "add_category", "target_service": "CategoryService",
+             "target_method": "add_category",
+             "input_fields": [
+                 {"field_name": "name", "target_param": "name",
+                  "transform": "DIRECT", "required": True},
+                 {"field_name": "description", "target_param": "description",
+                  "transform": "DIRECT", "required": True}]},
+            {"action_name": "add_category_audit",
+             "target_service": "CategoryService",
+             "target_method": "add_category_audit",
+             "input_fields": [
+                 {"field_name": "name", "target_param": "name",
+                  "transform": "DIRECT", "required": True},
+                 {"field_name": "description", "target_param": "description",
+                  "transform": "DIRECT", "required": True},
+                 {"field_name": "audit_note", "target_param": "audit_note",
+                  "transform": "DIRECT", "required": True}]},
+        ]
+        invocation = {"commands": [{
+            "name": "expense", "options": [],
+            "subcommands": [{
+                "name": "category add",
+                "options": [
+                    {"name": "--name", "type": "str",
+                     "required": True, "default": None},
+                    {"name": "--description", "type": "str",
+                     "required": True, "default": None}]}]}]}
+        bindings, unmapped = codegen.bind_commands(
+            adapters, invocation, COMMAND_VERB_STEMS)
+        self.assertEqual(bindings[("expense", "category add")][0],
+                         "add_category")
+        self.assertEqual(unmapped, [])
+
     def test_a_command_does_not_claim_a_longer_word_in_another_method(self):
         """`Task delete` must not bind to `delete_project_with_tasks`.
 
