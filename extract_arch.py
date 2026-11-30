@@ -446,13 +446,20 @@ def repair_existing(output_dir):
             models, log)
         repairs.repair_create_missing_fields(ports, models, log)
         repairs.repair_required_create_fields(ports, models, log)
+    services = documents.get(pipeline_module.SERVICE_CONTRACTS) or []
+    repairs.repair_parameter_names(
+        services, documents.get(pipeline_module.DATA_MODELS) or [], log)
+    repairs.repair_numeric_parameter_types(services, log)
     repairs.repair_create_parameter_names(
-        documents.get(pipeline_module.SERVICE_CONTRACTS) or [],
-        documents.get(pipeline_module.DATA_MODELS) or [], log)
+        services, documents.get(pipeline_module.DATA_MODELS) or [], log)
     if isinstance(documents.get(pipeline_module.PERSISTENCE_PORTS), dict):
+        repositories = documents[pipeline_module.PERSISTENCE_PORTS].get(
+            "repositories") or []
+        repairs.repair_parameter_names(
+            repositories, documents.get(pipeline_module.DATA_MODELS) or [], log)
+        repairs.repair_numeric_parameter_types(repositories, log)
         repairs.repair_create_parameter_names(
-            documents[pipeline_module.PERSISTENCE_PORTS].get("repositories") or [],
-            documents.get(pipeline_module.DATA_MODELS) or [], log)
+            repositories, documents.get(pipeline_module.DATA_MODELS) or [], log)
     repairs.repair_create_signature_fields(
         documents.get(pipeline_module.SERVICE_CONTRACTS) or [],
         documents.get(pipeline_module.DATA_MODELS) or [], log)
@@ -480,6 +487,8 @@ def repair_existing(output_dir):
             components, models, services, log)
         services = repairs.repair_required_create_parameters(
             services, models, log)
+        components = repairs.repair_delete_capabilities(
+            components, services, models, log)
         documents[pipeline_module.COMPONENTS] = components
         crud_ops = [
             SimpleNamespace(entity=item.get("entity"),
@@ -594,6 +603,11 @@ def repair_existing(output_dir):
     # set so `createOrderItem` receives the model fields it cannot insert.
     ports = documents.get(pipeline_module.PERSISTENCE_PORTS)
     if isinstance(ports, dict):
+        repairs.repair_parameter_names(
+            ports.get("repositories") or [],
+            documents.get(pipeline_module.DATA_MODELS) or [], log)
+        repairs.repair_numeric_parameter_types(
+            ports.get("repositories") or [], log)
         repairs.repair_create_parameter_names(
             ports.get("repositories") or [],
             documents.get(pipeline_module.DATA_MODELS) or [], log)
@@ -603,6 +617,8 @@ def repair_existing(output_dir):
         documents.get(pipeline_module.SERVICE_CONTRACTS),
         documents.get(pipeline_module.INTERACTION_ADAPTERS), log)
     documents[pipeline_module.SERVICE_CONTRACTS] = services
+    repairs.repair_delegation_signatures(
+        services, documents.get(pipeline_module.PERSISTENCE_PORTS), log)
     # A capability method was copied into the persistence port when the two
     # documents were unified.  Dropping it from E alone leaves the port
     # declaring a method the service no longer has, so E's method set is

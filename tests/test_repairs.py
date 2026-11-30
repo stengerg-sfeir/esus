@@ -1630,5 +1630,51 @@ class ProgramWordSubcommandTests(unittest.TestCase):
         self.assertEqual(json.dumps(body, sort_keys=True), before)
 
 
+class ParameterSpellingTests(unittest.TestCase):
+    def test_a_camel_case_parameter_is_spelled_as_the_model_field(self):
+        services = [{"service_name": "BookService", "methods": [{
+            "name": "update_book", "params": [
+                {"name": "bookId", "type": "int"},
+                {"name": "title", "type": "str"}]}]}]
+        models = [{"name": "Book", "fields": [
+            {"name": "book_id", "type": "int"},
+            {"name": "title", "type": "str"}]}]
+        log = Log()
+        repairs.repair_parameter_names(services, models, log)
+        self.assertEqual([param["name"] for param in
+                          services[0]["methods"][0]["params"]],
+                         ["book_id", "title"])
+        self.assertIn("book_id", log.joined())
+
+    def test_a_limit_parameter_is_numeric_even_when_declared_str(self):
+        services = [{"service_name": "SearchService", "methods": [{
+            "name": "search", "params": [
+                {"name": "maxResults", "type": "str"},
+                {"name": "query", "type": "str"}]}]}]
+        log = Log()
+        repairs.repair_numeric_parameter_types(services, log)
+        params = services[0]["methods"][0]["params"]
+        self.assertEqual(params[0]["type"], "int")
+        self.assertEqual(params[1]["type"], "str")
+        self.assertIn("maxResults", log.joined())
+
+    def test_a_repository_search_accepts_the_service_search_params(self):
+        services = [{"service_name": "ProductService", "methods": [{
+            "name": "search_products", "params": [
+                {"name": "query", "type": "str"},
+                {"name": "min_price", "type": "float"},
+                {"name": "max_price", "type": "float"}]}]}]
+        ports = {"repositories": [{
+            "entity": "Product", "interface_name": "ProductRepository",
+            "methods": [{"name": "search_products", "params": [
+                {"name": "query", "type": "str"}]}]}]}
+        log = Log()
+        repairs.repair_delegation_signatures(services, ports, log)
+        params = ports["repositories"][0]["methods"][0]["params"]
+        self.assertEqual([param["name"] for param in params],
+                         ["query", "min_price", "max_price"])
+        self.assertIn("min_price", log.joined())
+
+
 if __name__ == "__main__":
     unittest.main()

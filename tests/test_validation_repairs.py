@@ -375,6 +375,58 @@ class CapabilityAdapterTests(unittest.TestCase):
         self.assertIn("import_contacts_from_csv", methods)
 
 
+    def test_an_ungrounded_export_action_is_removed(self):
+        services = [{"service_name": "OrderService", "methods": []}]
+        adapters = [{"action_name": "orderexport",
+                     "target_service": "OrderService",
+                     "target_method": "read_all",
+                     "input_fields": []}]
+        models = [{"name": "Order", "fields": [
+            {"name": "order_id", "type": "int", "primary_key": True}]}]
+        repairs.repair_capability_adapters(
+            {"facade": {"invocation": {"commands": []}}},
+            services, adapters, models, "Manage orders and stock.", None)
+        self.assertEqual(adapters, [])
+        self.assertEqual(services[0]["methods"], [])
+
+    def test_a_capability_action_reuses_the_existing_method(self):
+        """`orderconfirm` must not duplicate `confirm_order`."""
+        services = [{"service_name": "OrderService", "methods": [{
+            "name": "confirm_order",
+            "params": [{"name": "order_id", "type": "int"}],
+            "return_type": "None"}]}]
+        adapters = [{
+            "action_name": "orderconfirm", "target_service": "OrderService",
+            "target_method": "read_all",
+            "input_fields": [{"field_name": "order_id",
+                              "target_param": "order_id"}]}]
+        models = [{"name": "Order", "fields": [
+            {"name": "order_id", "type": "int", "primary_key": True}]}]
+        repairs.repair_capability_adapters(
+            {"facade": {"invocation": {"commands": []}}},
+            services, adapters, models, "Confirm an order.", None)
+        self.assertEqual(adapters[0]["target_method"], "confirm_order")
+        self.assertNotIn("orderconfirm",
+                         {method["name"] for method in services[0]["methods"]})
+
+    def test_a_monthly_report_capability_reuses_the_month_method(self):
+        services = [{"service_name": "ExpenseService", "methods": [
+            {"name": "get_monthly_report",
+             "params": [{"name": "month", "type": "str"}]},
+            {"name": "get_yearly_summary",
+             "params": [{"name": "year", "type": "int"}]}]}]
+        adapters = [{
+            "action_name": "expensereportmonthly",
+            "target_service": "ExpenseService",
+            "target_method": "read_all",
+            "input_fields": [{"field_name": "month", "target_param": "month"}]}]
+        models = [{"name": "Expense", "fields": [
+            {"name": "expense_id", "type": "int", "primary_key": True}]}]
+        repairs.repair_capability_adapters(
+            {"facade": {"invocation": {"commands": []}}},
+            services, adapters, models, "Report monthly spending.", None)
+        self.assertEqual(adapters[0]["target_method"], "get_monthly_report")
+
     def test_concatenated_capability_actions_survive_surface_rebuild(self):
         """`ordersearch` and `orderconfirm` still name Order search/confirm.
 
@@ -467,6 +519,24 @@ class CapabilityAdapterTests(unittest.TestCase):
         self.assertIn("sort_products",
                       {m["name"] for m in
                        ports["persistence_ports"]["repositories"][0]["methods"]})
+
+
+class DeleteCapabilityTests(unittest.TestCase):
+    def test_a_remove_service_method_adds_delete_to_crud(self):
+        components = {"crud_services": [{
+            "entity": "StorageLocation",
+            "operations": ["create", "read_one", "read_all", "update"]}]}
+        services = [{"service_name": "StorageLocationService", "methods": [
+            {"name": "remove_storage_location",
+             "params": [{"name": "location_id", "type": "int"}]}]}]
+        models = [{"name": "StorageLocation", "fields": [
+            {"name": "location_id", "type": "int", "primary_key": True}]}]
+        repairs.repair_delete_capabilities(
+            components, services, models, None)
+        self.assertIn("delete",
+                      components["crud_services"][0]["operations"])
+        self.assertEqual(components["crud_services"][0]["entity"],
+                         "StorageLocation")
 
 
 class ProseServiceMethodTests(unittest.TestCase):
@@ -845,6 +915,43 @@ class DeterministicAdapterRepairTests(unittest.TestCase):
         self.assertEqual(adapters[0]["target_service"], "OrderRepository")
         self.assertEqual(adapters[0]["target_method"], "create")
         self.assertEqual(adapters[0]["input_fields"], [])
+
+    def test_a_whole_list_field_falls_back_to_plain_create(self):
+        """`--cart-items` into `cart_items: list[OrderItem]` is not assemblable."""
+        models = [
+            {"name": "Order", "fields": [
+                {"name": "order_id", "primary_key": True},
+                {"name": "customer_id"}]},
+            {"name": "OrderItem", "fields": [
+                {"name": "order_item_id", "primary_key": True},
+                {"name": "order_id"}, {"name": "product_id"}]},
+        ]
+        services = [{"service_name": "OrderService", "methods": [{
+            "name": "create_order_from_cart",
+            "params": [{"name": "customer_id", "type": "int"},
+                       {"name": "cart_items",
+                        "type": "list[models.OrderItem]"}],
+            "return_type": "models.Order"}]}]
+        repositories = [{"interface_name": "OrderRepository",
+                         "entity": "Order", "methods": [{
+            "name": "create",
+            "params": [{"name": "customer_id", "type": "int"},
+                       {"name": "order_date", "type": "datetime.datetime"},
+                       {"name": "status", "type": "str"}],
+            "return_type": "models.Order"}]}]
+        adapters = [{
+            "action_name": "orderadd",
+            "target_service": "OrderService",
+            "target_method": "create_order_from_cart",
+            "input_fields": [
+                {"field_name": "customer_id", "target_param": "customer_id"},
+                {"field_name": "cart_items", "target_param": "cart_items"}]}]
+        repairs.repair_aggregate_create_adapters(
+            None, adapters, services, repositories, models)
+        self.assertEqual(adapters[0]["target_method"], "create")
+        self.assertEqual([field["field_name"]
+                          for field in adapters[0]["input_fields"]],
+                         ["customer_id"])
 
     def test_aggregate_create_keeps_the_scalar_fields_plain_create_accepts(self):
         models = [

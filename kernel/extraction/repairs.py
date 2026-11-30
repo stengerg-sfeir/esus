@@ -1964,6 +1964,214 @@ def repair_total_count_parameters(holders, models, log=None):
     return holders
 
 
+NUMERIC_PARAMETER_NAMES = frozenset({
+    "maxresults", "minresults", "limit", "offset", "pagesize", "pagenumber",
+    "count", "quantity", "capacity", "maxprice", "minprice", "price",
+    "costprice", "sellingprice", "unitprice", "totalamount", "amount",
+})
+
+
+def repair_delete_capabilities(components, services, models, log=None):
+    """Make a `remove_<entity>` service method back onto a repository delete.
+
+    A service can declare removal while the components CRUD minimum omits
+    delete (the GUI storage-location case). The repository completion only
+    adds methods listed in `crud_services`, so record the operation before
+    that completion runs.
+    """
+    if not isinstance(components, dict) or not isinstance(services, list):
+        return components
+    entries = {}
+    for entry in components.get("crud_services") or []:
+        if isinstance(entry, dict) and isinstance(entry.get("entity"), str):
+            entries.setdefault(normalize(entry["entity"]), entry)
+    model_names = [model.get("name") for model in models or []
+                   if isinstance(model, dict) and model.get("name")]
+    added = []
+    for service in services:
+        if not isinstance(service, dict):
+            continue
+        for method in service.get("methods") or []:
+            if not isinstance(method, dict) or not method.get("name"):
+                continue
+            name = normalize(method["name"])
+            if not name.startswith(("remove", "delete")):
+                continue
+            candidates = [entity for entity in model_names
+                          if normalize(entity) and normalize(entity) in name]
+            if not candidates:
+                base = normalize(service.get("service_name") or "")
+                for suffix in ("service", "manager"):
+                    if base.endswith(suffix):
+                        base = base[:-len(suffix)]
+                        break
+                candidates = [entity for entity in model_names
+                              if normalize(entity) == base]
+            if not candidates:
+                continue
+            entity = max(candidates, key=lambda item: len(normalize(item)))
+            entry = entries.get(normalize(entity))
+            if entry is None:
+                entry = {"entity": entity, "operations": ["delete"]}
+                components.setdefault("crud_services", []).append(entry)
+                entries[normalize(entity)] = entry
+                added.append(entity)
+            elif "delete" not in (entry.get("operations") or []):
+                entry.setdefault("operations", []).append("delete")
+                added.append(entity)
+    if added and log is not None:
+        log.write(
+            f"[ok] step components: removal methods require delete — added "
+            f"{', '.join(added[:8])}")
+    return components
+
+
+def repair_numeric_parameter_types(holders, log=None):
+    """Give count/limit/quantity/price parameters a numeric type.
+
+    A model can spell `maxResults: str` even though the surface and the body
+    use it as a bound. The name is the evidence; only a string/empty spelling
+    is changed, so an already-declared numeric type is untouched.
+    """
+    if not isinstance(holders, list):
+        return holders
+    changed = 0
+    for holder in holders:
+        if not isinstance(holder, dict):
+            continue
+        for method in holder.get("methods") or []:
+            if not isinstance(method, dict):
+                continue
+            for param in method.get("params") or []:
+                if not isinstance(param, dict) or not param.get("name"):
+                    continue
+                key = normalize(param["name"])
+                if key not in NUMERIC_PARAMETER_NAMES:
+                    continue
+                declared = str(param.get("type") or "").strip().lower()
+                if declared not in ("", "str", "string", "text", "none"):
+                    continue
+                numeric = "float" if any(
+                    token in key for token in ("price", "cost", "amount")) else "int"
+                param["type"] = numeric
+                changed += 1
+                if log is not None:
+                    log.write(
+                        f"[ok] step contracts: {param['name']} is a "
+                        f"{numeric} value — retyped from {declared or 'empty'}")
+    return holders
+
+
+def repair_parameter_names(holders, models, log=None):
+    """Spell a parameter as the model field it uniquely names.
+
+    A method can say `bookId` while the Book model says `book_id`; the body
+    then calls the repository with a keyword the column does not have. The
+    normalized name is unique, so the model field is the canonical spelling.
+    """
+    if not isinstance(holders, list) or not isinstance(models, list):
+        return holders
+    by_name = {}
+    for model in models:
+        if not isinstance(model, dict):
+            continue
+        for field in model.get("fields") or []:
+            if not isinstance(field, dict) or not field.get("name"):
+                continue
+            by_name.setdefault(normalize(field["name"]), set()).add(field["name"])
+    canonical = {key: next(iter(names)) for key, names in by_name.items()
+                 if len(names) == 1}
+    changed = 0
+    for holder in holders:
+        if not isinstance(holder, dict):
+            continue
+        for method in holder.get("methods") or []:
+            if not isinstance(method, dict):
+                continue
+            for param in method.get("params") or []:
+                if not isinstance(param, dict) or not param.get("name"):
+                    continue
+                wanted = canonical.get(normalize(param["name"]))
+                if wanted is None or wanted == param["name"]:
+                    continue
+                old = param["name"]
+                param["name"] = wanted
+                changed += 1
+                if log is not None:
+                    log.write(
+                        f"[ok] step contracts: {old} is model field "
+                        f"'{wanted}' — canonicalized")
+    return holders
+
+
+def repair_delegation_signatures(services, ports, log=None):
+    """Give a repository read the parameters its same-name service passes.
+
+    `ProductService.search_products(query, min_price, max_price)` can call the
+    repository of the same name, but a narrower repository signature makes the
+    generated service pass three positional values to a one-value method. The
+    service signature is the caller; copy its extra read parameters onto the
+    repository method.
+    """
+    repositories = (ports.get("repositories")
+                    if isinstance(ports, dict) else None)
+    if not isinstance(services, list) or not isinstance(repositories, list):
+        return
+    by_entity = {}
+    for repo in repositories:
+        if not isinstance(repo, dict):
+            continue
+        entity = repo.get("entity")
+        if not entity and isinstance(repo.get("interface_name"), str):
+            entity = repo["interface_name"].removesuffix("Repository")
+        if entity:
+            by_entity[normalize(entity)] = repo
+    read_words = ("search", "find", "filter", "report", "summary",
+                  "list", "readall")
+    for service in services:
+        if not isinstance(service, dict):
+            continue
+        base = normalize(service.get("service_name") or "")
+        for suffix in ("service", "manager"):
+            if base.endswith(suffix):
+                base = base[:-len(suffix)]
+                break
+        repo = by_entity.get(base)
+        if repo is None:
+            continue
+        methods = {normalize(method.get("name")): method
+                   for method in repo.get("methods") or []
+                   if isinstance(method, dict) and method.get("name")}
+        for method in service.get("methods") or []:
+            if not isinstance(method, dict) or not method.get("name"):
+                continue
+            key = normalize(method["name"])
+            if not any(word in key for word in read_words):
+                continue
+            target = methods.get(key)
+            if target is None:
+                continue
+            declared = {normalize(param.get("name"))
+                        for param in target.get("params") or []
+                        if isinstance(param, dict) and param.get("name")}
+            added = []
+            params = target.setdefault("params", [])
+            for param in method.get("params") or []:
+                if not isinstance(param, dict) or not param.get("name"):
+                    continue
+                if normalize(param["name"]) in declared:
+                    continue
+                params.append({"name": param["name"],
+                               "type": param.get("type")})
+                declared.add(normalize(param["name"]))
+                added.append(param["name"])
+            if added and log is not None:
+                log.write(
+                    f"[ok] step persistence: {repo.get('interface_name') or base}."
+                    f"{target.get('name')} accepts the service's "
+                    f"{', '.join(added)} parameter(s)")
+
+
 def repair_create_parameter_names(holders, models, log=None):
     """Spell a create parameter as the model field it clearly names.
 
@@ -3829,6 +4037,54 @@ def _capability_verb(name):
     return None
 
 
+def _capability_tokens(name):
+    text = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", str(name or ""))
+    return [normalize(token)
+            for token in re.split(r"[^A-Za-z0-9]+", text) if token]
+
+
+def _capability_reuse_method(service, action, entity, verb):
+    """An existing service method that already states this capability.
+
+    Capability repair used to add a second method beside `confirm_order` or
+    `get_monthly_report` (`orderconfirm`, `expensereportmonthly`), leaving a
+    duplicate stub the surface could bind to. Reuse the method that already
+    carries the verb and the most of the action's distinguishing words.
+    """
+    if not isinstance(service, dict) or verb not in ("confirm", "report"):
+        return None
+    stems = _CAPABILITY_STEMS.get(verb, (verb,))
+    flat_action = normalize(action)
+    generic = {"get", "read", "service", "repository", "manager", "by"}
+    matches = []
+    for method in service.get("methods") or []:
+        if not isinstance(method, dict) or not method.get("name"):
+            continue
+        name = method["name"]
+        if normalize(name) == flat_action:
+            continue
+        flat = normalize(name)
+        if not any(stem in flat for stem in stems):
+            continue
+        method_tokens = set(_capability_tokens(name))
+        if entity is not None \
+                and normalize(entity) not in normalize(service.get("service_name") or "") \
+                and normalize(entity) not in method_tokens:
+            continue
+        # The action is often concatenated (`expensereportmonthly`), so ask
+        # how many of the method's own words the action also contains.
+        overlap = sum(1 for token in method_tokens
+                      if token not in generic and token in flat_action)
+        if overlap:
+            matches.append((overlap, name, method))
+    if not matches:
+        return None
+    matches.sort(key=lambda item: -item[0])
+    if len(matches) > 1 and matches[1][0] == matches[0][0]:
+        return None
+    return matches[0][2]
+
+
 def _capability_entity(name, models):
     """The longest declared entity contained in a service/action name."""
     normalized = normalize(name or "")
@@ -5262,6 +5518,27 @@ def repair_capability_adapters(components, services, adapters, models,
             isinstance(method, dict)
             and normalize(method.get("name")) == normalize(action)
             for method in (declared or {}).get("methods") or [])
+        reuse = _capability_reuse_method(declared, action, entity, verb)
+        if reuse is not None:
+            adapter["target_method"] = reuse["name"]
+            if log is not None:
+                log.write(
+                    f"[ok] step adapters: '{action}' reuses existing "
+                    f"{declared.get('service_name')}.{reuse['name']}")
+            continue
+        # A file capability is a user-facing promise, not a verb the model may
+        # invent: the prompt must mention export/import or a file format.
+        if verb in ("export", "import"):
+            corpus = normalize(requirements or "")
+            if not any(word in corpus for word in (
+                    "export", "import", "csv", "json", "file", "download",
+                    "upload")):
+                adapters.remove(adapter)
+                if log is not None:
+                    log.write(
+                        f"[!] step adapters: '{action}' names {verb} but the "
+                        "requirements never ask for a file — removed")
+                continue
         owns_target = (entity is None
                        or normalize(entity) in normalize(target_service)
                        or existing)
@@ -6403,10 +6680,12 @@ def repair_aggregate_create_adapters(components, adapters, services, repositorie
     """
     if not isinstance(adapters, list):
         return adapters
-    from kernel.codegen import unknown_model_fields
+    from kernel.codegen import is_entity_type, unknown_model_fields
 
     all_methods = list(services or []) + list(repositories or [])
     index = _service_method_index(all_methods)
+    entity_names = [m.get("name") for m in models or []
+                    if isinstance(m, dict) and m.get("name")]
     models_by_name = {normalize(m.get("name")): m for m in models or []
                       if isinstance(m, dict) and m.get("name")}
     repo_by_entity = {}
@@ -6436,7 +6715,20 @@ def repair_aggregate_create_adapters(components, adapters, services, repositorie
         # but `product_ids` is not an OrderItem field. The checker's own
         # predicate decides, so this fallback and the readiness report agree.
         unknown = unknown_model_fields([adapter], services, repositories, models)
-        if not targets or (not unknown and not targets <= mapping_names):
+        # A single field carrying a list of entities (`--cart-items` into
+        # `cart_items: list[OrderItem]`) cannot be assembled from scalar flags;
+        # the CLI would construct one OrderItem with a `cart_items` keyword.
+        param_types = {normalize(p.get("name")): p.get("type")
+                       for p in params if isinstance(p, dict) and p.get("name")}
+        whole_list = any(
+            isinstance(field, dict)
+            and normalize(field.get("field_name")) == normalize(field.get("target_param"))
+            and "list" in str(param_types.get(normalize(field.get("target_param"))) or "").lower()
+            and is_entity_type(param_types.get(normalize(field.get("target_param"))),
+                               entity_names)
+            for field in adapter.get("input_fields") or [])
+        if not targets or (not unknown and not whole_list
+                           and not targets <= mapping_names):
             continue
         returned = normalize(str(method.get("return_type") or ""))
         returned = returned.replace("models", "").replace("list[", "").replace("]", "")
