@@ -375,6 +375,69 @@ class CapabilityAdapterTests(unittest.TestCase):
         self.assertIn("import_contacts_from_csv", methods)
 
 
+    def test_concatenated_capability_actions_survive_surface_rebuild(self):
+        """`ordersearch` and `orderconfirm` still name Order search/confirm.
+
+        The capability repair names the method after the action, without
+        separators. The rebuild must read that same name; otherwise it drops
+        the leaf and the command silently disappears.
+        """
+        models = [{"name": "Order", "fields": [
+            {"name": "order_id", "type": "int", "primary_key": True},
+            {"name": "customer_id", "type": "int"}]},
+            {"name": "Invoice", "fields": [
+                {"name": "invoice_id", "type": "int", "primary_key": True},
+                {"name": "order_id", "type": "int"}]}]
+        services = [
+            {"service_name": "OrderService", "methods": [
+                {"name": "create_order", "params": [
+                    {"name": "customer_id", "type": "int"}],
+                 "return_type": "Order"},
+                {"name": "orderconfirm", "params": [
+                    {"name": "order_id", "type": "int"}],
+                 "return_type": "None"},
+                {"name": "ordersearch", "params": [
+                    {"name": "customer_id", "type": "int"}],
+                 "return_type": "list[dict]"}]},
+            {"service_name": "InvoiceService", "methods": [
+                {"name": "invoicesearch", "params": [
+                    {"name": "customer_id", "type": "int"}],
+                 "return_type": "list[dict]"}]}]
+        adapters = [
+            {"action_name": "orderadd", "target_service": "OrderService",
+             "target_method": "create_order", "input_fields": [
+                 {"field_name": "customer_id", "target_param": "customer_id",
+                  "required": True}]},
+            {"action_name": "orderconfirm", "target_service": "OrderService",
+             "target_method": "orderconfirm", "input_fields": [
+                 {"field_name": "order_id", "target_param": "order_id",
+                  "required": True}]},
+            {"action_name": "ordersearch", "target_service": "OrderService",
+             "target_method": "ordersearch", "input_fields": [
+                 {"field_name": "customer_id", "target_param": "customer_id",
+                  "required": True}]},
+            {"action_name": "invoicesearch", "target_service": "InvoiceService",
+             "target_method": "invoicesearch", "input_fields": [
+                 {"field_name": "customer_id", "target_param": "customer_id",
+                  "required": True}]}]
+        components = {"facade": {"type": "cli", "technology": "argparse",
+                                 "invocation": {"commands": []}}}
+        requirements = ("Customers can search their orders and invoices; "
+                        "confirming an order reserves stock.")
+        repairs.repair_surface_from_adapters(
+            components, adapters, models, services, requirements)
+        commands = {command["name"]: command
+                    for command in components["facade"]["invocation"]["commands"]}
+        self.assertEqual(
+            [sub["name"] for sub in commands["Order"]["subcommands"]],
+            ["add", "confirm", "search"])
+        self.assertEqual(
+            [sub["name"] for sub in commands["Invoice"]["subcommands"]],
+            ["search"])
+        self.assertEqual(
+            {adapter["action_name"] for adapter in adapters},
+            {"orderadd", "orderconfirm", "ordersearch", "invoicesearch"})
+
     def test_prose_sort_survives_surface_rebuild_and_it_updates_the_port(self):
         models = [{"name": "Product", "fields": [
             {"name": "product_id", "type": "int", "primary_key": True},

@@ -5378,6 +5378,14 @@ def repair_surface_from_adapters(components, adapters, models, services, require
         for token in re.split(r"[^a-z0-9]+", name.lower()):
             if token in verbs:
                 return verbs[token]
+        # Capability adapters use the concatenated action name as their
+        # method (`ordersearch`, `orderconfirm`), so a separator-based token
+        # scan misses the verb and the rebuild would silently drop the leaf.
+        # The capability classifier already reads those names; reuse its
+        # answer instead of inventing a second vocabulary.
+        capability = _capability_verb(name)
+        if capability is not None:
+            return verbs.get(capability, capability)
         return None
 
     groups = {}
