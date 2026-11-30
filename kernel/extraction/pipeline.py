@@ -718,20 +718,27 @@ class Pipeline:
         repairs.repair_delete_capabilities(
             self.documents.get(COMPONENTS), body,
             self.documents.get(DATA_MODELS), self.log)
+        # The service body can name an entity the components step omitted
+        # (`Customer` in a short order prompt). That repair has just added it
+        # to crud_services, so recompute the operations before repository
+        # completion; a stale snapshot would leave `CustomerRepository`
+        # undeclared and the first-pass probe would report no_repository.
+        operations = vocabulary.crud_requirements(
+            self.documents.get(COMPONENTS))
         # Repositories are derived facts, not a judgement the open grammar can
         # safely leave out.  Fill every required repository and required CRUD
         # method mechanically, keeping any custom methods the model supplied.
         body = repository_contracts.complete(
             body,
             self.documents.get(DATA_MODELS),
-            vocab.crud_operations,
+            operations,
             self.documents.get(ERRORS),
             self.log,
         )
         body = repository_contracts.complete_methods(
             body,
             self.documents.get(DATA_MODELS),
-            vocab.crud_operations,
+            operations,
             self.documents.get(ERRORS),
             self.log,
         )

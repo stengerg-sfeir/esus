@@ -185,6 +185,37 @@ class ContractsRetryTests(unittest.TestCase):
         }
         return pipe
 
+    def test_an_entity_added_from_service_signatures_gets_its_repository(self):
+        log = CollectingLog()
+        pipe = pipeline.Pipeline(llm=None, classifier=None, log=log)
+        pipe.documents[pipeline.DATA_MODELS] = [
+            {"name": "Customer", "fields": [
+                {"name": "customer_id", "type": "int", "primary_key": True},
+                {"name": "name", "type": "str"}]}]
+        pipe.documents[pipeline.COMPONENTS] = {
+            "persistence": {"required": True}, "crud_services": []}
+        pipe.documents[pipeline.ERRORS] = []
+        prompts_seen, real = stub_generate(result({
+            "service_contracts": [{
+                "service_name": "CustomerService",
+                "methods": [{
+                    "name": "create_customer",
+                    "params": [{"name": "name", "type": "str"}],
+                    "return_type": "Customer"}]}]}))
+        try:
+            pipe._step_contracts("Customers can be managed.")
+        finally:
+            pipeline.runner.generate = real
+        self.assertEqual(len(prompts_seen), 1)
+        names = {item["service_name"]
+                 for item in pipe.documents["service_contracts"]}
+        self.assertIn("CustomerRepository", names,
+                      "the entity added from the signature needs its repository")
+        self.assertIn("Customer",
+                      {item["entity"]
+                       for item in pipe.documents["components"].get(
+                           "crud_services") or []})
+
     def test_a_contract_missing_a_required_operation_is_retried(self):
         log = CollectingLog()
         pipe = self.pipe_with_domain(log)
