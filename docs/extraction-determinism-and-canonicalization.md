@@ -203,8 +203,20 @@ A change is acceptable only when:
 
 - Same-server baseline: three green cycles, 66/66 acceptance, 528/528 identical
   extraction documents.
-- Fresh-server run: 65/66 acceptance before the `is_book_available` fix; the
-  fixed mechanical availability body passes the targeted prompt.
-- Fresh-server document comparison: 3 exact, 11 prose-only, 52 structural.
+- The first fresh-server run reached 65/66 before the `is_book_available` fix.
+- After that fix, two fresh-server cycles (with a server restart before each)
+  both reached 66/66 acceptance with 0 stubs.
+- Fresh-server reproducibility:
+  - cycle 1 vs cycle 2 extraction documents: **66/66 exact**;
+  - generated code, after normalising the run path in provenance headers:
+    **65/66 projects byte-identical**;
+  - `prompt_53` differs only in keyword argument order in one LLM-written
+    service body, which is behaviourally identical.
+- Same-server versus fresh-server:
+  - documents: 3/66 exact, 11/66 prose-only, 52/66 structural;
+  - generated code after path normalisation: 20/66 identical.
+- This confirms two distinct reproducible basins: the same long-lived server
+  state and a freshly restarted server state. Stability within a basin does not
+  imply stability across a restart.
 - Canonicalizer: **not implemented**; reserved for a controlled experiment
   after the fresh-server acceptance runs.
