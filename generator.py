@@ -4958,6 +4958,68 @@ def _canonical_read_one(repo):
                  if codegen.classify_crud(item["name"]) == "read_one"), None)
 
 
+def _service_validate_borrow_body(ctx, service_name, method, params, returns):
+    """Validate a borrow request from book availability and member existence."""
+    name = normalize(method.get("name") or "")
+    if not name.startswith("validate") or "borrow" not in name:
+        return None
+    if normalize(returns) not in ("bool", "boolean"):
+        return None
+    names = {normalize(raw): ident for raw, ident, _kind in params}
+    book_ident = next((ident for raw, ident, _kind in params
+                       if "book" in normalize(raw)), None)
+    member_ident = next((ident for raw, ident, _kind in params
+                         if "member" in normalize(raw)), None)
+    if book_ident is None:
+        return None
+    entities = {normalize(item): item for item in ctx.get("entity_names") or []}
+    book_entity = next((item for key, item in entities.items()
+                        if "book" in key or "item" in key), None)
+    member_entity = next((item for key, item in entities.items()
+                          if "member" in key), None)
+    if book_entity is None:
+        return None
+    book_model = model_of(ctx, book_entity)
+    book_repo = next((repo for repo in ctx.get("repositories") or []
+                      if normalize(repo.get("entity") or "") == normalize(book_entity)),
+                     None)
+    if book_model is None or book_repo is None:
+        return None
+    read_book = _canonical_read_one(book_repo)
+    available = next((field.get("name") for field in book_model.get("fields") or []
+                      if isinstance(field, dict)
+                      and str(field.get("type") or "").lower() in ("bool", "boolean")
+                      and ("available" in normalize(field.get("name") or "")
+                           or "borrowed" in normalize(field.get("name") or ""))),
+                     None)
+    if read_book is None or available is None:
+        return None
+    book_cls = codegen.sanitize(
+        book_repo.get("interface_name") or book_entity, "Repository")
+    lines = [
+        f"book = self._repos[{book_cls!r}].{read_book}({book_ident})",
+        "if book is None:",
+        "    return False",
+        f"if not getattr(book, {codegen.sanitize(available, 'attr')!r}, False):",
+        "    return False",
+    ]
+    if member_ident is not None and member_entity is not None:
+        member_repo = next((repo for repo in ctx.get("repositories") or []
+                            if normalize(repo.get("entity") or "")
+                            == normalize(member_entity)), None)
+        read_member = _canonical_read_one(member_repo)
+        if read_member is not None:
+            member_cls = codegen.sanitize(
+                member_repo.get("interface_name") or member_entity, "Repository")
+            lines += [
+                f"member = self._repos[{member_cls!r}].{read_member}({member_ident})",
+                "if member is None:",
+                "    return False",
+            ]
+    lines.append("return True")
+    return lines
+
+
 def _service_borrow_body(ctx, service_name, method, params, returns):
     """Borrow a book: create the loan row and mark the book unavailable."""
     name = normalize(method.get("name") or "")
@@ -6045,6 +6107,18 @@ def emit_services(ctx, repo_index, stats):
                 # Placement writes an order, its lines and product stock;
                 # wrap it in the store transaction like a multi-write contract.
                 atomic_extra.setdefault(cls, []).append(fname)
+                continue
+            validate_borrow = _service_validate_borrow_body(
+                ctx, name, method, params, returns)
+            if validate_borrow is not None:
+                lines += ["", f"    def {fname}(self{', ' + declaration if declaration else ''}) -> {returns}:",
+                          f'        """{_docstring(method.get("description"))} '
+                          '[mechanical borrow validation]"""']
+                lines.extend("        " + line if line else ""
+                             for line in validate_borrow)
+                stats["implemented"] += 1
+                _record(stats, name, method["name"], strategy, True,
+                        "borrow validation")
                 continue
             stock_collection = _service_stock_collection_body(
                 ctx, name, method, params, returns)

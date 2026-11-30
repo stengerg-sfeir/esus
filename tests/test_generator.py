@@ -4053,6 +4053,38 @@ class ServiceBodyShapeTests(unittest.TestCase):
         self.assertIn("read_all(title=title)", text)
         self.assertNotIn("findBookByTitle", text)
 
+    def test_a_borrow_precondition_checks_availability(self):
+        ctx = {
+            "entity_names": ["Member", "Book"],
+            "models": [
+                {"name": "Member", "fields": [
+                    {"name": "member_id", "type": "int",
+                     "primary_key": True}]},
+                {"name": "Book", "fields": [
+                    {"name": "book_id", "type": "int", "primary_key": True},
+                    {"name": "available_status", "type": "bool"}]}],
+            "repositories": [
+                {"entity": "Member", "interface_name": "MemberRepository",
+                 "methods": [{"name": "read_one",
+                              "params": [{"name": "member_id",
+                                          "type": "int"}],
+                              "return_type": "Member"}]},
+                {"entity": "Book", "interface_name": "BookRepository",
+                 "methods": [{"name": "read_one",
+                              "params": [{"name": "book_id",
+                                          "type": "int"}],
+                              "return_type": "Book"}]}],
+        }
+        body = generator._service_validate_borrow_body(
+            ctx, "BorrowingValidationGuardService",
+            {"name": "validate_borrow_request_precondition",
+             "return_type": "bool"},
+            [("book_id", "book_id", "int")], "bool")
+        text = "\n".join(body)
+        self.assertIn("BookRepository'].read_one(book_id)", text)
+        self.assertIn("available_status", text)
+        self.assertIn("return True", text)
+
     def test_a_total_count_is_a_mechanical_length(self):
         ctx = {"models": [{"name": "User", "fields": [
             {"name": "user_id", "type": "int", "primary_key": True}]}]}
