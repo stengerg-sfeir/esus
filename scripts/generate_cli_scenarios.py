@@ -427,6 +427,21 @@ def main(argv=None):
                     if values:
                         overrides.setdefault(target_model["name"], {}).update(
                             values)
+            # A borrow success starts from an available book; the generic
+            # seed makes every boolean false, which is already-borrowed.
+            if "borrow" in " ".join(path).lower():
+                for model in docs.get("models") or []:
+                    if not isinstance(model, dict) or not model.get("name"):
+                        continue
+                    for field in model.get("fields") or []:
+                        if not isinstance(field, dict) or not field.get("name"):
+                            continue
+                        key = worker.normalize(field["name"])
+                        if str(field.get("type") or "").lower() in (
+                                "bool", "boolean") and (
+                                "available" in key or "borrowed" in key):
+                            overrides.setdefault(model["name"], {})[
+                                field["name"]] = True
             when = {"cli_variants": variants}
             if overrides:
                 when["seed_overrides"] = overrides
