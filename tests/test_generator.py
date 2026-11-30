@@ -1779,6 +1779,22 @@ class StubFillTests(unittest.TestCase):
                                   "    return 1\n"),
             ["return 1"])
 
+    def test_a_meta_indent_line_is_not_part_of_the_body(self):
+        self.assertEqual(
+            generator._clean_body(
+                "8 spaces:\n"
+                "member = find(member_id)\n"
+                "if member is None:\n"
+                "    raise Missing()\n"
+                "return member\n"),
+            ["member = find(member_id)", "if member is None:",
+             "    raise Missing()", "return member"])
+        self.assertEqual(
+            generator._clean_body(
+                "8 spaces indent required:\n"
+                "return record.available_spots\n"),
+            ["return record.available_spots"])
+
     def test_a_body_whose_first_line_lost_its_base_indent(self):
         """A live body-only answer put the first statement at column 0
         while the rest kept the def's 4-space base and 8-space nesting.

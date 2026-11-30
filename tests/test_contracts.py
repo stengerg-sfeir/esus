@@ -110,6 +110,41 @@ class ContractProposalTests(unittest.TestCase):
         for word in ("book", "copies", "return_date", "due_date", "loan"):
             self.assertNotIn(word, text)
 
+    def test_a_delta_update_is_proposed_as_an_increment(self):
+        ctx = {
+            "entity_names": ["WorkoutClass"],
+            "models": [{"name": "WorkoutClass", "fields": [
+                {"name": "id", "type": "int", "primary_key": True},
+                {"name": "available_spots", "type": "int"},
+                {"name": "max_capacity", "type": "int"}]}],
+            "repositories": [{
+                "entity": "WorkoutClass",
+                "interface_name": "WorkoutClassRepository",
+                "methods": [
+                    {"name": "read_one", "params": [
+                        {"name": "id", "type": "int"}],
+                     "return_type": "models.WorkoutClass"},
+                    {"name": "update", "params": [
+                        {"name": "id", "type": "int"},
+                        {"name": "available_spots", "type": "int"}],
+                     "return_type": "models.WorkoutClass"}]}],
+            "invariants": [], "errors": [],
+        }
+        method = {
+            "name": "update_available_spots",
+            "description": "Updates the available spots in a workout class "
+                           "after a booking is confirmed or cancelled.",
+            "params": [{"name": "class_id", "type": "int"},
+                       {"name": "delta", "type": "int"}],
+            "raises": ["WorkoutClassNotFoundError"],
+        }
+        proposal = review_contracts._propose(
+            ctx, "ClassService", method, "service", "")
+        effect = proposal["effects"][0]
+        self.assertEqual(effect["target"], "workoutclass.available_spots")
+        self.assertEqual(effect["op"], "increment")
+        self.assertEqual(effect["by"], "delta")
+
     def test_repository_update_proposal_never_mutates_the_primary_key(self):
         ctx = dict(STOCK_CONTEXT)
         method = {

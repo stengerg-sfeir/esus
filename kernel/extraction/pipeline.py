@@ -859,6 +859,9 @@ class Pipeline:
             self.documents.get(SERVICE_CONTRACTS),
             self.documents.get(DATA_MODELS), self.documents.get(ERRORS),
             requirements, self.log)
+        self.documents[SERVICE_CONTRACTS] = repairs.repair_nullable_finders(
+            self.documents.get(SERVICE_CONTRACTS),
+            self.documents.get(DATA_MODELS), self.log)
 
     def _repair_errors(self):
         """Remove the two error contradictions the grammar cannot express (§9.28).

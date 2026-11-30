@@ -277,6 +277,42 @@ def _effect_params(field_name, params, op):
     return relevant
 
 
+_NUMERIC_TYPES = ("int", "integer", "float", "double", "decimal", "number")
+
+
+def _numeric_field(ctx, target):
+    """True when a lowercased `entity.field` target is a numeric model field."""
+    if not isinstance(target, str) or "." not in target:
+        return False
+    entity, field_name = target.split(".", 1)
+    return any(
+        normalize(class_name) == normalize(entity)
+        and normalize(name) == normalize(field_name)
+        and field_type in _NUMERIC_TYPES
+        for class_name, name, field_type, _field in _fields(ctx)
+    )
+
+
+def _apply_delta_effects(ctx, effects, params):
+    """A numeric `delta` parameter makes a `set` effect an adjustment.
+
+    `update_available_spots(class_id, delta)` says "updates the available
+    spots"; the verb alone proposes `set field = ?`, which is not answerable
+    from the documents. The parameter name `delta` is the evidence that the
+    value is added, not assigned. The contract then reads `increment by delta`
+    and the review can answer it deterministically.
+    """
+    delta = next((name for name in params
+                  if normalize(name) in ("delta", "change", "adjustment")),
+                 None)
+    if delta is None:
+        return
+    for effect in effects or []:
+        if effect.get("op") == "set" and _numeric_field(ctx, effect.get("target")):
+            effect["op"] = "increment"
+            effect["by"] = delta
+
+
 def _effect_questions(ctx, index, effect, params):
     target = effect["target"]
     variable, field_name = target.split(".", 1)
@@ -875,6 +911,7 @@ def _propose(ctx, holder, method, role, requirement):
             effect.get("target") == stock_effect["target"]
             and effect.get("op") == "decrement" for effect in effects):
         effects.append(stock_effect)
+    _apply_delta_effects(ctx, effects, params)
     reads = _related_reads(ctx, holder, text) if role == "repository" else []
     derives = [] if effects or creates else _derived_values(ctx, method, text)
     if not effects and not creates and not reads and not derives:

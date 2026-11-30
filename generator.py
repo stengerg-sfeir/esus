@@ -10792,6 +10792,13 @@ def _clean_body(text):
     """
     # Use keep_indent=True to preserve original indentation for legacy format
     code = extract_code(text, keep_indent=True, open_fence=True)
+    # A small model sometimes prefixes the body with the prompt's formatting
+    # instruction (`8 spaces:`, `8 spaces indent required:`) inside the
+    # fence. That is not code and makes every repair fail as invalid syntax.
+    code = re.sub(
+        r"(?im)^\s*(?:use\s+)?\d+\s*[-\s]\s*spaces?"
+        r"(?:\s+indent(?:ation)?)?(?:\s+required)?\s*:\s*$\n?",
+        "", code)
     if not code.strip():
         return []
     

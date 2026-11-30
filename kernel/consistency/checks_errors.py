@@ -8,6 +8,8 @@ uses) — and neither could be seen before the registry existed, because there w
 no name to resolve against and no field to carry it.
 """
 
+import re
+
 from kernel.consistency.methods import is_missing
 from kernel.consistency.naming import normalize
 
@@ -257,7 +259,7 @@ def check_unreachable_not_found(errors, services, error_names, report):
                 for target in method.get("raises") or []
                 if isinstance(target, str)
             )
-            if _is_key_reader(name):
+            if _is_key_reader(name) and not _nullable_return(method):
                 readers.append(name)
 
     for name in error_names:
@@ -298,6 +300,13 @@ def check_duplicate_error_subject(errors, error_names, report):
                 f"errors: {', '.join(names)} all name the same missing record ({subject}) — "
                 f"one failure should have one error type",
             )
+
+
+def _nullable_return(method):
+    """True when a reader declares absence as None instead of an error."""
+    return bool(re.search(r"\b(?:None|null|Optional)\b",
+                          str(method.get("return_type") or ""),
+                          re.IGNORECASE))
 
 
 def _is_key_reader(method_name):

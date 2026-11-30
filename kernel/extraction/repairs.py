@@ -396,6 +396,67 @@ _VALIDATION_PREFIXES = ("invalid", "malformed", "bad", "unrecognized", "unexpect
 _VALIDATION_MARKERS = ("validation", "parse", "format")
 
 
+_NULLABLE_FINDER_DESCRIPTION = re.compile(
+    r"\b(?:otherwise|if\s+(?:not|no\s+match)|when\s+(?:not|no\s+match))"
+    r"[^.;\n]{0,60}\b(?:null|none)\b"
+    r"|\breturn(?:s|ing)?\s+(?:null|none)\b",
+    re.IGNORECASE)
+
+
+def _single_entity_return(text, entity_names):
+    """The entity a non-collection return annotation names, or None."""
+    value = str(text or "").strip()
+    if not value or "|" in value or "[" in value:
+        return None
+    match = re.fullmatch(r"(?:models\.)?([A-Z][A-Za-z0-9_]*)", value)
+    if not match or normalize(match.group(1)) not in entity_names:
+        return None
+    return match.group(1)
+
+
+def repair_nullable_finders(services, data_models, log=None):
+    """Make a finder documented to return null carry a nullable return type.
+
+    `findMemberByEmail` was extracted as `-> models.Member` while its
+    description says "returning the member if found, otherwise null". The
+    not-found error then looked unreachable: a non-null reader must raise it.
+    The description is the behavior statement, so the return type becomes
+    nullable and the readiness check can treat absence as None rather than an
+    error. The repair is limited to a single entity return and an explicit
+    null/None phrase; collections and non-null lookups are untouched.
+    """
+    if not isinstance(services, list):
+        return services
+    entity_names = {
+        normalize(model.get("name"))
+        for model in data_models or []
+        if isinstance(model, dict) and model.get("name")
+    }
+    repaired = []
+    for service in services:
+        if not isinstance(service, dict):
+            continue
+        for method in service.get("methods") or []:
+            if not isinstance(method, dict):
+                continue
+            entity = _single_entity_return(method.get("return_type"),
+                                           entity_names)
+            if entity is None:
+                continue
+            description = str(method.get("description") or "")
+            if not _NULLABLE_FINDER_DESCRIPTION.search(description):
+                continue
+            original = str(method["return_type"]).strip()
+            method["return_type"] = f"{original} | None"
+            repaired.append(
+                f"{service.get('service_name')}.{method.get('name')}")
+    if repaired and log is not None:
+        log.write(
+            f"[ok] step contracts: {len(repaired)} nullable finder return "
+            f"type(s) repaired: {', '.join(repaired[:8])}")
+    return services
+
+
 def repair_unraised_errors(errors, services, requirements, log):
     """Drop an error no method raises and the requirements never name.
 

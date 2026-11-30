@@ -692,6 +692,34 @@ class UnraisedErrorTests(unittest.TestCase):
         self.assertEqual([item["name"] for item in kept], ["OverdueLoanFoundError"])
 
 
+class NullableFinderTests(unittest.TestCase):
+    def test_a_finder_documented_as_returning_null_becomes_nullable(self):
+        services = [{"service_name": "MemberRepository", "methods": [{
+            "name": "findMemberByEmail",
+            "description": "Finds a member by email, returning the member if "
+                           "found, otherwise null.",
+            "return_type": "models.Member",
+        }]}]
+        models = [{"name": "Member", "fields": [{"name": "id", "type": "int"}]}]
+        repairs.repair_nullable_finders(services, models)
+        self.assertEqual(services[0]["methods"][0]["return_type"],
+                         "models.Member | None")
+
+    def test_a_non_null_finder_and_a_collection_are_untouched(self):
+        services = [{"service_name": "MemberRepository", "methods": [
+            {"name": "read_member", "description": "Returns the member.",
+             "return_type": "models.Member"},
+            {"name": "list_members", "description": "Returns all members.",
+             "return_type": "list[models.Member]"},
+        ]}]
+        models = [{"name": "Member", "fields": [{"name": "id", "type": "int"}]}]
+        repairs.repair_nullable_finders(services, models)
+        self.assertEqual(services[0]["methods"][0]["return_type"],
+                         "models.Member")
+        self.assertEqual(services[0]["methods"][1]["return_type"],
+                         "list[models.Member]")
+
+
 class MisplacedTargetTests(unittest.TestCase):
     """A field sent past a parameter of its own name is redirected to it.
 

@@ -225,6 +225,19 @@ class UnreachableErrorTests(unittest.TestCase):
         check_unreachable_not_found([{"name": "MissingProductError"}], services, ("MissingProductError",), report)
         self.assertEqual(rules(report), [])
 
+    def test_a_nullable_reader_expresses_absence_as_none(self):
+        report = Report("t")
+        services = [{
+            "service_name": "MemberRepository",
+            "methods": [{"name": "findMemberByEmail",
+                         "return_type": "models.Member | None",
+                         "raises": []}],
+        }]
+        check_unreachable_not_found(
+            [{"name": "MemberNotFoundException"}], services,
+            ("MemberNotFoundException",), report)
+        self.assertEqual(rules(report), [])
+
     def test_an_error_whose_subject_nothing_reads_is_not_reported(self):
         """`MalformedCSVError` belongs to a layer the checker does not model."""
         report = Report("t")
