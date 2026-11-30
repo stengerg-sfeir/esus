@@ -2400,10 +2400,12 @@ def _repo_text_search_body(ctx, entity, model_cls, method):
         return None
     params = [param for param in method.get("params") or []
               if isinstance(param, dict) and param.get("name")]
-    if len(params) != 1:
+    if not params:
         return None
-    param = params[0]
-    if str(param.get("type") or "").lower() not in ("str", "string", "text"):
+    param = next((item for item in params
+                  if str(item.get("type") or "").lower()
+                  in ("str", "string", "text")), None)
+    if param is None:
         return None
     fields = fields_of(ctx, entity)
     text_fields = [field_name for field_name, field in fields
@@ -2447,6 +2449,26 @@ def _repo_text_search_body(ctx, entity, model_cls, method):
         "for value in values):",
         "        result.append(row)",
     ]
+    price_field = next((field_name for field_name, field in fields
+                        if isinstance(field, dict)
+                        and str(field.get("type") or "").lower() in
+                        ("int", "integer", "float", "double", "decimal",
+                         "money", "number")
+                        and "price" in normalize(field_name)), None)
+    if price_field is not None:
+        for extra in params:
+            if extra is param:
+                continue
+            key = normalize(extra.get("name") or "")
+            ident = codegen.sanitize(extra["name"], "param")
+            if "min" in key:
+                lines.append(
+                    f"result = [row for row in result if "
+                    f"(row.get({price_field!r}) or 0) >= {ident}]")
+            elif "max" in key:
+                lines.append(
+                    f"result = [row for row in result if "
+                    f"(row.get({price_field!r}) or 0) <= {ident}]")
     if model_cls is None:
         lines.append("return result")
     else:
@@ -4755,6 +4777,267 @@ def _service_validate_collection_body(ctx, service_name, method, params, returns
     return lines
 
 
+def _service_validate_stock_body(ctx, service_name, method, params, returns):
+    """Validate a collection of child lines against each product's stock."""
+    name = normalize(method.get("name") or "")
+    if not (name.startswith("validate") and "stock" in name):
+        return None
+    if normalize(returns) not in ("bool", "boolean"):
+        return None
+    collection = None
+    for raw, ident, kind in params:
+        if "list" in str(kind or "").lower() or "items" in normalize(raw):
+            collection = (raw, ident, kind)
+            break
+    if collection is None:
+        return None
+    raw, ident, kind = collection
+    tokens = {normalize(token) for token in
+              re.findall(r"[A-Za-z_][A-Za-z0-9_]*", str(kind or ""))}
+    entity = next((item for item in ctx.get("entity_names") or []
+                   if normalize(item) in tokens), None)
+    if entity is None:
+        return None
+    model = model_of(ctx, entity)
+    if model is None:
+        return None
+    fields = {normalize(field.get("name")): field for _n, field in fields_of(ctx, entity)
+              if isinstance(field, dict) and field.get("name")}
+    product_fk = None
+    for field in fields.values():
+        foreign = field.get("foreign_key") if isinstance(field, dict) else None
+        target = foreign.get("target_entity") if isinstance(foreign, dict) else None
+        target_model = model_of(ctx, target) if target else None
+        if target_model is not None and any(
+                "stock" in normalize(item.get("name") or "")
+                for item in target_model.get("fields") or []
+                if isinstance(item, dict)):
+            product_fk = field
+            break
+    quantity = fields.get("quantity")
+    if product_fk is None or quantity is None:
+        return None
+    product_entity = product_fk["foreign_key"].get("target_entity")
+    product_model = model_of(ctx, product_entity)
+    product_repo = next((repo for repo in ctx.get("repositories") or []
+                         if isinstance(repo, dict)
+                         and normalize(repo.get("entity") or "")
+                         == normalize(product_entity)), None)
+    if product_model is None or product_repo is None:
+        return None
+    stock = next((field.get("name") for field in product_model.get("fields") or []
+                  if isinstance(field, dict)
+                  and "stock" in normalize(field.get("name") or "")), None)
+    read = next((item.get("name") for item in product_repo.get("methods") or []
+                 if isinstance(item, dict)
+                 and codegen.classify_crud(item.get("name") or "") == "read_one"),
+                None)
+    if stock is None or read is None:
+        return None
+    product_cls = codegen.sanitize(
+        product_repo.get("interface_name") or product_entity, "Repository")
+    product_key = product_fk.get("name")
+    qty_key = quantity.get("name")
+    lines = [f"for item in {ident} or []:",
+             f"    product_id = item.get({product_key!r}) if isinstance(item, dict) else getattr(item, {product_key!r}, None)",
+             f"    quantity = item.get({qty_key!r}) if isinstance(item, dict) else getattr(item, {qty_key!r}, None)",
+             "    if product_id is None or quantity is None:",
+             "        return False",
+             f"    product = self._repos[{product_cls!r}].{read}(product_id)",
+             "    if product is None:",
+             "        return False",
+             f"    if getattr(product, {codegen.sanitize(stock, 'attr')!r}) is None or getattr(product, {codegen.sanitize(stock, 'attr')!r}) < quantity:",
+             "        return False",
+             "return True"]
+    return lines
+
+
+def _service_stock_collection_body(ctx, service_name, method, params, returns):
+    """Apply a JSON/list of product quantities to stock.
+
+    Some prose surfaces expose a batch `stock` action whose payload is a JSON
+    string (`--order-items`) rather than typed child rows. Parse that payload,
+    require enough stock, and decrement each product. An empty list is a valid
+    no-op.
+    """
+    name = normalize(method.get("name") or "")
+    if "stock" not in name or name.startswith(("validate", "update", "check")):
+        return None
+    if normalize(returns) not in ("none", "void", "nonetype", ""):
+        return None
+    payload = None
+    for raw, ident, kind in params:
+        if "items" in normalize(raw) or "lines" in normalize(raw):
+            payload = (raw, ident, kind)
+            break
+    if payload is None:
+        return None
+    _raw, ident, kind = payload
+    product_entity = next((item for item in ctx.get("entity_names") or []
+                           if any("stock" in normalize(field.get("name") or "")
+                                  for field in (model_of(ctx, item) or {}).get("fields") or []
+                                  if isinstance(field, dict))), None)
+    product_model = model_of(ctx, product_entity) if product_entity else None
+    product_repo = next((repo for repo in ctx.get("repositories") or []
+                         if normalize(repo.get("entity") or "")
+                         == normalize(product_entity or "")), None)
+    if product_model is None or product_repo is None:
+        return None
+    stock = next((field.get("name") for field in product_model.get("fields") or []
+                  if isinstance(field, dict)
+                  and "stock" in normalize(field.get("name") or "")), None)
+    read = next((item.get("name") for item in product_repo.get("methods") or []
+                 if isinstance(item, dict)
+                 and codegen.classify_crud(item.get("name") or "") == "read_one"),
+                None)
+    update = next((item.get("name") for item in product_repo.get("methods") or []
+                   if isinstance(item, dict)
+                   and codegen.classify_crud(item.get("name") or "") == "update"),
+                  None)
+    if stock is None or read is None or update is None:
+        return None
+    product_cls = codegen.sanitize(
+        product_repo.get("interface_name") or product_entity, "Repository")
+    update_params = [item.get("name") for item in
+                     (next((method_item for method_item in product_repo.get("methods") or []
+                            if isinstance(method_item, dict)
+                            and method_item.get("name") == update), {})
+                      .get("params") or [])
+                     if isinstance(item, dict) and item.get("name")]
+    pk_name = update_params[0] if update_params else "id"
+    error = next((error_item.get("name") for error_item in ctx.get("errors") or []
+                  if isinstance(error_item, dict)
+                  and ("stock" in normalize(error_item.get("name") or "")
+                       or "insufficient" in normalize(error_item.get("name") or ""))),
+                 "ValueError")
+    is_list = "list" in str(kind or "").lower()
+    lines = []
+    if is_list:
+        lines.append(f"items = {ident} or []")
+    else:
+        lines += [f"items = {ident} or '[]'",
+                  "items = json.loads(items) if isinstance(items, str) else items"]
+    lines += [
+        "for item in items:",
+        "    if not isinstance(item, dict):",
+        "        continue",
+        "    product_id = item.get('product_id')",
+        "    quantity = item.get('quantity')",
+        "    if product_id is None or quantity is None:",
+        "        continue",
+        f"    product = self._repos[{product_cls!r}].{read}(product_id)",
+        "    if product is None:",
+        f"        raise errors.{codegen.sanitize(error)}",
+        f"    available = getattr(product, {codegen.sanitize(stock, 'attr')!r}, None)",
+        "    if available is None or available < quantity:",
+        f"        raise errors.{codegen.sanitize(error)}",
+        f"    self._repos[{product_cls!r}].{update}({codegen.sanitize(pk_name, 'kw')}=product_id, {codegen.sanitize(stock, 'kw')}=available - quantity)",
+        "return None",
+    ]
+    return lines
+
+
+def _service_borrow_body(ctx, service_name, method, params, returns):
+    """Borrow a book: create the loan row and mark the book unavailable."""
+    name = normalize(method.get("name") or "")
+    if not (name.startswith("borrow") or "borrow" in name):
+        return None
+    if normalize(returns) not in ("none", "void", "nonetype", ""):
+        return None
+    names = {normalize(raw): ident for raw, ident, _kind in params}
+    member_ident = next((ident for raw, ident, _kind in params
+                         if "member" in normalize(raw)), None)
+    book_ident = next((ident for raw, ident, _kind in params
+                       if "book" in normalize(raw)), None)
+    if member_ident is None or book_ident is None:
+        return None
+    entities = {normalize(item): item for item in ctx.get("entity_names") or []}
+    member_entity = next((item for key, item in entities.items()
+                          if "member" in key), None)
+    book_entity = next((item for key, item in entities.items()
+                        if "book" in key or "item" in key), None)
+    record_entity = next((item for key, item in entities.items()
+                          if "borrow" in key or "loan" in key), None)
+    if member_entity is None or book_entity is None or record_entity is None:
+        return None
+    book_model = model_of(ctx, book_entity)
+    record_model = model_of(ctx, record_entity)
+    if book_model is None or record_model is None:
+        return None
+    book_repo = next((repo for repo in ctx.get("repositories") or []
+                      if normalize(repo.get("entity") or "") == normalize(book_entity)),
+                     None)
+    member_repo = next((repo for repo in ctx.get("repositories") or []
+                        if normalize(repo.get("entity") or "") == normalize(member_entity)),
+                       None)
+    record_repo = next((repo for repo in ctx.get("repositories") or []
+                        if normalize(repo.get("entity") or "") == normalize(record_entity)),
+                       None)
+    if book_repo is None or member_repo is None or record_repo is None:
+        return None
+    read_member = next((item.get("name") for item in member_repo.get("methods") or []
+                        if isinstance(item, dict)
+                        and codegen.classify_crud(item.get("name") or "") == "read_one"),
+                       None)
+    read_book = next((item.get("name") for item in book_repo.get("methods") or []
+                      if isinstance(item, dict)
+                      and codegen.classify_crud(item.get("name") or "") == "read_one"),
+                     None)
+    create_record = next((item.get("name") for item in record_repo.get("methods") or []
+                          if isinstance(item, dict)
+                          and codegen.classify_crud(item.get("name") or "") == "create"),
+                         None)
+    update_book = next((item.get("name") for item in book_repo.get("methods") or []
+                        if isinstance(item, dict)
+                        and codegen.classify_crud(item.get("name") or "") == "update"),
+                       None)
+    if None in (read_member, read_book, create_record, update_book):
+        return None
+    available = next((field.get("name") for field in book_model.get("fields") or []
+                      if isinstance(field, dict)
+                      and normalize(field.get("name") or "") in
+                      ("availablestatus", "available", "isavailable", "status")), None)
+    if available is None:
+        return None
+    book_fields = {normalize(field.get("name")): field.get("name")
+                   for field in record_model.get("fields") or []
+                   if isinstance(field, dict) and field.get("name")}
+    book_key = next((value for key, value in book_fields.items()
+                     if "book" in key or key == "itemid"), None)
+    member_key = next((value for key, value in book_fields.items()
+                       if "member" in key), None)
+    date_key = next((value for key, value in book_fields.items()
+                     if "borrow" in key and ("date" in key or "at" in key)), None)
+    if book_key is None or member_key is None:
+        return None
+    member_repo_cls = codegen.sanitize(
+        member_repo.get("interface_name") or member_entity, "Repository")
+    book_repo_cls = codegen.sanitize(
+        book_repo.get("interface_name") or book_entity, "Repository")
+    record_repo_cls = codegen.sanitize(
+        record_repo.get("interface_name") or record_entity, "Repository")
+    member_error = _registered_error(ctx, member_entity) or "ValueError"
+    book_error = _registered_error(ctx, book_entity) or "ValueError"
+    create_args = [f"{codegen.sanitize(member_key, 'kw')}={member_ident}",
+                   f"{codegen.sanitize(book_key, 'kw')}={book_ident}"]
+    if date_key:
+        create_args.append(f"{codegen.sanitize(date_key, 'kw')}=datetime.datetime.now()")
+    lines = [
+        f"member = self._repos[{member_repo_cls!r}].{read_member}({member_ident})",
+        "if member is None:",
+        f"    raise errors.{codegen.sanitize(member_error)}",
+        f"book = self._repos[{book_repo_cls!r}].{read_book}({book_ident})",
+        "if book is None:",
+        f"    raise errors.{codegen.sanitize(book_error)}",
+        f"if not book.{codegen.sanitize(available, 'attr')}:",
+        f"    raise errors.{codegen.sanitize(book_error)}",
+        f"self._repos[{record_repo_cls!r}].{create_record}({', '.join(create_args)})",
+        f"self._repos[{book_repo_cls!r}].{update_book}({codegen.sanitize(book_key, 'kw')}={book_ident}, {codegen.sanitize(available, 'kw')}=False)",
+        "return None",
+    ]
+    return lines
+
+
 def _service_return_book_body(ctx, service_name, method, params, returns):
     """Return a borrowed book: close the active record and make it available."""
     text = normalize(str(method.get("name") or "") + " " +
@@ -5156,13 +5439,48 @@ def _service_confirm_stock_body(ctx, service_name, method, params):
     return lines
 
 
+def _transition_precondition_lines(ctx, service_name, method, entity, status):
+    """Guard a transition with a contract's documented source state."""
+    contract = contract_for(ctx.get("contracts") or [], service_name,
+                            method.get("name"))
+    if not isinstance(contract, dict):
+        return []
+    lines = []
+    for precondition in contract.get("preconditions") or []:
+        if not isinstance(precondition, dict):
+            continue
+        if precondition.get("raise_when") != "false":
+            continue
+        check = str(precondition.get("check") or "")
+        match = re.search(
+            r"[A-Za-z_]\w*\.([A-Za-z_]\w*)\s*==\s*['\"]([^'\"]+)['\"]",
+            check)
+        if match is None or normalize(match.group(1)) != normalize(status):
+            continue
+        error = str(precondition.get("error") or "ValueError")
+        if error in ("ValueError", "TypeError", "Exception"):
+            raise_line = f"raise {error}({check!r})"
+        else:
+            raise_line = f"raise errors.{codegen.sanitize(error)}({check!r})"
+        lines += [
+            f"if not ({entity.lower()}.{status} == {match.group(2)!r}):",
+            f"    {raise_line}",
+        ]
+    return lines
+
+
 def _service_transition_body(ctx, service_name, method, params):
     """Set a status field for cancel/ship and restore stock on cancel."""
     name = normalize(method.get("name") or "")
     verb = next((word for word in ("cancel", "ship", "close", "reopen",
-                                   "approve", "reject")
+                                   "approve", "reject", "confirm")
                  if name.startswith(word)), None)
     if verb is None:
+        return None
+    # Confirming with child lines and stock has its own reservation body; let
+    # that run instead of replacing it with a plain status write.
+    if verb == "confirm" and _service_confirm_stock_body(
+            ctx, service_name, method, params) is not None:
         return None
     base = normalize(service_name or "")
     for suffix in ("service", "manager"):
@@ -5201,7 +5519,7 @@ def _service_transition_body(ctx, service_name, method, params):
         return None
     target = {"cancel": "cancelled", "ship": "shipped", "close": "closed",
               "reopen": "open", "approve": "approved",
-              "reject": "rejected"}[verb]
+              "reject": "rejected", "confirm": "confirmed"}[verb]
     pk = primary_key_of(ctx, entity)
     repo_cls = codegen.sanitize(repo.get("interface_name") or entity, "Repository")
     update_kwargs = [f"{codegen.sanitize(status, 'kw')}={target!r}"]
@@ -5217,6 +5535,8 @@ def _service_transition_body(ctx, service_name, method, params):
         f"if {entity.lower()} is None:",
         f"    raise {('errors.' + codegen.sanitize(_registered_error(ctx, entity))) if _registered_error(ctx, entity) else 'ValueError'}(f'{entity} not found')",
     ]
+    lines.extend(_transition_precondition_lines(
+        ctx, service_name, method, entity, status))
     if verb == "cancel":
         child = None
         for candidate in ctx.get("models") or []:
@@ -5620,6 +5940,21 @@ def emit_services(ctx, repo_index, stats):
                     _record(stats, name, method["name"], strategy, True,
                             "reviewed program")
                     continue
+            # A recognized state verb has a mechanical body. A compiled
+            # contract must not replace it with a weaker assignment (the old
+            # confirm contract appended `'confirmed'` to the current state).
+            transition = _service_transition_body(ctx, name, method, params)
+            if transition is not None:
+                lines += ["", f"    def {fname}(self{', ' + declaration if declaration else ''}) -> {returns}:",
+                          f'        """{_docstring(method.get("description"))} '
+                          '[mechanical state transition]"""']
+                lines.extend("        " + line if line else ""
+                             for line in transition)
+                stats["implemented"] += 1
+                _record(stats, name, method["name"], strategy, True,
+                        "state transition")
+                atomic_extra.setdefault(cls, []).append(fname)
+                continue
             contract = contract_for(
                 ctx.get("contracts") or [], name, method["name"])
             compiled, compile_reason = contract_compiler.compile_contract(
@@ -5696,18 +6031,41 @@ def emit_services(ctx, repo_index, stats):
                 # wrap it in the store transaction like a multi-write contract.
                 atomic_extra.setdefault(cls, []).append(fname)
                 continue
-            transition = _service_transition_body(
-                ctx, name, method, params)
-            if transition is not None:
+            stock_collection = _service_stock_collection_body(
+                ctx, name, method, params, returns)
+            if stock_collection is not None:
                 lines += ["", f"    def {fname}(self{', ' + declaration if declaration else ''}) -> {returns}:",
                           f'        """{_docstring(method.get("description"))} '
-                          '[mechanical state transition]"""']
+                          '[mechanical stock update]"""']
                 lines.extend("        " + line if line else ""
-                             for line in transition)
+                             for line in stock_collection)
                 stats["implemented"] += 1
                 _record(stats, name, method["name"], strategy, True,
-                        "state transition")
+                        "stock update")
                 atomic_extra.setdefault(cls, []).append(fname)
+                continue
+            borrow = _service_borrow_body(ctx, name, method, params, returns)
+            if borrow is not None:
+                lines += ["", f"    def {fname}(self{', ' + declaration if declaration else ''}) -> {returns}:",
+                          f'        """{_docstring(method.get("description"))} '
+                          '[mechanical borrow + availability]"""']
+                lines.extend("        " + line if line else "" for line in borrow)
+                stats["implemented"] += 1
+                _record(stats, name, method["name"], strategy, True,
+                        "borrow")
+                atomic_extra.setdefault(cls, []).append(fname)
+                continue
+            validate_stock = _service_validate_stock_body(
+                ctx, name, method, params, returns)
+            if validate_stock is not None:
+                lines += ["", f"    def {fname}(self{', ' + declaration if declaration else ''}) -> {returns}:",
+                          f'        """{_docstring(method.get("description"))} '
+                          '[mechanical stock validation]"""']
+                lines.extend("        " + line if line else ""
+                             for line in validate_stock)
+                stats["implemented"] += 1
+                _record(stats, name, method["name"], strategy, True,
+                        "stock validation")
                 continue
             confirm_stock = _service_confirm_stock_body(
                 ctx, name, method, params)
@@ -5968,6 +6326,19 @@ def emit_services(ctx, repo_index, stats):
                 stats["implemented"] += 1
                 _record(stats, name, method["name"], strategy, True,
                         "related filter")
+                continue
+            assign_capacity = _service_assign_capacity_body(
+                ctx, name, method, params, returns)
+            if assign_capacity is not None:
+                lines += ["", f"    def {fname}(self{', ' + declaration if declaration else ''}) -> {returns}:",
+                          f'        """{_docstring(method.get("description"))} '
+                          '[mechanical assignment with capacity]"""']
+                lines.extend("        " + line if line else ""
+                             for line in assign_capacity)
+                stats["implemented"] += 1
+                _record(stats, name, method["name"], strategy, True,
+                        "assign capacity")
+                atomic_extra.setdefault(cls, []).append(fname)
                 continue
             assign_body = _service_assign_body(
                 ctx, name, method, params, returns)
@@ -6629,6 +7000,112 @@ def _param_for_entity(raw_params, entity):
     if len(matches) > 1 and matches[1][0] == matches[0][0]:
         return None
     return matches[0][1]
+
+
+def _service_assign_capacity_body(ctx, service_name, method, params, returns):
+    """Assign a source row to a capacity-limited target through a join model.
+
+    The GUI prompt's WineStorageAssignment is a join model with one foreign key
+    to each side; the service operation checks the target's capacity and then
+    creates the assignment. This is the join-model twin of the FK-move
+    `assign_<entity>_to_<target>` body.
+    """
+    name = normalize(method.get("name") or "")
+    if not name.startswith("assign") or len(params) != 2:
+        return None
+    param_names = [normalize(raw) for raw, _ident, _kind in params]
+    source = next((item for item in ctx.get("entity_names") or []
+                   if normalize(item) and normalize(item) in param_names[0]), None)
+    target = next((item for item in ctx.get("entity_names") or []
+                   if normalize(item) and normalize(item) in param_names[1]), None)
+    if source is None or target is None or source == target:
+        return None
+    association = None
+    for model in ctx.get("models") or []:
+        if not isinstance(model, dict) or not model.get("name"):
+            continue
+        fks = [field for field in model.get("fields") or []
+               if isinstance(field, dict)
+               and isinstance(field.get("foreign_key"), dict)]
+        targets = {normalize(field["foreign_key"].get("target_entity") or "")
+                   for field in fks}
+        if normalize(source) in targets and normalize(target) in targets:
+            association = model
+            break
+    if association is None:
+        return None
+    target_model = model_of(ctx, target)
+    if target_model is None:
+        return None
+    capacity = next((field.get("name") for field in target_model.get("fields") or []
+                     if isinstance(field, dict)
+                     and "capacity" in normalize(field.get("name") or "")), None)
+    association_repo = next((repo for repo in ctx.get("repositories") or []
+                             if normalize(repo.get("entity") or "")
+                             == normalize(association["name"])), None)
+    if capacity is None or association_repo is None:
+        return None
+    create = next((method_item for method_item in association_repo.get("methods") or []
+                   if isinstance(method_item, dict)
+                   and codegen.classify_crud(method_item.get("name") or "") == "create"),
+                  None)
+    read_all = next((method_item for method_item in association_repo.get("methods") or []
+                     if isinstance(method_item, dict)
+                     and codegen.classify_crud(method_item.get("name") or "") == "read_all"),
+                    None)
+    if create is None or read_all is None:
+        return None
+    target_repo = next((repo for repo in ctx.get("repositories") or []
+                        if normalize(repo.get("entity") or "") == normalize(target)),
+                       None)
+    target_read = next((item.get("name") for item in (target_repo or {}).get("methods") or []
+                        if isinstance(item, dict)
+                        and codegen.classify_crud(item.get("name") or "") == "read_one"),
+                       None)
+    if target_repo is None or target_read is None:
+        return None
+    association_cls = codegen.sanitize(
+        association_repo.get("interface_name") or association["name"], "Repository")
+    target_cls = codegen.sanitize(
+        target_repo.get("interface_name") or target, "Repository")
+    target_fk = next((field.get("name") for field in association.get("fields") or []
+                      if isinstance(field, dict)
+                      and isinstance(field.get("foreign_key"), dict)
+                      and normalize(field["foreign_key"].get("target_entity") or "")
+                      == normalize(target)), None)
+    source_fk = next((field.get("name") for field in association.get("fields") or []
+                      if isinstance(field, dict)
+                      and isinstance(field.get("foreign_key"), dict)
+                      and normalize(field["foreign_key"].get("target_entity") or "")
+                      == normalize(source)), None)
+    if target_fk is None or source_fk is None:
+        return None
+    target_ident = params[1][1]
+    source_ident = params[0][1]
+    read_params = [item.get("name") for item in read_all.get("params") or []
+                   if isinstance(item, dict) and item.get("name")]
+    list_call = (f"self._repos[{association_cls!r}].{read_all['name']}"
+                 f"({codegen.sanitize(read_params[0], 'param')}={target_ident})"
+                 if read_params else
+                 f"self._repos[{association_cls!r}].{read_all['name']}()")
+    error = next((error_item.get("name") for error_item in ctx.get("errors") or []
+                  if isinstance(error_item, dict)
+                  and ("capacity" in normalize(error_item.get("name") or "")
+                       or "overcapacity" in normalize(error_item.get("name") or ""))),
+                 "ValueError")
+    lines = [
+        f"location = self._repos[{target_cls!r}].{target_read}({target_ident})",
+        "if location is None:",
+        f"    raise errors.{codegen.sanitize(error)}",
+        f"used = len({list_call})",
+        f"if used >= getattr(location, {codegen.sanitize(capacity, 'attr')!r}, 0):",
+        f"    raise errors.{codegen.sanitize(error)}",
+        f"self._repos[{association_cls!r}].{create['name']}("
+        f"{codegen.sanitize(source_fk, 'kw')}={source_ident}, "
+        f"{codegen.sanitize(target_fk, 'kw')}={target_ident})",
+        "return True" if normalize(returns) in ("bool", "boolean") else "return None",
+    ]
+    return lines
 
 
 def _service_assign_body(ctx, service_name, method, params, returns):
@@ -13504,6 +13981,15 @@ def _archive_previous_dump(dump_path):
     return candidate
 
 
+def _service_entity(cls, repositories):
+    """The repository entity a service class is named after, longest match."""
+    found = [entity for entity in repositories
+             if normalize(entity) and normalize(entity) in normalize(cls)]
+    if found:
+        return max(found, key=lambda entity: len(normalize(entity)))
+    return cls[:-len("Service")] if cls.endswith("Service") else cls
+
+
 def fill_simple_service_crud(files, ctx):
     """Replace a refused add/update service stub with direct repository CRUD.
 
@@ -13533,23 +14019,31 @@ def fill_simple_service_crud(files, ctx):
         method = _stub_method(info)
         lowered = normalize(method)
         label = f"{cls}.{method}"
-        if not lowered.startswith(("add", "update")):
+        if not lowered.startswith(("add", "create", "update", "delete",
+                                   "remove")):
             blocked.add(label)
             continue
-        entity = cls[:-len("Service")] if cls.endswith("Service") else cls
+        entity = _service_entity(cls, repositories)
         repo = repositories.get(entity)
         if repo is None:
             blocked.add(label)
             continue
         repo_name = repo.get("interface_name") or f"{entity}Repository"
-        wanted = "create" if lowered.startswith("add") else "update"
+        if lowered.startswith(("add", "create")):
+            wanted = "create"
+        elif lowered.startswith(("update", "edit")):
+            wanted = "update"
+        else:
+            wanted = "delete"
         repo_method = next((item for item in repo.get("methods") or []
-                            if isinstance(item, dict) and item.get("name") == wanted), None)
+                            if isinstance(item, dict)
+                            and normalize(item.get("name") or "") == wanted), None)
         service = services[cls]
         service_method = next((item for item in service.get("methods") or []
                                if isinstance(item, dict) and item.get("name") == method), {})
         if repo_method is None:
-            break
+            blocked.add(label)
+            continue
         params = [item.get("name") for item in repo_method.get("params") or []
                   if isinstance(item, dict) and item.get("name")]
         service_params = [item.get("name") for item in service_method.get("params") or []
@@ -13557,23 +14051,26 @@ def fill_simple_service_crud(files, ctx):
         pairs = []
         used = set()
         for name in service_params:
-            target = name if name in params else codegen.bind_field(
-                [p for p in params if p not in used], name)
+            available = [p for p in params if p not in used]
+            target = name if name in available else codegen.bind_field(
+                available, name)
             if target is None:
-                lowered = name.lower()
+                lowered_name = name.lower()
                 for prefix in ("new_", "updated_", "current_"):
-                    if lowered.startswith(prefix):
+                    if lowered_name.startswith(prefix):
                         target = codegen.bind_field(
                             [p for p in params if p not in used],
                             name[len(prefix):])
                         if target is not None:
                             break
             if target is None:
-                pairs = None
-                break
+                # A duplicate spelling (`product_name` beside `name`) or an
+                # auxiliary value the repository does not take is not a reason
+                # to leave the whole method stubbed.
+                continue
             pairs.append((target, name))
             used.add(target)
-        if pairs is None:
+        if not pairs and params:
             blocked.add(label)
             continue
         args = ", ".join(f"{target}={name}" for target, name in pairs)
@@ -13591,8 +14088,19 @@ def fill_simple_service_crud(files, ctx):
     files["services.py"] = text
     return files, replaced
 
+def _dict_record(expr="record"):
+    return (f"vars({expr}) if hasattr({expr}, '__dict__') else {expr}")
+
+
 def fill_simple_service_reads(files, ctx):
-    """Fill a service `get_<entity>_by_id` stub that returns a mapping."""
+    """Fill service read/list stubs from the repository that owns the entity.
+
+    The generator can derive these from the names and signatures alone:
+    `get_all_<entity>` is `read_all`, `get_<entity>_by_id` is the repository's
+    one-row read, `get_<entity>_by_<field>` is the matching finder, and a
+    multi-key lookup is `read_all` over the matching parameters. Mapping
+    returns are converted to dicts; list-of-mapping returns convert each row.
+    """
     text = files.get("services.py")
     if not isinstance(text, str):
         return files, []
@@ -13616,38 +14124,100 @@ def fill_simple_service_reads(files, ctx):
         if not lowered.startswith(("get", "read", "find", "list")):
             blocked.add(label)
             continue
-        if not _return_annotation(info).strip().lower().startswith(("dict", "mapping")):
-            blocked.add(label)
-            continue
-        entity = cls[:-len("Service")] if cls.endswith("Service") else cls
+        entity = _service_entity(cls, repositories)
         repo = repositories.get(entity)
         if repo is None:
             blocked.add(label)
             continue
         repo_name = repo.get("interface_name") or f"{entity}Repository"
-        read = next((item for item in repo.get("methods") or []
-                     if isinstance(item, dict)
-                     and normalize(item.get("name") or "") in ("readone", "readonebyid")), None)
-        if read is None:
-            blocked.add(label)
-            continue
         service = services[cls]
         service_method = next((item for item in service.get("methods") or []
                                if isinstance(item, dict) and item.get("name") == method), {})
-        params = [item.get("name") for item in read.get("params") or []
+        params = [item.get("name") for item in service_method.get("params") or []
                   if isinstance(item, dict) and item.get("name")]
-        names = [item.get("name") for item in service_method.get("params") or []
-                 if isinstance(item, dict) and item.get("name") in params]
-        if len(names) != len(service_method.get("params") or []):
+        annotation = _return_annotation(info).strip().lower()
+        mapping = annotation.startswith(("dict", "mapping"))
+        list_mapping = annotation.startswith(("list[dict", "list[mapping"))
+        list_return = annotation.startswith("list")
+
+        def crud(kind):
+            return next((item for item in repo.get("methods") or []
+                         if isinstance(item, dict)
+                         and codegen.classify_crud(item.get("name") or "") == kind),
+                        None)
+
+        def finder(field):
+            wanted = normalize(field)
+            return next((item for item in repo.get("methods") or []
+                         if isinstance(item, dict) and wanted
+                         and wanted in normalize(item.get("name") or "")
+                         and normalize(item.get("name") or "").startswith(
+                             ("find", "get", "readone"))), None)
+
+        body = None
+        if not params:
+            read = crud("read_all")
+            if read is not None:
+                call = f"self._repos[{repo_name!r}].{read['name']}()"
+                if list_mapping:
+                    body = [f"return [{_dict_record('item')} for item in {call}]"]
+                elif mapping:
+                    body = [f"records = {call}",
+                            "record = records[0] if records else None",
+                            "if record is None:",
+                            "    return None",
+                            f"return {_dict_record()}"]
+                else:
+                    body = [f"return {call}"]
+        elif len(params) == 1:
+            key = params[0]
+            read = None
+            call = None
+            if lowered.endswith("byid") or normalize(key).endswith("id"):
+                read = crud("read_one") or next(
+                    (item for item in repo.get("methods") or []
+                     if isinstance(item, dict)
+                     and normalize(item.get("name") or "").startswith("readone")),
+                    None)
+                if read is not None:
+                    call = f"self._repos[{repo_name!r}].{read['name']}({key})"
+            if call is None:
+                field = key[:-3] if key.endswith("_id") else key
+                found = finder(field)
+                if found is not None:
+                    call = f"self._repos[{repo_name!r}].{found['name']}({key})"
+            if call is not None:
+                if mapping:
+                    body = [f"record = {call}",
+                            "if record is None:",
+                            "    return None",
+                            f"return {_dict_record()}"]
+                elif list_return:
+                    body = [f"return {call}"]
+                else:
+                    body = [f"return {call}"]
+        else:
+            read = crud("read_all")
+            if read is not None:
+                repo_params = [item.get("name") for item in read.get("params") or []
+                               if isinstance(item, dict) and item.get("name")]
+                pairs = []
+                for name in params:
+                    target_param = codegen.bind_field(repo_params, name)
+                    if target_param is not None:
+                        pairs.append((target_param, name))
+                call = (f"self._repos[{repo_name!r}].{read['name']}("
+                        + ", ".join(f"{target}={source}"
+                                    for target, source in pairs) + ")")
+                body = [f"records = {call}",
+                        "record = records[0] if records else None",
+                        "if record is None:",
+                        "    return None",
+                        f"return {_dict_record()}" if mapping
+                        else "return record"]
+        if body is None:
             blocked.add(label)
             continue
-        key = names[0] if names else "id"
-        body = [
-            f"record = self._repos[{repo_name!r}].{read['name']}({key}={key})",
-            "if record is None:",
-            "    return None",
-            "return vars(record) if hasattr(record, '__dict__') else record",
-        ]
         candidate = _spliced_candidate(text, start, end, info, body,
                                        "generator-read-fallback")
         try:

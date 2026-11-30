@@ -3972,6 +3972,94 @@ class StoreCallTests(unittest.TestCase):
                             for item in problems))
 
 
+class ServiceReadFallbackTests(unittest.TestCase):
+    def test_get_all_and_get_by_name_delegate_to_the_entity_repository(self):
+        files = {"services.py": '''class WineManagementService:
+
+    def get_all_wines(self) -> list[dict]:
+        """all [no same-name repository method to delegate to]"""
+        raise NotImplementedError(
+            "WineManagementService.get_all_wines: READ_ALL")
+
+    def get_wine_by_name(self, name: str = None) -> dict:
+        """name"""
+        raise NotImplementedError(
+            "WineManagementService.get_wine_by_name: NO_PATTERN_IN_DOMAIN")
+'''}
+        ctx = {
+            "services": [{"service_name": "WineManagementService", "methods": [
+                {"name": "get_all_wines", "params": [],
+                 "return_type": "list[dict]"},
+                {"name": "get_wine_by_name",
+                 "params": [{"name": "name", "type": "str"}],
+                 "return_type": "dict"}]}],
+            "repositories": [{
+                "entity": "Wine", "interface_name": "WineRepository",
+                "methods": [
+                    {"name": "read_all", "params": [],
+                     "return_type": "list[Wine]"},
+                    {"name": "find_by_name",
+                     "params": [{"name": "name", "type": "str"}],
+                     "return_type": "Wine | None"}]}],
+        }
+        files, replaced = generator.fill_simple_service_reads(files, ctx)
+        self.assertEqual(replaced, ["WineManagementService.get_all_wines",
+                                    "WineManagementService.get_wine_by_name"])
+        text = files["services.py"]
+        self.assertIn("self._repos['WineRepository'].read_all()", text)
+        self.assertIn("self._repos['WineRepository'].find_by_name(name)", text)
+        self.assertNotIn("NotImplementedError", text)
+
+
+class ServiceTransitionTests(unittest.TestCase):
+    def ctx(self):
+        return {
+            "entity_names": ["Order"],
+            "models": [{"name": "Order", "fields": [
+                {"name": "order_id", "type": "int", "primary_key": True},
+                {"name": "status", "type": "str"}]}],
+            "mappings": {},
+            "repositories": [{"entity": "Order",
+                              "interface_name": "OrderRepository", "methods": [
+                {"name": "read_one",
+                 "params": [{"name": "order_id", "type": "int"}],
+                 "return_type": "Order"},
+                {"name": "update",
+                 "params": [{"name": "order_id", "type": "int"},
+                            {"name": "status", "type": "str"}],
+                 "return_type": "Order"}]}],
+            "errors": [],
+        }
+
+    def test_a_plain_confirm_sets_the_confirmed_state(self):
+        body = generator._service_transition_body(
+            self.ctx(), "OrderService",
+            {"name": "confirm_order",
+             "params": [{"name": "order_id", "type": "int"}]},
+            [("order_id", "order_id", "int")])
+        self.assertIsNotNone(body)
+        text = "\n".join(body)
+        self.assertIn("status='confirmed'", text)
+        self.assertNotIn("+ 'confirmed'", text)
+
+    def test_a_contract_source_state_guards_the_transition(self):
+        ctx = self.ctx()
+        ctx["contracts"] = [{
+            "holder": "OrderService", "method": "ship_order",
+            "preconditions": [{
+                "check": "order.status == 'confirmed'",
+                "error": "ValueError", "raise_when": "false"}]}]
+        body = generator._service_transition_body(
+            ctx, "OrderService",
+            {"name": "ship_order",
+             "params": [{"name": "order_id", "type": "int"}]},
+            [("order_id", "order_id", "int")])
+        text = "\n".join(body)
+        self.assertIn("if not (order.status == 'confirmed'):", text)
+        self.assertIn("raise ValueError", text)
+        self.assertIn("status='shipped'", text)
+
+
 class StateTransitionBodyTests(unittest.TestCase):
     """A state-verb body must store the new status, not just its side effects."""
 
