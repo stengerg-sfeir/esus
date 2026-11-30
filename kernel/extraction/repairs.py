@@ -675,6 +675,17 @@ def repair_adapter_targets(adapters, services, log):
                 continue
             wanted_field = normalize(field_name)
             wanted_target = normalize(target_param)
+            if wanted_target in declared:
+                honest = declared[wanted_target]
+                if target_param != honest:
+                    if log is not None:
+                        log.write(
+                            f"[ok] step adapters: {action}.{field_name} targets "
+                            f"param '{target_param}' which the method spells "
+                            f"'{honest}' — canonicalized"
+                        )
+                    field_entry["target_param"] = honest
+                    target_param = honest
             if wanted_target not in declared:
                 if wanted_field in declared:
                     honest = declared[wanted_field]
@@ -6392,6 +6403,8 @@ def repair_aggregate_create_adapters(components, adapters, services, repositorie
     """
     if not isinstance(adapters, list):
         return adapters
+    from kernel.codegen import unknown_model_fields
+
     all_methods = list(services or []) + list(repositories or [])
     index = _service_method_index(all_methods)
     models_by_name = {normalize(m.get("name")): m for m in models or []
@@ -6417,7 +6430,13 @@ def repair_aggregate_create_adapters(components, adapters, services, repositorie
             normalize(f.get("target_param"))
             for f in adapter.get("input_fields") or []
             if isinstance(f, dict) and f.get("target_param")}
-        if not targets or not targets <= mapping_names:
+        # The aggregate can also be unusable while a scalar rides beside it:
+        # `createOrderWithValidation(customer_id, order_items)` with
+        # `--customer-id --product-ids` has one mapping target and one scalar,
+        # but `product_ids` is not an OrderItem field. The checker's own
+        # predicate decides, so this fallback and the readiness report agree.
+        unknown = unknown_model_fields([adapter], services, repositories, models)
+        if not targets or (not unknown and not targets <= mapping_names):
             continue
         returned = normalize(str(method.get("return_type") or ""))
         returned = returned.replace("models", "").replace("list[", "").replace("]", "")
@@ -6465,7 +6484,23 @@ def repair_aggregate_create_adapters(components, adapters, services, repositorie
         owner, create = candidates[0]
         adapter["target_service"] = owner
         adapter["target_method"] = create.get("name")
-        adapter["input_fields"] = []
+        # Keep the scalar fields the plain create can actually consume; the
+        # aggregate-only fields (a list of order items, a DTO) are dropped.
+        plain_params = {
+            normalize(param.get("name")): param
+            for param in create.get("params") or []
+            if isinstance(param, dict) and param.get("name")
+        }
+        kept = []
+        for field in adapter.get("input_fields") or []:
+            if not isinstance(field, dict):
+                continue
+            match = (plain_params.get(normalize(field.get("field_name")))
+                     or plain_params.get(normalize(field.get("target_param"))))
+            if match is None:
+                continue
+            kept.append({**field, "target_param": match["name"]})
+        adapter["input_fields"] = kept
         adapter["_surface_retargeted"] = True
         changed += 1
         _prune_leaf_options(components, adapter)
@@ -6484,16 +6519,32 @@ def _prune_leaf_options(components, adapter):
     invocation = facade.get("invocation") if isinstance(facade, dict) else None
     if not isinstance(invocation, dict):
         return
-    from kernel.codegen import bind_commands
+    from kernel.codegen import bind_commands, bind_field, option_dest
     from kernel.consistency.checks_surface import COMMAND_VERB_STEMS
     bindings, _ = bind_commands([adapter], invocation, COMMAND_VERB_STEMS)
     action = adapter.get("action_name")
+    consumed = [
+        field.get("flag") or field.get("field_name")
+        for field in adapter.get("input_fields") or []
+        if isinstance(field, dict)
+        and (field.get("flag") or field.get("field_name"))
+    ]
     for (command, sub), bound in bindings.items():
         if bound is None or bound[0] != action:
             continue
         leaf = _find_leaf(invocation, command, sub)
-        if leaf is not None:
+        if leaf is None:
+            continue
+        if not consumed:
             leaf["options"] = []
+            continue
+        leaf["options"] = [
+            option for option in leaf.get("options") or []
+            if isinstance(option, dict)
+            and option_dest(option)
+            and any(bind_field([option_dest(option)], source) == option_dest(option)
+                    for source in consumed)
+        ]
 
 
 def repair_create_adapter_fields(adapters, services, models, log=None):

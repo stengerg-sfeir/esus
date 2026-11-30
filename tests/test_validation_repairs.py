@@ -846,6 +846,53 @@ class DeterministicAdapterRepairTests(unittest.TestCase):
         self.assertEqual(adapters[0]["target_method"], "create")
         self.assertEqual(adapters[0]["input_fields"], [])
 
+    def test_aggregate_create_keeps_the_scalar_fields_plain_create_accepts(self):
+        models = [
+            {"name": "Order", "fields": [
+                {"name": "order_id", "primary_key": True},
+                {"name": "customer_id"}, {"name": "status"}]},
+            {"name": "OrderItem", "fields": [
+                {"name": "order_item_id", "primary_key": True},
+                {"name": "order_id"}, {"name": "product_id"}]},
+        ]
+        services = [{"service_name": "OrderRepository", "methods": [{
+            "name": "createOrderWithValidation",
+            "params": [{"name": "customer_id", "type": "int"},
+                       {"name": "orderItems",
+                        "type": "list[models.OrderItem]"}],
+            "return_type": "models.Order"}]}]
+        repositories = [{"interface_name": "OrderRepository",
+                         "entity": "Order", "methods": [{
+            "name": "create",
+            "params": [{"name": "customer_id", "type": "int"},
+                       {"name": "order_date", "type": "datetime.datetime"},
+                       {"name": "status", "type": "str"}],
+            "return_type": "models.Order"}]}]
+        adapters = [{
+            "action_name": "orderadd",
+            "target_service": "OrderRepository",
+            "target_method": "createOrderWithValidation",
+            "input_fields": [
+                {"field_name": "customer_id", "target_param": "customer_id",
+                 "transform": "LOOKUP_ID", "required": True},
+                {"field_name": "product_ids", "target_param": "orderItems",
+                 "transform": "DIRECT", "required": True}]}]
+        components = {"facade": {"type": "cli", "invocation": {"commands": [{
+            "name": "Order", "options": [], "subcommands": [{
+                "name": "add", "options": [
+                    {"name": "--customer-id", "type": "int"},
+                    {"name": "--product-ids", "type": "int"}]}]}]}}}
+        repairs.repair_aggregate_create_adapters(
+            components, adapters, services, repositories, models)
+        self.assertEqual(adapters[0]["target_method"], "create")
+        self.assertEqual(
+            [(field["field_name"], field["target_param"])
+             for field in adapters[0]["input_fields"]],
+            [("customer_id", "customer_id")])
+        leaf = components["facade"]["invocation"]["commands"][0]["subcommands"][0]
+        self.assertEqual([option["name"] for option in leaf["options"]],
+                         ["--customer-id"])
+
 
 class AdapterIdTransformTests(unittest.TestCase):
     def test_bare_id_derives_lookup_entity_from_repository(self):

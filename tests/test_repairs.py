@@ -675,6 +675,23 @@ class MisplacedTargetTests(unittest.TestCase):
         )
         self.assertEqual(log.lines, [])
 
+    def test_a_camel_case_parameter_spelling_is_canonicalized(self):
+        services = [{"service_name": "ProductRepository", "methods": [{
+            "name": "check_product_stock",
+            "params": [{"name": "product_id", "type": "int"}]}]}]
+        adapters = [{
+            "action_name": "check_product_stock",
+            "target_service": "ProductRepository",
+            "target_method": "check_product_stock",
+            "input_fields": [{"field_name": "product_id",
+                              "target_param": "productId"}],
+        }]
+        log = Log()
+        repairs.repair_adapter_targets(adapters, services, log)
+        self.assertEqual(adapters[0]["input_fields"][0]["target_param"],
+                         "product_id")
+        self.assertIn("canonicalized", log.joined())
+
     def test_a_field_with_no_parameter_of_its_own_is_left_alone(self):
         """`description` folded into `data` has no same-named parameter to prefer."""
         adapters = [self.adapter("description", "data")]
