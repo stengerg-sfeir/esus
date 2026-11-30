@@ -400,6 +400,7 @@ class Pipeline:
             repairs.repair_primary_key_uniqueness(body, self.log)
             repairs.repair_primary_key_foreign_keys(body, self.log)
             repairs.repair_primary_key_foreign_key_names(body, self.log)
+            repairs.repair_entity_status_field_names(body, self.log)
             uniqueness.classify_unique_fields(body, requirements, self.log)
             self.documents[DATA_MODELS] = body
         return body
@@ -834,7 +835,8 @@ class Pipeline:
             self.log)
         self.documents[SERVICE_CONTRACTS] = repairs.repair_create_key_parameters(
             self.documents.get(SERVICE_CONTRACTS),
-            self.documents.get(DATA_MODELS), self.log)
+            self.documents.get(DATA_MODELS), self.log,
+            requirements=requirements)
         self.documents[SERVICE_CONTRACTS] = repairs.repair_total_count_parameters(
             self.documents.get(SERVICE_CONTRACTS),
             self.documents.get(DATA_MODELS), self.log)

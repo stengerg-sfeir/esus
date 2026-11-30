@@ -134,6 +134,16 @@ class CreateKeyParameterTests(unittest.TestCase):
             [p["name"] for p in services[0]["methods"][0]["params"]],
             ["name"])
 
+    def test_a_description_naming_a_key_the_prompt_never_names_drops_it(self):
+        services = self.holder(
+            "Adds a category with a given category_id and name.")
+        repairs.repair_create_key_parameters(
+            services, [self.model], Log(),
+            requirements="Add a category with a name.")
+        self.assertEqual(
+            [p["name"] for p in services[0]["methods"][0]["params"]],
+            ["name"])
+
     def test_a_description_naming_the_key_keeps_it(self):
         services = self.holder("Adds a category with a given category_id.")
         repairs.repair_create_key_parameters(services, [self.model], Log())

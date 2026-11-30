@@ -375,6 +375,37 @@ class CapabilityAdapterTests(unittest.TestCase):
         self.assertIn("import_contacts_from_csv", methods)
 
 
+    def test_an_ungrounded_search_or_stock_action_is_removed(self):
+        services = [{"service_name": "BookService", "methods": []}]
+        adapters = [
+            {"action_name": "booksearch", "target_service": "BookService",
+             "target_method": "read_all", "input_fields": []},
+            {"action_name": "bookstock", "target_service": "BookService",
+             "target_method": "read_all", "input_fields": []}]
+        models = [{"name": "Book", "fields": [
+            {"name": "book_id", "type": "int", "primary_key": True}]}]
+        repairs.repair_capability_adapters(
+            {"facade": {"invocation": {"commands": []}}},
+            services, adapters, models,
+            "A book can be borrowed and returned.", None)
+        self.assertEqual(adapters, [])
+        self.assertEqual(services[0]["methods"], [])
+
+    def test_a_grounded_search_action_is_kept(self):
+        services = [{"service_name": "BookService", "methods": []}]
+        adapters = [{"action_name": "booksearch",
+                     "target_service": "BookService",
+                     "target_method": "read_all", "input_fields": []}]
+        models = [{"name": "Book", "fields": [
+            {"name": "book_id", "type": "int", "primary_key": True}]}]
+        repairs.repair_capability_adapters(
+            {"facade": {"invocation": {"commands": []}}},
+            services, adapters, models,
+            "Users can search books.", None)
+        self.assertEqual(len(adapters), 1)
+        self.assertIn("booksearch",
+                      {method["name"] for method in services[0]["methods"]})
+
     def test_an_ungrounded_export_action_is_removed(self):
         services = [{"service_name": "OrderService", "methods": []}]
         adapters = [{"action_name": "orderexport",

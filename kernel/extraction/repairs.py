@@ -1155,6 +1155,46 @@ def repair_primary_key_foreign_key_names(models, log=None):
     return models
 
 
+def repair_entity_status_field_names(models, log=None):
+    """Drop an entity prefix from its own `status`/`state` field.
+
+    A model can spell `Order.order_status` while another run spells
+    `Order.status`; the field means the order's own state. Rename only when the
+    unprefixed name is free, so a genuine second status (`booking_status` beside
+    `status`) is left alone.
+    """
+    if not isinstance(models, list):
+        return models
+    changed = 0
+    for model in models:
+        if not isinstance(model, dict) or not model.get("name"):
+            continue
+        fields = [field for field in model.get("fields") or []
+                  if isinstance(field, dict) and field.get("name")]
+        taken = {normalize(field["name"]) for field in fields}
+        entity = normalize(model["name"])
+        for suffix in ("status", "state"):
+            if suffix in taken:
+                continue
+            prefixed = entity + suffix
+            field = next((item for item in fields
+                          if normalize(item["name"]) == prefixed
+                          and not item.get("primary_key")
+                          and not item.get("foreign_key")), None)
+            if field is None:
+                continue
+            old = field["name"]
+            field["name"] = suffix
+            taken.discard(prefixed)
+            taken.add(suffix)
+            changed += 1
+            if log is not None:
+                log.write(
+                    f"[ok] step data_models: {model['name']}.{old} is the "
+                    f"entity's own state — renamed to '{suffix}'")
+    return models
+
+
 def repair_primary_key_uniqueness(models, log):
     """Set `unique=true` on primary-key fields declaring `unique=false`.
 
@@ -1832,14 +1872,15 @@ def repair_create_signature_fields(holders, models, log=None):
     return holders
 
 
-def repair_create_key_parameters(holders, models, log=None):
+def repair_create_key_parameters(holders, models, log=None, requirements=None):
     """Remove a create parameter that only repeats a store-generated key.
 
     A model's int primary key is assigned by the store. A service create
     (`add_category(category_id, name)`) that takes that key has no repository
     parameter to feed and no caller who knows the next id; the generated CRUD
     wrapper cannot map it, so the method becomes a stub. The description is
-    the evidence: a create that does not name the key does not take it.
+    evidence only when the requirements do not speak: a model-written sentence
+    must not keep a key the prompt never names.
     """
     if not isinstance(holders, list) or not isinstance(models, list):
         return holders
@@ -1879,12 +1920,16 @@ def repair_create_key_parameters(holders, models, log=None):
             if not isinstance(params, list):
                 continue
             description = normalize(method.get("description") or "")
+            prompt = normalize(requirements or "")
             kept = []
             for param in params:
                 param_name = param.get("name") if isinstance(param, dict) else None
+                key_named = (normalize(param_name) in description
+                             if requirements is None
+                             else normalize(param_name) in prompt)
                 if (isinstance(param_name, str)
                         and normalize(param_name) in keys
-                        and normalize(param_name) not in description):
+                        and not key_named):
                     removed.append(
                         f"{name}.{method.get('name')}.{param_name}")
                     continue
@@ -5503,6 +5548,23 @@ def repair_capability_adapters(components, services, adapters, models,
         action = adapter.get("action_name")
         verb = _capability_verb(action)
         if verb is None:
+            continue
+        # A capability is a user-facing promise: do not invent one the prompt
+        # never makes. The same wording test already guards export/import.
+        evidence = {
+            "search": ("search", "find", "filter", "query", "lookup"),
+            "stock": ("stock", "inventory", "quantity", "quantities"),
+            "confirm": ("confirm",),
+            "report": ("report", "summary", "summarize", "statistics", "stats"),
+        }
+        corpus = normalize(requirements or "")
+        words = evidence.get(verb)
+        if requirements and words and not any(word in corpus for word in words):
+            adapters.remove(adapter)
+            if log is not None:
+                log.write(
+                    f"[!] step adapters: '{action}' names {verb} but the "
+                    "requirements never ask for it — removed")
             continue
         target_service = adapter.get("target_service")
         target_method = adapter.get("target_method")

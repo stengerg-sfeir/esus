@@ -1630,6 +1630,28 @@ class ProgramWordSubcommandTests(unittest.TestCase):
         self.assertEqual(json.dumps(body, sort_keys=True), before)
 
 
+class EntityStatusNameTests(unittest.TestCase):
+    def test_an_entity_prefixed_status_becomes_status(self):
+        models = [{"name": "Order", "fields": [
+            {"name": "order_id", "type": "int", "primary_key": True},
+            {"name": "order_status", "type": "str"}]}]
+        log = Log()
+        repairs.repair_entity_status_field_names(models, log)
+        self.assertEqual(
+            [field["name"] for field in models[0]["fields"]],
+            ["order_id", "status"])
+        self.assertIn("order_status", log.joined())
+
+    def test_a_second_status_is_left_alone(self):
+        models = [{"name": "Booking", "fields": [
+            {"name": "id", "type": "int", "primary_key": True},
+            {"name": "status", "type": "str"},
+            {"name": "booking_status", "type": "str"}]}]
+        repairs.repair_entity_status_field_names(models, None)
+        self.assertIn("booking_status",
+                      [field["name"] for field in models[0]["fields"]])
+
+
 class ParameterSpellingTests(unittest.TestCase):
     def test_a_camel_case_parameter_is_spelled_as_the_model_field(self):
         services = [{"service_name": "BookService", "methods": [{

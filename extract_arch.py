@@ -465,7 +465,8 @@ def repair_existing(output_dir):
         documents.get(pipeline_module.DATA_MODELS) or [], log)
     services = repairs.repair_create_key_parameters(
         documents.get(pipeline_module.SERVICE_CONTRACTS) or [],
-        documents.get(pipeline_module.DATA_MODELS) or [], log)
+        documents.get(pipeline_module.DATA_MODELS) or [], log,
+        requirements=requirements)
     documents[pipeline_module.SERVICE_CONTRACTS] = services
     services = repairs.repair_total_count_parameters(
         services, documents.get(pipeline_module.DATA_MODELS) or [], log)
