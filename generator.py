@@ -2758,6 +2758,11 @@ def _service_search_multi_body(ctx, method, params, returns):
         if codegen.classify_crud(candidate.get("name") or "") in (
                 "create", "update", "delete"):
             continue
+        # A list-returning service cannot call a finder that returns one
+        # model: `for record in book` raises TypeError.
+        if "list" in normalize(returns) \
+                and "list" not in normalize(candidate.get("return_type") or ""):
+            continue
         candidate_params = [param.get("name")
                             for param in candidate.get("params") or []
                             if isinstance(param, dict) and param.get("name")]
@@ -2813,6 +2818,8 @@ def _repo_count_by_field_body(ctx, entity, method):
         return None
     params = [item for item in method.get("params") or []
               if isinstance(item, dict) and item.get("name")]
+    if not params and "total" in name:
+        return ["return len(self._store.select(self.ENTITY, []))"]
     if params and any(normalize(item["name"]) not in ("id", "key") for item in params):
         return None
     fields = {normalize(field_name): field_name for field_name, field in fields_of(ctx, entity)
@@ -4937,6 +4944,20 @@ def _service_stock_collection_body(ctx, service_name, method, params, returns):
     return lines
 
 
+def _canonical_read_one(repo):
+    """The repository's key read, preferring `read_one` over a named finder."""
+    methods = [item for item in (repo or {}).get("methods") or []
+               if isinstance(item, dict) and item.get("name")]
+    preferred = next((item["name"] for item in methods
+                      if normalize(item["name"]) in
+                      ("readone", "readonebyid", "getbyid", "findbyid")),
+                     None)
+    if preferred is not None:
+        return preferred
+    return next((item["name"] for item in methods
+                 if codegen.classify_crud(item["name"]) == "read_one"), None)
+
+
 def _service_borrow_body(ctx, service_name, method, params, returns):
     """Borrow a book: create the loan row and mark the book unavailable."""
     name = normalize(method.get("name") or "")
@@ -4975,14 +4996,8 @@ def _service_borrow_body(ctx, service_name, method, params, returns):
                        None)
     if book_repo is None or member_repo is None or record_repo is None:
         return None
-    read_member = next((item.get("name") for item in member_repo.get("methods") or []
-                        if isinstance(item, dict)
-                        and codegen.classify_crud(item.get("name") or "") == "read_one"),
-                       None)
-    read_book = next((item.get("name") for item in book_repo.get("methods") or []
-                      if isinstance(item, dict)
-                      and codegen.classify_crud(item.get("name") or "") == "read_one"),
-                     None)
+    read_member = _canonical_read_one(member_repo)
+    read_book = _canonical_read_one(book_repo)
     create_record = next((item.get("name") for item in record_repo.get("methods") or []
                           if isinstance(item, dict)
                           and codegen.classify_crud(item.get("name") or "") == "create"),

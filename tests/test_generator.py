@@ -3972,6 +3972,97 @@ class StoreCallTests(unittest.TestCase):
                             for item in problems))
 
 
+class ServiceBodyShapeTests(unittest.TestCase):
+    def test_borrow_uses_read_one_not_a_named_finder(self):
+        ctx = {
+            "entity_names": ["Member", "Book", "BorrowRecord"],
+            "models": [
+                {"name": "Member", "fields": [
+                    {"name": "member_id", "type": "int",
+                     "primary_key": True}]},
+                {"name": "Book", "fields": [
+                    {"name": "book_id", "type": "int", "primary_key": True},
+                    {"name": "available_status", "type": "bool"}]},
+                {"name": "BorrowRecord", "fields": [
+                    {"name": "borrow_id", "type": "int",
+                     "primary_key": True},
+                    {"name": "book_id", "type": "int",
+                     "foreign_key": {"target_entity": "Book"}},
+                    {"name": "member_id", "type": "int",
+                     "foreign_key": {"target_entity": "Member"}},
+                    {"name": "borrow_date", "type": "datetime"}]}],
+            "repositories": [
+                {"entity": "Member", "interface_name": "MemberRepository",
+                 "methods": [
+                     {"name": "read_one",
+                      "params": [{"name": "member_id", "type": "int"}],
+                      "return_type": "Member"},
+                     {"name": "findMemberByEmail",
+                      "params": [{"name": "email", "type": "str"}],
+                      "return_type": "Member"}]},
+                {"entity": "Book", "interface_name": "BookRepository",
+                 "methods": [
+                     {"name": "read_one",
+                      "params": [{"name": "book_id", "type": "int"}],
+                      "return_type": "Book"},
+                     {"name": "update",
+                      "params": [{"name": "book_id", "type": "int"},
+                                 {"name": "available_status", "type": "bool"}],
+                      "return_type": "Book"}]},
+                {"entity": "BorrowRecord",
+                 "interface_name": "BorrowRecordRepository",
+                 "methods": [
+                     {"name": "create",
+                      "params": [{"name": "book_id", "type": "int"},
+                                 {"name": "member_id", "type": "int"},
+                                 {"name": "borrow_date", "type": "datetime"}],
+                      "return_type": "BorrowRecord"}]}],
+            "errors": [],
+        }
+        body = generator._service_borrow_body(
+            ctx, "BorrowingService",
+            {"name": "borrow_book",
+             "params": [{"name": "member_id", "type": "int"},
+                        {"name": "book_id", "type": "int"}]},
+            [("member_id", "member_id", "int"),
+             ("book_id", "book_id", "int")], "None")
+        text = "\n".join(body)
+        self.assertIn("MemberRepository'].read_one(member_id)", text)
+        self.assertNotIn("findMemberByEmail", text)
+
+    def test_a_list_search_skips_a_single_object_finder(self):
+        ctx = {
+            "entity_names": ["Book"],
+            "models": [{"name": "Book", "fields": [
+                {"name": "book_id", "type": "int", "primary_key": True},
+                {"name": "title", "type": "str"}]}],
+            "repositories": [{
+                "entity": "Book", "interface_name": "BookRepository",
+                "methods": [
+                    {"name": "findBookByTitle",
+                     "params": [{"name": "title", "type": "str"}],
+                     "return_type": "Book"},
+                    {"name": "read_all",
+                     "params": [{"name": "title", "type": "str"}],
+                     "return_type": "list[Book]"}]}],
+        }
+        body = generator._service_search_multi_body(
+            ctx, {"name": "booksearch", "return_type": "list[Book]"},
+            [("title", "title", "str")], "list[Book]")
+        text = "\n".join(body)
+        self.assertIn("read_all(title=title)", text)
+        self.assertNotIn("findBookByTitle", text)
+
+    def test_a_total_count_is_a_mechanical_length(self):
+        ctx = {"models": [{"name": "User", "fields": [
+            {"name": "user_id", "type": "int", "primary_key": True}]}]}
+        body = generator._repo_count_by_field_body(
+            ctx, "User", {"name": "get_total_users_count", "params": [],
+                          "return_type": "int"})
+        self.assertEqual(body,
+                         ["return len(self._store.select(self.ENTITY, []))"])
+
+
 class ServiceReadFallbackTests(unittest.TestCase):
     def test_get_all_and_get_by_name_delegate_to_the_entity_repository(self):
         files = {"services.py": '''class WineManagementService:
