@@ -4053,6 +4053,28 @@ class ServiceBodyShapeTests(unittest.TestCase):
         self.assertIn("read_all(title=title)", text)
         self.assertNotIn("findBookByTitle", text)
 
+    def test_an_availability_check_reads_the_entity_field(self):
+        ctx = {
+            "entity_names": ["Book"],
+            "models": [{"name": "Book", "fields": [
+                {"name": "book_id", "type": "int", "primary_key": True},
+                {"name": "available_status", "type": "bool"}]}],
+            "repositories": [{
+                "entity": "Book", "interface_name": "BookRepository",
+                "methods": [{"name": "read_one",
+                             "params": [{"name": "book_id", "type": "int"}],
+                             "return_type": "Book"}]}],
+        }
+        body = generator._service_availability_body(
+            ctx, "BookAvailabilityService",
+            {"name": "is_book_available",
+             "params": [{"name": "book_id", "type": "int"}]},
+            [("book_id", "book_id", "int")], "bool")
+        text = "\n".join(body)
+        self.assertIn("BookRepository'].read_one(book_id)", text)
+        self.assertIn("available_status", text)
+        self.assertIn("return False", text)
+
     def test_a_loan_return_increments_available_copies(self):
         ctx = {
             "entity_names": ["Book", "Loan"],

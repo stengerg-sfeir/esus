@@ -4958,6 +4958,59 @@ def _canonical_read_one(repo):
                  if codegen.classify_crud(item["name"]) == "read_one"), None)
 
 
+def _service_availability_body(ctx, service_name, method, params, returns):
+    """Answer `is_<entity>_available` from the entity's availability field."""
+    name = normalize(method.get("name") or "")
+    if normalize(returns) not in ("bool", "boolean") or "available" not in name:
+        return None
+    if len(params) != 1:
+        return None
+    raw, ident, _kind = params[0]
+    entities = {normalize(item): item for item in ctx.get("entity_names") or []}
+    token = normalize(raw[:-3] if raw.endswith("_id") else raw)
+    entity = next((item for key, item in entities.items()
+                   if key == token or token in key), None)
+    if entity is None:
+        base = normalize(service_name or "")
+        for suffix in ("service", "manager"):
+            if base.endswith(suffix):
+                base = base[:-len(suffix)]
+                break
+        entity = entities.get(base)
+    if entity is None:
+        return None
+    model = model_of(ctx, entity)
+    repo = next((repo for repo in ctx.get("repositories") or []
+                 if normalize(repo.get("entity") or "") == normalize(entity)), None)
+    if model is None or repo is None:
+        return None
+    field = next((item for item in model.get("fields") or []
+                  if isinstance(item, dict)
+                  and ("available" in normalize(item.get("name") or "")
+                       or "borrowed" in normalize(item.get("name") or ""))),
+                 None)
+    read = _canonical_read_one(repo)
+    if field is None or read is None:
+        return None
+    repo_cls = codegen.sanitize(
+        repo.get("interface_name") or entity, "Repository")
+    attr = codegen.sanitize(field.get("name"), "attr")
+    kind = str(field.get("type") or "").lower()
+    if kind in ("int", "integer", "float", "double", "decimal", "money"):
+        value = f"(getattr(record, {attr!r}, None) or 0) > 0"
+    elif kind in ("bool", "boolean"):
+        value = f"bool(getattr(record, {attr!r}, False))"
+    else:
+        value = (f"str(getattr(record, {attr!r}, '')).lower() in "
+                 "('available', 'true', 'yes', 'active')")
+    return [
+        f"record = self._repos[{repo_cls!r}].{read}({ident})",
+        "if record is None:",
+        "    return False",
+        f"return {value}",
+    ]
+
+
 def _service_validate_borrow_body(ctx, service_name, method, params, returns):
     """Validate a borrow request from book availability and member existence."""
     name = normalize(method.get("name") or "")
@@ -6154,6 +6207,18 @@ def emit_services(ctx, repo_index, stats):
                 # Placement writes an order, its lines and product stock;
                 # wrap it in the store transaction like a multi-write contract.
                 atomic_extra.setdefault(cls, []).append(fname)
+                continue
+            availability = _service_availability_body(
+                ctx, name, method, params, returns)
+            if availability is not None:
+                lines += ["", f"    def {fname}(self{', ' + declaration if declaration else ''}) -> {returns}:",
+                          f'        """{_docstring(method.get("description"))} '
+                          '[mechanical availability check]"""']
+                lines.extend("        " + line if line else ""
+                             for line in availability)
+                stats["implemented"] += 1
+                _record(stats, name, method["name"], strategy, True,
+                        "availability check")
                 continue
             validate_borrow = _service_validate_borrow_body(
                 ctx, name, method, params, returns)
