@@ -12066,9 +12066,21 @@ def _body_complaints(body, info, module_text, references_text, files,
                 and func.attr in fields):
             cls = func.attr
         elif isinstance(func, ast.Attribute):
+            store_call = (
+                isinstance(func.value, ast.Attribute)
+                and func.value.attr == "_store"
+                and isinstance(func.value.value, ast.Name)
+                and func.value.value.id == "self")
             owner = _call_owner(func.value, info.get("cls"))
-            annotation = owner_returns.get((owner, func.attr)) if owner else None
-            if annotation is None:
+            annotation = (None if store_call
+                          else owner_returns.get((owner, func.attr))
+                          if owner else None)
+            if annotation is None and not store_call:
+                # A bare method-name fallback is only safe for a repository
+                # call. `record = self._store.update(...)` returns a dict, but
+                # the fallback mapped it to whichever repository happens to
+                # define `update` and then refused the earlier
+                # `record.get(...)` as a missing model field.
                 annotation = returns.get(func.attr)
             cls = _direct_model(annotation or "")
             sequence_cls = (
@@ -12099,6 +12111,11 @@ def _body_complaints(body, info, module_text, references_text, files,
                     and func.attr in fields):
                 return func.attr
             if isinstance(func, ast.Attribute):
+                if (isinstance(func.value, ast.Attribute)
+                        and func.value.attr == "_store"
+                        and isinstance(func.value.value, ast.Name)
+                        and func.value.value.id == "self"):
+                    return None
                 owner = _call_owner(func.value, info.get("cls"))
                 annotation = owner_returns.get((owner, func.attr)) if owner else None
                 if annotation is None:

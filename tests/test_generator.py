@@ -2035,6 +2035,52 @@ class StubFillTests(unittest.TestCase):
         self.assertIn("A service body has no", service_prompt)
         self.assertNotIn('record.get("field")', service_prompt)
 
+    def test_a_store_update_is_not_typed_as_a_repository_model(self):
+        """`record = self._store.update(...)` returns a dict. Falling back to
+        the repository `update` return type made the checker refuse the
+        earlier `record.get(...)` as a missing model field."""
+        files = {
+            "models.py": ("class Artwork:\n"
+                          "    id: int = None\n"
+                          "    status: str = None\n"
+                          "    catalog_ref: str = None\n"),
+            "errors.py": ("class ArtworkAlreadySoldError(Exception):\n"
+                          "    pass\n"),
+            "repositories.py": (
+                "import models\n"
+                "import errors\n"
+                "\n"
+                "class ArtworkRepository:\n"
+                "    def update(self, id: int = None, status: str = None)"
+                " -> models.Artwork:\n"
+                "        return None\n"),
+        }
+        body = [
+            "criteria = [('catalog_ref', 'eq', catalog_ref)]",
+            "found = self._store.select(self.ENTITY, criteria)",
+            "if not found:",
+            "    return False",
+            "record = found[0]",
+            "if record.get('status') == 'sold':",
+            "    raise errors.ArtworkAlreadySoldError('sold')",
+            "patch = {'status': new_status}",
+            "record = self._store.update(self.ENTITY, self.PK,"
+            " record[self.PK], patch, error=LookupError)",
+            "return True",
+        ]
+        info = {
+            "cls": "ArtworkRepository",
+            "def": ("def update_artwork_status(self, catalog_ref: str = None,"
+                    " new_status: str = None) -> bool:"),
+            "reason": "test",
+            "file": "repositories.py",
+        }
+        self.assertEqual(
+            generator._body_complaints(
+                body, info, files["repositories.py"],
+                files["repositories.py"], files),
+            [])
+
     def test_hints_name_the_declared_finder_for_a_wrong_read_one_keyword(self):
         repositories = (
             "class ParcelRepository:\n"
