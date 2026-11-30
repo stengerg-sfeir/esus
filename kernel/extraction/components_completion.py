@@ -17,6 +17,43 @@ by the existing mechanical passes.
 from kernel.consistency.naming import normalize
 
 CHILD_OPERATIONS = ("create", "read_one", "read_all")
+STANDARD_OPERATIONS = ("create", "read_one", "read_all", "update", "delete")
+
+
+def complete_standard_operations(components, log=None):
+    """Give every declared stored entity the full standard CRUD surface.
+
+    Step D records the operations its surface names, but a service body is
+    not limited to them: checking out updates a reservation, confirming a
+    booking decrements a class, and a unique-email check reads the guest
+    table. A repository missing `update` or `read_all` then leaves an honest
+    stub that no body can fill. Persistence means the store can express all
+    five standard operations, so complete the declared minimum; existing
+    operations keep their order and custom methods are untouched.
+    """
+    if not isinstance(components, dict):
+        return components
+    persistence = components.get("persistence")
+    if not isinstance(persistence, dict) or not persistence.get("required"):
+        return components
+    added = []
+    for item in components.get("crud_services") or []:
+        if not isinstance(item, dict) or not item.get("entity"):
+            continue
+        operations = item.get("operations")
+        if not isinstance(operations, list):
+            operations = []
+            item["operations"] = operations
+        for operation in STANDARD_OPERATIONS:
+            if operation not in operations:
+                operations.append(operation)
+                added.append(f"{item['entity']}.{operation}")
+    if added and log is not None:
+        log.write(
+            f"[ok] step components: added {len(added)} standard repository "
+            f"operation(s): {', '.join(added[:8])}"
+        )
+    return components
 
 
 def complete_crud_entities(components, data_models, log=None):

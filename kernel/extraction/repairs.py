@@ -3359,8 +3359,14 @@ def repair_contracts(contracts, services, repositories, models, requirements="",
         "confirm": ("confirmed", "pending"),
         "cancel": ("cancelled", "confirmed"),
         "return": ("returned", None),
+        "checkout": ("completed", None),
     }
     transition_evidence = _transition_evidence(requirements)
+    models_by_name = {
+        normalize(model.get("name")): model
+        for model in models or []
+        if isinstance(model, dict) and model.get("name")
+    }
     for service in services or []:
         if not isinstance(service, dict):
             continue
@@ -3390,6 +3396,32 @@ def repair_contracts(contracts, services, repositories, models, requirements="",
             if interface is None:
                 continue
             value, expected = state_verbs[verb]
+            # A synthesized effect must name a field the model actually has.
+            # A booking model may use `is_confirmed` rather than `status`;
+            # writing a contract for the absent `status` makes every body
+            # unprovable. Prefer the string state field, then the boolean flag
+            # that names this verb or its destination state.
+            model = models_by_name.get(normalize(entity)) or {}
+            fields = [field for field in model.get("fields") or []
+                      if isinstance(field, dict) and field.get("name")]
+            state_field = next(
+                (field for field in fields
+                 if normalize(field["name"]) in ("status", "state")), None)
+            boolean_field = None
+            if state_field is None:
+                boolean_field = next(
+                    (field for field in fields
+                     if str(field.get("type") or "").lower()
+                     in ("bool", "boolean")
+                     and (normalize(verb) in normalize(field["name"])
+                          or normalize(value) in normalize(field["name"]))),
+                    None)
+            if state_field is None and boolean_field is None:
+                if log is not None:
+                    log.write(
+                        f"[!] step contracts: not synthesizing "
+                        f"{holder}.{method_name} — {entity} has no state field")
+                continue
             sources = transition_evidence.get(
                 (normalize(entity), normalize(value)), set()).copy()
             if expected:
@@ -3399,6 +3431,7 @@ def repair_contracts(contracts, services, repositories, models, requirements="",
                           if isinstance(item, dict)
                           and "status" in normalize(item.get("name") or "")),
                          None) or "ValueError"
+            field_name = (state_field or boolean_field)["name"]
             record = {
                 "holder": holder,
                 "method": method_name,
@@ -3410,20 +3443,23 @@ def repair_contracts(contracts, services, repositories, models, requirements="",
                     "args": [entity_param],
                 }],
                 "effects": [{
-                    "target": f"{binding_name}.status",
+                    "target": f"{binding_name}.{field_name}",
                     "op": "set",
-                    "value": f"'{value}'",
+                    "value": f"'{value}'" if state_field else "True",
                     "write": f"{interface}.update",
                 }],
             }
             if sources:
-                ordered_sources = sorted(sources)
-                if len(ordered_sources) == 1:
-                    check = (f"{binding_name}.status == "
-                             f"'{ordered_sources[0]}'")
+                if state_field:
+                    ordered_sources = sorted(sources)
+                    if len(ordered_sources) == 1:
+                        check = (f"{binding_name}.{field_name} == "
+                                 f"'{ordered_sources[0]}'")
+                    else:
+                        check = (f"{binding_name}.{field_name} in "
+                                 "{" + ", ".join(repr(item) for item in ordered_sources) + "}")
                 else:
-                    check = (f"{binding_name}.status in "
-                             "{" + ", ".join(repr(item) for item in ordered_sources) + "}")
+                    check = f"not {binding_name}.{field_name}"
                 record["preconditions"] = [{
                     "check": check,
                     "raise_when": "false",
@@ -3434,7 +3470,7 @@ def repair_contracts(contracts, services, repositories, models, requirements="",
             if log is not None:
                 log.write(
                     f"[ok] step contracts: synthesized {holder}.{method_name} "
-                    f"status {value} from its {verb} verb")
+                    f"{field_name}={value} from its {verb} verb")
     for record in contracts:
         if not isinstance(record, dict):
             continue

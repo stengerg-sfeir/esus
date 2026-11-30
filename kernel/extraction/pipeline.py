@@ -641,6 +641,7 @@ class Pipeline:
             self.documents[COMPONENTS] = body
         components_completion.complete_crud_entities(
             body, self.documents.get(DATA_MODELS), self.log)
+        components_completion.complete_standard_operations(body, self.log)
         repairs.repair_empty_domain_components(
             body, self.documents.get(DATA_MODELS), self.log)
         return body
@@ -664,6 +665,8 @@ class Pipeline:
         self.documents[COMPONENTS] = repairs.repair_crud_requirements(
             self.documents.get(COMPONENTS), self.documents.get(DATA_MODELS),
             requirements, self.log)
+        components_completion.complete_standard_operations(
+            self.documents.get(COMPONENTS), self.log)
         vocab = vocabulary.Vocabulary(
             entities=entities,
             crud_operations=vocabulary.crud_requirements(self.documents.get(COMPONENTS)),

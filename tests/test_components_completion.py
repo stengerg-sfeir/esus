@@ -72,6 +72,38 @@ class CompleteTests(unittest.TestCase):
             [{"entity": "OrderItem", "operations": ["create", "read_one"]}],
         )
 
+    def test_declared_entities_get_the_full_standard_crud_surface(self):
+        """A service body may update or list an entity the surface only
+        creates; a repository without update/read_all leaves a honest stub."""
+        components = {
+            "persistence": {"required": True},
+            "crud_services": [
+                {"entity": "Guest", "operations": ["create", "read_one"]},
+                {"entity": "Reservation",
+                 "operations": ["create", "read_one", "read_all"]},
+            ],
+        }
+        components_completion.complete_standard_operations(components)
+        self.assertEqual(
+            components["crud_services"],
+            [
+                {"entity": "Guest", "operations":
+                 ["create", "read_one", "read_all", "update", "delete"]},
+                {"entity": "Reservation", "operations":
+                 ["create", "read_one", "read_all", "update", "delete"]},
+            ],
+        )
+
+    def test_no_persistence_means_no_standard_operations(self):
+        components = {
+            "persistence": {"required": False},
+            "crud_services": [{"entity": "Guest",
+                               "operations": ["create", "read_one"]}],
+        }
+        components_completion.complete_standard_operations(components)
+        self.assertEqual(components["crud_services"][0]["operations"],
+                         ["create", "read_one"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -98,6 +98,20 @@ def has_explicit_evidence(entity, field_name, requirements):
             continue
         if _composite_context(lowered):
             continue
+        # A coordinated subject names several fields with one predicate:
+        # "Room numbers and guest emails must be unique" is a statement
+        # about both `number` and `email`. The modal must directly take
+        # "be/remain unique"; "must have a unique SKU" is about the SKU,
+        # not about every noun before it.
+        subject = re.search(
+            r"^(?P<subject>[^.;\n]*?)\s+"
+            r"(?:must|should|has\s+to|have\s+to|needs?\s+to|is|are)\s+"
+            r"(?:always\s+|also\s+|still\s+|globally\s+)?"
+            r"(?:be|remain)\s+unique\b",
+            sentence, re.IGNORECASE)
+        if subject and re.search(token, subject.group("subject"),
+                                 re.IGNORECASE):
+            return True
         if re.search(
                 token + r"\s*\(\s*unique\s*\)",
                 sentence, re.IGNORECASE):
@@ -105,7 +119,10 @@ def has_explicit_evidence(entity, field_name, requirements):
         if re.search(
                 token + r"(?:\s+(?:address(?:es)?|value|field|column))?"
                 r"\s+(?:must|should|has|have|needs|need|is|are)\b"
-                r"[^.;\n]{0,30}\bunique\b",
+                # The predicate is about the field, not about another
+                # object introduced by a determiner: "all products must
+                # have a unique SKU" says nothing about `product`.
+                r"(?:(?!\b(?:a|an|the)\b)[^.;\n]){0,30}\bunique\b",
                 sentence, re.IGNORECASE):
             return True
         if re.search(

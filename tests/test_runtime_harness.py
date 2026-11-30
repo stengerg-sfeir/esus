@@ -82,6 +82,18 @@ class FixtureTests(unittest.TestCase):
         values = worker._precondition_values(contract, "loan")
         self.assertIsNone(values["return_date"])
 
+    def test_update_keeps_the_created_natural_foreign_key_value(self):
+        class Store:
+            def select(self, entity, criteria):
+                return [{"number": "101"}]
+
+        field = {"name": "room_number", "foreign_key": {
+            "target_entity": "Room", "target_field": "number"}}
+        self.assertEqual(
+            worker._existing_foreign_key_value(
+                Store(), field, {"room_number": "101"}),
+            "101")
+
     def test_composite_unique_fields_from_invariant(self):
         docs = {
             "models": [{"name": "Budget", "fields": [

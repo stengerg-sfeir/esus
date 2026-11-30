@@ -52,6 +52,39 @@ class ProvenanceTests(unittest.TestCase):
         self.assertEqual(body[0]["fields"][1]["unique_status"],
                          uniqueness.EXPLICIT)
 
+    def test_a_coordinated_subject_marks_every_named_field_explicit(self):
+        body = [
+            {"name": "Room", "fields": [
+                {"name": "id", "type": "int", "primary_key": True,
+                 "unique": True},
+                {"name": "number", "type": "string", "unique": True},
+            ]},
+            {"name": "Guest", "fields": [
+                {"name": "id", "type": "int", "primary_key": True,
+                 "unique": True},
+                {"name": "email", "type": "string", "unique": True},
+            ]},
+        ]
+        uniqueness.classify_unique_fields(
+            body, "Room numbers and guest emails must be unique.")
+        self.assertEqual(body[0]["fields"][1]["unique_status"],
+                         uniqueness.EXPLICIT)
+        self.assertEqual(body[1]["fields"][1]["unique_status"],
+                         uniqueness.EXPLICIT)
+
+    def test_a_unique_object_after_the_modal_does_not_mark_the_subject(self):
+        body = [{"name": "Product", "fields": [
+            {"name": "id", "type": "int", "primary_key": True, "unique": True},
+            {"name": "product", "type": "string", "unique": True},
+            {"name": "sku", "type": "string", "unique": True},
+        ]}]
+        uniqueness.classify_unique_fields(
+            body, "All products must have a unique SKU.")
+        self.assertEqual(body[0]["fields"][1]["unique_status"],
+                         uniqueness.INFERRED)
+        self.assertEqual(body[0]["fields"][2]["unique_status"],
+                         uniqueness.EXPLICIT)
+
     def test_unique_identifier_is_not_a_field_statement(self):
         body = models(name="title")
         body[0]["fields"][1]["unique"] = True

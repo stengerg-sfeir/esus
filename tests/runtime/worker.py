@@ -1444,6 +1444,29 @@ def _seed_fk_targets(docs, store, model):
         _seed(store, target_model, 1)
 
 
+def _existing_foreign_key_value(store, field, record):
+    """A value an update fixture can keep for a foreign-key field.
+
+    A natural-key FK (`Reservation.room_number -> Room.number`) cannot be
+    replaced by `1`: the schema enforces the referenced key. The created row
+    already carries a value chosen from a seeded target, so keep it.
+    """
+    name = field.get("name")
+    current = (record.get(name) if isinstance(record, dict)
+               else getattr(record, name, None))
+    if current is not None:
+        return current
+    foreign = field.get("foreign_key") or {}
+    target = foreign.get("target_entity")
+    target_field = foreign.get("target_field")
+    if store is not None and target and target_field:
+        for row in store.select(target, []):
+            value = row.get(target_field)
+            if value is not None:
+                return value
+    return 1
+
+
 def _args_for_create(docs, method, model, number, store=None):
     args = {}
     fields = {field.get("name"): field for field in model.get("fields") or []
@@ -1663,7 +1686,8 @@ def _check_repository(docs, deps, repo, number):
                               and item.get("name") == name), None)
                 allowed = _allowed_values(docs, entity, name)
                 if isinstance((field or {}).get("foreign_key"), dict):
-                    values[name] = 1
+                    values[name] = _existing_foreign_key_value(
+                        deps["store"], field, created)
                 elif name == "capacity":
                     values[name] = 100
                 elif name in ("stock_quantity", "stock", "inventory_quantity"):

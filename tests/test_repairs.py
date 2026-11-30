@@ -322,6 +322,73 @@ class ContractRepairTests(unittest.TestCase):
         self.assertEqual(contracts[0]["preconditions"][0]["check"],
                          "order.status == 'confirmed'")
 
+    def test_a_missing_confirm_contract_uses_the_boolean_state_field(self):
+        services = [{"service_name": "BookingService", "methods": [{
+            "name": "confirm_order",
+            "params": [{"name": "booking_id", "type": "int"}],
+            "return_type": "None"}]}]
+        repositories = [{"entity": "Booking",
+                         "interface_name": "BookingRepository",
+                         "methods": [
+                             {"name": "read_one", "params": [
+                                 {"name": "id", "type": "int"}]},
+                             {"name": "update", "params": [
+                                 {"name": "id", "type": "int"},
+                                 {"name": "is_confirmed", "type": "bool"}]}]}]
+        models = [{"name": "Booking", "fields": [
+            {"name": "id", "type": "int", "primary_key": True},
+            {"name": "is_confirmed", "type": "boolean"}]}]
+        contracts = []
+        repairs.repair_contracts(
+            contracts, services, repositories, models, "Confirm a booking.")
+        self.assertEqual(contracts[0]["effects"][0]["target"],
+                         "booking.is_confirmed")
+        self.assertEqual(contracts[0]["effects"][0]["value"], "True")
+        self.assertEqual(contracts[0]["preconditions"][0]["check"],
+                         "not booking.is_confirmed")
+
+    def test_checkout_synthesizes_the_completed_effect_without_a_source_guard(self):
+        services = [{"service_name": "ReservationService", "methods": [{
+            "name": "checkout_reservation",
+            "params": [{"name": "reservation_id", "type": "int"}],
+            "return_type": "None"}]}]
+        repositories = [{"entity": "Reservation",
+                         "interface_name": "ReservationRepository",
+                         "methods": [
+                             {"name": "read_one", "params": [
+                                 {"name": "id", "type": "int"}]},
+                             {"name": "update", "params": [
+                                 {"name": "id", "type": "int"},
+                                 {"name": "status", "type": "str"}]}]}]
+        models = [{"name": "Reservation", "fields": [
+            {"name": "id", "type": "int", "primary_key": True},
+            {"name": "status", "type": "string"}]}]
+        contracts = []
+        repairs.repair_contracts(
+            contracts, services, repositories, models,
+            "Checking out marks the reservation completed.")
+        self.assertEqual(contracts[0]["effects"][0]["target"],
+                         "reservation.status")
+        self.assertEqual(contracts[0]["effects"][0]["value"], "'completed'")
+        self.assertNotIn("preconditions", contracts[0])
+
+    def test_no_state_field_means_no_invented_contract(self):
+        services = [{"service_name": "OrderService", "methods": [{
+            "name": "confirm_order",
+            "params": [{"name": "order_id", "type": "int"}],
+            "return_type": "None"}]}]
+        repositories = [{"entity": "Order", "interface_name": "OrderRepository",
+                         "methods": [
+                             {"name": "read_one", "params": [
+                                 {"name": "id", "type": "int"}]}]}]
+        models = [{"name": "Order", "fields": [
+            {"name": "id", "type": "int", "primary_key": True},
+            {"name": "total", "type": "float"}]}]
+        contracts = []
+        repairs.repair_contracts(
+            contracts, services, repositories, models, "Confirm an order.")
+        self.assertEqual(contracts, [])
+
     def test_a_stated_transition_extends_the_conventional_source_state(self):
         services = [{"service_name": "OrderService", "methods": [
             {"name": "ship_order",
