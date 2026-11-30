@@ -720,6 +720,48 @@ class NullableFinderTests(unittest.TestCase):
                          "list[models.Member]")
 
 
+class ReaderNotFoundRaiseTests(unittest.TestCase):
+    MODELS = [{"name": "Member", "fields": [{"name": "id", "type": "int"}]}]
+
+    def test_a_non_null_natural_key_reader_gains_the_entity_error(self):
+        services = [{"service_name": "MemberRepository", "methods": [{
+            "name": "findMemberByEmail",
+            "return_type": "models.Member",
+            "raises": [],
+        }]}]
+        errors = [{"name": "MemberNotFoundException"}]
+        repairs.repair_reader_not_found_raises(services, self.MODELS, errors)
+        self.assertEqual(services[0]["methods"][0]["raises"],
+                         ["MemberNotFoundException"])
+
+    def test_a_nullable_reader_does_not_gain_the_error(self):
+        services = [{"service_name": "MemberRepository", "methods": [{
+            "name": "findMemberByEmail",
+            "return_type": "models.Member | None",
+            "raises": [],
+        }]}]
+        errors = [{"name": "MemberNotFoundException"}]
+        repairs.repair_reader_not_found_raises(services, self.MODELS, errors)
+        self.assertEqual(services[0]["methods"][0]["raises"], [])
+
+    def test_an_error_already_raised_elsewhere_is_not_added_again(self):
+        services = [
+            {"service_name": "MemberRepository", "methods": [{
+                "name": "findMemberByEmail",
+                "return_type": "models.Member",
+                "raises": [],
+            }]},
+            {"service_name": "BorrowingService", "methods": [{
+                "name": "confirm_order",
+                "return_type": "None",
+                "raises": ["MemberNotFoundException"],
+            }]},
+        ]
+        errors = [{"name": "MemberNotFoundException"}]
+        repairs.repair_reader_not_found_raises(services, self.MODELS, errors)
+        self.assertEqual(services[0]["methods"][0]["raises"], [])
+
+
 class MisplacedTargetTests(unittest.TestCase):
     """A field sent past a parameter of its own name is redirected to it.
 

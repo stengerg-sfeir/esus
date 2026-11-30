@@ -457,6 +457,88 @@ def repair_nullable_finders(services, data_models, log=None):
     return services
 
 
+_READER_VERBS = ("read", "get", "find", "fetch", "load", "lookup")
+_READER_KEY_MARKERS = ("byid", "byemail", "byname", "bysku", "byisbn",
+                       "bycode", "bykey", "bynumber")
+
+
+def _is_natural_key_reader(name):
+    normalized = normalize(name)
+    return normalized.startswith(_READER_VERBS) and any(
+        marker in normalized for marker in _READER_KEY_MARKERS)
+
+
+def _reader_error(entity, errors):
+    """The registered not-found error naming this entity, or None."""
+    wanted = {
+        normalize(f"{entity}NotFoundError"),
+        normalize(f"{entity}NotFoundException"),
+        normalize(f"Missing{entity}Error"),
+    }
+    return next(
+        (item.get("name") for item in errors or []
+         if isinstance(item, dict) and item.get("name")
+         and normalize(item["name"]) in wanted),
+        None,
+    )
+
+
+def repair_reader_not_found_raises(services, data_models, errors, log=None):
+    """Declare the entity's not-found error on a non-null key reader.
+
+    `findMemberByEmail -> models.Member` with no `raises` makes the registered
+    `MemberNotFoundException` unreachable: the readiness check refuses a
+    non-null lookup that cannot report its documented absence. A nullable
+    reader expresses absence as None and is left alone. Only an error already
+    kept by the registry is added, so this cannot resurrect one the
+    unraised-error repair dropped.
+    """
+    if not isinstance(services, list) or not isinstance(errors, list):
+        return services
+    entity_names = {
+        normalize(model.get("name"))
+        for model in data_models or []
+        if isinstance(model, dict) and model.get("name")
+    }
+    raised = {
+        str(name).strip().lower()
+        for service in services if isinstance(service, dict)
+        for method in service.get("methods") or []
+        if isinstance(method, dict)
+        for name in method.get("raises") or []
+        if isinstance(name, str)
+    }
+    added = []
+    for service in services:
+        if not isinstance(service, dict):
+            continue
+        for method in service.get("methods") or []:
+            if not isinstance(method, dict):
+                continue
+            name = method.get("name")
+            if not isinstance(name, str) or not _is_natural_key_reader(name):
+                continue
+            entity = _single_entity_return(method.get("return_type"),
+                                           entity_names)
+            if entity is None:
+                continue
+            error = _reader_error(entity, errors)
+            if error is None or error.lower() in raised:
+                continue
+            raises = method.get("raises")
+            if not isinstance(raises, list):
+                raises = []
+                method["raises"] = raises
+            raises.append(error)
+            raised.add(error.lower())
+            added.append(f"{service.get('service_name')}.{name} -> {error}")
+    if added and log is not None:
+        log.write(
+            f"[ok] step errors: added {len(added)} not-found raise(s) to "
+            f"natural-key reader(s): {', '.join(added[:8])}")
+    return services
+
+
 def repair_unraised_errors(errors, services, requirements, log):
     """Drop an error no method raises and the requirements never name.
 

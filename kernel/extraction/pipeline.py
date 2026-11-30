@@ -890,6 +890,9 @@ class Pipeline:
         errors = repairs.repair_unraised_errors(
             errors, services, getattr(self, "requirements", ""), self.log
         )
+        services = repairs.repair_reader_not_found_raises(
+            services, self.documents.get(DATA_MODELS), errors, self.log
+        )
         self.documents[ERRORS] = errors
         if isinstance(services, list):
             self.documents[SERVICE_CONTRACTS] = services
