@@ -5151,12 +5151,27 @@ def _service_return_book_body(ctx, service_name, method, params, returns):
                         if isinstance(field, dict)
                         and normalize(field.get("name") or "") in
                         ("returndate", "returneddate")), None)
-    available = next((field["name"] for field in book_model.get("fields") or []
-                      if isinstance(field, dict)
-                      and "available" in normalize(field.get("name") or "")),
-                     None)
+    available_field = next((field for field in book_model.get("fields") or []
+                            if isinstance(field, dict)
+                            and "available" in normalize(field.get("name") or "")),
+                           None)
+    available = available_field.get("name") if available_field else None
     if not available or not (returned or return_date):
         return None
+    available_numeric = str(available_field.get("type") or "").lower() in (
+        "int", "integer", "float", "double", "decimal", "money")
+    return_field = next((field for field in record_model.get("fields") or []
+                         if isinstance(field, dict)
+                         and normalize(field.get("name") or "") in
+                         ("returndate", "returneddate")), None)
+    return_is_date = str((return_field or {}).get("type") or "").lower() == "date"
+    now_expr = ("datetime.date.today()" if return_is_date
+                else "datetime.datetime.now()")
+    status_field = next((field.get("name")
+                         for field in record_model.get("fields") or []
+                         if isinstance(field, dict)
+                         and normalize(field.get("name") or "") in
+                         ("status", "state")), None)
     record_repo = next((repo for repo in ctx.get("repositories") or []
                         if normalize(repo.get("entity") or "") == normalize(record)), None)
     book_repo = next((repo for repo in ctx.get("repositories") or []
@@ -5171,61 +5186,93 @@ def _service_return_book_body(ctx, service_name, method, params, returns):
                         if isinstance(m, dict) and normalize(m.get("name") or "") == "update"), None)
     if not read_all or not update_record or not update_book:
         return None
+    book_read = _canonical_read_one(book_repo)
+    if available_numeric and book_read is None:
+        return None
     record_holder = codegen.sanitize(record_repo.get("interface_name") or record, "Repository")
     book_holder = codegen.sanitize(book_repo.get("interface_name") or book, "Repository")
     names = {normalize(raw): ident for raw, ident, _kind in params}
     book_param = next((ident for raw, ident in names.items() if raw.endswith("bookid")), None)
     member_param = next((ident for raw, ident in names.items() if raw.endswith("memberid")), None)
     borrow_param = next((ident for raw, ident in names.items()
-                         if raw.endswith(("borrowid", "recordid",
+                         if raw.endswith(("borrowid", "recordid", "loanid",
                                            "borrowrecordid"))), None)
     if not book_param and borrow_param:
-        read_one = next((m.get("name") for m in record_repo.get("methods") or []
-                         if isinstance(m, dict)
-                         and codegen.classify_crud(m.get("name") or "") == "read_one"), None)
+        read_one = _canonical_read_one(record_repo)
         book_fk = next((field.get("name")
                         for field in record_model.get("fields") or []
                         if isinstance(field, dict)
                         and isinstance(field.get("foreign_key"), dict)
                         and normalize(field["foreign_key"].get("target_entity") or "")
                         == normalize(book)), None)
-        if read_one is None or book_fk is None:
+        if read_one is None or book_fk is None or book_read is None:
             return None
-        error = f"errors.{codegen.sanitize(_registered_error(ctx, record) or 'LookupError')}"
-        patch = (f"{return_date}=datetime.datetime.now()" if return_date
-                 else f"{returned}=True")
-        return [
+        record_error = _registered_error(ctx, record)
+        error = (f"errors.{codegen.sanitize(record_error)}"
+                 if record_error else "ValueError")
+        patch = []
+        if return_date:
+            patch.append(f"{return_date}={now_expr}")
+        if returned:
+            patch.append(f"{returned}=True")
+        if status_field:
+            patch.append(f"{status_field}='returned'")
+        lines = [
             f"record = self._repos[{record_holder!r}].{read_one}({borrow_param})",
             "if record is None:",
             f"    raise {error}",
-            f"self._repos[{record_holder!r}].{update_record}({record_pk}=record.{record_pk}, {patch})",
-            f"self._repos[{book_holder!r}].{update_book}({book_pk}=record.{book_fk}, {available}=True)",
-            "return",
+            f"self._repos[{record_holder!r}].{update_record}({record_pk}=record.{record_pk}, {', '.join(patch)})",
         ]
+        if available_numeric:
+            lines += [
+                f"book = self._repos[{book_holder!r}].{book_read}(record.{book_fk})",
+                "if book is None:",
+                f"    raise ValueError('book not found')",
+                f"self._repos[{book_holder!r}].{update_book}({book_pk}=record.{book_fk}, {available}=book.{available} + 1)",
+            ]
+        else:
+            lines.append(
+                f"self._repos[{book_holder!r}].{update_book}({book_pk}=record.{book_fk}, {available}=True)")
+        lines.append("return")
+        return lines
     if not book_param:
         return None
     criteria = f"{book_param}={book_param}" + (f", {member_param}={member_param}" if member_param else "")
     if returned:
         condition = f"getattr(record, {returned!r}, None)"
-        changes = f"{returned}=True"
+        changes = [f"{returned}=True"]
         if return_date:
-            changes += f", {return_date}=datetime.datetime.now()"
+            changes.append(f"{return_date}={now_expr}")
     else:
         condition = f"getattr(record, {return_date!r}, None) is not None"
-        changes = f"{return_date}=datetime.datetime.now()"
+        changes = [f"{return_date}={now_expr}"]
+    if status_field:
+        changes.append(f"{status_field}='returned'")
     error = "errors.BorrowRecordNotFoundError" if any(
         isinstance(item, dict) and "BorrowRecord" in str(item.get("name") or "")
         for item in ctx.get("errors") or []) else "ValueError"
-    return [
+    lines = [
         f"records = self._repos[{record_holder!r}].{read_all}({criteria})",
         "for record in records:",
         f"    if {condition}:",
         "        continue",
-        f"    self._repos[{record_holder!r}].{update_record}({record_pk}=record.{record_pk}, {changes})",
-        f"    self._repos[{book_holder!r}].{update_book}({book_pk}={book_param}, {available}=True)",
+        f"    self._repos[{record_holder!r}].{update_record}({record_pk}=record.{record_pk}, {', '.join(changes)})",
+    ]
+    if available_numeric:
+        lines += [
+            f"    book = self._repos[{book_holder!r}].{book_read}({book_param})",
+            "    if book is None:",
+            "        continue",
+            f"    self._repos[{book_holder!r}].{update_book}({book_pk}={book_param}, {available}=book.{available} + 1)",
+        ]
+    else:
+        lines.append(
+            f"    self._repos[{book_holder!r}].{update_book}({book_pk}={book_param}, {available}=True)")
+    lines += [
         "    return",
         f"raise {error}('borrow record not found')",
     ]
+    return lines
 
 
 def _service_capacity_guard_body(ctx, service_name, method, params, returns):

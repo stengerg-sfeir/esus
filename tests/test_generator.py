@@ -4053,6 +4053,58 @@ class ServiceBodyShapeTests(unittest.TestCase):
         self.assertIn("read_all(title=title)", text)
         self.assertNotIn("findBookByTitle", text)
 
+    def test_a_loan_return_increments_available_copies(self):
+        ctx = {
+            "entity_names": ["Book", "Loan"],
+            "models": [
+                {"name": "Book", "fields": [
+                    {"name": "id", "type": "int", "primary_key": True},
+                    {"name": "available_copies", "type": "int"}]},
+                {"name": "Loan", "fields": [
+                    {"name": "id", "type": "int", "primary_key": True},
+                    {"name": "book_id", "type": "int",
+                     "foreign_key": {"target_entity": "Book"}},
+                    {"name": "return_date", "type": "date"},
+                    {"name": "status", "type": "str"}]}],
+            "mappings": {},
+            "repositories": [
+                {"entity": "Book", "interface_name": "BookRepository",
+                 "methods": [
+                     {"name": "read_one",
+                      "params": [{"name": "id", "type": "int"}],
+                      "return_type": "Book"},
+                     {"name": "update",
+                      "params": [{"name": "id", "type": "int"},
+                                 {"name": "available_copies", "type": "int"}],
+                      "return_type": "Book"}]},
+                {"entity": "Loan", "interface_name": "LoanRepository",
+                 "methods": [
+                     {"name": "read_one",
+                      "params": [{"name": "id", "type": "int"}],
+                      "return_type": "Loan"},
+                     {"name": "read_all",
+                      "params": [{"name": "book_id", "type": "int"}],
+                      "return_type": "list[Loan]"},
+                     {"name": "update",
+                      "params": [{"name": "id", "type": "int"},
+                                 {"name": "return_date", "type": "date"},
+                                 {"name": "status", "type": "str"}],
+                      "return_type": "Loan"}]}],
+            "errors": [{"name": "LoanNotFoundError"}],
+        }
+        body = generator._service_return_book_body(
+            ctx, "LibraryService",
+            {"name": "return_book",
+             "description": "Returns a loan by loan ID.",
+             "params": [{"name": "loan_id", "type": "int"}],
+             "return_type": "None"},
+            [("loan_id", "loan_id", "int")], "None")
+        text = "\n".join(body)
+        self.assertIn("LoanRepository'].read_one(loan_id)", text)
+        self.assertIn("available_copies=book.available_copies + 1", text)
+        self.assertIn("status='returned'", text)
+        self.assertIn("datetime.date.today()", text)
+
     def test_a_borrow_precondition_checks_availability(self):
         ctx = {
             "entity_names": ["Member", "Book"],
