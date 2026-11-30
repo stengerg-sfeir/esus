@@ -1520,7 +1520,7 @@ def emit_repositories(ctx, stats):
                         "text search")
                 continue
             boolean_filter = _repo_named_boolean_filter_body(
-                ctx, entity, model_cls, method)
+                ctx, entity, model_cls, method, holder)
             if boolean_filter is not None:
                 lines += ["", f"    def {fname}(self{', ' + declaration if declaration else ''}) -> {returns}:",
                           f'        """{_docstring(method.get("description"))} '
@@ -1991,14 +1991,48 @@ def _repo_check_stock_body(ctx, entity, model_cls, method):
     ]
 
 
-def _repo_named_boolean_filter_body(ctx, entity, model_cls, method):
-    """A list read filtered by the one boolean field its name mentions."""
+_BOOLEAN_FIELD_STOPWORDS = frozenset({"a", "an", "has", "is", "the", "was"})
+_BOOLEAN_NEGATIONS = ("un", "not", "non")
+
+
+def _repo_named_boolean_filter_body(ctx, entity, model_cls, method,
+                                    holder=None):
+    """A list read filtered by the one boolean field its name mentions.
+
+    A recorded criterion answer owns the decision: if the slot body refused
+    an ungrounded value, this name-only fallback must not replace the refusal
+    with a hardcoded `True`. The name match is word-shaped, not a raw
+    substring, so `unflagged` is not read as `flagged`.
+    """
+    record = ctx.get("slots", {}).get((holder, method.get("name")))
+    answered = record.get("slots") if isinstance(record, dict) else None
+    if isinstance(answered, dict) and (
+            "criterion_field" in answered or "criterion_value" in answered):
+        return None
     name = normalize(method.get("name") or "")
+    name_tokens = set(_name_tokens(method.get("name") or ""))
     fields = [field for field_name, field in fields_of(ctx, entity)
               if isinstance(field, dict)
               and str(field.get("type") or "").lower() in ("bool", "boolean")]
-    matches = [field for field in fields
-               if any(token and token in name for token in _name_tokens(field.get("name")))]
+
+    def mentions(field_name):
+        for token in _name_tokens(field_name):
+            if not token or token in _BOOLEAN_FIELD_STOPWORDS:
+                continue
+            if token in name_tokens:
+                return True
+            start = 0
+            while True:
+                index = name.find(token, start)
+                if index < 0:
+                    break
+                prefix = name[:index]
+                if not prefix.endswith(_BOOLEAN_NEGATIONS):
+                    return True
+                start = index + 1
+        return False
+
+    matches = [field for field in fields if mentions(field.get("name"))]
     if len(matches) != 1:
         return None
     field = matches[0].get("name")

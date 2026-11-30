@@ -665,6 +665,24 @@ class CriterionTests(unittest.TestCase):
             body = text.split(f"def {name}")[1].split("    def ")[0]
             self.assertIn("NotImplementedError", body)
 
+    def test_an_answered_criterion_owns_its_literal(self):
+        """The name-only fallback must not override a refused slot value."""
+        ctx = criterion_ctx({
+            "find_flagged_widgets": {
+                "criterion_field": "is_flagged",
+                "criterion_value": "yes"}})
+        method = ctx["repositories"][0]["methods"][0]
+        self.assertIsNone(generator._repo_named_boolean_filter_body(
+            ctx, "Widget", "models.Widget", method, "WidgetRepository"))
+
+    def test_a_negated_boolean_name_is_not_read_as_the_positive_field(self):
+        """`unflagged` contains `flagged`, but it is not the true filter."""
+        ctx = criterion_ctx()
+        method = {"name": "find_unflagged_widgets", "params": [],
+                  "return_type": "List[Widget]"}
+        self.assertIsNone(generator._repo_named_boolean_filter_body(
+            ctx, "Widget", "models.Widget", method, "WidgetRepository"))
+
 
 class ReviewFlowTests(unittest.TestCase):
     def test_answers_record_slots_with_pattern(self):
