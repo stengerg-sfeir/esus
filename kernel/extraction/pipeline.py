@@ -543,6 +543,7 @@ class Pipeline:
         # before the coverage check, so the check judges the real surface.
         if isinstance(body, dict):
             repairs.repair_placeholder_subcommands(body, self.log)
+            repairs.repair_argument_signature_subcommands(body, self.log)
             # A prompt that nests command groups gets its path leaves built
             # from its own lines (no-op for every other prompt).
             repairs.repair_nested_paths(body, requirements, self.log)
@@ -608,6 +609,7 @@ class Pipeline:
             )
             if isinstance(retry, dict):
                 repairs.repair_placeholder_subcommands(retry, self.log)
+                repairs.repair_argument_signature_subcommands(retry, self.log)
                 repairs.repair_nested_paths(retry, requirements, self.log)
                 repairs.repair_missing_surface(
                     retry, requirements, self.documents.get(DATA_MODELS), self.log

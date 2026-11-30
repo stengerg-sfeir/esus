@@ -420,6 +420,7 @@ def repair_existing(output_dir):
             components, requirements, services, log,
             decisions=repairs.load_flag_decisions(str(directory)))
         repairs.repair_placeholder_subcommands(components, log)
+        repairs.repair_argument_signature_subcommands(components, log)
         repairs.repair_flat_command_duplicates(components, log)
         repairs.repair_surface_to_command_lines(
             components, models, requirements, log)

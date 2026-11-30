@@ -601,6 +601,44 @@ class ProseServiceMethodTests(unittest.TestCase):
         self.assertNotIn("ExpenseNotFoundError", method["raises"])
 
 
+class ArgumentSignatureSubcommandTests(unittest.TestCase):
+    def test_signatures_in_subcommand_names_are_normalized(self):
+        option = lambda name, kind="str": {
+            "name": name, "short": None, "type": kind,
+            "required": True, "default": None}
+        components = {"facade": {"invocation": {"commands": [
+            {"name": "room", "options": [], "subcommands": [
+                {"name": "add <str> <str> <float>",
+                 "options": [option("--number"), option("--category"),
+                             option("--rate", "float")]},
+                {"name": "add", "options": [option("--number")]}]},
+            {"name": "guest", "options": [], "subcommands": [
+                {"name": "register <str> <str>",
+                 "options": [option("--name"), option("--email")]}]},
+            {"name": "reserve", "options": [], "subcommands": [
+                {"name": "<str> <str> <int>",
+                 "options": [option("--guest-email"),
+                             option("--room-number"),
+                             option("--nights", "int")]}]},
+            {"name": "checkout", "options": [], "subcommands": [
+                {"name": "<int>", "options": [option("--reservation-id", "int")]}]},
+        ]}}}
+        repairs.repair_argument_signature_subcommands(components, None)
+        commands = {item["name"]: item
+                    for item in components["facade"]["invocation"]["commands"]}
+        self.assertEqual([sub["name"] for sub in commands["room"]["subcommands"]],
+                         ["add"])
+        self.assertEqual(
+            [sub["name"] for sub in commands["guest"]["subcommands"]],
+            ["register"])
+        self.assertEqual(commands["reserve"]["subcommands"], [])
+        self.assertEqual(commands["checkout"]["subcommands"], [])
+        self.assertIn("--guest-email",
+                      [opt["name"] for opt in commands["reserve"]["options"]])
+        self.assertIn("--reservation-id",
+                      [opt["name"] for opt in commands["checkout"]["options"]])
+
+
 class SurfaceReconciliationTests(unittest.TestCase):
     def test_command_lines_add_a_missing_entity_and_its_verb(self):
         models = [

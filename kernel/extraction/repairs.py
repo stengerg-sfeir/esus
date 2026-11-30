@@ -896,6 +896,99 @@ def repair_flat_command_duplicates(components, log):
     return components
 
 
+def repair_argument_signature_subcommands(components, log=None):
+    """Remove argument signatures the model put into subcommand names.
+
+    A CLI line such as `hotel room add --number ...` can come back as a
+    subcommand literally named `add <str> <str> <float>`, or as a bare
+    `<int>` child under `checkout`. The name is not a command: keep its leading
+    word when there is one, otherwise promote the child options to the parent
+    and drop the fake child. Duplicate names created by the rename are merged.
+    """
+    if not isinstance(components, dict):
+        return components
+    facade = components.get("facade")
+    invocation = facade.get("invocation") if isinstance(facade, dict) else None
+    commands = invocation.get("commands") if isinstance(invocation, dict) else None
+    if not isinstance(commands, list):
+        return components
+
+    signature = re.compile(r"<\s*[^>]+>")
+
+    def merge_options(existing, incoming):
+        kept = list(existing or [])
+        seen = {normalize(item.get("name"))
+                for item in kept if isinstance(item, dict) and item.get("name")}
+        for item in incoming or []:
+            if not isinstance(item, dict) or not item.get("name"):
+                continue
+            key = normalize(item.get("name"))
+            if key in seen:
+                continue
+            seen.add(key)
+            kept.append(item)
+        return kept
+
+    changed = 0
+    for command in commands:
+        if not isinstance(command, dict):
+            continue
+        subs = command.get("subcommands")
+        if not isinstance(subs, list) or not subs:
+            continue
+        kept = []
+        for sub in subs:
+            if not isinstance(sub, dict) or not isinstance(sub.get("name"), str):
+                kept.append(sub)
+                continue
+            raw = sub["name"].strip()
+            if not signature.search(raw):
+                kept.append(sub)
+                continue
+            base = raw.split()[0] if raw and not raw.startswith("<") else ""
+            if base:
+                sub = dict(sub)
+                sub["name"] = base
+                existing = next((item for item in kept
+                                 if isinstance(item, dict)
+                                 and normalize(item.get("name")) == normalize(base)),
+                                None)
+                if existing is not None:
+                    existing["options"] = merge_options(
+                        existing.get("options"), sub.get("options"))
+                else:
+                    kept.append(sub)
+                changed += 1
+                continue
+            # A bare signature is not a subcommand; its options belong to the
+            # parent. Only safe when it is the sole child of this parent.
+            if len(subs) == 1:
+                command["options"] = merge_options(
+                    command.get("options"), sub.get("options"))
+                changed += 1
+                continue
+            kept.append(sub)
+        merged = []
+        by_name = {}
+        for sub in kept:
+            if not isinstance(sub, dict) or not isinstance(sub.get("name"), str):
+                merged.append(sub)
+                continue
+            key = normalize(sub["name"])
+            if key in by_name:
+                by_name[key]["options"] = merge_options(
+                    by_name[key].get("options"), sub.get("options"))
+                continue
+            by_name[key] = sub
+            merged.append(sub)
+        command["subcommands"] = merged
+    if changed and log is not None:
+        log.write(
+            f"[ok] step components: normalized {changed} argument-signature "
+            "subcommand name(s)")
+    return components
+
+
 def repair_misread_flat_commands(components, log):
     """Fix a top-level command misread as nested: `borrow member_id` with flag `--book-id`
     should be flat `borrow` with flags `--member-id` `--book-id`.

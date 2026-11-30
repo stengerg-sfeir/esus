@@ -226,6 +226,10 @@ def _split_span(span):
             flags.append((match.group(1), not token.startswith("[")))
             continue
         stripped = token.strip("[](),.;:")
+        if re.fullmatch(r"<[^>]*>", stripped):
+            # `<str>`, `<int>` and similar are argument types in a command
+            # synopsis, not words of the command path.
+            continue
         if stripped and not stripped.startswith("-"):
             words.append(stripped)
     return words, flags

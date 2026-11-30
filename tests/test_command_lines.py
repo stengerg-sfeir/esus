@@ -94,6 +94,16 @@ class AttributionTests(unittest.TestCase):
             attribute_lines(["expense report monthly --month"], ["Expense"]),
             [("expense", "report", [("month", True)])])
 
+    def test_argument_type_placeholders_are_not_path_words(self):
+        from kernel.extraction.command_lines import path_attribution
+        self.assertEqual(
+            path_attribution([
+                "hotel guest register <str> <str>",
+                "hotel room add --number <str>",
+            ]),
+            [("guest", "register", []),
+             ("room", "add", [("number", True)])])
+
     def test_values_and_degenerate_spans_resolve_nothing(self):
         from kernel.extraction.command_lines import attribute_lines
         self.assertEqual(attribute_lines([], ["E"]), [])
