@@ -281,7 +281,8 @@ def _args_from_flags(docs, flags, node=None, path=None):
     # absent. Only create-like commands need those fields; update/sort/delete
     # commands should exercise their required lookup surface.
     if not path or str(path[-1]).lower() not in ("add", "create", "register"):
-        return _coerce_args(_repair_total(args), declared)
+        return _satisfy_cli_comparisons(
+            docs, path, _coerce_args(_repair_total(args), declared))
     for field in (model or {}).get("fields") or []:
         if not isinstance(field, dict) or not field.get("name"):
             continue
@@ -314,7 +315,90 @@ def _args_from_flags(docs, flags, node=None, path=None):
             if field.get("unique"):
                 value = _unique_value(value)
             args += [flag, value]
-    return _coerce_args(_repair_total(args), declared)
+    return _satisfy_cli_comparisons(
+        docs, path, _coerce_args(_repair_total(args), declared))
+
+
+def _satisfy_cli_comparisons(docs, path, args):
+    """Adjust numeric CLI values to satisfy a documented comparison rule."""
+    model = _model_for_path(docs, path or [])
+    if model is None:
+        return args
+    values = {}
+    positions = {}
+    for index, item in enumerate(args):
+        if not isinstance(item, str) or not item.startswith("--"):
+            continue
+        if index + 1 >= len(args) or str(args[index + 1]).startswith("--"):
+            continue
+        key = item.lstrip("-").replace("-", "_")
+        field = _field_for_option(model, key)
+        if field is None:
+            continue
+        raw = str(args[index + 1])
+        try:
+            number = float(raw) if "." in raw else int(raw)
+        except ValueError:
+            continue
+        values[field["name"]] = number
+        positions[field["name"]] = index + 1
+    if not values:
+        return args
+    worker._satisfy_comparisons(docs, model["name"], values)
+    for name, index in positions.items():
+        value = values[name]
+        if isinstance(value, float) and value.is_integer():
+            args[index] = str(int(value))
+        else:
+            args[index] = str(value)
+    return args
+
+
+def _natural_key_overrides(docs, args):
+    """Seed the natural key a CLI foreign-key value points at.
+
+    `reserve --guest-email x` stores x in Reservation.guest_email, whose FK
+    points at Guest.email. The generic one-row seed uses seed1@example.test,
+    so the lookup would miss; seed the referenced natural key with the CLI
+    value instead.
+    """
+    candidates = {}
+    for model in docs.get("models") or []:
+        if not isinstance(model, dict) or not model.get("name"):
+            continue
+        for field in model.get("fields") or []:
+            if not isinstance(field, dict) or not field.get("name"):
+                continue
+            foreign = field.get("foreign_key")
+            if not isinstance(foreign, dict):
+                continue
+            target = foreign.get("target_entity")
+            target_field = foreign.get("target_field")
+            if not target or not target_field:
+                continue
+            candidates.setdefault(worker.normalize(field["name"]), set()).add(
+                (target, target_field))
+    overrides = {}
+    for index, item in enumerate(args):
+        if not isinstance(item, str) or not item.startswith("--"):
+            continue
+        if index + 1 >= len(args) or str(args[index + 1]).startswith("--"):
+            continue
+        matches = candidates.get(worker.normalize(item.lstrip("-")))
+        if not matches or len(matches) != 1:
+            continue
+        target, target_field = next(iter(matches))
+        target_model = next((model for model in docs.get("models") or []
+                             if isinstance(model, dict)
+                             and model.get("name") == target), None)
+        target_definition = next((field for field in
+                                  (target_model or {}).get("fields") or []
+                                  if isinstance(field, dict)
+                                  and field.get("name") == target_field), None)
+        if target_definition is None or target_definition.get("primary_key"):
+            continue
+        overrides.setdefault(target, {})[target_field] = args[index + 1]
+    return overrides
 
 
 def main(argv=None):
@@ -442,6 +526,8 @@ def main(argv=None):
                                 "available" in key or "borrowed" in key):
                             overrides.setdefault(model["name"], {})[
                                 field["name"]] = True
+            for entity, values in _natural_key_overrides(docs, args).items():
+                overrides.setdefault(entity, {}).update(values)
             when = {"cli_variants": variants}
             if overrides:
                 when["seed_overrides"] = overrides

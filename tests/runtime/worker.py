@@ -103,9 +103,10 @@ def _sample(field, number):
     if "email" in name:
         return f"seed{number}@example.test"
     if kind in ("int", "integer"):
-        if name == "maximum_capacity":
-            # A storage location's limit must leave room for the seeded wine
-            # stock and for a create fixture.
+        if name in ("maximum_capacity", "max_capacity", "max_vials",
+                    "max_artworks"):
+            # A capacity limit must leave room for the seeded rows and for a
+            # create fixture.
             return 100
         if "capacity" in name:
             return 100
@@ -1424,10 +1425,31 @@ def _satisfy_comparisons(docs, entity, values):
     return values
 
 
-def _args_for_create(docs, method, model, number):
+def _seed_fk_targets(docs, store, model):
+    """Ensure every target table of `model` has one row to reference."""
+    models = {item.get("name"): item for item in docs.get("models") or []
+              if isinstance(item, dict) and item.get("name")}
+    for field in model.get("fields") or []:
+        if not isinstance(field, dict):
+            continue
+        foreign = field.get("foreign_key")
+        if not isinstance(foreign, dict):
+            continue
+        target = foreign.get("target_entity")
+        target_model = models.get(target)
+        if target_model is None:
+            continue
+        if store.select(target, []):
+            continue
+        _seed(store, target_model, 1)
+
+
+def _args_for_create(docs, method, model, number, store=None):
     args = {}
     fields = {field.get("name"): field for field in model.get("fields") or []
               if isinstance(field, dict)}
+    models = {item.get("name"): item for item in docs.get("models") or []
+              if isinstance(item, dict) and item.get("name")}
     for param in method.get("params") or []:
         if not isinstance(param, dict) or not param.get("name"):
             continue
@@ -1437,7 +1459,22 @@ def _args_for_create(docs, method, model, number):
             if field.get("primary_key"):
                 continue
             allowed = _allowed_values(docs, model.get("name"), name)
-            if isinstance(field.get("foreign_key"), dict):
+            foreign = field.get("foreign_key")
+            if isinstance(foreign, dict):
+                target = foreign.get("target_entity")
+                target_field = foreign.get("target_field")
+                target_model = models.get(target)
+                target_pk = next(
+                    (item.get("name") for item in (target_model or {}).get(
+                        "fields") or []
+                     if isinstance(item, dict) and item.get("primary_key")),
+                    "id")
+                if (store is not None and target_field
+                        and target_field != target_pk):
+                    rows = store.select(target, [])
+                    if rows:
+                        args[name] = rows[0].get(target_field)
+                        continue
                 args[name] = 1
             elif str(field.get("type") or "").lower() in ("bool", "boolean"):
                 args[name] = False
@@ -1577,7 +1614,9 @@ def _check_repository(docs, deps, repo, number):
                     "reason": "mapping-shaped create"}
     if create is not None and read_one is not None:
         try:
-            created = obj.create(**_args_for_create(docs, create, model, number + 100))
+            _seed_fk_targets(docs, deps["store"], model)
+            created = obj.create(**_args_for_create(
+                docs, create, model, number + 100, store=deps["store"]))
         except Exception as error:  # noqa: BLE001
             return {"name": f"repository:{holder}", "status": "failed",
                     "reason": f"create raised {type(error).__name__}: {error}"}

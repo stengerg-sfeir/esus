@@ -168,6 +168,44 @@ class FixtureTests(unittest.TestCase):
 
 
 class ScenarioGenerationTests(unittest.TestCase):
+    def test_cli_values_satisfy_a_comparison_invariant(self):
+        docs = {
+            "models": [{"name": "ReagentBatch", "fields": [
+                {"name": "unit_cost", "type": "decimal"},
+                {"name": "internal_transfer_price", "type": "decimal"}]}],
+            "invariants": [{"text": "Internal transfer price must always be "
+                                    "strictly greater than unit cost."}],
+        }
+        args = generate_cli_scenarios._satisfy_cli_comparisons(
+            docs, ["ReagentBatch", "add"],
+            ["ReagentBatch", "add", "--unit-cost", "2.0",
+             "--internal-transfer-price", "2.0"])
+        self.assertGreater(float(args[args.index("--internal-transfer-price") + 1]),
+                           float(args[args.index("--unit-cost") + 1]))
+
+    def test_natural_fk_values_seed_the_referenced_key(self):
+        docs = {"models": [
+            {"name": "Guest", "fields": [
+                {"name": "id", "type": "int", "primary_key": True},
+                {"name": "email", "type": "string", "unique": True}]},
+            {"name": "Room", "fields": [
+                {"name": "id", "type": "int", "primary_key": True},
+                {"name": "number", "type": "string", "unique": True}]},
+            {"name": "Reservation", "fields": [
+                {"name": "id", "type": "int", "primary_key": True},
+                {"name": "guest_email", "type": "string",
+                 "foreign_key": {"target_entity": "Guest",
+                                 "target_field": "email"}},
+                {"name": "room_number", "type": "string",
+                 "foreign_key": {"target_entity": "Room",
+                                 "target_field": "number"}}]}]}
+        overrides = generate_cli_scenarios._natural_key_overrides(
+            docs, ["reserve", "--guest-email", "cli1@example.test",
+                   "--room-number", "101"])
+        self.assertEqual(overrides,
+                         {"Guest": {"email": "cli1@example.test"},
+                          "Room": {"number": "101"}})
+
     def test_update_seed_overrides_track_filter_fields(self):
         docs = {"models": [{"name": "Budget", "fields": [
             {"name": "id", "type": "int", "primary_key": True},
