@@ -1416,6 +1416,17 @@ class Pipeline:
                 f"[ok] step persistence: removed {removed} duplicate method or "
                 "parameter name(s) after unification"
             )
+        # E can declare a repository H omitted: a reference entity reached
+        # through a domain service rather than its own repository. Copy the
+        # E interface into the ports now, before readiness, so the first pass
+        # and the repair pass judge one consistent interface set.
+        self.documents[PERSISTENCE_PORTS] = (
+            interfaces.complete_missing_repositories(
+                self.documents.get(PERSISTENCE_PORTS),
+                self.documents.get(SERVICE_CONTRACTS),
+                self.log,
+            )
+        )
         self.documents[PERSISTENCE_PORTS] = (
             repairs.repair_generic_type_spellings(
                 self.documents.get(PERSISTENCE_PORTS),

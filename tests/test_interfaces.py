@@ -7,7 +7,11 @@ The behaviour under test: a repository declared in both `service_contracts` and
 import unittest
 
 from kernel.consistency.naming import normalize as checker_normalize
-from kernel.extraction.interfaces import normalize, unify_repository_interfaces
+from kernel.extraction.interfaces import (
+    complete_missing_repositories,
+    normalize,
+    unify_repository_interfaces,
+)
 
 
 def method(name, params=()):
@@ -126,6 +130,39 @@ class UnifyRepositoryInterfacesTests(unittest.TestCase):
             None,
         )
         self.assertEqual(result["repositories"][0]["methods"][0]["name"], "save_wine")
+
+
+class CompleteMissingRepositoriesTests(unittest.TestCase):
+    """A repository E declares but H omitted is copied before readiness."""
+
+    def test_copies_the_interface_e_declares(self):
+        result = complete_missing_repositories(
+            ports([port("WineRepository", "Wine", [method("save_wine")])]),
+            [service("WineRepository", [method("save_wine")]),
+             service("StorageLocationRepository",
+                     [method("create", ("name",))])],
+            None,
+        )
+        repositories = {
+            repository["interface_name"]: repository
+            for repository in result["repositories"]
+        }
+        self.assertEqual(set(repositories),
+                         {"WineRepository", "StorageLocationRepository"})
+        self.assertEqual(repositories["StorageLocationRepository"]["entity"],
+                         "StorageLocation")
+        self.assertEqual(
+            [item["name"] for item in
+             repositories["StorageLocationRepository"]["methods"]],
+            ["create"])
+
+    def test_an_existing_interface_is_not_copied_twice(self):
+        result = complete_missing_repositories(
+            ports([port("WineRepository", "Wine", [method("save_wine")])]),
+            [service("WineRepository", [method("save_wine")])],
+            None,
+        )
+        self.assertEqual(len(result["repositories"]), 1)
 
 
 if __name__ == "__main__":
