@@ -1,0 +1,13 @@
+Develop a laboratory reagent and cold-storage management system in Python 3.12.
+
+1. Domain Entities:
+   - StorageUnit: id, unit_code (unique), target_temp_celsius (float), max_vials (int).
+   - ReagentBatch: id, lot_number (unique), chemical_name, unit_cost (float), internal_transfer_price (float), vial_count (int), min_temp_celsius (float), max_temp_celsius (float), storage_unit_id.
+   - ExperimentAllocation: id, batch_id, researcher_email, vials_allocated (int), status (pending, approved, consumed).
+
+2. Business Invariants:
+   - Internal transfer price must always be strictly greater than unit cost (`InvalidTransferPricingError`).
+   - Total vials across all batches stored in a StorageUnit cannot exceed `max_vials` (`StorageCapacityExceededError`).
+   - A batch can only be assigned to a StorageUnit whose `target_temp_celsius` lies between the batch's `min_temp_celsius` and `max_temp_celsius` inclusive (`TemperatureIncompatibleError`).
+   - Allocating vials decreases `vial_count` on approval and cannot drop `vial_count` below zero (`InsufficientReagentError`).
+   - A StorageUnit cannot be removed if any ReagentBatch is currently assigned to it.
