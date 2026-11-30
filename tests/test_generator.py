@@ -2035,6 +2035,116 @@ class StubFillTests(unittest.TestCase):
         self.assertIn("A service body has no", service_prompt)
         self.assertNotIn('record.get("field")', service_prompt)
 
+    def test_hints_name_the_declared_finder_for_a_wrong_read_one_keyword(self):
+        repositories = (
+            "class ParcelRepository:\n"
+            '    PK = "id"\n'
+            "    def create(self, tracking_code: str = None) -> models.Parcel:\n"
+            "        return None\n"
+            "    def read_all(self, tracking_code: str = None) -> list[models.Parcel]:\n"
+            "        return []\n"
+            "    def read_one(self, id: int = None) -> models.Parcel:\n"
+            "        return None\n")
+        files = {"models.py": "class Parcel:\n    pass\n",
+                 "errors.py": "", "repositories.py": repositories}
+        complaint = ("passes keyword `tracking_code` to "
+                     "`ParcelRepository.read_one`, whose declared parameter "
+                     "is `id`; pass the value positionally or use the "
+                     "declared keyword")
+        hints = generator._repair_hints([complaint], {}, repositories, files)
+        self.assertTrue(hints)
+        self.assertIn("read_all(tracking_code=tracking_code)", hints[0])
+        self.assertIn("records[0] if records else None", hints[0])
+
+    def test_hints_save_a_changed_dataclass_field_through_update(self):
+        repositories = (
+            "class BookingRepository:\n"
+            '    PK = "id"\n'
+            "    def update(self, id: int = None, is_confirmed: bool = None)"
+            " -> models.Booking:\n"
+            "        return None\n")
+        files = {"models.py": "class Booking:\n    pass\n",
+                 "errors.py": "", "repositories.py": repositories}
+        complaint = ("`booking.is_confirmed` is changed, but `booking` is "
+                     "never passed to an update_* method; a dataclass is a "
+                     "copy, so the change is lost")
+        hints = generator._repair_hints([complaint], {}, repositories, files)
+        self.assertTrue(hints)
+        self.assertIn("BookingRepository", hints[0])
+        self.assertIn("id=booking.id", hints[0])
+        self.assertIn("is_confirmed=<new value>", hints[0])
+
+    def test_a_missing_update_gets_no_hint_that_invites_create(self):
+        """No declared write can save the change. Listing the reads as an
+        alternative let a live answer call `create` and duplicate the row;
+        the honest outcome is to keep the stub."""
+        repositories = (
+            "class ReservationRepository:\n"
+            '    PK = "id"\n'
+            "    def create(self, guest_email: str = None) -> models.Reservation:\n"
+            "        return None\n"
+            "    def read_one(self, id: int = None) -> models.Reservation:\n"
+            "        return None\n")
+        files = {"models.py": "class Reservation:\n    pass\n",
+                 "errors.py": "", "repositories.py": repositories}
+        complaints = [
+            "`reservation.status` is changed, but `reservation` is never "
+            "passed to an update_* method; a dataclass is a copy, so the "
+            "change is lost",
+            "calls `ReservationRepository.update_one(...)`, but no "
+            "repository declares that method",
+        ]
+        self.assertEqual(
+            generator._repair_hints(complaints, {}, repositories, files), [])
+
+    def test_a_repeated_refusal_gets_one_hint_ask_then_lands(self):
+        """The deterministic repairs repeat the same refusal; one extra ask
+        carries the declared replacement call and a different seed, and the
+        same checks still judge its answer."""
+        from unittest import mock
+        files, _stats = self.rendered()
+        seen = []
+
+        def answer(llm, prompt, label, **kwargs):
+            seen.append((label, kwargs, prompt))
+            if label == "stub:WidgetRepository.export_widgets":
+                text = ('with open(file_path, "w") as handle:\n'
+                        '    handle.write("")\nreturn None')
+            elif label == "stub:WidgetService.custom_total":
+                text = "return self._repos['WidgetRepository'].read_all()"
+            elif label == "stub:WidgetService.custom_total:hint":
+                text = "return 0"
+            else:
+                text = "return self._repos['WidgetRepository'].read_all()"
+            return mock.Mock(text=text, tokens=3, seconds=0.1, budget=3584,
+                             finish_reason="stop", truncated=False)
+
+        with mock.patch.object(generator.runner, "load_model",
+                               return_value=object()), \
+                mock.patch.object(generator.runner, "generate_free",
+                                  side_effect=answer):
+            rows = generator.fill_stubs(files, "fake.gguf",
+                                        "requirements text",
+                                        out=lambda _line: None)
+        by_label = {label: (status, note) for label, status, note in rows}
+        status, note = by_label["WidgetService.custom_total"]
+        self.assertEqual(status, "written")
+        self.assertIn("repaired after the hint ask", note)
+        labels = [label for label, _kwargs, _prompt in seen]
+        self.assertEqual(labels, [
+            "stub:WidgetRepository.export_widgets",
+            "stub:WidgetService.custom_total",
+            "stub:WidgetService.custom_total:repair",
+            "stub:WidgetService.custom_total:hint",
+        ])
+        hint_kwargs = seen[-1][1]
+        self.assertEqual(hint_kwargs["temperature"], generator.HINT_TEMPERATURE)
+        self.assertEqual(hint_kwargs["seed"], generator.HINT_SEED)
+        hint_prompt = seen[-1][2]
+        self.assertIn("Concrete corrections from the declared API:", hint_prompt)
+        self.assertIn("`WidgetRepository` declares only", hint_prompt)
+        self.assertIn("        return 0", files["services.py"])
+
     def test_nothing_to_fill_never_loads_the_model(self):
         from unittest import mock
         ctx = {

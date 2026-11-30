@@ -115,6 +115,11 @@ GUARD_PATTERNS = frozenset({"BUDGET_OVERFLOW_GUARD", "QUOTA_CAPACITY_GUARD",
 # fixed seed): the same requirements yield the same file, modulo GPU arithmetic.
 FALLBACK_TEMPERATURE = 0.0
 FALLBACK_SEED = 20261012
+# The hint ask runs only after the deterministic repair asks repeated the
+# same refusal. A non-zero temperature breaks an exact repetition without
+# changing any acceptance check.
+HINT_TEMPERATURE = 0.3
+HINT_SEED = FALLBACK_SEED + 7919
 # The body ask defaults to the context that reproduces the reviewed library
 # bodies: models.py as code plus the target signature and return dataclass.
 DEFAULT_STUB_CONTEXT = "exact"
@@ -10329,7 +10334,7 @@ def _clip_module(text, cls, budget):
 
 def stub_prompt(requirements, module_text, info, references=(), api=(),
                 budget=STUB_PROMPT_BUDGET, previous=None, complaints=(),
-                context=DEFAULT_STUB_CONTEXT, contract=()):
+                context=DEFAULT_STUB_CONTEXT, contract=(), hints=()):
     """One ask: the emitted module is the API reference; fill one hole.
 
     Nothing is rewritten into a summary — the module shows the real store
@@ -10722,6 +10727,9 @@ def stub_prompt(requirements, module_text, info, references=(), api=(),
             "Your previous answer to this method was refused:",
         ]
         repair_block += [f"  - {complaint}" for complaint in complaints]
+        if hints:
+            repair_block += ["", "Concrete corrections from the declared API:"]
+            repair_block += [f"  - {hint}" for hint in hints]
         if previous:
             repair_block += [
                 "",
@@ -14105,7 +14113,8 @@ def _first_fields(result):
             for key, value in _attempt_fields(result).items()}
 
 
-def _answered(framing, llm, prompt, label):
+def _answered(framing, llm, prompt, label, temperature=FALLBACK_TEMPERATURE,
+              seed=FALLBACK_SEED):
     """One generation, retried once with the whole room when it was truncated.
 
     The first attempt stops at `MAX_NEW_TOKENS`; an answer that hit that
@@ -14115,15 +14124,18 @@ def _answered(framing, llm, prompt, label):
     filled the whole 5905-token room the same way; through its chat
     template the same ask stopped at 220. A reply that is still truncated
     after the retry is kept as `truncated` and never spliced.
+
+    `temperature` and `seed` default to the deterministic repair settings;
+    the hint ask raises them to break an exact repetition.
     """
-    result = framing(llm, prompt, label, temperature=FALLBACK_TEMPERATURE,
-                     seed=FALLBACK_SEED)
+    result = framing(llm, prompt, label, temperature=temperature,
+                     seed=seed)
     if result.truncated:
         room = runner.available_tokens(llm, prompt)
         if room > (result.budget or 0):
             result = framing(llm, prompt, f"{label}:retry",
-                             temperature=FALLBACK_TEMPERATURE,
-                             seed=FALLBACK_SEED, max_new_tokens=room)
+                             temperature=temperature, seed=seed,
+                             max_new_tokens=room)
     return result
 
 
@@ -14605,6 +14617,279 @@ def fill_contract_create_bodies(files, ctx):
     return files, replaced
 
 
+def _public_methods(methods):
+    """Declared methods a body may call (no dunder lifecycle hooks)."""
+    return [name for name in methods
+            if not (name.startswith("__") and name.endswith("__"))]
+
+
+def _repository_primary_key(references_text, repo):
+    """The `PK` class attribute a repository declares, or `id`."""
+    inside = False
+    for line in (references_text or "").splitlines():
+        if re.match(rf"^class {re.escape(repo)}\b", line):
+            inside = True
+            continue
+        if inside and re.match(r"^class \w", line):
+            break
+        if inside:
+            match = re.match(r"\s+PK\s*=\s*['\"](\w+)['\"]", line)
+            if match:
+                return match.group(1)
+    return "id"
+
+
+def _repository_returns(references_text):
+    """`{(class, method): return annotation}` from the repositories source."""
+    returns = {}
+    try:
+        tree = ast.parse(references_text or "")
+    except SyntaxError:
+        return returns
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ClassDef):
+            continue
+        for item in node.body:
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                returns[(node.name, item.name)] = (
+                    ast.unparse(item.returns) if item.returns else "")
+    return returns
+
+
+def _model_for_local(name, files):
+    """The model class a local variable name denotes, when unambiguous."""
+    classes = sorted(_class_names(files.get("models.py") or ""))
+    wanted = normalize(name)
+    for cls in classes:
+        flat = normalize(cls)
+        if flat == wanted or flat + "s" == wanted or wanted + "s" == flat:
+            return cls
+    return None
+
+
+def _repository_for_model(model, signatures):
+    """The repository class whose entity name matches `model`."""
+    for owner in sorted({owner for owner, _method in signatures}):
+        base = re.sub(r"Repository$", "", owner)
+        if model and normalize(base) == normalize(model):
+            return owner
+    return None
+
+
+def _lookup_replacement(signatures, repo, keyword):
+    """A declared read/find method on `repo` that accepts `keyword`."""
+    candidates = []
+    for (owner, method), params in signatures.items():
+        if owner != repo or method == "read_one":
+            continue
+        if method.startswith(("create", "delete", "update")):
+            continue
+        if params is not None and keyword not in params:
+            continue
+        score = 0
+        if method == "read_all":
+            score += 5
+        if keyword in method:
+            score += 3
+        if method.startswith(("read", "find", "get", "list", "search")):
+            score += 2
+        candidates.append((score, method, params))
+    if not candidates:
+        return None
+    _score, method, params = sorted(candidates,
+                                    key=lambda item: (-item[0], item[1]))[0]
+    return method, params
+
+
+def _first_record_usage(repo, method, returns):
+    """How to use a declared finder's result: a record or a list."""
+    annotation = returns.get((repo, method), "")
+    if re.search(r"\b(?:list|List|Sequence|Iterable|set|Set|tuple|Tuple)\b",
+                 annotation):
+        return "keep `records[0] if records else None` from the returned list"
+    return "use the record it returns"
+
+
+def _persistence_hint(object_name, field, signatures, references_text, files):
+    """A concrete repository call that would save one changed field."""
+    model = _model_for_local(object_name, files)
+    repo = _repository_for_model(model, signatures) if model else None
+    if repo is None:
+        return None
+    methods = _public_methods(sorted({method for (owner, method) in signatures
+                                      if owner == repo}))
+    update = next((method for method in methods
+                   if method == "update" or method.startswith("update_")),
+                  None)
+    primary = _repository_primary_key(references_text, repo)
+    if update is None:
+        # No declared write can save the change. A hint that merely lists
+        # the other methods invited a live answer to call `create` instead
+        # and duplicate the record; leaving the stub is the honest result.
+        return None
+    params = signatures.get((repo, update))
+    if params is not None and field not in params:
+        return (f"`{repo}.{update}` declares "
+                f"{', '.join(f'`{p}`' for p in params)}; it does not declare "
+                f"`{field}`. Use a declared field instead of "
+                f"`{object_name}.{field}`.")
+    return (f"`{object_name}.{field} = ...` only changes a dataclass copy. "
+            f"Save it with `self._repos['{repo}'].{update}("
+            f"{primary}={object_name}.{primary}, {field}=<new value>)`.")
+
+
+def _hints_for_complaint(complaint, signatures, references_text, files):
+    """Concrete corrections derived from the declared repository API."""
+    if not signatures:
+        return []
+    methods_by_repo = {}
+    for repo, method in signatures:
+        methods_by_repo.setdefault(repo, set()).add(method)
+    for repo in methods_by_repo:
+        methods_by_repo[repo] = set(_public_methods(methods_by_repo[repo]))
+    returns = _repository_returns(references_text)
+    hints = []
+
+    match = re.search(
+        r"passes keyword `([^`]+)` to `(\w+)\.(\w+)`, whose declared "
+        r"parameter is", complaint)
+    if match:
+        keyword, repo, method = match.groups()
+        params = signatures.get((repo, method))
+        if method == "update" or method.startswith("update_"):
+            primary = _repository_primary_key(references_text, repo)
+            if params is None or primary in params:
+                record = re.sub(r"_id$", "", keyword) or "record"
+                hints.append(
+                    f"`{repo}.{method}` does not declare `{keyword}`. It "
+                    f"takes the primary key as `{primary}`; call "
+                    f"`self._repos['{repo}'].{method}("
+                    f"{primary}={record}.{primary}, <field>=<value>)` with "
+                    "the field keywords it declares.")
+                return hints
+        replacement = _lookup_replacement(signatures, repo, keyword)
+        if replacement:
+            name, _params = replacement
+            hints.append(
+                f"`{repo}.{method}` does not accept `{keyword}`. Look the "
+                f"record up with `self._repos['{repo}'].{name}("
+                f"{keyword}={keyword})`, then "
+                f"{_first_record_usage(repo, name, returns)}.")
+            return hints
+        if (repo, "read_all") in signatures:
+            hints.append(
+                f"`{repo}.{method}` does not accept `{keyword}`. Read every "
+                f"row with `self._repos['{repo}'].read_all()` and keep the "
+                f"first record whose `{keyword}` field equals `{keyword}`, "
+                "filtering in Python.")
+        else:
+            declared = ", ".join(f"`{name}`" for name in
+                                 sorted(methods_by_repo.get(repo, ())))
+            hints.append(
+                f"`{repo}.{method}` does not accept `{keyword}`. `{repo}` "
+                f"declares only {declared}; there is no declared finder for "
+                f"`{keyword}`.")
+        return hints
+
+    match = re.search(
+        r"calls `(\w+)\.(\w+)\(\.\.\.\)`, but ", complaint)
+    if match:
+        repo, method = match.groups()
+        if method.startswith(("update", "save", "delete", "create")):
+            # A missing write method has no safe substitute. Listing the
+            # other methods here made a live answer call `create` to stand
+            # in for an update and duplicate the record; keep the stub.
+            return hints
+        declared = sorted(methods_by_repo.get(repo, ()))
+        if declared:
+            reads = [name for name in declared
+                     if name.startswith(("read", "find", "get", "list",
+                                         "search"))
+                     and re.search(r"\b(?:list|List|Sequence|Iterable|set|Set|"
+                                   r"tuple|Tuple)\b",
+                                   returns.get((repo, name), ""))]
+            hint = (f"`{repo}` declares only "
+                    + ", ".join(f"`{name}`" for name in declared)
+                    + f". Do not call `{method}`.")
+            if reads:
+                hint += (" Use a declared collection read ("
+                         + ", ".join(f"`{name}`" for name in reads)
+                         + ") and filter its result in Python.")
+            else:
+                hint += " There is no declared collection finder on this repository."
+            hints.append(hint)
+        else:
+            hints.append(f"`{repo}` declares no method `{method}`; use only "
+                         "the methods the module shows.")
+        return hints
+
+    match = re.search(
+        r"`(\w+)\.(\w+)` is changed, but `\w+` is never passed to an "
+        r"update_\* method", complaint) \
+        or re.search(
+            r"changes `(\w+)\.(\w+)` in memory but never calls a repository "
+            r"update", complaint) \
+        or re.search(
+            r"the confirmed contract changes `(\w+)\.(\w+)`, but the body "
+            r"never writes", complaint)
+    if match:
+        hint = _persistence_hint(match.group(1), match.group(2),
+                                 signatures, references_text, files)
+        if hint:
+            hints.append(hint)
+        return hints
+
+    match = re.search(
+        r"raises `(\w+)` but not when (.+?) is false; the confirmed "
+        r"contract requires that branch", complaint)
+    if match:
+        error, condition = match.groups()
+        condition = condition.replace("`", "")
+        error_names = _class_names(files.get("errors.py") or "")
+        raised = f"errors.{error}" if error in error_names else error
+        hints.append(
+            f"Add the contract guard before any create/update: "
+            f"`if not ({condition}): raise {raised}(...)`.")
+        return hints
+
+    match = re.search(
+        r"`create\(\.\.\.\)` runs before `raise (\w+)\(\.\.\.\)`", complaint)
+    if match:
+        raise_name = match.group(1)
+        error_names = _class_names(files.get("errors.py") or "")
+        raised = f"errors.{raise_name}" if raise_name in error_names \
+            else raise_name
+        hints.append(
+            "Move the guard before `create`: test the blocked condition "
+            f"first, raise `{raised}` when it holds, and call `create` only "
+            "after the guard passes.")
+        return hints
+
+    return hints
+
+
+def _repair_hints(complaints, info, references_text, files):
+    """Concrete corrections for the exact refusals, from the declared API.
+
+    The repair ask already quotes what was wrong. A small model still has to
+    infer the replacement call from that negative statement, and a live run
+    repeated `read_one(tracking_code=...)` twice. These hints name the
+    declared method and keyword that do work; they add no acceptance rule,
+    so the next answer is judged by the same checks.
+    """
+    signatures = _signature_parameters(references_text)
+    if not signatures:
+        return []
+    hints, seen = [], set()
+    for complaint in complaints or ():
+        for hint in _hints_for_complaint(str(complaint), signatures,
+                                         references_text, files):
+            if hint not in seen:
+                seen.add(hint)
+                hints.append(hint)
+    return hints[:6]
+
+
 def fill_stubs(files, model_path, requirements, out=print, dump_path=None,
                context=DEFAULT_STUB_CONTEXT, contracts=None, repairs_by_method=None):
     """Ask the model for the bodies the mechanical emitter refused.
@@ -14821,12 +15106,16 @@ def fill_stubs(files, model_path, requirements, out=print, dump_path=None,
                 max_repairs = 2
                 repairs = 0
                 kept_note = None
+                hint_ask = False
                 while problems and repairs < max_repairs:
                     repairs += 1
                     ask = f"repair ask {repairs}"
                     out(f"llm: {label} refused ({problems[0]}) — {ask}")
                     pending = (problems[:1] if len(problems) > 1
                                else problems)
+                    hints = _repair_hints(
+                        pending, info, files.get("repositories.py") or "",
+                        files)
                     # Quote the body that was judged, not the raw answer: a
                     # reasoning transcript is both huge (the repair ask then
                     # no longer fits the context) and not what the
@@ -14835,7 +15124,7 @@ def fill_stubs(files, model_path, requirements, out=print, dump_path=None,
                         requirements, text, info, references, api,
                         previous="\n".join(body) or None,
                         complaints=pending, context=context,
-                        contract=target_contract)
+                        contract=target_contract, hints=hints)
                     try:
                         result = _answered(framing, llm, repair,
                                            f"stub:{label}:repair")
@@ -14855,6 +15144,43 @@ def fill_stubs(files, model_path, requirements, out=print, dump_path=None,
                             break
                     else:
                         problems = []
+                if problems and kept_note is None:
+                    # One last ask with the concrete correction the repair
+                    # asks lacked. The same checks judge the answer; a
+                    # different seed breaks the exact repetition that ended
+                    # the deterministic loop.
+                    hints = _repair_hints(
+                        problems, info, files.get("repositories.py") or "",
+                        files)
+                    if hints:
+                        hint_ask = True
+                        out(f"llm: {label} refused ({problems[0]}) — "
+                            "hint ask")
+                        repair = stub_prompt(
+                            requirements, text, info, references, api,
+                            previous="\n".join(body) or None,
+                            complaints=problems, context=context,
+                            contract=target_contract, hints=hints)
+                        try:
+                            hint_result = _answered(
+                                framing, llm, repair,
+                                f"stub:{label}:hint",
+                                temperature=HINT_TEMPERATURE,
+                                seed=HINT_SEED)
+                        except Exception as error:
+                            kept_note = ("the model failed on the hint ask "
+                                         f"({error})")
+                        else:
+                            if hint_result.truncated:
+                                kept_note = (
+                                    "still refused: the hint answer was cut "
+                                    f"off at the {hint_result.budget}-token "
+                                    "ceiling")
+                            else:
+                                candidate, hint_problems, body = attempt(
+                                    hint_result.text)
+                                result = hint_result
+                                problems = hint_problems
                 if problems:
                     note = kept_note or ("still refused: "
                                          + "; ".join(problems))
@@ -14865,14 +15191,18 @@ def fill_stubs(files, model_path, requirements, out=print, dump_path=None,
                                    "complaints": initial_problems,
                                    "second_complaints": problems,
                                    "repairs": repairs,
+                                   "hint_ask": hint_ask,
                                    **_first_fields(first_result),
                                    **_attempt_fields(result)})
                     continue
-                note = "repaired: " + "; ".join(initial_problems)
+                note = ("repaired after the hint ask: " if hint_ask
+                        else "repaired: ") + "; ".join(initial_problems)
                 extra = {"first_answer": first_answer,
                          "complaints": initial_problems,
                          "repairs": repairs,
                          **_first_fields(first_result)}
+                if hint_ask:
+                    extra["hint_ask"] = True
                 if repaired_from_final:
                     extra["repair_draft"] = "final_block"
             else:
