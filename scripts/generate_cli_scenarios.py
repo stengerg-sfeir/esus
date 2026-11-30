@@ -150,12 +150,19 @@ def _coerce_declared(value, declared):
 
 
 def _unique_value(value):
-    """Make a generated string unique across scenarios."""
+    """Make a generated CLI string unique and distinct from seeded rows.
+
+    The seed fixture also spells unique strings as `value<number>-<n>`.
+    When the runner's global counter happened to reach the CLI counter, a
+    `Parcel add --tracking-code value1-5` collided with the seeded Parcel.
+    A `cli-` namespace makes the two spaces disjoint without changing the
+    field's type or any expected value.
+    """
     global _UNIQUE_COUNTER
     if not isinstance(value, str) or not value.startswith("value"):
         return value
     _UNIQUE_COUNTER += 1
-    return f"{value}-{_UNIQUE_COUNTER}"
+    return f"cli-{value}-{_UNIQUE_COUNTER}"
 
 
 def _coerce_args(args, declared):

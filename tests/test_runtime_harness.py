@@ -180,6 +180,15 @@ class FixtureTests(unittest.TestCase):
 
 
 class ScenarioGenerationTests(unittest.TestCase):
+    def test_unique_cli_values_use_a_namespace_distinct_from_seeds(self):
+        generate_cli_scenarios._UNIQUE_COUNTER = 0
+        value = generate_cli_scenarios._unique_value("value1")
+        self.assertTrue(value.startswith("cli-value1-"), value)
+        seed = worker._sample(
+            {"name": "tracking_code", "type": "string", "unique": True}, 1)
+        self.assertTrue(seed.startswith("value1-"), seed)
+        self.assertNotEqual(value, seed)
+
     def test_cli_values_satisfy_a_comparison_invariant(self):
         docs = {
             "models": [{"name": "ReagentBatch", "fields": [
