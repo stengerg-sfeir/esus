@@ -31,7 +31,8 @@ def _help_flags(cli_path, path):
     except (OSError, subprocess.SubprocessError):
         return []
     flags = []
-    for match in re.finditer(r"--[a-z0-9][a-z0-9-]*", result.stdout + result.stderr):
+    for match in re.finditer(r"--[A-Za-z0-9][A-Za-z0-9-]*",
+                             result.stdout + result.stderr):
         flag = match.group(0)
         if flag in ("--db", "--help") or flag in flags:
             continue
@@ -250,6 +251,13 @@ def _args_from_flags(docs, flags, node=None, path=None):
                            "enabled", "disabled", "archived", "paid",
                            "confirmed", "completed")):
             args.append(flag)
+            continue
+        # A JSON-list flag is a string at the parser boundary. "value1" is
+        # not valid JSON; an empty list exercises the endpoint without
+        # inventing records.
+        if (str(declared.get(flag, "")).lower() in ("str", "string", "text")
+                and worker.normalize(key).endswith(("items", "lines"))):
+            args += [flag, "[]"]
             continue
         field = _field_for_option(model, key) if model else None
         allowed = []

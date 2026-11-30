@@ -1083,7 +1083,8 @@ def _option_field(docs, key):
 def _cli_value(docs, name, declared, number):
     """A type-aware fixture for one required CLI option."""
     key = str(name or "").lstrip("-").replace("-", "_")
-    if key.endswith("ids"):
+    flat_key = normalize(key)
+    if flat_key.endswith("ids"):
         # A collection option may be a comma-separated string or a typed
         # list; one integer id is valid for both shapes. Check this before
         # the adjacent model field (`id`) fixes the scalar type.
@@ -1103,7 +1104,7 @@ def _cli_value(docs, name, declared, number):
     field = fields[0][1] if fields else None
     field_kind = str((field or {}).get("type") or "").lower()
     kind = str(declared or field_kind or "").lower()
-    if key.endswith("id") and field_kind:
+    if flat_key.endswith("id") and field_kind:
         kind = field_kind
     elif field is not None and field_kind in (
             "int", "integer", "float", "double", "decimal", "money"):
@@ -1131,7 +1132,7 @@ def _cli_value(docs, name, declared, number):
             or key.endswith("_time") or key == "time":
         return "2024-01-01"
     if kind in ("int", "integer"):
-        if key.endswith("id") or "capacity" in key \
+        if flat_key.endswith("id") or "capacity" in key \
                 or isinstance((field or {}).get("foreign_key"), dict):
             return "1"
         if "current" in key or "attendee" in key:
