@@ -54,7 +54,9 @@ class CompleteTests(unittest.TestCase):
         ])
         self.assertEqual(components["crud_services"], [])
 
-    def test_an_entity_step_d_declared_is_untouched(self):
+    def test_an_entity_step_d_declared_keeps_its_operations_and_gains_read_one(self):
+        # The declared entity keeps its minimum operation set; only the
+        # structural one-row read is added, not the full child set.
         components = {
             "persistence": {"required": True},
             "crud_services": [{"entity": "OrderItem",
@@ -67,7 +69,7 @@ class CompleteTests(unittest.TestCase):
         ])
         self.assertEqual(
             components["crud_services"],
-            [{"entity": "OrderItem", "operations": ["create"]}],
+            [{"entity": "OrderItem", "operations": ["create", "read_one"]}],
         )
 
 

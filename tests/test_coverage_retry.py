@@ -58,6 +58,28 @@ def stub_generate(*results):
     return prompts_seen, real
 
 
+class without_mechanical_completion:
+    """Disable the deterministic CRUD fill so the retry path is exercised.
+
+    Production normally fills a missing CRUD method before the coverage check,
+    which is the preferred outcome. These tests pin the fallback retry that
+    still runs when that completion cannot supply the operation.
+    """
+
+    def __enter__(self):
+        from kernel.extraction import repository_contracts
+        self.real = repository_contracts.complete_methods
+        repository_contracts.complete_methods = (
+            lambda services, *args, **kwargs: services
+        )
+        return self
+
+    def __exit__(self, *exc_info):
+        from kernel.extraction import repository_contracts
+        repository_contracts.complete_methods = self.real
+        return False
+
+
 class ComponentsRetryTests(unittest.TestCase):
     REQUIREMENTS = (
         "Use `expense add --name` to add and `expense list --from` to list."
@@ -171,7 +193,8 @@ class ContractsRetryTests(unittest.TestCase):
             result({"service_contracts": self.contracts(["delete_category", "create_category"])}),
         )
         try:
-            pipe._step_contracts("requirements")
+            with without_mechanical_completion():
+                pipe._step_contracts("requirements")
         finally:
             pipeline.runner.generate = real
         self.assertEqual(len(prompts_seen), 2, "a crud miss must be retried once")
@@ -449,7 +472,8 @@ class DeterministicSamplingTests(unittest.TestCase):
             {"service_name": "CategoryRepository", "methods": [
                 {"name": "create_category"}]}]})
         seen = self.calls_with(missing, garbage, fixed)
-        pipe._step_contracts("requirements")
+        with without_mechanical_completion():
+            pipe._step_contracts("requirements")
         self.assertEqual(
             [call["temperature"] for call in seen],
             [pipeline_module.TEMPERATURE, pipeline_module.TEMPERATURE,

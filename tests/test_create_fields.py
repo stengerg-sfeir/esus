@@ -72,13 +72,18 @@ class RepairTests(unittest.TestCase):
         document = ports("Creates a loan with book_id and loan_date.",
                          list(BASE))
         repairs.repair_create_missing_fields(document, [LOAN], Log())
-        self.assertEqual(names(document), ["book_id", "loan_date"])
+        # `status` is the deliberate required-state exception; `due_date`
+        # is not mentioned anywhere and must stay out of the signature.
+        self.assertEqual(names(document), ["book_id", "loan_date", "status"])
+        self.assertNotIn("due_date", names(document))
 
     def test_a_nullable_or_key_field_is_never_added(self):
         document = ports("Creates a loan; sets id and return_date too.",
                          list(BASE))
         repairs.repair_create_missing_fields(document, [LOAN], Log())
-        self.assertEqual(names(document), ["book_id", "loan_date"])
+        self.assertEqual(names(document), ["book_id", "loan_date", "status"])
+        self.assertNotIn("id", names(document))
+        self.assertNotIn("return_date", names(document))
 
     def test_a_field_already_a_parameter_is_not_added_twice(self):
         document = ports("Creates a loan with due_date.",
@@ -102,8 +107,11 @@ class RepairTests(unittest.TestCase):
         log = Log()
         document = ports("Creates a loan with due_date.", list(BASE))
         repairs.repair_create_missing_fields(document, [LOAN], log)
-        self.assertEqual(len(log.lines), 1)
-        self.assertIn("due_date", log.lines[0])
+        # due_date is named; status is the required-state exception.
+        self.assertEqual(len(log.lines), 2)
+        joined = " ".join(log.lines)
+        self.assertIn("due_date", joined)
+        self.assertIn("status", joined)
 
 
 class CreateKeyParameterTests(unittest.TestCase):
