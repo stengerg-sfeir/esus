@@ -75,6 +75,11 @@ _FIELD_ALIASES = {
     "participantlimit": ("capacity", "max_capacity"),
     "capacity": ("max_participants",),
     "maxcapacity": ("max_participants", "capacity"),
+    "order": ("direction", "sort_direction", "order_dir"),
+    "direction": ("order", "sort_direction", "order_dir"),
+    "sortby": ("sort_by", "sort_field"),
+    "sortfield": ("sort_by", "sort_field"),
+    "threshold": ("below_quantity", "max_quantity", "min_quantity", "limit"),
 }
 
 
@@ -94,6 +99,11 @@ def _field_name(model, name):
     for alias in _FIELD_ALIASES.get(wanted, ()):
         if normalize(alias) in fields:
             return fields[normalize(alias)]
+    if len(wanted) >= 4:
+        suffixes = [name for norm, name in fields.items()
+                    if norm.endswith(wanted)]
+        if len(suffixes) == 1:
+            return suffixes[0]
     if wanted == "id":
         keys = [field.get("name") for field in model.get("fields") or []
                 if isinstance(field, dict) and field.get("name")
@@ -809,8 +819,13 @@ def _complete_create_args(method, args, setup, create_target=None):
         if step is not None:
             kwargs[param["name"]] = {"ref": f"{step.get('as')}.id"}
     if isinstance(args, dict):
+        allowed = {normalize(param["name"]) for param in method.get("params") or []
+                   if isinstance(param, dict) and param.get("name")}
         for key, value in args.items():
-            kwargs.setdefault(key, value)
+            # A create case may name a generated key (`id`) the method does
+            # not take; the store assigns it. Keep only declared parameters.
+            if normalize(key) in allowed:
+                kwargs.setdefault(key, value)
     return kwargs or args
 
 
@@ -1380,6 +1395,42 @@ def _source_flag_param(source, params):
     return unique[0] if len(unique) == 1 else None
 
 
+def _param_for_label(label, params, source="", action=""):
+    """The method parameter a case's field/role label denotes, or None."""
+    normalized = normalize(label)
+    if not normalized:
+        return None
+    by_norm = {normalize(name): name for name in params}
+    if normalized in by_norm:
+        return by_norm[normalized]
+    for alias in _FIELD_ALIASES.get(normalized, ()):
+        if normalize(alias) in by_norm:
+            return by_norm[normalize(alias)]
+    role_tokens = {
+        "threshold": ("below", "under", "max", "min", "limit"),
+        "limit": ("max", "min", "threshold", "below"),
+        "name": ("query", "term", "search", "text", "name", "title"),
+        "query": ("query", "term", "search", "text"),
+    }.get(normalized, (normalized,))
+    matches = []
+    for token in role_tokens:
+        for param in params:
+            if token in normalize(param) and param not in matches:
+                matches.append(param)
+    if len(matches) == 1:
+        return matches[0]
+    if source and normalized in normalize(source):
+        words = [word for word in re.findall(r"[a-z0-9]+",
+                                             str(source).lower())
+                 if len(word) >= 4 and word not in ("the", "this", "that",
+                                                    "with", "from", "specified")]
+        matches = [param for param in params
+                   if any(word in normalize(param) for word in words)]
+        if len(matches) == 1:
+            return matches[0]
+    return None
+
+
 def _filter_args(method, action, args, source=""):
     """Map filter values to the parameter named by the action or source flag."""
     params = [param.get("name") for param in method.get("params") or []
@@ -1398,9 +1449,40 @@ def _filter_args(method, action, args, source=""):
                             or norm.endswith("_" + normalized)]
                 if len(suffixes) == 1:
                     target = suffixes[0]
+            if target is None:
+                target = _param_for_label(key, params, source, action)
             out[target or key] = value
         return out
     values = args if isinstance(args, list) else [args]
+    all_labels = bool(values) and all(
+        isinstance(value, str) and _param_for_label(value, params,
+                                                    source, action) is not None
+        for value in values)
+    if (not all_labels and isinstance(values, list) and len(values) >= 2
+            and len(values) % 2 == 0
+            and all(isinstance(value, str) for value in values[::2])):
+        paired = {}
+        for label, value in zip(values[::2], values[1::2]):
+            target = _param_for_label(label, params, source, action)
+            if target is None:
+                paired = None
+                break
+            paired[target] = value
+        if paired is not None:
+            return paired
+    if (len(values) == 1 and isinstance(values[0], dict)
+            and isinstance(values[0].get("ref"), str)):
+        alias, _, field = values[0]["ref"].partition(".")
+        id_params = [param for param in params
+                     if normalize(param) == normalize(alias) + "id"
+                     or (normalize(param).endswith("id")
+                         and normalize(alias) in normalize(param))]
+        if len(id_params) == 1:
+            return {id_params[0]: {"ref": f"{alias}.id"}}
+        field_params = [param for param in params
+                        if normalize(param) == normalize(field)]
+        if len(field_params) == 1:
+            return {field_params[0]: values[0]}
     if len(values) == 1 and isinstance(values[0], str):
         flag = values[0].strip().lower()
         if flag.endswith("_only"):
@@ -1938,6 +2020,9 @@ def _reference_fields(case):
             fields.add(normalize(field))
             fields.add(normalize(alias))
             fields.add(normalize(alias + field))
+            # A parent reference is also usable as the child's foreign key
+            # (`department.name` -> `department_id`).
+            fields.add(normalize(alias + "id"))
         elif isinstance(value, str) and "=" not in value:
             # A bare field name is still a reference for method selection;
             # a sort direction is harmless because it matches no parameter.
@@ -2824,12 +2909,25 @@ def _drop_read_side_effect_state(case, setup, method):
             state.pop(target, None)
 
 
+def _requirements_set_field_to_today(field, requirements):
+    """True when the prompt says this field is set to today/now."""
+    text = str(requirements or "")
+    if not re.search(r"\b(?:today|now)\b", text, re.IGNORECASE):
+        return False
+    token = re.escape(str(field))
+    return bool(re.search(
+        rf"\b{token}\b[^.;\n]{{0,80}}\b(?:today|now)\b"
+        rf"|\b(?:today|now)\b[^.;\n]{{0,80}}\b{token}\b",
+        text, re.IGNORECASE))
+
+
 def _normalise_state_targets(case, docs):
     """Use model field spellings and drop assertions no model can observe."""
     state = (case.get("then") or {}).get("state")
     if not isinstance(state, dict):
         return
     models = _models(docs)
+    requirements = docs.get("requirements") or ""
     rewritten = {}
     for target, expected in state.items():
         alias, _, field = str(target).partition(".")
@@ -2849,6 +2947,13 @@ def _normalise_state_targets(case, docs):
         # limits (the generated model has no observable scalar for them) and
         # must stay visible as under-specified for human review.
         canonical = _field_name(model, field)
+        if (_requirements_set_field_to_today(canonical, requirements)
+                and isinstance(expected, str)
+                and re.fullmatch(r"\d{4}-\d{2}-\d{2}", expected)):
+            # A prompt that says "sets return_date to today" fixes the
+            # behavior, not a historical date. The generated body is right;
+            # the prompt-derived case carried a stale literal.
+            expected = datetime.date.today().isoformat()
         rewritten[f"{alias}.{canonical}"] = expected
     state.clear()
     state.update(rewritten)
@@ -2930,7 +3035,12 @@ def bind_case(case, docs):
     args = _complete_update_args(method, args, setup, case)
     args = _coerce_args(method, args)
     kind = codegen.classify_crud(method.get("name") or "")
-    if kind in ("filter", "read_all", "read_one"):
+    sort_like = any(
+        normalize(param.get("name")) in
+        ("sortby", "sortfield", "orderby", "direction", "orderdir")
+        for param in method.get("params") or []
+        if isinstance(param, dict) and param.get("name"))
+    if kind in ("filter", "read_all", "read_one") or sort_like:
         args = _filter_args(method, case_when.get("action") or "", args,
                             source=case.get("source") or "")
         args = _resolve_bare_filter_values(

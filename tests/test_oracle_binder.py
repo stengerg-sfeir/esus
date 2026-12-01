@@ -1,5 +1,6 @@
 """Case binding uses extraction only for invocation, never for expectations."""
 
+import datetime
 import sys
 import unittest
 from pathlib import Path
@@ -78,6 +79,72 @@ class OracleBinderTests(unittest.TestCase):
         self.assertIsNone(reason)
         self.assertEqual(scenario["when"]["cli"],
                          ["order", "cancel", "--order-id=1"])
+
+    def test_filter_pairs_map_field_labels_to_parameters(self):
+        method = {"name": "filter_products", "params": [
+            {"name": "category", "type": "str"},
+            {"name": "below_quantity", "type": "int"}]}
+        self.assertEqual(
+            binder._filter_args(method, "filter_products",
+                                ["category", "Electronics"]),
+            {"category": "Electronics"})
+        self.assertEqual(
+            binder._filter_args(method, "filter_products",
+                                ["threshold", 5]),
+            {"below_quantity": 5})
+
+    def test_a_search_name_label_maps_to_the_query_parameter(self):
+        method = {"name": "search_products", "params": [
+            {"name": "query", "type": "str"}]}
+        self.assertEqual(
+            binder._filter_args(method, "search_products",
+                                ["name", "Laptop"]),
+            {"query": "Laptop"})
+
+    def test_sort_order_alias_maps_to_the_direction_parameter(self):
+        method = {"name": "sort_products", "params": [
+            {"name": "sort_by", "type": "str"},
+            {"name": "direction", "type": "str"}]}
+        self.assertEqual(
+            binder._filter_args(method, "list_products",
+                                {"sort_by": "name", "order": "asc"}),
+            {"sort_by": "name", "direction": "asc"})
+
+    def test_a_parent_reference_maps_to_the_department_key(self):
+        method = {"name": "read_all", "params": [
+            {"name": "department_id", "type": "int"}]}
+        self.assertEqual(
+            binder._filter_args(method, "list_employees",
+                                [{"ref": "department.name"}]),
+            {"department_id": {"ref": "department.id"}})
+
+    def test_a_create_drops_a_generated_id_argument(self):
+        method = {"name": "create", "params": [
+            {"name": "name", "type": "str"}]}
+        self.assertEqual(
+            binder._complete_create_args(
+                method, {"id": 101, "name": "John Doe"}, []),
+            {"name": "John Doe"})
+
+    def test_a_prompt_today_assertion_replaces_a_stale_date_literal(self):
+        docs = {
+            "requirements": "Returning sets `return_date` to today.",
+            "models": [{"name": "Loan", "fields": [
+                {"name": "id", "type": "int", "primary_key": True},
+                {"name": "return_date", "type": "date"}]}],
+            "services": [{"service_name": "LibraryService", "methods": [{
+                "name": "return_book",
+                "params": [{"name": "loan_id", "type": "int"}]}]}],
+            "repos": [],
+        }
+        scenario, reason = binder.bind_case(
+            case(when={"action": "return_book", "args": ["1"]},
+                 given={"loan": {"id": 1, "return_date": None}},
+                 then={"state": {"loan.return_date": "2023-10-20"}}),
+            docs)
+        self.assertIsNone(reason)
+        self.assertEqual(scenario["expect"]["fields"]["loan.return_date"],
+                         datetime.date.today().isoformat())
 
     def test_a_service_beats_a_repository_entry_in_the_contract_list(self):
         docs = dict(DOCS)

@@ -2467,13 +2467,17 @@ def _repo_text_search_body(ctx, entity, model_cls, method):
             key = normalize(extra.get("name") or "")
             ident = codegen.sanitize(extra["name"], "param")
             if "min" in key:
-                lines.append(
-                    f"result = [row for row in result if "
-                    f"(row.get({price_field!r}) or 0) >= {ident}]")
+                lines += [
+                    f"if {ident} is not None:",
+                    f"    result = [row for row in result if "
+                    f"(row.get({price_field!r}) or 0) >= {ident}]",
+                ]
             elif "max" in key:
-                lines.append(
-                    f"result = [row for row in result if "
-                    f"(row.get({price_field!r}) or 0) <= {ident}]")
+                lines += [
+                    f"if {ident} is not None:",
+                    f"    result = [row for row in result if "
+                    f"(row.get({price_field!r}) or 0) <= {ident}]",
+                ]
     if model_cls is None:
         lines.append("return result")
     else:

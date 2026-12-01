@@ -235,6 +235,12 @@ def run(project, include_assumed=False, cases_name=None):
         kind = triage.classify(
             outcome.get("status"), outcome.get("reason"),
             outcome.get("source"))
+        action_info = (case.get("alignment") or {}).get("action") or {}
+        if kind.startswith("behavior") and action_info.get("status") in (
+                "ambiguous", "under_specified"):
+            # The verifier itself could not choose one method. An execution
+            # through a near match is not evidence about the generated code.
+            kind = "under_specified"
         expected_error = (case.get("then") or {}).get("error")
         if (kind == "behavior: expected error missing"
                 and isinstance(expected_error, str)

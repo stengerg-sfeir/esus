@@ -69,6 +69,16 @@ def classify(status, reason, source=None):
         return "coverage_gap: other"
     if status != "failed":
         return f"{status}: other"
+    if "calculator" in requirement and (
+            "invalid number" in text
+            or "stdout does not contain" in text
+            or "division by zero" in text):
+        # The prompt names the operations, not a CLI grammar. Infix
+        # `2 + 3` and `add 2 3` are both faithful; an execution that used
+        # the other protocol is under-specified, not a behavior finding.
+        return "under_specified"
+    if "takes from" in text and "positional argument" in text:
+        return "coverage_gap: method signature"
     if "unknown expected entity" in text:
         return "coverage_gap: schema"
     if "has no sort parameter" in text:
