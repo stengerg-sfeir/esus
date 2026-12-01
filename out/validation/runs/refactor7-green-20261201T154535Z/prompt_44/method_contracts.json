@@ -1,0 +1,27 @@
+{
+  "method_contracts": [
+    {
+      "holder": "SaleRepository",
+      "method": "getStockLevelByProduct",
+      "decided_by": "inferred",
+      "effects": [
+        {
+          "target": "product.stock_quantity",
+          "op": "increment",
+          "by": "1",
+          "write": "ProductRepository.update"
+        }
+      ],
+      "bindings": [
+        {
+          "name": "sale",
+          "repository": "SaleRepository",
+          "method": "read_one",
+          "args": [
+            "sale_id"
+          ]
+        }
+      ]
+    }
+  ]
+}
