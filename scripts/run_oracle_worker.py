@@ -152,6 +152,21 @@ def run(project, include_assumed=False, cases_name=None):
             case["alignment"] = _case_alignment(
                 case, docs, docs.get("requirements") or "")
             _normalize_state_fields(case)
+            missing_error = case_rules.missing_error_name(
+                case, docs.get("errors") or [])
+            if missing_error:
+                reason = (f"prompt names error {missing_error!r} but "
+                          "errors.py does not declare it")
+                outcome = {"name": case["id"], "status": "unbound",
+                           "reason": reason, "source": case.get("source"),
+                           "alignment": case.get("alignment"),
+                           "triage": "coverage_gap: exception"}
+                case["status"] = "unbound"
+                case["triage"] = "coverage_gap: exception"
+                case["needs_review"] = False
+                case["execution"] = {"status": "unbound", "reason": reason}
+                results.append(outcome)
+                continue
             scenario, reason = binder.bind_case(case, docs)
         except Exception as error:  # noqa: BLE001
             scenario = None

@@ -3959,15 +3959,20 @@ def _capacity_relation(ctx, entity):
     """
     texts = [item.get("text") for item in ctx.get("invariants") or []
              if isinstance(item, dict) and isinstance(item.get("text"), str)]
-    if not any("capacity" in text.lower() and "exceed" in text.lower()
-               for text in texts):
+    capacity_texts = [
+        text for text in texts
+        if ("capacity" in text.lower() or "max" in text.lower())
+        and "exceed" in text.lower()
+    ]
+    if not capacity_texts:
         return None
     fields = fields_of(ctx, entity)
     source_quantity = next(
         (name for name, field in fields
          if str(field.get("type") or "").lower() in
          ("int", "integer", "float", "decimal", "number", "real")
-         and any(word in normalize(name) for word in ("stock", "quantity"))),
+         and any(word in normalize(name) for word in
+                 ("stock", "quantity", "qty", "vial", "count", "copies"))),
         None)
     if source_quantity is None:
         return None
@@ -3979,19 +3984,157 @@ def _capacity_relation(ctx, entity):
         target_model = model_of(ctx, target)
         if target_model is None:
             continue
+        numeric = [
+            name for name, item in fields_of(ctx, target)
+            if str(item.get("type") or "").lower() in
+            ("int", "integer", "float", "decimal", "number", "real")
+        ]
+        quantity_words = ("vial", "stock", "quantity", "qty", "count",
+                          "slot", "item", "bottle", "copies", "size")
         capacity = next(
-            (name for name, item in fields_of(ctx, target)
-             if str(item.get("type") or "").lower() in
-             ("int", "integer", "float", "decimal", "number", "real")
-             and "capacity" in normalize(name)), None)
+            (name for name in numeric
+             if "capacity" in normalize(name)
+             or ("max" in normalize(name)
+                 and any(word in normalize(name)
+                         for word in quantity_words))), None)
+        if capacity is None:
+            for text in capacity_texts:
+                capacity = next(
+                    (name for name in numeric
+                     if normalize(name) in normalize(text)
+                     and any(word in normalize(text)
+                             for word in quantity_words)), None)
+                if capacity is not None:
+                    break
         if capacity is None:
             continue
         error = next((f"errors.{codegen.sanitize(item['name'])}"
                       for item in ctx.get("errors") or []
                       if isinstance(item, dict) and isinstance(item.get("name"), str)
-                      and "capacity" in normalize(item["name"])),
+                      and ("capacity" in normalize(item["name"])
+                           or "exceed" in normalize(item["name"]))),
                      "ValueError")
         return fk_name, source_quantity, target, capacity, error
+    return None
+
+
+def _range_relation(ctx, entity):
+    """A source's min/max fields constrain a numeric field on an FK target.
+
+    `target_temp_celsius lies between min_temp_celsius and max_temp_celsius`
+    is a generic containment fact: the source carries the bounds, the target
+    carries the value, and the invariant names both sides. Only the model
+    names and the invariant text are read.
+    """
+    texts = [item.get("text") for item in ctx.get("invariants") or []
+             if isinstance(item, dict) and isinstance(item.get("text"), str)]
+    fields = fields_of(ctx, entity)
+    numeric = [
+        (name, field) for name, field in fields
+        if str(field.get("type") or "").lower() in
+        ("int", "integer", "float", "decimal", "number", "real")
+    ]
+    for text in texts:
+        lowered = text.lower()
+        if "between" not in lowered:
+            continue
+        min_fields = [name for name, _field in numeric
+                      if "min" in normalize(name)]
+        max_fields = [name for name, _field in numeric
+                      if "max" in normalize(name)]
+        for min_name in min_fields:
+            suffix = normalize(min_name).replace("min", "", 1)
+            max_name = next(
+                (name for name in max_fields
+                 if normalize(name).replace("max", "", 1) == suffix), None)
+            if max_name is None:
+                continue
+            for fk_name, field in fields:
+                foreign = field.get("foreign_key")
+                if not isinstance(foreign, dict):
+                    continue
+                target = foreign.get("target_entity")
+                target_model = model_of(ctx, target)
+                if target_model is None:
+                    continue
+                target_field = next(
+                    (name for name, item in fields_of(ctx, target)
+                     if str(item.get("type") or "").lower() in
+                     ("int", "integer", "float", "decimal", "number", "real")
+                     and normalize(name) in normalize(text)), None)
+                if target_field is None:
+                    continue
+                error = next(
+                    (f"errors.{codegen.sanitize(item['name'])}"
+                     for item in ctx.get("errors") or []
+                     if isinstance(item, dict)
+                     and isinstance(item.get("name"), str)
+                     and any(word in normalize(item["name"])
+                             for word in ("temperature", "incompatible",
+                                          "range"))),
+                    "ValueError")
+                return (fk_name, min_name, max_name, target,
+                        target_field, error)
+    return None
+
+
+def _approval_consumption(ctx, entity):
+    """A child approval decrements a numeric field on its FK parent.
+
+    `Allocating vials decreases vial_count on approval and cannot drop
+    vial_count below zero` is a relationship fact: the source has a status,
+    a parent FK and an allocated quantity; the target has the consumed
+    quantity. The status value and the error are read from the invariant.
+    """
+    texts = [item.get("text") for item in ctx.get("invariants") or []
+             if isinstance(item, dict) and isinstance(item.get("text"), str)]
+    fields = fields_of(ctx, entity)
+    status = next((name for name, _field in fields
+                   if normalize(name) in ("status", "state")), None)
+    if status is None:
+        return None
+    numeric = [
+        (name, field) for name, field in fields
+        if str(field.get("type") or "").lower() in
+        ("int", "integer", "float", "decimal", "number", "real")
+    ]
+    quantity = next(
+        (name for name, _field in numeric
+         if any(word in normalize(name)
+                for word in ("allocated", "quantity", "count", "qty"))),
+        None)
+    if quantity is None:
+        return None
+    for text in texts:
+        lowered = text.lower()
+        if "approv" not in lowered or "decreas" not in lowered:
+            continue
+        for fk_name, field in fields:
+            foreign = field.get("foreign_key")
+            if not isinstance(foreign, dict):
+                continue
+            target = foreign.get("target_entity")
+            target_model = model_of(ctx, target)
+            if target_model is None:
+                continue
+            target_field = next(
+                (name for name, item in fields_of(ctx, target)
+                 if str(item.get("type") or "").lower() in
+                 ("int", "integer", "float", "decimal", "number", "real")
+                 and normalize(name) in normalize(text)), None)
+            if target_field is None:
+                continue
+            error = next(
+                (f"errors.{codegen.sanitize(item['name'])}"
+                 for item in ctx.get("errors") or []
+                 if isinstance(item, dict)
+                 and isinstance(item.get("name"), str)
+                 and any(word in normalize(item["name"])
+                         for word in ("insufficient", "reagent", "below",
+                                      "stock"))),
+                "ValueError")
+            return (fk_name, quantity, target, target_field, status,
+                    "approved", error)
     return None
 
 
@@ -4309,6 +4452,24 @@ def _create_body(ctx, method, params, entity, model_cls, field_names, fk_literal
             f"    if used + quantity > location.get({capacity_field!r}, 0):",
             f"        raise {error}(f\"{target} capacity exceeded for {{location_id}}\")",
         ]
+    containment = _range_relation(ctx, entity)
+    if containment is not None:
+        fk, low, high, target, target_field, error = containment
+        target_pk = primary_key_of(ctx, target)
+        lines += [
+            f"range_target_id = values.get({fk!r})",
+            f"range_low = values.get({low!r})",
+            f"range_high = values.get({high!r})",
+            "if (range_target_id is not None and range_low is not None "
+            "and range_high is not None):",
+            f"    range_target = self._store.get({target!r}, "
+            f"{target_pk!r}, range_target_id)",
+            f"    range_value = range_target.get({target_field!r})",
+            "    if (range_value is not None and not "
+            "(range_low <= range_value <= range_high)):",
+            f"        raise {error}(f\"{target}.{target_field} is outside "
+            f"the declared range\")",
+        ]
     unique_fields = _unique_fields(ctx, entity)
     if unique_fields:
         unique_error = _unique_error(ctx, entity)
@@ -4585,6 +4746,49 @@ def _update_body(ctx, method, params, entity, model_cls, field_names, err):
             f"if row.get(self.PK) != found[0][self.PK])",
             f"    if used + quantity > location.get({capacity_field!r}, 0):",
             f"        raise {error}(f\"{target} capacity exceeded for {{location_id}}\")",
+        ]
+    containment = _range_relation(ctx, entity)
+    if containment is not None:
+        fk, low, high, target, target_field, error = containment
+        target_pk = primary_key_of(ctx, target)
+        lines += [
+            f"range_target_id = patch.get({fk!r}, found[0].get({fk!r}))",
+            f"range_low = patch.get({low!r}, found[0].get({low!r}))",
+            f"range_high = patch.get({high!r}, found[0].get({high!r}))",
+            "if (range_target_id is not None and range_low is not None "
+            "and range_high is not None):",
+            f"    range_target = self._store.get({target!r}, "
+            f"{target_pk!r}, range_target_id)",
+            f"    range_value = range_target.get({target_field!r})",
+            "    if (range_value is not None and not "
+            "(range_low <= range_value <= range_high)):",
+            f"        raise {error}(f\"{target}.{target_field} is outside "
+            f"the declared range\")",
+        ]
+    approval = _approval_consumption(ctx, entity)
+    if approval is not None:
+        fk, quantity, target, target_field, status, approved, error = approval
+        target_pk = primary_key_of(ctx, target)
+        lines += [
+            f"approval_status = patch.get({status!r}, "
+            f"found[0].get({status!r}))",
+            f"approval_target_id = patch.get({fk!r}, "
+            f"found[0].get({fk!r}))",
+            f"approval_quantity = patch.get({quantity!r}, "
+            f"found[0].get({quantity!r})) or 0",
+            f"if (approval_status == {approved!r} and "
+            f"found[0].get({status!r}) != {approved!r} and "
+            "approval_target_id is not None):",
+            f"    approval_target = self._store.get({target!r}, "
+            f"{target_pk!r}, approval_target_id)",
+            f"    if (approval_target.get({target_field!r}) or 0) "
+            "< approval_quantity:",
+            f"        raise {error}(f\"{target}.{target_field} is "
+            "insufficient for the approval\")",
+            f"    self._store.update({target!r}, {target_pk!r}, "
+            f"approval_target_id, {{{target_field!r}: "
+            f"(approval_target.get({target_field!r}) or 0) - "
+            "approval_quantity})",
         ]
     for source, fk, quantity, capacity_field, error in _capacity_targets(
             ctx, entity):

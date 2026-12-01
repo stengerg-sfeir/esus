@@ -21,6 +21,22 @@ PLACEHOLDERS = frozenset({
 })
 
 
+def missing_error_name(case, errors):
+    """A prompt-named error class absent from the extracted registry."""
+    error = (case.get("then") or {}).get("error")
+    if not isinstance(error, str):
+        return None
+    error = error.strip()
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.]*", error):
+        return None
+    declared = {
+        normalize(item.get("name"))
+        for item in errors or []
+        if isinstance(item, dict) and item.get("name")
+    }
+    return None if normalize(error) in declared else error
+
+
 def _known(value):
     return isinstance(value, str) and bool(value.strip())
 

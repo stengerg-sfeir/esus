@@ -174,6 +174,97 @@ class OracleBinderTests(unittest.TestCase):
         self.assertEqual(scenario["expect"]["fields"]["loan.return_date"],
                          datetime.date.today().isoformat())
 
+    def test_cli_flag_arguments_become_service_kwargs(self):
+        self.assertEqual(
+            binder._service_args(["--category=1", "--low-only"], []),
+            {"category": 1, "low_only": True})
+
+    def test_an_assign_action_binds_to_the_update_foreign_key(self):
+        docs = {
+            "models": [
+                {"name": "StorageUnit", "fields": [
+                    {"name": "id", "type": "int", "primary_key": True}]},
+                {"name": "Batch", "fields": [
+                    {"name": "id", "type": "int", "primary_key": True},
+                    {"name": "storage_unit_id", "type": "int",
+                     "foreign_key": {"target_entity": "StorageUnit",
+                                     "target_field": "id"}}]},
+            ],
+            "repos": [{"interface_name": "BatchRepository",
+                       "entity": "Batch", "methods": [{
+                           "name": "update", "params": [
+                               {"name": "id", "type": "int"},
+                               {"name": "storage_unit_id", "type": "int"}]}]}],
+            "services": [],
+        }
+        setup = [
+            {"entity": "Batch", "as": "batch", "values": {"id": 1}},
+            {"entity": "StorageUnit", "as": "unit",
+             "values": {"id": 1}},
+        ]
+        scenario = binder._special_action_scenario(
+            {"when": {"action": "assign_batch_to_storage_unit"}}, docs, setup)
+        self.assertEqual(scenario["method"], "update")
+        self.assertEqual(scenario["args"],
+                         {"id": {"ref": "batch.id"},
+                          "storage_unit_id": {"ref": "unit.id"}})
+
+    def test_an_approve_action_binds_to_the_status_update(self):
+        docs = {
+            "models": [{"name": "Allocation", "fields": [
+                {"name": "id", "type": "int", "primary_key": True},
+                {"name": "status", "type": "string"}]}],
+            "repos": [{"interface_name": "AllocationRepository",
+                       "entity": "Allocation", "methods": [{
+                           "name": "update", "params": [
+                               {"name": "id", "type": "int"},
+                               {"name": "status", "type": "str"}]}]}],
+            "services": [],
+        }
+        setup = [{"entity": "Allocation", "as": "allocation",
+                  "values": {"id": 1}}]
+        scenario = binder._special_action_scenario(
+            {"when": {"action": "approve_allocation"}}, docs, setup)
+        self.assertEqual(scenario["args"],
+                         {"id": {"ref": "allocation.id"},
+                          "status": "approved"})
+
+    def test_a_setup_comparison_invariant_fills_the_pricing_pair(self):
+        docs = {
+            "models": [{"name": "Batch", "fields": [
+                {"name": "unit_cost", "type": "float"},
+                {"name": "internal_transfer_price", "type": "float"}]}],
+            "invariants": [{"text": "Internal transfer price must always be "
+                                    "strictly greater than unit cost"}],
+        }
+        setup = [{"entity": "Batch", "as": "batch", "values": {}}]
+        binder._satisfy_setup_invariants(setup, docs)
+        values = setup[0]["values"]
+        self.assertGreater(values["internal_transfer_price"],
+                           values["unit_cost"])
+
+    def test_a_parent_field_moves_from_the_child_to_the_parent(self):
+        docs = {
+            "models": [
+                {"name": "Category", "fields": [
+                    {"name": "id", "type": "int", "primary_key": True},
+                    {"name": "reorder_threshold", "type": "int"}]},
+                {"name": "Product", "fields": [
+                    {"name": "id", "type": "int", "primary_key": True},
+                    {"name": "category_id", "type": "int",
+                     "foreign_key": {"target_entity": "Category",
+                                     "target_field": "id"}}]},
+            ],
+        }
+        setup = [
+            {"entity": "Category", "as": "category", "values": {"id": 1}},
+            {"entity": "Product", "as": "product",
+             "values": {"reorder_threshold": 3}},
+        ]
+        binder._move_related_setup_fields(setup, docs)
+        self.assertNotIn("reorder_threshold", setup[1]["values"])
+        self.assertEqual(setup[0]["values"]["reorder_threshold"], 3)
+
     def test_a_service_beats_a_repository_entry_in_the_contract_list(self):
         docs = dict(DOCS)
         docs["services"] = [

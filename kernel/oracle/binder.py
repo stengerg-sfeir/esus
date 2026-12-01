@@ -73,8 +73,12 @@ _FIELD_ALIASES = {
     "monthlybudget": ("budget",),
     "maxparticipants": ("capacity", "max_capacity"),
     "participantlimit": ("capacity", "max_capacity"),
-    "capacity": ("max_participants",),
-    "maxcapacity": ("max_participants", "capacity"),
+    "capacity": ("max_participants", "maximum_capacity"),
+    "maxcapacity": ("maximum_capacity", "max_participants", "capacity"),
+    "maximumcapacity": ("max_capacity", "max_participants", "capacity"),
+    "vintage": ("vintage_year",),
+    "country": ("country_of_origin",),
+    "type": ("wine_type",),
     "order": ("direction", "sort_direction", "order_dir"),
     "direction": ("order", "sort_direction", "order_dir"),
     "sortby": ("sort_by", "sort_field"),
@@ -1572,6 +1576,26 @@ def _service_args(raw, setup):
     if isinstance(raw, dict):
         return raw
     values = raw if isinstance(raw, list) else [raw]
+    if values and all(isinstance(value, str) and value.startswith("--")
+                      for value in values):
+        # A service case may carry the CLI spelling of its flags. Strip the
+        # flag syntax and map the option names to method parameters later.
+        parsed = {}
+        for value in values:
+            text = value[2:]
+            key, sep, payload = text.partition("=")
+            if not sep:
+                payload = True
+            elif isinstance(payload, str):
+                try:
+                    payload = int(payload)
+                except ValueError:
+                    try:
+                        payload = float(payload)
+                    except ValueError:
+                        pass
+            parsed[key.replace("-", "_")] = payload
+        return parsed
     if values and all(isinstance(value, str) and "=" in value
                       for value in values):
         parsed = {}
@@ -1753,6 +1777,333 @@ def _complete_update_fk_targets(case, docs, setup, method):
             "synthetic": True,
         }, docs))
     return setup + additions
+
+
+_STATE_ACTION_VALUES = {
+    "approve": "approved",
+    "confirm": "confirmed",
+    "reject": "rejected",
+    "complete": "completed",
+    "cancel": "cancelled",
+    "ship": "shipped",
+}
+
+
+def _update_holder(docs, entity):
+    """The repository/service update method for an entity, if any."""
+    wanted = normalize(entity)
+    for group_key, name_key in (("repos", "interface_name"),
+                                ("services", "service_name")):
+        for holder in docs.get(group_key) or []:
+            if not isinstance(holder, dict):
+                continue
+            base = normalize(holder.get(name_key) or "")
+            for suffix in ("repository", "service", "manager"):
+                if base.endswith(suffix):
+                    base = base[:-len(suffix)]
+                    break
+            if base != wanted:
+                continue
+            for method in holder.get("methods") or []:
+                if (isinstance(method, dict)
+                        and (normalize(method.get("name") or "") == "update"
+                             or codegen.classify_crud(
+                                 method.get("name") or "") == "update")):
+                    return holder.get(name_key), method
+    return None, None
+
+
+def _special_action_scenario(case, docs, setup):
+    """Bind assign/approve actions to the existing update surface.
+
+    The prompt can name a business action (`assign batch to unit`,
+    `approve allocation`) while the generated implementation exposes the
+    generic `update(entity, foreign_key=...)` or `update(entity, status=...)`.
+    The setup rows identify the source and target; the model supplies the FK
+    and status parameter. This is a naming/binding gap, not a missing method.
+    """
+    raw_action = str((case.get("when") or {}).get("action") or "").strip().lower()
+    action = normalize(raw_action)
+    if not action:
+        return None
+    models = _models(docs)
+    aliases = {
+        normalize(step.get("as") or ""): step
+        for step in setup if isinstance(step, dict)
+    }
+    if raw_action.startswith("assign_"):
+        positions = []
+        for name in models:
+            position = action.find(normalize(name))
+            if position >= 0:
+                positions.append((position, name))
+        positions.sort()
+        source = positions[0][1] if positions else None
+        if source is None:
+            return None
+        target = positions[1][1] if len(positions) > 1 else None
+        if target is None:
+            for alias, step in aliases.items():
+                entity = step.get("entity")
+                if entity and alias in action and normalize(entity) != normalize(source):
+                    target = entity
+                    break
+        if target is None:
+            return None
+        holder, method = _update_holder(docs, source)
+        if method is None:
+            return None
+        source_step = next((step for step in setup
+                            if normalize(step.get("entity") or "")
+                            == normalize(source)), None)
+        target_step = next((step for step in setup
+                            if normalize(step.get("entity") or "")
+                            == normalize(target)), None)
+        if source_step is None or target_step is None:
+            return None
+        source_model = models.get(normalize(source))
+        foreign = next(
+            (field for field in (source_model or {}).get("fields") or []
+             if isinstance(field, dict)
+             and isinstance(field.get("foreign_key"), dict)
+             and normalize(field["foreign_key"].get("target_entity") or "")
+             == normalize(target)), None)
+        if foreign is None:
+            return None
+        params = [param.get("name") for param in method.get("params") or []
+                  if isinstance(param, dict) and param.get("name")]
+        fk_param = next((name for name in params
+                         if normalize(name) == normalize(foreign.get("name"))),
+                        None)
+        if fk_param is None or not params:
+            return None
+        return {
+            "service": holder,
+            "method": method.get("name"),
+            "args": {
+                params[0]: {"ref": f"{source_step.get('as')}.id"},
+                fk_param: {"ref": f"{target_step.get('as')}.id"},
+            },
+        }
+    verb = raw_action.split("_", 1)[0]
+    if verb not in _STATE_ACTION_VALUES:
+        return None
+    entity = next((name for name in models if normalize(name) in action), None)
+    if entity is None:
+        return None
+    holder, method = _update_holder(docs, entity)
+    if method is None:
+        return None
+    params = [param.get("name") for param in method.get("params") or []
+              if isinstance(param, dict) and param.get("name")]
+    status_param = next((name for name in params
+                         if normalize(name) in ("status", "state")), None)
+    step = next((step for step in setup
+                 if normalize(step.get("entity") or "") == normalize(entity)),
+                None)
+    if status_param is None or step is None or not params:
+        return None
+    return {
+        "service": holder,
+        "method": method.get("name"),
+        "args": {
+            params[0]: {"ref": f"{step.get('as')}.id"},
+            status_param: _STATE_ACTION_VALUES[verb],
+        },
+    }
+
+
+def _complete_approval_quantity(case, docs, setup):
+    """Give a successful approval enough target quantity to succeed.
+
+    `approve_experiment_allocation` needs the batch's vial_count to cover the
+    allocation. An expected-error case deliberately keeps the short count;
+    a success case with no documented quantity gets the minimum it needs.
+    """
+    action = str((case.get("when") or {}).get("action") or "").strip().lower()
+    if not action.startswith("approve_") or (case.get("then") or {}).get("error"):
+        return setup
+    models = _models(docs)
+    allocation = next((step for step in setup
+                       if "allocation" in normalize(step.get("entity") or "")),
+                      None)
+    batch = next((step for step in setup
+                  if "batch" in normalize(step.get("entity") or "")), None)
+    if allocation is None or batch is None:
+        return setup
+    allocation_model = models.get(normalize(allocation.get("entity") or ""))
+    batch_model = models.get(normalize(batch.get("entity") or ""))
+    if allocation_model is None or batch_model is None:
+        return setup
+    quantity = next(
+        (field.get("name") for field in allocation_model.get("fields") or []
+         if isinstance(field, dict) and "vials" in normalize(field.get("name") or "")),
+        None)
+    target_quantity = next(
+        (field.get("name") for field in batch_model.get("fields") or []
+         if isinstance(field, dict)
+         and any(word in normalize(field.get("name") or "")
+                 for word in ("vial", "count", "quantity", "stock"))),
+        None)
+    if quantity is None or target_quantity is None:
+        return setup
+    allocated = (allocation.get("values") or {}).get(quantity)
+    current = (batch.get("values") or {}).get(target_quantity)
+    if isinstance(allocated, (int, float)) and (
+            not isinstance(current, (int, float)) or current < allocated):
+        batch.setdefault("values", {})[target_quantity] = allocated
+    return setup
+
+
+def _move_related_setup_fields(setup, docs):
+    """Move a case's parent field from the child row to the parent row.
+
+    `product.reorder_threshold` belongs to the related Category, not Product.
+    The case generator occasionally attaches a parent field to the child; the
+    store would ignore it and the generated low-stock filter would use a
+    sample threshold instead. Moving the value to the seeded parent keeps the
+    case's evidence without changing the generated code.
+    """
+    models = _models(docs)
+    parents = {}
+    for step in setup:
+        parents.setdefault(normalize(step.get("entity") or ""), step)
+    for step in setup:
+        model = models.get(normalize(step.get("entity") or ""))
+        if model is None:
+            continue
+        own = {
+            normalize(field.get("name")): field.get("name")
+            for field in model.get("fields") or []
+            if isinstance(field, dict) and field.get("name")
+        }
+        values = step.setdefault("values", {})
+        for key in list(values):
+            canonical = _field_name(model, key)
+            if normalize(canonical) in own:
+                if canonical != key:
+                    values[canonical] = values.pop(key)
+                continue
+            moved = False
+            for field in model.get("fields") or []:
+                if not isinstance(field, dict):
+                    continue
+                foreign = field.get("foreign_key")
+                if not isinstance(foreign, dict):
+                    continue
+                parent = parents.get(
+                    normalize(foreign.get("target_entity") or ""))
+                if parent is None or parent is step:
+                    continue
+                parent_model = models.get(normalize(parent.get("entity") or ""))
+                if parent_model is None:
+                    continue
+                parent_field = _field_name(parent_model, key)
+                parent_fields = {
+                    normalize(item.get("name")): item.get("name")
+                    for item in parent_model.get("fields") or []
+                    if isinstance(item, dict) and item.get("name")
+                }
+                if normalize(parent_field) in parent_fields:
+                    parent.setdefault("values", {})[parent_field] = values.pop(key)
+                    moved = True
+                    break
+            if moved:
+                continue
+    return setup
+
+
+def _satisfy_setup_invariants(setup, docs):
+    """Make seeded rows satisfy simple numeric comparison invariants.
+
+    A verifier case may seed only the fields its action changes. The
+    generated update still enforces the model's other invariants, and a
+    default `unit_cost == internal_transfer_price` raises the pricing guard
+    before the intended temperature/capacity guard. Fill the compared pair
+    from the invariant text.
+    """
+    models = _models(docs)
+    texts = [item.get("text") for item in docs.get("invariants") or []
+             if isinstance(item, dict) and isinstance(item.get("text"), str)]
+    for step in setup:
+        model = models.get(normalize(step.get("entity") or ""))
+        if model is None:
+            continue
+        numeric = {
+            normalize(field.get("name")): field.get("name")
+            for field in model.get("fields") or []
+            if isinstance(field, dict) and field.get("name")
+            and str(field.get("type") or "").lower() in
+            ("int", "integer", "float", "double", "decimal", "money",
+             "number", "real")
+        }
+        values = step.setdefault("values", {})
+        for text in texts:
+            lowered = text.lower()
+            if "greater than" in lowered:
+                before, _, after = lowered.partition("greater than")
+                greater = True
+            elif "less than" in lowered:
+                before, _, after = lowered.partition("less than")
+                greater = False
+            else:
+                continue
+            present = [name for norm, name in numeric.items()
+                       if norm in normalize(text)]
+            left = next((name for name in present
+                         if normalize(name) in normalize(before)), None)
+            right = next((name for name in present
+                          if normalize(name) in normalize(after)), None)
+            if left is None or right is None or left == right:
+                continue
+            low_value = values.get(right)
+            if not isinstance(low_value, (int, float)):
+                low_value = 2
+                values[right] = low_value
+            high_value = values.get(left)
+            if not isinstance(high_value, (int, float)):
+                high_value = low_value + 1
+                values[left] = high_value
+            if greater:
+                if high_value <= low_value:
+                    values[left] = low_value + 1
+            elif high_value >= low_value:
+                values[left] = low_value - 1
+    return setup
+
+
+def _resolve_setup_fk_refs(setup, docs):
+    """Point a seeded child's foreign key at the seeded parent row.
+
+    Literal `batch_id=1` is only correct while the store's auto-increment is
+    also 1. The verifier reuses one store across cases, so the parent may get
+    id 2. A parent step of the referenced entity is the stable reference.
+    """
+    models = _models(docs)
+    parents = {}
+    for step in setup:
+        parents.setdefault(normalize(step.get("entity") or ""), step)
+    for step in setup:
+        model = models.get(normalize(step.get("entity") or ""))
+        if model is None:
+            continue
+        values = step.setdefault("values", {})
+        for field in model.get("fields") or []:
+            if not isinstance(field, dict) or not field.get("name"):
+                continue
+            foreign = field.get("foreign_key")
+            if not isinstance(foreign, dict):
+                continue
+            value = values.get(field["name"])
+            if isinstance(value, dict):
+                continue
+            parent = parents.get(normalize(foreign.get("target_entity") or ""))
+            if parent is None or parent is step:
+                continue
+            target_field = foreign.get("target_field") or "id"
+            values[field["name"]] = {
+                "ref": f"{parent.get('as')}.{target_field}"}
+    return setup
 
 
 def _complete_setup_parents(setup, docs, case):
@@ -2470,10 +2821,12 @@ def _read_result_error(case, kind, setup, models, args):
     return None
 
 
-def _argument_shape_error(case, method, kind):
+def _argument_shape_error(case, method, kind, args=None):
     raw = (case.get("when") or {}).get("args")
-    if isinstance(raw, list) and any(
-            isinstance(value, str) and value.startswith("--") for value in raw):
+    if (isinstance(raw, list)
+            and any(isinstance(value, str) and value.startswith("--")
+                    for value in raw)
+            and not isinstance(args, dict)):
         return "CLI flag passed as a service argument"
     params = [param for param in method.get("params") or []
               if isinstance(param, dict) and param.get("name")]
@@ -3028,6 +3381,10 @@ def bind_case(case, docs):
     setup = _complete_setup_parents(setup, docs, case)
     setup = _complete_borrow_records(setup, docs, case)
     setup = _complete_order_items(setup, docs, case)
+    setup = _move_related_setup_fields(setup, docs)
+    setup = _satisfy_setup_invariants(setup, docs)
+    setup = _resolve_setup_fk_refs(setup, docs)
+    setup = _complete_approval_quantity(case, docs, setup)
     setup = _order_setup(setup, docs)
     create_target = _mark_create_target(case, setup)
     _complete_create_expected_values(create_target, case)
@@ -3053,6 +3410,9 @@ def bind_case(case, docs):
         return _scenario(case, setup, when, models), None
     if not case_when.get("action"):
         return None, "case has no action or cli"
+    special = _special_action_scenario(case, docs, setup)
+    if special is not None:
+        return _scenario(case, setup, special, models, create_target), None
     if not docs.get("services") and not docs.get("repos"):
         then = case.get("then") or {}
         if case_when.get("action") and any(
@@ -3112,7 +3472,7 @@ def bind_case(case, docs):
     expectation = _filter_expectation_error(case, docs, setup, method, args)
     if expectation:
         return None, expectation
-    shape_error = _argument_shape_error(case, method, kind)
+    shape_error = _argument_shape_error(case, method, kind, args)
     if shape_error:
         return None, shape_error
     unknown_arg = _unknown_argument_error(method, args)

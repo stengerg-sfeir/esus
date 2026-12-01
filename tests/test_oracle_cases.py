@@ -29,6 +29,15 @@ class OracleCaseTests(unittest.TestCase):
         value.update(overrides)
         return value
 
+    def test_a_prompt_error_missing_from_the_registry_is_a_coverage_gap(self):
+        case = self.case(then={"error": "LocationOverCapacityException"})
+        self.assertEqual(
+            cases.missing_error_name(
+                case, [{"name": "StorageLocationNotFoundError"}]),
+            "LocationOverCapacityException")
+        self.assertIsNone(cases.missing_error_name(
+            case, [{"name": "LocationOverCapacityException"}]))
+
     def test_a_valid_case_is_kept(self):
         valid, errors = cases.validate_cases([self.case()], REQUIREMENTS)
         self.assertEqual(errors, [])

@@ -292,6 +292,7 @@ def _documents(out_dir):
         "repos": _read(Path(out_dir) / "persistence_ports.json").get("persistence_ports", {}).get("repositories") or [],
         "contracts": _read(Path(out_dir) / "method_contracts.json").get("method_contracts") or [],
         "invariants": _read(Path(out_dir) / "invariants.json").get("invariants") or [],
+        "errors": _read(Path(out_dir) / "errors.json").get("errors") or [],
         "components": _read(Path(out_dir) / "components.json").get("components") or {},
         "requirements": ((Path(out_dir) / "requirements.txt").read_text(encoding="utf-8")
                          if (Path(out_dir) / "requirements.txt").is_file() else ""),
