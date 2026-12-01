@@ -1,3 +1,5 @@
+> **Archived on 2026-12-01.** Historical design review. The canonicalizer was not implemented; the reproduction measurements are kept for reference.
+
 # Extraction determinism and data-model canonicalization
 
 ## Context

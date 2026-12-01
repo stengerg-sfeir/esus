@@ -1,3 +1,5 @@
+> **Archived on 2026-12-01.** Historical performance measurements, mostly the 2026-11-19 snapshot. Current status is in [Open points](../open-points.md).
+
 # Where ESUS spends its time, and how to make it faster
 
 This page records measurements and the ideas they suggest. Some ideas are implemented and measured; each section says which. Figures marked *measured* come from the server's own timings or a wall-clock run; figures marked *estimate* are guesses to be checked before anyone relies on them.
@@ -10,7 +12,7 @@ This page records measurements and the ideas they suggest. Some ideas are implem
 ## 66-prompt status (2026-11-19 snapshot)
 
 > This section is the 2026-11-19 performance snapshot. For the current
-> acceptance and unit-test counts, see [Open points](open-points.md).
+> acceptance and unit-test counts, see [Open points](../open-points.md).
 
 The snapshot is `repro66-20261119-105248` (kernel version 8). It extracts the
 60 validation prompts plus the six initial prompts.

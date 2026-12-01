@@ -1,3 +1,5 @@
+> **Archived on 2026-12-01.** Historical review. The first resolver pass remains in the code; the remaining findings are no longer active backlog.
+
 # Extraction candidate resolution — review
 
 ## Scope

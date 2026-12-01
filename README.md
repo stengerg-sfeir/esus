@@ -149,7 +149,7 @@ The unit suite uses `unittest`:
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-See [`doc/validation.md`](doc/validation.md) for the methodology, classification rules, and the v8 baseline.
+See [`doc/archive/validation.md`](doc/archive/validation.md) for the historical methodology, classification rules, and the v8 baseline.
 
 ## Repository layout
 
@@ -174,14 +174,16 @@ Current:
 - [How the ESUS agent works](doc/how-the-agent-works.md) — architecture, review loop, and commands.
 - [What ESUS checks, what it covers, and what is missing](doc/checks-coverage-and-gaps.md) — what a clean check establishes, and what it does not.
 - [Active backlog](doc/open-points.md) — current status, open work, and the definition of done.
-- [Validation of the 66-prompt suite](doc/validation.md) — methodology and the v8 baseline.
-- [Performance notes](doc/speed.md) — measured timings and speed levers (2026-11-19 snapshot).
 
 Historical, not current guidance:
 
 - `doc/archive/` — [archive index](doc/archive/README.md); superseded run reports, audits, triage notes, behavioral review, library fix plan, and old open points.
 - [macOS chain report](doc/archive/final.md) — the 2026-11-26 run report.
 - [Verifier kernel plan](doc/archive/verifier-kernel-plan.md) — completed P0-P5 design and trial results.
+- [Validation methodology](doc/archive/validation.md) — historical methodology and v8 baseline.
+- [Performance notes](doc/archive/speed.md) — historical timings and speed levers (2026-11-19 snapshot).
+- [Extraction candidate resolution](doc/archive/extraction-candidate-resolution-review.md) — historical resolver review.
+- [Extraction determinism](doc/archive/extraction-determinism-and-canonicalization.md) — historical reproducibility and canonicalization study.
 - [Validation triage](doc/archive/validation-triage.md) — the 2026-11-13 triage of 10 non-generatable prompts, with its 2026-11-14 resolution.
 - [Consolidated audit findings](doc/archive/esus_findings_consolides.md) — a French audit snapshot of an older archive; line references may not match the current code.
 

@@ -1,3 +1,5 @@
+> **Archived on 2026-12-01.** Historical validation methodology and v8 baseline. Current status is in [Open points](../open-points.md).
+
 # Validation of the 66-prompt suite
 
 ## v8 baseline (2026-11-19)
@@ -14,7 +16,7 @@ v8 Kaggle run (`repro66-20261119-105248`, kernel version 8):
 - **197,885** output tokens / **292,957** prompt tokens
 
 A later extraction (`repro66-20261120-074359`) classified 43 successful / 23
-review / 0 failed; see [Open points](open-points.md) for the current status.
+review / 0 failed; see [Open points](../open-points.md) for the current status.
 
 Local replay from that extraction, using the conservative review sidecars and
 the current generator:
@@ -339,7 +341,7 @@ runner's parser, classifier, and extraction environment are covered by
 - [ ] Review/run the review scripts on the `review` class and remeasure
       readiness.
 - [ ] Compare the counts against the fresh-prompt benchmark in
-      `doc/speed.md`.
+      `doc/archive/speed.md`.
 
 ## Journal
 
@@ -366,7 +368,7 @@ runner's parser, classifier, and extraction environment are covered by
 - `ESUS_COMPONENTS_SPLIT=1` is now ignored when a prompt states no command
   lines; the single components call replaces the plan plus one call per group.
   On `prompt_60` that took extraction from **651.0 s / 24,499 tokens / 23
-  steps** to **278.9 s / 10,438 tokens / 8 steps**.  See `doc/speed.md`.
+  steps** to **278.9 s / 10,438 tokens / 8 steps**.  See `doc/archive/speed.md`.
 - `ESUS_MECHANICAL_ADAPTERS=1` is now the default in the extraction pipeline
   (set `ESUS_MECHANICAL_ADAPTERS=0` to force the model).  It derives the
   interaction adapters from the command surface, service signatures and data
