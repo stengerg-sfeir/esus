@@ -1,8 +1,0 @@
-Create a CLI warehouse parcel tracker (`parcel`) with SQLite persistence.
-
-Requirements:
-- Track Parcels with tracking_code, weight_kg, destination_zone, and status (received, in_transit, delivered).
-- Every parcel must have a unique tracking_code, although multiple parcel entries may share the same tracking_code when split across shipments.
-- Weight must be strictly positive; otherwise raise a validation error.
-- Delivered parcels cannot transition back to received or in_transit.
-- Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.

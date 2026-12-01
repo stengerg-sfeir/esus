@@ -1,1 +1,0 @@
-Build a Python 3.12 service that consumes live Kafka events, verifies HMAC-SHA256 webhook signatures, retries failed HTTP POST callbacks with exponential backoff, and persists each delivery attempt in an AuditLog table. If signature verification fails, reject immediately without retrying.

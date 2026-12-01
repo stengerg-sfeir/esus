@@ -1,8 +1,0 @@
-{
-  "intentions": [
-    "Ensure atomic creation of an order and all its order lines",
-    "Prevent partial insertion of an order or order lines into the database",
-    "Roll back the entire transaction if any order line is invalid",
-    "Validate each order line during order creation"
-  ]
-}

@@ -1,9 +1,0 @@
-{
-  "intentions": [
-    "Consume live Kafka events",
-    "Immediately reject events if HMAC signature verification fails without retrying",
-    "Persist each delivery attempt in an AuditLog table",
-    "Retry failed HTTP POST callbacks using exponential backoff",
-    "Verify HMAC-SHA256 signatures on webhook payloads"
-  ]
-}
