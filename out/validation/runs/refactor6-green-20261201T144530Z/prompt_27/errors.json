@@ -1,0 +1,19 @@
+{
+  "errors": [
+    {
+      "base": "LookupError",
+      "description": "Raised when a customer is referenced in a reservation but does not exist in the system.",
+      "name": "CustomerNotFoundError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when attempting to create a reservation that overlaps with an existing reservation for the same room.",
+      "name": "ReservationOverlapError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a room is referenced in a reservation but does not exist in the system.",
+      "name": "RoomNotFoundError"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "data_models": [
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "event_id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "title",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "date",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "datetime",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "capacity",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "current_registration_count",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "int",
+          "unique": false
+        }
+      ],
+      "name": "Event"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "registration_id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": {
+            "relationship": "one_to_many",
+            "target_entity": "Event",
+            "target_field": "event_id"
+          },
+          "name": "event_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": {
+            "relationship": "one_to_many",
+            "target_entity": "User",
+            "target_field": "user_id"
+          },
+          "name": "user_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "int",
+          "unique": false
+        }
+      ],
+      "name": "Registration"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "user_id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "deduced",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "name",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "email",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "string",
+          "unique": false,
+          "unique_status": "rejected"
+        }
+      ],
+      "name": "User"
+    }
+  ]
+}

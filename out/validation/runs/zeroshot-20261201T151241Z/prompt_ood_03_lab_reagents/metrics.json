@@ -1,0 +1,57 @@
+{
+  "prompt": "prompt_ood_03_lab_reagents",
+  "run_id": "zeroshot-20261201T151241Z",
+  "prompt_file": "prompts/zeroshot/prompt_ood_03_lab_reagents.txt",
+  "output_dir": "out/validation/runs/zeroshot-20261201T151241Z/prompt_ood_03_lab_reagents",
+  "sha256": "e0918a8db8b39e568a003e9d16a437a2c7a844b2f7b5ed818999197478240fe5",
+  "bytes": 1164,
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 31.109,
+  "tokens": {
+    "calls": 7,
+    "tokens_out": 4167,
+    "tokens_prompt": 5444,
+    "decode_seconds": 27.058
+  },
+  "summary": {
+    "generatable": false,
+    "verdict_note": "post-repair",
+    "blockers": 2,
+    "open_ties": 2,
+    "rules": [
+      {
+        "rule": "open_human_review",
+        "message": "1 unanswered pattern slots; run the attended review before generation"
+      },
+      {
+        "rule": "open_human_review",
+        "message": "2 unanswered method contracts; run the attended review before generation"
+      }
+    ]
+  },
+  "classification": "review",
+  "outcome": "review",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/zeroshot/prompt_ood_03_lab_reagents.txt",
+      "--output",
+      "out/validation/runs/zeroshot-20261201T151241Z/prompt_ood_03_lab_reagents",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--repair",
+      "--output",
+      "out/validation/runs/zeroshot-20261201T151241Z/prompt_ood_03_lab_reagents",
+      "--check"
+    ]
+  }
+}

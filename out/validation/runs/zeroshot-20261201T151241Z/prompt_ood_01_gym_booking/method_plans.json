@@ -1,0 +1,34 @@
+{
+  "plans": [
+    {
+      "holder": "BookingService",
+      "method": "create_booking",
+      "strategy": "delegate",
+      "pattern": "STANDARD_CRUD",
+      "entity": "Booking",
+      "target_service": "BookingRepository",
+      "target_method": "create"
+    }
+  ],
+  "questions": [
+    {
+      "holder": "BookingService",
+      "method": "read_booking_by_id",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "BookingService",
+      "method": "update_booking",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    },
+    {
+      "holder": "BookingService",
+      "method": "delete_booking",
+      "pattern": "STANDARD_CRUD",
+      "reason": "CRUD method declares custom errors"
+    }
+  ],
+  "requirements_sha": "833c8026de550e576a3ce4abbd18963d434d8a6721ec1e6f80188127799350ba"
+}

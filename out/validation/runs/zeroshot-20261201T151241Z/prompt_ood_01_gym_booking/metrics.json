@@ -1,0 +1,48 @@
+{
+  "prompt": "prompt_ood_01_gym_booking",
+  "run_id": "zeroshot-20261201T151241Z",
+  "prompt_file": "prompts/zeroshot/prompt_ood_01_gym_booking.txt",
+  "output_dir": "out/validation/runs/zeroshot-20261201T151241Z/prompt_ood_01_gym_booking",
+  "sha256": "66cdf6d0bb03c8334f3ec8a156eee9e234ecf556934bc39891ed9b2be911a37b",
+  "bytes": 313,
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 14.934,
+  "tokens": {
+    "calls": 7,
+    "tokens_out": 1922,
+    "tokens_prompt": 3715,
+    "decode_seconds": 12.233
+  },
+  "summary": {
+    "generatable": true,
+    "verdict_note": "post-repair",
+    "blockers": 0,
+    "open_ties": 1,
+    "rules": []
+  },
+  "classification": "successful",
+  "outcome": "successful",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/zeroshot/prompt_ood_01_gym_booking.txt",
+      "--output",
+      "out/validation/runs/zeroshot-20261201T151241Z/prompt_ood_01_gym_booking",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--repair",
+      "--output",
+      "out/validation/runs/zeroshot-20261201T151241Z/prompt_ood_01_gym_booking",
+      "--check"
+    ]
+  }
+}
