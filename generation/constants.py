@@ -12,3 +12,11 @@ HINT_SEED = FALLBACK_SEED + 7919
 DEFAULT_STUB_CONTEXT = "exact"
 
 METHOD_REPAIRS_NAME = "method_repairs.json"
+
+HEADER_IMPORTS = """from dataclasses import dataclass
+from decimal import Decimal
+import datetime
+from typing import Any, Dict, List, Literal, Optional
+"""
+
+GUI_BACKENDS = ("pyimgui",)

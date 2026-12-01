@@ -99,6 +99,20 @@ from generation.constants import (  # noqa: E402
     STORE_CONTRACT,
 )
 from generation.context import model_of, primary_key_of  # noqa: E402
+from generation.constants import GUI_BACKENDS, HEADER_IMPORTS  # noqa: E402
+from generation.context import (  # noqa: E402
+    _field_enum, _match_entry, fields_of,
+)
+from generation.relations import _unique_fields, _unique_groups  # noqa: E402
+from generation.emitters.models import (  # noqa: E402
+    _field_default, emit_errors, emit_init, emit_models,
+)
+from generation.emitters.schema import (  # noqa: E402
+    _defer_annotations, emit_schema,
+)
+from generation.emitters.gui import (  # noqa: E402
+    _crud_binding, _param_specs, _widget_kind, emit_gui_pyimgui, gui_backend,
+)
 
 
 # Patterns whose slots a human can answer (see review_slots.py): with every
@@ -662,12 +676,6 @@ def _declared_primary_key(ctx, entity):
     return field["name"] if field else None
 
 
-def fields_of(ctx, entity):
-    """The `(name, field)` pairs of a model, or [] for unknown entities."""
-    model = model_of(ctx, entity)
-    if not model or not isinstance(model.get("fields"), list):
-        return []
-    return [(f["name"], f) for f in model["fields"] if isinstance(f, dict) and f.get("name")]
 
 
 def _registered_error(ctx, entity):
@@ -713,116 +721,14 @@ def method_error(ctx, method, entity):
 # file emitters (each returns its text)
 # --------------------------------------------------------------------------
 
-HEADER_IMPORTS = """from dataclasses import dataclass
-from decimal import Decimal
-import datetime
-from typing import Any, Dict, List, Literal, Optional
-"""
 
 
-def emit_init(ctx, stats):
-    technology = ((ctx.get("components") or {}).get("facade") or {}).get("technology")
-    backend = str(technology or "argparse").strip().lower()
-    lines = ['"""Generated program. Do not edit by hand: regenerate with `generator.py`."""',
-             "",
-             f"# Source documents: {stats['source']}",
-             f"# Methods: {stats['implemented']} implemented, {stats['stubs']} stubs "
-             "(each stub names its work order in its docstring).",
-             f"# CLI backend: {backend}.",
-             ""]
-    return "\n".join(lines) + "\n"
 
 
-def _field_default(ctx, field):
-    """The field's default from the model, else the requirements' own words.
-
-    Extraction records types, keys and foreign keys but not default values;
-    requirements such as "available_copies (default 1)" and "is_active
-    (default True)" are still authoritative. Only a literal directly attached
-    to the field name is accepted, so an unrelated "default" sentence cannot
-    leak into the model.
-    """
-    if isinstance(field, dict) and "default" in field:
-        return field.get("default")
-    name = field.get("name") if isinstance(field, dict) else None
-    if not isinstance(name, str) or not name:
-        return None
-    text = ctx.get("requirements") or ""
-    if not text:
-        return None
-    literal = (
-        r"(true|false|none|null|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"|"
-        r"-?\d+(?:\.\d+)?)"
-    )
-    patterns = (
-        # The requirements' own list spelling: `available_copies (default 1)`.
-        r"\b" + re.escape(name) + r"\b\s*\([^)\n]*?"
-        r"\bdefaults?(?:\s+to)?\s*[:=]?\s*" + literal + r"\s*\)",
-        # The prose spelling: `available_copies defaults to 1`.
-        r"\b" + re.escape(name) + r"\b\s+(?:defaults?(?:\s+to)?|"
-        r"has\s+a\s+default(?:\s+of)?)\s*[:=]?\s*" + literal + r"\b",
-    )
-    match = next((re.search(pattern, text, re.IGNORECASE)
-                  for pattern in patterns
-                  if re.search(pattern, text, re.IGNORECASE)), None)
-    if not match:
-        return None
-    token = match.group(1).strip()
-    lowered = token.lower()
-    if lowered == "true":
-        return True
-    if lowered == "false":
-        return False
-    if lowered in ("none", "null"):
-        return None
-    if token[:1] in ("'", '"') and token[-1:] == token[:1]:
-        return ast.literal_eval(token)
-    try:
-        return ast.literal_eval(token)
-    except (SyntaxError, ValueError):
-        return None
 
 
-def emit_models(ctx):
-    lines = ['"""Data models. The store assigns integer primary keys on insert,',
-             'and updates merge only non-None values. Explicit application defaults',
-             'from the requirements are preserved on the dataclasses."""',
-             "", HEADER_IMPORTS.strip(), ""]
-    for model in ctx["models"]:
-        cls = codegen.sanitize(model["name"], "Model")
-        lines += ["", "", "@dataclass", f"class {cls}:"]
-        fields = fields_of(ctx, model["name"])
-        if not fields:
-            lines.append("    pass")
-            continue
-        for name, field in fields:
-            pytype = codegen.map_type(field.get("type"), ctx["entity_names"])
-            # A documented value set is part of the field's type. The
-            # invariant is the only place the vocabulary is written down,
-            # so read it there instead of leaving the field as a bare
-            # `str` that accepts any spelling.
-            values = _field_enum(ctx, model["name"], name)
-            if values:
-                pytype = "Literal[" + ", ".join(repr(v) for v in values) + "]"
-            if field.get("nullable"):
-                pytype = f"Optional[{pytype}]"
-            default = _field_default(ctx, field)
-            lines.append(f"    {codegen.sanitize(name)}: {pytype} = {default!r}")
-    return "\n".join(lines) + "\n"
 
 
-def emit_errors(ctx):
-    lines = ['"""Application errors, one class per registered failure."""', ""]
-    if not ctx["errors"]:
-        lines += ["", "class AppError(Exception):", '    """Fallback when no errors were registered."""', ""]
-        return "\n".join(lines) + "\n"
-    for error in ctx["errors"]:
-        cls = codegen.sanitize(error["name"], "AppError")
-        base = error.get("base") if isinstance(error.get("base"), str) and error["base"].strip() else "Exception"
-        description = (error.get("description") or "").strip()
-        lines += ["", "", f"class {cls}({codegen.sanitize(base, 'Exception')}):"]
-        lines.append(f'    """{description}"""' if description else "    pass")
-    return "\n".join(lines) + "\n"
 
 
 def _signature(method, entity_names):
@@ -1326,8 +1232,6 @@ def _fk_checks(ctx, entity):
     return checks
 
 
-def _match_entry(ctx, holder_name, method_name):
-    return ctx["match_index"].get(f"contract:{holder_name}.{method_name}")
 
 
 def _docstring(text):
@@ -4165,105 +4069,8 @@ def _delete_in_use_guard(ctx, entity):
     ]
 
 
-def _unique_fields(ctx, entity):
-    """Non-key fields the schema makes unique.
-
-    The invariants are more precise than the model flags: an extraction can
-    mark a descriptive field (`Book.title`) unique while the requirements
-    only make `isbn` unique. When the invariants name unique fields for the
-    entity, they win; otherwise the model's `unique` flags are the fallback.
-    A field recorded as inferred or rejected is excluded: a model guess is
-    review evidence, not a requirement. A field in a composite key
-    (`UNIQUE(category_id, month)`) is not unique
-    on its own, so it is removed from the per-field list; the table-level
-    constraint lives in `_unique_groups`.
-    """
-    by_name = {name: field for name, field in fields_of(ctx, entity)}
-    fields = [name for name, field in by_name.items()
-              if not field.get("primary_key")]
-    grouped = {name for group in _unique_groups(ctx, entity) for name in group}
-
-    def enforced(name):
-        # A model guess recorded as `inferred` is evidence for review, not a
-        # requirement. Only explicit/confirmed constraints reach the schema
-        # and the create/update guards.
-        return by_name.get(name, {}).get("unique_status") not in (
-            "inferred", "rejected")
-
-    invariant_fields = set()
-    wanted = normalize(entity)
-    for invariant in ctx.get("invariants") or []:
-        text = invariant.get("text") if isinstance(invariant, dict) else None
-        if not isinstance(text, str) or "unique" not in text.lower():
-            continue
-        for match in re.finditer(r"\b([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)\b", text):
-            if normalize(match.group(1)) == wanted:
-                invariant_fields.add(match.group(2))
-    if invariant_fields:
-        # An explicit model `unique: false` is a declared fact, not a missing
-        # guess; an invariant that contradicts it is extraction noise.  A
-        # missing flag (None) leaves the invariant in charge, which is how the
-        # requirements' own uniqueness statements reach the schema.
-        return [name for name in fields
-                if name in invariant_fields
-                and by_name[name].get("unique") is not False
-                and enforced(name)]
-    return [name for name in fields
-            if by_name[name].get("unique") and not by_name[name].get("primary_key")
-            and name not in grouped and enforced(name)]
 
 
-def _unique_groups(ctx, entity):
-    """The composite unique keys the documents give an entity.
-
-    A budget is unique per category and month, not by month alone. The
-    extraction records that fact either as `UNIQUE(category_id, month)` in
-    the requirements or as an invariant ("a unique combination of ..."), and
-    the model's per-field `unique` flag cannot express the difference. Only
-    groups whose every member is a field of this entity count.
-    """
-    names = {normalize(name): name for name, _field in fields_of(ctx, entity)}
-    if not names:
-        return []
-    groups = []
-
-    def add(tokens):
-        resolved = []
-        for token in tokens:
-            field = names.get(normalize(token))
-            if field is None:
-                return
-            if field not in resolved:
-                resolved.append(field)
-        if len(resolved) >= 2 and tuple(resolved) not in groups:
-            groups.append(tuple(resolved))
-
-    texts = []
-    wanted = normalize(entity)
-    for invariant in ctx.get("invariants") or []:
-        text = invariant.get("text") if isinstance(invariant, dict) else None
-        if isinstance(text, str) and "unique" in text.lower():
-            texts.append(text)
-    texts.append(ctx.get("requirements") or "")
-    for text in texts:
-        for match in re.finditer(r"UNIQUE\s*\(([^)]*)\)", text, re.IGNORECASE):
-            add(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", match.group(1)))
-        for match in re.finditer(
-                r"unique\s+constraint\s+(?:on|over|for)\s*\(([^)]*)\)",
-                text, re.IGNORECASE):
-            add(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", match.group(1)))
-        for pattern in (
-                r"unique\s+combination\s+of\s+([^.;\n]+)",
-                r"unique(?:\s+together)?\s+(?:on|over|for)\s+([^.;\n]+)",
-                r"([A-Za-z_][A-Za-z0-9_]*(?:\s*(?:,|and)\s*[A-Za-z_][A-Za-z0-9_]*)+)"
-                r"\s+must\s+be\s+unique\s+together"):
-            for match in re.finditer(pattern, text, re.IGNORECASE):
-                clause = match.group(1)
-                if pattern.startswith("([A-Za-z_]") and wanted \
-                        and wanted not in normalize(text):
-                    continue
-                add(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", clause))
-    return groups
 
 
 def _unique_error(ctx, entity):
@@ -7990,24 +7797,6 @@ SERVICE_BUDGET_SLOTS = ("create_method", "aggregate_method", "budget_method",
                         "amount_field", "date_field", "limit_field", "error")
 
 
-def _field_enum(ctx, entity, field_name):
-    """The documented value set for a field, or [].
-
-    The invariants carry schema lines like `Loan.status must be one of
-    ['active', 'returned', 'overdue']` — the only place a status vocabulary
-    is written down, so the only place it may be read from.
-    """
-    wanted = f"{entity}.{field_name}"
-    for invariant in ctx.get("invariants") or []:
-        text = invariant.get("text") if isinstance(invariant, dict) else None
-        if not isinstance(text, str):
-            continue
-        match = re.search(
-            rf"\b{re.escape(wanted)}\b[^.]*?must be one of\s*\[([^\]]*)\]",
-            text, re.IGNORECASE)
-        if match:
-            return re.findall(r"['\"]([^'\"]+)['\"]", match.group(1))
-    return []
 
 
 def _field_vocabulary(ctx, entity, field_name):
@@ -9561,56 +9350,8 @@ def emit_cli(ctx, bindings, stats):
 # assembly
 # --------------------------------------------------------------------------
 
-def emit_schema(ctx):
-    """The database schema, generated from models and invariants.
-
-    It is a plain Python literal so the generated program stays dependency-
-    free. Unique flags follow the invariants when they are precise enough;
-    explicit application defaults come from the requirements (the extraction
-    format has no default slot).
-    """
-    schema = {}
-    for model in ctx["models"]:
-        entity = model["name"]
-        fields = fields_of(ctx, entity)
-        primary_key = next((name for name, field in fields
-                            if field.get("primary_key")), "id")
-        unique_fields = set(_unique_fields(ctx, entity))
-        entries = []
-        for name, field in fields:
-            foreign = field.get("foreign_key")
-            entries.append({
-                "name": name,
-                "type": field.get("type"),
-                "primary_key": name == primary_key,
-                "nullable": bool(field.get("nullable"))
-                            and name != primary_key,
-                "unique": name in unique_fields or name == primary_key,
-                "foreign_key": foreign if isinstance(foreign, dict) else None,
-                "default": _field_default(ctx, field),
-            })
-        schema[entity] = {"primary_key": primary_key, "fields": entries}
-        groups = _unique_groups(ctx, entity)
-        if groups:
-            schema[entity]["unique_together"] = [list(group) for group in groups]
-    return "SCHEMA = " + pprint.pformat(schema, width=110,
-                                       sort_dicts=False) + "\n"
 
 
-def _defer_annotations(text):
-    """Make emitted annotations lazy without qualifying every model class.
-
-    Type hints are not executable behavior, but a generated repository or
-    service can name a UUID or a request shape that has no sibling import.
-    `from __future__ import annotations` keeps those hints as strings and
-    prevents import-time NameError from an otherwise runnable program.
-    """
-    if "from __future__ import annotations" in text:
-        return text
-    match = re.match(r"\A(\s*(?:\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?''')\s*\n)",
-                     text)
-    insert = match.end() if match else 0
-    return text[:insert] + "from __future__ import annotations\n\n" + text[insert:]
 
 
 def render_program(ctx, stats):
@@ -9697,330 +9438,16 @@ def is_degenerate(ctx):
 # GUI backends (one generic emitter per declared technology)
 # --------------------------------------------------------------------------
 
-GUI_BACKENDS = ("pyimgui",)
 
 
-def gui_backend(ctx, override=None):
-    """`(kind, tech, note)`: the GUI to emit, if any.
-
-    Only a `gui` facade asks for one, and the declared technology names it —
-    `--gui-tech` overrides the declaration. Anything but a supported backend
-    is a skip with a reason, never a silent substitution: emitting tkinter
-    when the documents say pyimgui would be inventing an architecture choice.
-    """
-    facade = ctx["components"].get("facade")
-    if not isinstance(facade, dict):
-        return None, None, ""
-    if (facade.get("type") or "").strip().lower() != "gui":
-        if override:
-            return None, None, "--gui-tech ignored: not a gui facade"
-        return None, None, ""
-    tech = (override or facade.get("technology") or "").strip().lower()
-    if tech in GUI_BACKENDS:
-        return "gui", tech, ""
-    return None, None, f"unsupported gui technology {tech!r} — skipping gui.py"
 
 
-def _widget_kind(field):
-    """The input widget kind for a model field's declared type."""
-    ftype = (field.get("type") or "str").strip().lower() if isinstance(field, dict) else "str"
-    if ftype in ("int", "integer"):
-        return "int"
-    if ftype in ("float", "double", "decimal", "number", "money"):
-        return "float"
-    if ftype in ("bool", "boolean"):
-        return "bool"
-    return "str"
 
 
-def _crud_binding(ctx, holder, repo):
-    """`{create,read_all,update,delete}` -> method dict for the mechanical ones."""
-    bound = {}
-    for method in repo.get("methods") or []:
-        if not isinstance(method, dict) or not method.get("name"):
-            continue
-        strategy, _ = codegen.plan_method(
-            method, _match_entry(ctx, holder, method["name"]), ctx["entity_names"])
-        if strategy.startswith("crud:"):
-            bound.setdefault(strategy[5:], method)
-    return bound
 
 
-def _param_specs(method, entity_names):
-    """`[{raw, py, kind, entity}]` per parameter; entity-typed ones build models."""
-    specs = []
-    for param in method.get("params") or []:
-        if not isinstance(param, dict):
-            continue
-        raw = param.get("name") if isinstance(param.get("name"), str) else ""
-        ptype = param.get("type")
-        specs.append({"raw": raw, "py": codegen.sanitize(raw, "param"),
-                      "kind": _widget_kind({"type": ptype if isinstance(ptype, str) else "str"}),
-                      "entity": codegen.is_entity_type(ptype, entity_names)})
-    return specs
 
 
-def emit_gui_pyimgui(ctx, stats):
-    """A generic pyimgui CRUD GUI: one window per modeled entity.
-
-    No bespoke screens — the documents describe no forms or events, only
-    models, CRUD services and adapters — so every entity with a repository
-    gets the same working surface: a record table (read_all), field inputs
-    with Add/Update, and delete by id. Service methods without a mechanical
-    CRUD reading stay out (their stubs refuse), and the limitation is stated
-    in the file header, not hidden.
-    """
-    panels = []
-    for repo in ctx["repositories"]:
-        entity = repo.get("entity")
-        model = model_of(ctx, entity)
-        if not isinstance(entity, str) or model is None:
-            continue
-        holder = repo.get("interface_name") or entity
-        bound = _crud_binding(ctx, holder, repo)
-        if not bound:
-            continue
-        fields = [{"name": name,
-                   "kind": _widget_kind(field),
-                   "pk": bool(field.get("primary_key"))}
-                  for name, field in fields_of(ctx, entity)]
-        ops = {}
-        for op, method in bound.items():
-            ops[op] = {"method": codegen.sanitize(method["name"], "method"),
-                       "specs": _param_specs(method, ctx["entity_names"])}
-        panels.append({"entity": entity,
-                       "model": codegen.sanitize(entity, "Model"),
-                       "repo": codegen.sanitize(holder, "Repository"),
-                       "pk": primary_key_of(ctx, entity),
-                       "fields": fields, "ops": ops})
-    stats["gui_panels"] = [p["entity"] for p in panels]
-    lines = ['"""Generic pyimgui CRUD GUI: one window per modeled entity.',
-             "",
-             "Generation principle: the PANELS table below is built from the",
-             "documents — one panel per entity that has repository CRUD methods",
-             "— and the rest of this file is a fixed runtime that draws every",
-             "panel the same way. No bespoke screens: the documents describe",
-             "no forms or events, so every entity gets the same working",
-             "surface — record list, field inputs with Add/Update, delete by",
-             "id — wired to the mechanical CRUD methods only. Service methods",
-             "without one stay out; their stubs refuse with their work order.",
-             "",
-             "Requires: pip install imgui glfw PyOpenGL",
-             '"""',
-             "",
-             "import imgui",
-             "import glfw",
-             "from imgui.integrations.glfw import GlfwRenderer",
-             "from OpenGL import GL as gl",
-             "",
-             "import sys",
-             "",
-             "import models",
-             "import errors",
-             "from schema import SCHEMA",
-             "from store import Store",
-             "import repositories",
-             "",
-             "",
-             f"DEFAULT_DB = {(stats.get('prog') or 'app') + '.db'!r}",
-             "",
-             "",
-             "PANELS = " + repr(panels),
-             "",
-             "",
-             "TOOLBAR_WIDTH = 160",
-             "",
-             "",
-             "def _display():",
-             '    """The current display size (toolbar math needs it twice)."""',
-             "    return imgui.get_io().display_size",
-             "",
-             "",
-             "def _parse(kind, text):",
-             '    if text is None or (isinstance(text, str) and not text.strip()):',
-             "        return None",
-             '    if kind == "int":',
-             "        return int(str(text).strip())",
-             '    if kind == "float":',
-             "        return float(str(text).strip())",
-             '    if kind == "bool":',
-             "        return str(text).strip().lower() in ('1', 'true', 'yes', 'y')",
-             "    return str(text)",
-             "",
-             "",
-             "def _new_state():",
-             '    return {"rows": [], "inputs": {}, "id": "", "message": "", "open": True}',
-             "",
-             "",
-             "def _refresh(panel, repo, state):",
-             '    op = panel["ops"].get("read_all")',
-             "    if op is None:",
-             '        state["message"] = "no list method"',
-             "        return",
-             "    try:",
-             '        state["rows"] = getattr(repo, op["method"])()',
-             '        state["message"] = ""',
-             "    except Exception as error:",
-             '        state["message"] = f"error: {error}"',
-             "",
-             "",
-             "def _collect(panel, state, specs):",
-             '    """Split widgets into `(model_kwargs, scalar_kwargs)` for one call."""',
-             "    names = {f['name'] for f in panel['fields']}",
-             "    model_kwargs, scalar_kwargs = {}, {}",
-             "    for spec in specs:",
-             "        if spec['entity']:",
-             "            continue  # assembled into the model instance below",
-             "        if spec['raw'] in names:",
-             "            text = state['inputs'].get(spec['raw'], '')",
-             "            if not str(text).strip() and spec['raw'] == panel['pk']:",
-             "                text = state['id']  # pk has no widget; the id box serves it",
-             "        else:",
-             "            text = state['inputs'].get(spec['raw'], '')",
-             "        scalar_kwargs[spec['py']] = _parse(spec['kind'], text)",
-             "    for field in panel['fields']:",
-             "        value = _parse(field['kind'], state['inputs'].get(field['name'], ''))",
-             "        if value is not None:",
-             "            model_kwargs[field['name']] = value",
-             "    return model_kwargs, scalar_kwargs",
-             "",
-             "",
-             "def _invoke(panel, repo, state, op_name):",
-             '    op = panel["ops"].get(op_name)',
-             "    if op is None:",
-             '        state["message"] = f"no {op_name} method"',
-             "        return",
-             "    try:",
-             "        model_kwargs, scalar_kwargs = _collect(panel, state, op['specs'])",
-             "        call_kwargs = dict(scalar_kwargs)",
-             "        for spec in op['specs']:",
-             "            if spec['entity']:",
-             "                model_cls = getattr(models, panel['model'])",
-             "                call_kwargs[spec['py']] = model_cls(**model_kwargs)",
-             "        method = getattr(repo, op['method'])",
-             "        method(**call_kwargs)",
-             "        _refresh(panel, repo, state)  # add/update/delete reload the list",
-             '        if not state["message"]:',
-             '            state["message"] = f"{op_name} ok"',
-             "    except Exception as error:",
-             '        state["message"] = f"error: {error}"',
-             "",
-             "",
-             "def _draw_toolbar(states):",
-             '    """Left vertical bar, always visible: one button per window."""',
-             "    size = _display()",
-             "    imgui.set_next_window_position(0, 0)",
-             "    imgui.set_next_window_size(TOOLBAR_WIDTH, size.y)",
-             '    imgui.begin("toolbar")',
-             "    for panel in PANELS:",
-             "        state = states[panel['entity']]",
-             "        label = ('[x] ' if state['open'] else '[ ] ') + panel['entity']",
-             "        if imgui.button(label):",
-             "            state['open'] = not state['open']",
-             "    imgui.end()",
-             "",
-             "",
-             "def _draw_panel(panel, repo, state):",
-             "    size = _display()  # maximized in the space right of the toolbar",
-             "    imgui.set_next_window_position(TOOLBAR_WIDTH, 0)",
-             "    imgui.set_next_window_size(size.x - TOOLBAR_WIDTH, size.y)",
-             "    opened, _ = imgui.begin(panel['entity'], True)",
-             "    if not opened:",
-             "        imgui.end()",
-             "        return",
-             '    if state["message"]:',
-             '        imgui.text(state["message"])',
-             "    imgui.text(f\"{panel['entity']} records:\")",
-             "    columns = [f['name'] for f in panel['fields']] or ['-']",
-             "    if imgui.begin_table('rows', len(columns)):",
-             "        for name in columns:",
-             "            imgui.table_next_column()",
-             "            imgui.text(name)",
-             "        for row in state['rows']:",
-             "            imgui.table_next_row()",
-             "            record = row if isinstance(row, dict) else vars(row)",
-             "            for name in columns:",
-             "                imgui.table_next_column()",
-             "                imgui.text(str(record.get(name, '')))",
-             "        imgui.end_table()",
-             "    imgui.separator()",
-             "    for field in panel['fields']:",
-             "        if field['pk'] and 'create' in panel['ops']:",
-             "            continue  # assigned by the store on insert",
-             "        changed, value = imgui.input_text(",
-             "            field['name'], state['inputs'].get(field['name'], ''), 256)",
-             "        if changed:",
-             "            state['inputs'][field['name']] = value",
-             "    for op_name, label in (('create', 'Add'), ('update', 'Update')):",
-             "        if op_name in panel['ops']:",
-             "            imgui.same_line()",
-             "            if imgui.button(f\"{label} {panel['entity']}\"):",
-             "                _invoke(panel, repo, state, op_name)",
-             "    imgui.separator()",
-             "    _, state['id'] = imgui.input_text('id', state['id'], 64)",
-             "    imgui.same_line()",
-             "    if imgui.button('Delete') and 'delete' in panel['ops']:",
-             "        _invoke(panel, repo, state, 'delete')",
-             "    imgui.end()",
-             "",
-             "",
-             "def build_gui():",
-             "    store = Store(DEFAULT_DB, SCHEMA)",
-             "    repos = {}",
-             "    states = {}",
-             "    for panel in PANELS:",
-             "        repo = getattr(repositories, panel['repo'])(store)",
-             "        repos[panel['repo']] = repo",
-             "        state = _new_state()",
-             "        _refresh(panel, repo, state)",
-             "        states[panel['entity']] = state",
-             "    return repos, states",
-             "",
-             "",
-             "def main():",
-             "    if not PANELS:",
-             '        print("no GUI panels: no entity has CRUD methods")',
-             "        return 1",
-             "    if not glfw.init():",
-             '        print("could not initialize glfw")',
-             "        return 1",
-             "    # macOS defaults to a legacy GL context, which the stock",
-             "    # renderer cannot use (GLError 1282 in _create_device_objects).",
-             "    # Other platforms keep their default context: forcing a",
-             "    # profile there could break drivers that work fine as-is.",
-             '    if sys.platform == "darwin":',
-             "        glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 3)",
-             "        glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 2)",
-             "        glfw.window_hint(glfw.OPENGL_PROFILE, glfw.OPENGL_CORE_PROFILE)",
-             "        glfw.window_hint(glfw.OPENGL_FORWARD_COMPAT, True)",
-             '    window = glfw.create_window(1280, 800, "crud", None, None)',
-             "    glfw.make_context_current(window)",
-             "    imgui.create_context()",
-             "    impl = GlfwRenderer(window)",
-             "    repos, states = build_gui()",
-             "    while not glfw.window_should_close(window):",
-             "        glfw.poll_events()",
-             "        impl.process_inputs()",
-             "        imgui.new_frame()",
-             "        _draw_toolbar(states)",
-             "        for panel in PANELS:",
-             "            state = states[panel['entity']]",
-             "            if state['open']:",
-             "                _draw_panel(panel, repos[panel['repo']], state)",
-             "        gl.glClearColor(0.1, 0.1, 0.1, 1)",
-             "        gl.glClear(gl.GL_COLOR_BUFFER_BIT)",
-             "        imgui.render()",
-             "        impl.render(imgui.get_draw_data())",
-             "        glfw.swap_buffers(window)",
-             "    impl.shutdown()",
-             "    glfw.terminate()",
-             "    return 0",
-             "",
-             "",
-             'if __name__ == "__main__":',
-             "    raise SystemExit(main())",
-             ""]
-    return "\n".join(lines) + "\n"
 
 
 
