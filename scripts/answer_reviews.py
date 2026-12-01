@@ -22,14 +22,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import generator  # noqa: E402
-import review_aliases  # noqa: E402
-import review_contracts  # noqa: E402
-import review_grounding  # noqa: E402
-import review_slots  # noqa: E402
-import review_surface  # noqa: E402
-import review_ties  # noqa: E402
-import review_uniqueness  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
+import reviews.review_aliases as review_aliases  # noqa: E402
+import reviews.review_contracts as review_contracts  # noqa: E402
+import reviews.review_grounding as review_grounding  # noqa: E402
+import reviews.review_slots as review_slots  # noqa: E402
+import reviews.review_surface as review_surface  # noqa: E402
+import reviews.review_ties as review_ties  # noqa: E402
+import reviews.review_uniqueness as review_uniqueness  # noqa: E402
 
 
 

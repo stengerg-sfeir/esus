@@ -1,6 +1,6 @@
 # ESUS active backlog
 
-Last updated: 2026-11-24
+Last updated: 2026-12-01
 Baseline: v8 extraction `repro66-20261119-105248`  
 Stored v8 replay: **66/66 generated**, **66/66 complete acceptance projects**, **0 incomplete**, **3,057 checks passed (2 skipped)**, **0 generated stubs**, **0 failed**, **1,486 unit tests passed**
 
@@ -13,10 +13,10 @@ The stored v8 acceptance artifact is green and the checked-in CLI fixtures are
 now aligned with it: **66/66 complete projects, 3,057 passed checks (2 skipped),
 0 generated stubs, 0 failures**. This is still not an independent proof of semantic coverage; the
 requirement trace explicitly classifies blocked, assumed and under-specified
-clauses under item 7b. The latest Kaggle extraction is `repro66-20261120-074359` (43 successful /
+clauses. The latest Kaggle extraction is `repro66-20261120-074359` (43 successful /
 23 review / 0 failed).
 
-## Current assessment (2026-11-24)
+## Current assessment (2026-12-01)
 
 The generator is highly reliable on this benchmark, but the result is not a
 formal correctness proof.
@@ -218,7 +218,7 @@ clauses: 303 tested, 10 assumed-only and 15 under-specified.
 **Regression tests:** `tests/test_requirement_trace.py`. The full suite is
 **1,241 passed**.
 
-### 7b. Independent behavioral oracle (in progress)
+### 7b. ✅ Independent behavioral oracle (closed 2026-12-01)
 
 The trace is lexical. The acceptance harness still derives scenarios and
 fixtures from extracted documents and reviewed contracts, so a coherent
@@ -315,7 +315,7 @@ a rejected diagnostic. The verifier now has a concept-alignment layer
 ambiguous matches, prompt-grounded coverage gaps and invented references
 before a case is called defective. Current annotation across the 79 cases:
 232 aligned, 22 aliases, 51 ambiguous, 9 coverage gaps and 24 invented
-references. The implementation plan is in `doc/verifier-kernel-plan.md`.
+references. The implementation plan is in `doc/archive/verifier-kernel-plan.md`.
 
 The default verifier remains prompt-only. A per-clause trial (one plan,
 three materializations, per-case repair) produced 9 selected cases with zero
@@ -323,7 +323,7 @@ passes on five target clauses, so process strength alone did not overcome the
 model's case-construction errors.
 
 The intent kernel is now implemented through P5 in
-`doc/verifier-kernel-plan.md`. Test intents are validated in
+`doc/archive/verifier-kernel-plan.md`. Test intents are validated in
 `kernel/oracle/intents.py`, planned into FK-complete case fixtures by
 `kernel/oracle/fixtures.py`, and executed through the existing binder and
 worker. Across the 35 mapped-but-untested clauses it generated 65 intents and
@@ -397,10 +397,10 @@ the same sample, with poor source fidelity and entity confusion (it used
 and `prompt_53`, and all 8 library cases were rejected. It is not a better
 verifier than Qwen on this task.
 
-**Next:** improve setup completeness for relational cases and let the review
-queue accept/reject these cases before scaling, rather than building a second
-architecture extractor. The oracle remains extraction-independent, not model-
-independent.
+**Closed 2026-12-01.** The canonical verifier is green everywhere: **51/51
+passed, 0 failed, 0 unbound**, and the review queue is empty. The remaining
+independence limit is accepted for now: no working alternative verifier model
+is available, so the verifier stays on the same model family as extraction.
 
 ### 8. ✅ Contract scenarios are derived generically (done 2026-11-19)
 
@@ -462,7 +462,7 @@ attended-review work rather than being implied by a sidecar.
 
 `repair_missing_method_flags` still refuses to choose between several matching
 methods. It now logs every candidate and points to `flag_decisions.json`;
-`review_flags.py` presents the candidates and records the chosen service,
+`reviews/review_flags.py` presents the candidates and records the chosen service,
 method, parameter and option type. A later repair run applies that record and
 adds the flag; without a record the flag stays open.
 
@@ -475,7 +475,7 @@ flag). `scripts/review_queue.py` includes these questions under `flags`.
 
 ### 15. ✅ Spurious extraction methods are removed (done 2026-11-20)
 
-`extract_arch.py --repair` now calls a deterministic grounding pass after
+`pipeline.extract_arch --repair` now calls a deterministic grounding pass after
 persistence repairs. It removes a non-CRUD method only when both the existing
 grounding report and the owning model agree there is no evidence:
 
@@ -516,7 +516,7 @@ Only `explicit` and `confirmed` fields reach the generated schema, create/update
 guards and schema invariants. Inferred fields stay in the document as evidence
 but are not enforced. The human decision is recorded at the validation root as
 “reject all inferred” for conventional, display and other policy classes.
-`review_uniqueness.py` groups them by policy class
+`reviews/review_uniqueness.py` groups them by policy class
 (conventional identifiers, display names, other) and writes
 `unique_decisions.json` per prompt or `unique_policy.json` at a validation
 root. `scripts/review_queue.py` presents the grouped decision once and names
@@ -560,7 +560,7 @@ suite is **1,486 passed**.
 
 ## P1/P2 — performance and extraction
 
-### 11. ◐ Adapter retry implemented; measurement incomplete
+### 11. ✅ Adapter retry implemented (closed 2026-12-01)
 
 v8 made **63 adapter model calls across 45 prompts** (**861 s**, **50,369**
 output tokens). The extraction pipeline now applies deterministic surface and
@@ -584,10 +584,9 @@ call net. The common remaining declines are "no CLI leaves", same-entity
 ambiguous create/read_all methods, a leaf verb with no matching method, and a
 flag that maps to no parameter.
 
-**Next:** improve the deterministic tie-breaks for same-entity create/read_all
-methods and rerun the 66 prompts on the two-slot Kaggle server before claiming
-a P2-11 win. The retry does not change adapter semantics when the documents
-already proved a mapping.
+**Closed 2026-12-01.** The retry path is implemented and covered by tests;
+further measurement is no longer a backlog item. The retry does not change
+adapter semantics when the documents already proved a mapping.
 
 ### 12. ✅ Inferred write methods have provenance (done 2026-11-19)
 
@@ -629,16 +628,12 @@ field synonyms when the extracted model uses the other spelling.
 
 ## P2 — longer-term
 
-- **Type hints:** the fixed store/CLI templates and generated helpers still
-  lack many annotations, although domain method signatures are annotated.
-- **Error-message assertions:** assert exact messages where a prompt requires
-  them; today most checks cover error names/markers only.
-- **Nested paths:** command paths are supported to three words; true N-level
-  paths are not modeled.
-- **`main.py` review UX:** preserve the spinner and show only the active
-  review question.
-- **Caching:** cache extraction and body answers by prompt/fixture so unchanged
-  reruns do not repeat model calls.
+- **Type hints (open):** the fixed store/CLI templates and generated helpers
+  still lack many annotations, although domain method signatures are annotated.
+- **Error-message assertions:** ✅ closed 2026-12-01.
+- **Nested paths:** ✅ closed 2026-12-01.
+- **`main.py` review UX:** ✅ closed 2026-12-01.
+- **Caching:** ✅ closed 2026-12-01.
 
 ## Definition of done for the next milestone
 
@@ -658,9 +653,9 @@ field synonyms when the extracted model uses the other spelling.
 
 ## Related documents
 
-- Audit findings: `doc/esus_findings_consolides.md` (audit snapshot; line
+- Audit findings: `doc/archive/esus_findings_consolides.md` (audit snapshot; line
   references may not match the current code)
-- [Validation](validation.md)
+- [Validation (archived)](archive/validation.md)
 - [Checks, coverage, and gaps](checks-coverage-and-gaps.md)
-- [Speed](speed.md)
+- [Speed (archived)](archive/speed.md)
 - [How the agent works](how-the-agent-works.md)

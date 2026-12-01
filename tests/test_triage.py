@@ -8,7 +8,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import extract_arch  # noqa: E402
+import pipeline.extract_arch as extract_arch  # noqa: E402
 from kernel.extraction import triage  # noqa: E402
 from kernel.extraction.runner import StepResult  # noqa: E402
 from kernel.extraction.writer import RunLog  # noqa: E402

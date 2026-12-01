@@ -16,7 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from kernel.extraction import decisions  # noqa: E402
-from review_ties import ask, collect_questions, describe_question, run_review  # noqa: E402
+from reviews.review_ties import ask, collect_questions, describe_question, run_review  # noqa: E402
 
 
 class Log:
@@ -255,7 +255,7 @@ class PromptChangeTests(unittest.TestCase):
 
     def test_review_stamps_new_records_with_the_prompt_sha(self):
         import tempfile
-        from review_ties import run_review
+        from reviews.review_ties import run_review
         entry = dict(GUARD_TIE)
         with tempfile.TemporaryDirectory() as directory:
             Path(directory, "pattern_matches.json").write_text(

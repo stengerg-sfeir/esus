@@ -1,0 +1,17 @@
+[
+  {
+    "label": "TeamMemberRepository.countActiveMembers",
+    "status": "written",
+    "note": "",
+    "answer": "active_count = 0\n        members = self._store.select(self.ENTITY, [])\n        for member in members:\n            member_id = member.get('id')\n            if member_id is None:\n                continue\n            # Check if member has any active task assignments\n            assignments = self._store.select(\"TaskAssignment\", [(\"member_id\", \"eq\", member_id)])\n            if assignments:\n                active_count += 1\n        return active_count\n```",
+    "finish_reason": "stop",
+    "tokens": 94,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.9105875492095947,
+    "decode_seconds": 0.713033,
+    "prompt_tokens": 6606,
+    "cached_tokens": 92,
+    "context": "exact"
+  }
+]

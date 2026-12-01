@@ -1,0 +1,194 @@
+{
+  "data_models": [
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": {
+            "relationship": "one_to_many",
+            "target_entity": "ReagentBatch",
+            "target_field": "id"
+          },
+          "name": "batch_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "researcher_email",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "vials_allocated",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "status",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        }
+      ],
+      "name": "ExperimentAllocation"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "lot_number",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "chemical_name",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "unit_cost",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "float",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "internal_transfer_price",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "float",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "vial_count",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "min_temp_celsius",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "float",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "max_temp_celsius",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "float",
+          "unique": false
+        },
+        {
+          "foreign_key": {
+            "relationship": "one_to_many",
+            "target_entity": "StorageUnit",
+            "target_field": "id"
+          },
+          "name": "storage_unit_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        }
+      ],
+      "name": "ReagentBatch"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "unit_code",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "target_temp_celsius",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "float",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "max_vials",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        }
+      ],
+      "name": "StorageUnit"
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "data_models": [
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": {
+            "relationship": "one_to_many",
+            "target_entity": "Category",
+            "target_field": "id"
+          },
+          "name": "category_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "month",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "amount_limit_cents",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        }
+      ],
+      "name": "Budget"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "name",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "description",
+          "nullable": true,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "text",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "monthly_budget",
+          "nullable": true,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "icon",
+          "nullable": true,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        }
+      ],
+      "name": "Category"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "amount_cents",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "description",
+          "nullable": true,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "expense_date",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "date",
+          "unique": false
+        },
+        {
+          "foreign_key": {
+            "relationship": "one_to_many",
+            "target_entity": "Category",
+            "target_field": "id"
+          },
+          "name": "category_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "payment_method",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "is_recurring",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "boolean",
+          "unique": false
+        }
+      ],
+      "name": "Expense"
+    }
+  ]
+}

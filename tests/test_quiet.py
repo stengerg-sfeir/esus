@@ -13,7 +13,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import extract_arch  # noqa: E402
+import pipeline.extract_arch as extract_arch  # noqa: E402
 from kernel.extraction import runner, writer  # noqa: E402
 
 

@@ -60,13 +60,13 @@ These checks answer “do the documents fit together well enough for this genera
 
 With `--chat`, the tool runs the readiness probe and asks a person about what no deterministic repair may decide. The reviews run in this order, and each answer is saved beside the documents (stamped with the hash of the requirements, so an answer from an older prompt is dropped and asked again):
 
-1. **Ties** (`review_ties.py`): close method-pattern choices.
-2. **Slots** (`review_slots.py`): the missing details of a supported pattern, such as which field a filter reads.
-3. **Surface** (`review_surface.py`): a subcommand that duplicates a top-level command (`borrow book` beside `borrow`), a subcommand that repeats its own parent's flags (`return loan` beside `return`), and a flag that parses but selects nothing. Deleting a node or a flag is never done unasked.
-4. **Aliases** (`review_aliases.py`): which model field an action's input feeds.
-5. **Contracts** (`review_contracts.py`): what a method that changes data must do. It proposes effects (a field set, incremented or decremented), the record a method creates, preconditions implied by declared errors, a related model's field a search must read, and a value the returned records carry without being saved (an overdue status derived on read). The person confirms or drops each proposal and answers what the text cannot settle: the amount, the value, the order, and the condition behind an error. A condition is a Python expression that is pasted into the generated code, so it may only use names that exist in that method (a service reaches data through `self._repos[...]`, a repository through `self._store`); `skip` allows the operation with no check.
-6. **Flags** (`review_flags.py`): when a required flag such as `--year` could be supplied by several service methods, the person chooses the service, method, parameter and option type; the answer is stored in `flag_decisions.json` and applied by `extract_arch.py --repair`.
-7. **Uniqueness** (`review_uniqueness.py`): a `unique=true` field the model guessed from its name is recorded as `inferred` and is not enforced. The review groups inferred fields by policy class (conventional identifiers, display names, other) and records confirmations or rejections in `unique_decisions.json`; a validation root can share grouped decisions through `unique_policy.json`.
+1. **Ties** (`reviews/review_ties.py`): close method-pattern choices.
+2. **Slots** (`reviews/review_slots.py`): the missing details of a supported pattern, such as which field a filter reads.
+3. **Surface** (`reviews/review_surface.py`): a subcommand that duplicates a top-level command (`borrow book` beside `borrow`), a subcommand that repeats its own parent's flags (`return loan` beside `return`), and a flag that parses but selects nothing. Deleting a node or a flag is never done unasked.
+4. **Aliases** (`reviews/review_aliases.py`): which model field an action's input feeds.
+5. **Contracts** (`reviews/review_contracts.py`): what a method that changes data must do. It proposes effects (a field set, incremented or decremented), the record a method creates, preconditions implied by declared errors, a related model's field a search must read, and a value the returned records carry without being saved (an overdue status derived on read). The person confirms or drops each proposal and answers what the text cannot settle: the amount, the value, the order, and the condition behind an error. A condition is a Python expression that is pasted into the generated code, so it may only use names that exist in that method (a service reaches data through `self._repos[...]`, a repository through `self._store`); `skip` allows the operation with no check.
+6. **Flags** (`reviews/review_flags.py`): when a required flag such as `--year` could be supplied by several service methods, the person chooses the service, method, parameter and option type; the answer is stored in `flag_decisions.json` and applied by `python -m pipeline.extract_arch --repair`.
+7. **Uniqueness** (`reviews/review_uniqueness.py`): a `unique=true` field the model guessed from its name is recorded as `inferred` and is not enforced. The review groups inferred fields by policy class (conventional identifiers, display names, other) and records confirmations or rejections in `unique_decisions.json`; a validation root can share grouped decisions through `unique_policy.json`.
 
 The loop then resumes the relevant extraction step when that can help. It keeps a rerun only when the blocker count improves; otherwise it restores the previous documents.
 
@@ -90,7 +90,7 @@ it leaves ambiguous ties, route choices, multi-choice contracts and free-form
 conditions open. It never drops an upstream-gap flag or a requirement flag to
 make readiness green. Those remaining questions are the attended review.
 
-`extract_arch.py --repair --output DIR` is a deterministic maintenance pass
+`python -m pipeline.extract_arch --repair --output DIR` is a deterministic maintenance pass
 over an existing extraction: it reloads the saved documents, re-applies model,
 surface, contract and adapter repairs, re-derives interaction adapters when the
 repaired surface supports a larger mechanical set, and writes the documents
@@ -100,7 +100,7 @@ for replaying a review decision without re-extracting.
 
 ### 5. Generate Python code
 
-`generator.py` first checks readiness. If blockers or unanswered ties remain, it refuses to generate the application.
+`pipeline/generator.py` first checks readiness. If blockers or unanswered ties remain, it refuses to generate the application.
 
 For accepted architecture documents, the generator creates a `generated/` directory with Python modules for models, errors, storage, repositories, services, and the command-line interface. It generates straightforward data operations and supported patterns mechanically: reads, filters, creates, updates, deletes, a read of one record by its key, and a service method that only delegates to a repository. A service method that changes several records is wrapped in one store transaction when its confirmed contract has more than one write. It reports how many method bodies were implemented and how many remain stubs.
 
@@ -119,7 +119,7 @@ Scope limits in the current code generator:
 - a no-value flag that was not given is not passed to the method, so the method's own default applies;
 - generated GUIs are generic `pyimgui` CRUD screens. Other GUI technologies and bespoke screen behavior are not currently generated.
 
-If the architecture is clean but empty, `generator.py --model MODEL.gguf` uses a separate language-model fallback to write a single `app.py` directly from the requirements. That path does not use the detailed architecture-to-code generation path, so its result needs especially careful review.
+If the architecture is clean but empty, `python -m pipeline.generator --model MODEL.gguf` uses a separate language-model fallback to write a single `app.py` directly from the requirements. That path does not use the detailed architecture-to-code generation path, so its result needs especially careful review.
 
 ## One command: `main.py`
 
@@ -169,7 +169,7 @@ Everything the scripts print is saved in the output folder: `logs/extract.log`, 
 Replace the model and requirements paths with files on your machine:
 
 ```bash
-python3 extract_arch.py \
+python3 -m pipeline.extract_arch \
   --model /path/to/model.gguf \
   --output out/my-app \
   --requirements prompts/my-app.txt \
@@ -183,11 +183,11 @@ To use an already-running `llama-server` instead of loading the GGUF in the extr
 ```bash
 llama-server -m /path/to/model.gguf -c 16384 -ngl 99 -fa on --port 8080 -np 1
 LLAMA_SERVER_URL=http://127.0.0.1:8080 \
-  python3 extract_arch.py --model server --output out/my-app \
+  python3 -m pipeline.extract_arch --model server --output out/my-app \
     --requirements prompts/my-app.txt
 ```
 
-`LLAMA_SERVER_URL` defaults to `http://127.0.0.1:8080`; the server's context size and native grammar sampler are used. `generator.py --model server` uses the same setting for body generation.
+`LLAMA_SERVER_URL` defaults to `http://127.0.0.1:8080`; the server's context size and native grammar sampler are used. `python -m pipeline.generator --model server` uses the same setting for body generation.
 
 The launch script does not set `--cache-ram`; llama-server's prompt-cache default applies. The context size shapes how many tokens a body may use, so keep it the same between runs you want to compare.
 
@@ -196,20 +196,20 @@ A run is reproducible. With the same code, requirements, model, server flags and
 You can inspect readiness separately:
 
 ```bash
-python3 probe_readiness.py --dirs my-app:out/my-app
+python3 -m pipeline.probe_readiness --dirs my-app:out/my-app
 ```
 
 When the documents are ready, generate the Python files:
 
 ```bash
-python3 generator.py out/my-app
+python3 -m pipeline.generator out/my-app
 ```
 
 To let the model write the bodies the emitter refuses, add `--model server`:
 
 ```bash
 LLAMA_SERVER_URL=http://127.0.0.1:8080 \
-  python3 generator.py out/my-app --model server --stub-context exact --verbose
+  python3 -m pipeline.generator out/my-app --model server --stub-context exact --verbose
 ```
 
 The generated files are written under `out/my-app/generated/`, and the raw model answers, refusals and verdicts are kept in `out/my-app/llm_stub_answers.json`. Each run moves the previous dump to `out/my-app/llm_stub_answers_runs/` before overwriting it, so truncated or refused answers remain inspectable. Read the generator's summary and inspect any reported stubs before treating the application as complete.
@@ -252,14 +252,14 @@ For a Sfeir.dev article, a concise way to describe the approach is: **use the mo
 ## Where to look in the project
 
 - `main.py` runs extraction, readiness and generation on one prompt, quietly, and keeps the logs.
-- `extract_arch.py` runs extraction, optional review, and resume logic.
+- `pipeline/extract_arch.py` runs extraction, optional review, and resume logic.
 - `kernel/extraction/` contains the prompts, grammars, model runner, and extraction pipeline.
 - `kernel/consistency/` contains checks over the saved architecture documents.
-- `probe_readiness.py` decides whether the documents are ready for code generation.
-- `review_*.py` contains the interactive human-review steps (ties, slots, surface, aliases, contracts, flags, uniqueness).
+- `pipeline/probe_readiness.py` decides whether the documents are ready for code generation.
+- `reviews/review_*.py` contains the interactive human-review steps (ties, slots, surface, aliases, contracts, flags, uniqueness).
 - `kernel/extraction/contracts.py` defines the confirmed method-contract record (effects, creates, preconditions, reads, derives).
 - `kernel/repo_patterns/` and `kernel/service_patterns/` hold the pattern catalogues the classifier chooses from.
-- `generator.py` writes the generated Python application and checks the model's bodies; `kernel/codegen.py` plans each method.
+- `pipeline/generator.py` writes the generated Python application and checks the model's bodies; `kernel/codegen.py` plans each method.
 - `kernel/codegen_store_template.py` and `kernel/store_contract.py` define the store every generated program uses and what a body may assume about it.
 - `scripts/run_bench_acceptance.py` runs the generic acceptance harness over all generated projects.
 - `tests/runtime/worker.py` implements the per-project runtime checks; `tests/runtime/scenarios/` holds the CLI and semantic fixtures.

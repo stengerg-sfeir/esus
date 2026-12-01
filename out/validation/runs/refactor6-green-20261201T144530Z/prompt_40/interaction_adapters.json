@@ -1,0 +1,60 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "orderadd",
+      "input_fields": [
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "status",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "OrderRepository"
+    },
+    {
+      "action_name": "orderdelete",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Order",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "status",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "OrderRepository"
+    },
+    {
+      "action_name": "orderupdate",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Order",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "status",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "OrderRepository"
+    }
+  ]
+}

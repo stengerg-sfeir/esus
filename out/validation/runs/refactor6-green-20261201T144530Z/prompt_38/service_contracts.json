@@ -1,0 +1,295 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Creates a new Document.",
+          "name": "create",
+          "params": [
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "content",
+              "type": "str"
+            },
+            {
+              "name": "owner_user_id",
+              "type": "int"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "user_id",
+              "status": "deduced",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Document"
+        },
+        {
+          "description": "Deletes an existing Document.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "content",
+              "type": "str"
+            },
+            {
+              "name": "owner_user_id",
+              "type": "int"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [
+            "DocumentNotFoundError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Retrieve a document by the owner user ID and document ID. Used to enforce access control where only the owner can access their documents.",
+          "name": "find_document_by_owner_and_id",
+          "params": [
+            {
+              "name": "owner_user_id",
+              "type": "int"
+            },
+            {
+              "name": "document_id",
+              "type": "int"
+            }
+          ],
+          "return_type": "Document | None"
+        },
+        {
+          "description": "Retrieve all documents owned by a specific user. Used to list documents accessible to a logged-in user.",
+          "name": "get_documents_for_user",
+          "params": [
+            {
+              "name": "user_id",
+              "type": "int"
+            }
+          ],
+          "return_type": "list[Document]"
+        },
+        {
+          "description": "Lists every Document; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "content",
+              "type": "str"
+            },
+            {
+              "name": "owner_user_id",
+              "type": "int"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Document]"
+        },
+        {
+          "description": "Reads one Document by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "DocumentNotFoundError"
+          ],
+          "return_type": "models.Document"
+        },
+        {
+          "description": "Updates an existing Document.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "content",
+              "type": "str"
+            },
+            {
+              "name": "owner_user_id",
+              "type": "int"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [
+            "DocumentNotFoundError"
+          ],
+          "return_type": "models.Document"
+        }
+      ],
+      "service_name": "DocumentRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new User.",
+          "name": "create",
+          "params": [
+            {
+              "name": "password_hash",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.User"
+        },
+        {
+          "description": "Deletes an existing User.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "password_hash",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [
+            "UserNotFoundError"
+          ],
+          "return_type": "None"
+        },
+        {
+          "description": "Retrieve a user by their email address. Used during authentication to verify user credentials.",
+          "name": "find_user_by_email",
+          "params": [
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "return_type": "User | None"
+        },
+        {
+          "description": "Retrieve a user by their user ID. Used to get user details after authentication.",
+          "name": "find_user_by_id",
+          "params": [
+            {
+              "name": "user_id",
+              "type": "int"
+            }
+          ],
+          "return_type": "User | None"
+        },
+        {
+          "description": "Lists every User; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "password_hash",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[User]"
+        },
+        {
+          "description": "Reads one User by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [
+            "UserNotFoundError"
+          ],
+          "return_type": "models.User"
+        },
+        {
+          "description": "Updates an existing User.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "password_hash",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            },
+            {
+              "name": "created_at",
+              "type": "datetime.datetime"
+            }
+          ],
+          "raises": [
+            "UserNotFoundError"
+          ],
+          "return_type": "models.User"
+        }
+      ],
+      "service_name": "UserRepository"
+    }
+  ]
+}

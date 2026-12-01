@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from backfill_flags import backfill  # noqa: E402
+from pipeline.backfill_flags import backfill  # noqa: E402
 
 
 def setup(directory, components, requirements, models):

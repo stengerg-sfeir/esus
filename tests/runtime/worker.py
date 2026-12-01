@@ -1765,7 +1765,7 @@ def run(out_dir):
     # reviewed drops. Raw components.json can still name a command group that
     # grounding decisions removed.
     try:
-        import generator as _generator
+        import pipeline.generator as _generator
         effective = _generator.load_context(out_dir)
         if isinstance(effective.get("components"), dict):
             docs["components"] = effective["components"]

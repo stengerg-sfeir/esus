@@ -388,7 +388,7 @@ class EmissionTests(unittest.TestCase):
 
     def test_a_surface_without_paths_emits_the_same_tree_as_before(self):
         flat = surface(expense=[sub("add", "--amount")])["facade"]["invocation"]
-        from generator import _click_commands
+        from pipeline.generator import _click_commands
         tree = _click_commands(flat, [])
         self.assertEqual(tree, {"expense": {"subcommands": {
             "add": {"binding": ("expense", "add"), "plans": []}}}})

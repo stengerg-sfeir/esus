@@ -23,7 +23,7 @@ Create two private datasets.
 
 The notebook expects a single zip file named `esus-code.bundle` at the root
 of `/kaggle/input/esus-code-bundle/`. That file contains the repository at
-its root (`extract_arch.py`, `kernel/`, `prompts/validation/`,
+its root (`pipeline/`, `kernel/`, `prompts/validation/`,
 `scripts/run_validation.py`, ...):
 
 ```sh

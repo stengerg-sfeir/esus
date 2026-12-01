@@ -1,0 +1,48 @@
+{
+  "prompt": "prompt_ood_06_boundary_webhook_stream",
+  "run_id": "zeroshot-20261201T142319Z",
+  "prompt_file": "prompts/zeroshot/prompt_ood_06_boundary_webhook_stream.txt",
+  "output_dir": "out/validation/runs/zeroshot-20261201T142319Z/prompt_ood_06_boundary_webhook_stream",
+  "sha256": "99937cd7b8a7be57ee66419b7f83637a6d1e2d221de40b2bb527eb8e373b9fd7",
+  "bytes": 290,
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 8.751,
+  "tokens": {
+    "calls": 6,
+    "tokens_out": 1008,
+    "tokens_prompt": 3024,
+    "decode_seconds": 6.46
+  },
+  "summary": {
+    "generatable": true,
+    "verdict_note": "post-repair",
+    "blockers": 0,
+    "open_ties": 0,
+    "rules": []
+  },
+  "classification": "successful",
+  "outcome": "successful",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/zeroshot/prompt_ood_06_boundary_webhook_stream.txt",
+      "--output",
+      "out/validation/runs/zeroshot-20261201T142319Z/prompt_ood_06_boundary_webhook_stream",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--repair",
+      "--output",
+      "out/validation/runs/zeroshot-20261201T142319Z/prompt_ood_06_boundary_webhook_stream",
+      "--check"
+    ]
+  }
+}

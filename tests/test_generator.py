@@ -17,7 +17,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import generator  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
+from generation import cli as generation_cli  # noqa: E402
+from generation import render as generation_render  # noqa: E402
+from generation import stubs as generation_stubs  # noqa: E402
 from kernel import codegen  # noqa: E402
 
 
@@ -2712,7 +2715,7 @@ class StubFillTests(unittest.TestCase):
         from unittest import mock
         with tempfile.TemporaryDirectory() as directory:
             out = write_out(Path(directory) / "shop", fixture())
-            with mock.patch.object(generator, "fill_stubs",
+            with mock.patch.object(generation_cli, "fill_stubs",
                                    return_value=[]) as fill, \
                     io.StringIO() as buffer, redirect_stdout(buffer):
                 self.assertEqual(
@@ -2939,7 +2942,7 @@ class StoreContractTests(unittest.TestCase):
     def fake_contract():
         from dataclasses import replace
         return replace(
-            generator.STORE_CONTRACT,
+            generation_stubs.config.STORE_CONTRACT,
             name="objects",
             read_shape="already-decoded objects",
             criteria_operators=("eq", "contains"),
@@ -2955,7 +2958,7 @@ class StoreContractTests(unittest.TestCase):
             "models.py": "class Widget:\n    title: str = None\n",
             "errors.py": "",
         }
-        with mock.patch.object(generator, "STORE_CONTRACT",
+        with mock.patch.object(generation_stubs.config, "STORE_CONTRACT",
                                self.fake_contract()):
             text = "\n".join(
                 generator._exact_api_reference(files, "repositories.py"))
@@ -2971,7 +2974,7 @@ class StoreContractTests(unittest.TestCase):
                 "def": "def find_widgets(self):",
                 "reason": "test", "file": "repositories.py"}
         module = "class WidgetRepository:\n    pass\n"
-        with mock.patch.object(generator, "STORE_CONTRACT",
+        with mock.patch.object(generation_stubs.config, "STORE_CONTRACT",
                                self.fake_contract()):
             prompt = generator.stub_prompt("requirements", module, info,
                                            context="exact")
@@ -2999,7 +3002,7 @@ class StoreContractTests(unittest.TestCase):
             template.write_text("FAKE STORE\n", encoding="utf-8")
             fake = replace(generator.STORE_CONTRACT,
                            template=str(template))
-            with mock.patch.object(generator, "STORE_CONTRACT", fake):
+            with mock.patch.object(generation_render, "STORE_CONTRACT", fake):
                 files = generator.render_program(ctx, stats)
         self.assertEqual(files["store.py"], "FAKE STORE\n")
 

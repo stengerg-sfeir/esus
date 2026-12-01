@@ -16,7 +16,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import extract_arch  # noqa: E402
+import pipeline.extract_arch as extract_arch  # noqa: E402
 
 
 class ResolveRequirementsTests(unittest.TestCase):
@@ -115,14 +115,14 @@ class ChatFlowTests(unittest.TestCase):
         from kernel.consistency.report import Finding
 
         lines = []
-        with mock.patch("probe_readiness.check_prompt") as checked, \
-             mock.patch("probe_readiness.open_questions") as opened, \
-             mock.patch("review_aliases.collect_questions") as collected, \
-             mock.patch("review_contracts.collect_contracts") as contract_collected, \
-             mock.patch("review_slots.collect_slots") as slot_collected, \
-             mock.patch("review_surface.collect_duplicates") as duplicate_collected, \
-             mock.patch("review_surface.collect_routes") as route_collected, \
-             mock.patch("review_uniqueness.collect_questions") as unique_collected:
+        with mock.patch("pipeline.probe_readiness.check_prompt") as checked, \
+             mock.patch("pipeline.probe_readiness.open_questions") as opened, \
+             mock.patch("reviews.review_aliases.collect_questions") as collected, \
+             mock.patch("reviews.review_contracts.collect_contracts") as contract_collected, \
+             mock.patch("reviews.review_slots.collect_slots") as slot_collected, \
+             mock.patch("reviews.review_surface.collect_duplicates") as duplicate_collected, \
+             mock.patch("reviews.review_surface.collect_routes") as route_collected, \
+             mock.patch("reviews.review_uniqueness.collect_questions") as unique_collected:
             checked.return_value = (
                 [Finding("warning", "uncovered_field", b) for b in blockers], [], None)
             opened.return_value = ties

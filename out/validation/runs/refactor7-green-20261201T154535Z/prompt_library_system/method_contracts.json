@@ -1,0 +1,131 @@
+{
+  "method_contracts": [
+    {
+      "holder": "LibraryService",
+      "method": "borrow_book",
+      "decided_by": "user",
+      "requirements_sha": "a52edca22d3a421c331dfb6c7d6fd00cb903dc10d12391c073fbe94b9e854b9f",
+      "effects": [
+        {
+          "target": "book.available_copies",
+          "op": "decrement",
+          "by": "1",
+          "write": "BookRepository.update"
+        }
+      ],
+      "creates": [
+        {
+          "class": "Loan",
+          "call": "LoanRepository.create"
+        }
+      ],
+      "preconditions": [
+        {
+          "check": "book exists",
+          "error": "BookNotFoundError",
+          "raise_when": "false"
+        }
+      ],
+      "order": [
+        "preconditions",
+        "LoanRepository.create",
+        "BookRepository.update"
+      ],
+      "bindings": [
+        {
+          "name": "book",
+          "repository": "BookRepository",
+          "method": "read_one",
+          "args": [
+            "book_id"
+          ]
+        },
+        {
+          "name": "member",
+          "repository": "MemberRepository",
+          "method": "read_one",
+          "args": [
+            "member_id"
+          ]
+        }
+      ]
+    },
+    {
+      "holder": "LibraryService",
+      "method": "renew_membership",
+      "decided_by": "user",
+      "requirements_sha": "a52edca22d3a421c331dfb6c7d6fd00cb903dc10d12391c073fbe94b9e854b9f",
+      "effects": [
+        {
+          "target": "member.is_active",
+          "op": "set",
+          "value": "not is_active",
+          "write": "MemberRepository.update"
+        }
+      ],
+      "preconditions": [
+        {
+          "check": "member exists",
+          "error": "MemberNotFoundError",
+          "raise_when": "false"
+        }
+      ],
+      "bindings": [
+        {
+          "name": "member",
+          "repository": "MemberRepository",
+          "method": "read_one",
+          "args": [
+            "member_id"
+          ]
+        }
+      ]
+    },
+    {
+      "holder": "AuthorRepository",
+      "method": "find_books_by_author",
+      "decided_by": "inferred",
+      "effects": [
+        {
+          "target": "book.available_copies",
+          "op": "increment",
+          "by": "1",
+          "write": "BookRepository.update"
+        }
+      ],
+      "bindings": [
+        {
+          "name": "author",
+          "repository": "AuthorRepository",
+          "method": "read_one",
+          "args": [
+            "author_id"
+          ]
+        }
+      ]
+    },
+    {
+      "holder": "LibraryService",
+      "method": "return_book",
+      "decided_by": "inferred",
+      "effects": [
+        {
+          "target": "book.available_copies",
+          "op": "increment",
+          "by": "1",
+          "write": "BookRepository.update"
+        }
+      ],
+      "bindings": [
+        {
+          "name": "loan",
+          "repository": "LoanRepository",
+          "method": "read_one",
+          "args": [
+            "loan_id"
+          ]
+        }
+      ]
+    }
+  ]
+}

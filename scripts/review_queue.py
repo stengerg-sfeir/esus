@@ -16,14 +16,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import review_aliases  # noqa: E402
-import review_flags  # noqa: E402
-import review_contracts  # noqa: E402
-import review_grounding  # noqa: E402
-import review_slots  # noqa: E402
-import review_surface  # noqa: E402
-import review_ties  # noqa: E402
-import review_uniqueness  # noqa: E402
+import reviews.review_aliases as review_aliases  # noqa: E402
+import reviews.review_flags as review_flags  # noqa: E402
+import reviews.review_contracts as review_contracts  # noqa: E402
+import reviews.review_grounding as review_grounding  # noqa: E402
+import reviews.review_slots as review_slots  # noqa: E402
+import reviews.review_surface as review_surface  # noqa: E402
+import reviews.review_ties as review_ties  # noqa: E402
+import reviews.review_uniqueness as review_uniqueness  # noqa: E402
 from kernel.extraction.decisions import load_decisions  # noqa: E402
 from kernel.oracle import cases as oracle_cases  # noqa: E402
 
@@ -48,14 +48,14 @@ def _item(prompt, group, source, question, candidates=None):
 
 def _review_command(group):
     return {
-        "ties": "python review_ties.py PROMPT_DIR",
-        "slots": "python review_slots.py PROMPT_DIR",
-        "surface": "python review_surface.py PROMPT_DIR",
-        "aliases": "python review_aliases.py PROMPT_DIR",
-        "grounding": "python review_grounding.py PROMPT_DIR",
-        "contracts": "python review_contracts.py PROMPT_DIR",
-        "flags": "python review_flags.py PROMPT_DIR",
-        "uniqueness": "python review_uniqueness.py PROMPT_DIR",
+        "ties": "python -m reviews.review_ties PROMPT_DIR",
+        "slots": "python -m reviews.review_slots PROMPT_DIR",
+        "surface": "python -m reviews.review_surface PROMPT_DIR",
+        "aliases": "python -m reviews.review_aliases PROMPT_DIR",
+        "grounding": "python -m reviews.review_grounding PROMPT_DIR",
+        "contracts": "python -m reviews.review_contracts PROMPT_DIR",
+        "flags": "python -m reviews.review_flags PROMPT_DIR",
+        "uniqueness": "python -m reviews.review_uniqueness PROMPT_DIR",
         "provenance": "review the inferred artifact and record a decision",
         "oracle": "python scripts/review_oracle.py PROMPT_DIR",
     }.get(group, "")
@@ -286,7 +286,7 @@ def main(argv=None):
             [f"{field.get('prompt')}:{field.get('entity')}.{field.get('field')}"
              for field in unique_fields])
         global_item["review_command"] = (
-            f"python review_uniqueness.py --root {root}")
+            f"python -m reviews.review_uniqueness --root {root}")
         prompts.append({"prompt": f"{root.name} (all prompts)",
                         "items": [global_item]})
     report = {

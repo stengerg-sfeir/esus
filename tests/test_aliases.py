@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from kernel.extraction import aliases  # noqa: E402
 from kernel.extraction.decisions import requirements_sha  # noqa: E402
-from review_aliases import ask, run_review, suggest_flags  # noqa: E402
+from reviews.review_aliases import ask, run_review, suggest_flags  # noqa: E402
 
 
 def adapters():
@@ -228,14 +228,14 @@ class ReviewFlowTests(unittest.TestCase):
         leaf), owned by rerun/repair with the probe still reporting it. The
         review asks nothing instead of posing an impossible choice.
         """
-        from review_aliases import collect_questions
+        from reviews.review_aliases import collect_questions
         with tempfile.TemporaryDirectory() as directory:
             writes(directory, adapters(), export_options=[])
             questions, _ = collect_questions(directory)
             self.assertEqual(questions, [])
 
     def test_flag_footer_promises_no_model_field(self):
-        from review_aliases import collect_questions, describe_question
+        from reviews.review_aliases import collect_questions, describe_question
         with tempfile.TemporaryDirectory() as directory:
             writes(directory, adapters())
             questions, _ = collect_questions(directory)
@@ -249,7 +249,7 @@ class ModelFallbackTests(unittest.TestCase):
     """No resembling flag: the entity's own fields are offered instead."""
 
     def test_model_fields_containing_the_name_are_suggested(self):
-        from review_aliases import suggest_model_fields
+        from reviews.review_aliases import suggest_model_fields
         models = {"Book": ["title", "available_copies", "isbn"]}
         self.assertEqual(
             suggest_model_fields(models, "Book", "copies"), ["available_copies"])
@@ -258,7 +258,7 @@ class ModelFallbackTests(unittest.TestCase):
         self.assertEqual(suggest_model_fields({}, "Book", "copies"), [])
 
     def test_empty_suggestions_come_with_guidance(self):
-        from review_aliases import describe_question
+        from reviews.review_aliases import describe_question
         lines = describe_question(1, 1, {
             "action": "add_book", "field": "copies", "target": "book",
             "transform": "DIRECT", "entity": "Book", "kind": "model",
@@ -375,7 +375,7 @@ class ModelFallbackDirectionTests(unittest.TestCase):
     """
 
     def test_reverse_containment_is_never_suggested(self):
-        from review_aliases import suggest_model_fields
+        from reviews.review_aliases import suggest_model_fields
         models = {"Book": ["id", "title", "available_copies"]}
         self.assertEqual(suggest_model_fields(models, "Book", "author_id"), [])
         self.assertEqual(
@@ -386,7 +386,7 @@ class InferNewFieldTests(unittest.TestCase):
     """A created field needs every piece derived, or no offer at all."""
 
     def test_flag_type_plus_lookup_resolves_everything(self):
-        from review_aliases import infer_new_field
+        from reviews.review_aliases import infer_new_field
         entry = {"target_param": "book", "transform": "LOOKUP_ID",
                  "lookup_entity": "Author", "required": True}
         supplied = [("book add", "--author-id", "int")]
@@ -402,7 +402,7 @@ class InferNewFieldTests(unittest.TestCase):
              "provenance": "flag '--author-id' : int"})
 
     def test_lookup_alone_defaults_to_int_without_a_foreign_key(self):
-        from review_aliases import infer_new_field
+        from reviews.review_aliases import infer_new_field
         entry = {"target_param": "x", "transform": "LOOKUP_ID",
                  "lookup_entity": None, "required": False}
         spec = infer_new_field(entry, [], {}, {"E": []}, "E", "thing_id")
@@ -410,18 +410,18 @@ class InferNewFieldTests(unittest.TestCase):
                          ("int", True, None))
 
     def test_untyped_direct_without_a_flag_is_unofferable(self):
-        from review_aliases import infer_new_field
+        from reviews.review_aliases import infer_new_field
         entry = {"target_param": "x", "transform": "DIRECT", "required": True}
         self.assertIsNone(infer_new_field(entry, [], {}, {"E": []}, "E", "thing"))
 
     def test_an_existing_field_is_never_created(self):
-        from review_aliases import infer_new_field
+        from reviews.review_aliases import infer_new_field
         entry = {"target_param": "x", "transform": "LOOKUP_ID", "required": True}
         models = {"E": ["thing_id"]}
         self.assertIsNone(infer_new_field(entry, [], {}, models, "E", "thing_id"))
 
     def test_a_list_flag_is_never_a_model_type(self):
-        from review_aliases import infer_new_field
+        from reviews.review_aliases import infer_new_field
         entry = {"target_param": "x", "transform": "DIRECT", "required": True}
         supplied = [("leaf", "--tags", "list")]
         self.assertIsNone(
@@ -468,7 +468,7 @@ class CreateFlowTests(unittest.TestCase):
                                                encoding="utf-8")
 
     def test_create_offer_writes_the_model_and_records_the_spec(self):
-        from review_aliases import run_review
+        from reviews.review_aliases import run_review
         from kernel.extraction import aliases as _aliases
         with tempfile.TemporaryDirectory() as directory:
             self.setup_dir(directory)
@@ -491,7 +491,7 @@ class CreateFlowTests(unittest.TestCase):
             self.assertIn("requirements_sha", saved[0])
 
     def test_second_run_applies_the_recorded_creation(self):
-        from review_aliases import run_review
+        from reviews.review_aliases import run_review
         from kernel.extraction import aliases as _aliases
         with tempfile.TemporaryDirectory() as directory:
             self.setup_dir(directory)
@@ -507,7 +507,7 @@ class CreateFlowTests(unittest.TestCase):
 
     def test_rerun_without_the_create_stays_open(self):
         """Answering rename for an uncreatable pair still records the mapping."""
-        from review_aliases import run_review
+        from reviews.review_aliases import run_review
         with tempfile.TemporaryDirectory() as directory:
             self.setup_dir(directory)
             asked, answered = run_review(

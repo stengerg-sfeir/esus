@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import generator  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
 
 MODULE = ("import models\n\n\nclass BookRepository:\n"
           "    def search(self, query: str = None) -> list[models.Book]:\n"

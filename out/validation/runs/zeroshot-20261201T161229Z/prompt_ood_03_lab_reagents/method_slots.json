@@ -1,0 +1,15 @@
+{
+  "slots": [
+    {
+      "holder": "StorageUnitRepository",
+      "method": "get_total_vials_in_storage_unit",
+      "pattern": "AGGREGATE_BY_FK",
+      "slots": {
+        "aggregate_func": "SUM",
+        "target_field": "target_temp_celsius"
+      },
+      "decided_by": "user",
+      "requirements_sha": "a212d5cf38b8b3f11ed9844a968043d60cb09fc6cf6b73a5281049ee635ee24c"
+    }
+  ]
+}

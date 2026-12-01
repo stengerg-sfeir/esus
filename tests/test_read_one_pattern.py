@@ -16,7 +16,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import generator  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
 from kernel import codegen, pattern_shapes  # noqa: E402
 from kernel.extraction.classification import _attribute  # noqa: E402
 

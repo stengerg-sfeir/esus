@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import generator  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
 
 
 def model(name, *fields):

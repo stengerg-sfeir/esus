@@ -1,0 +1,158 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "bookadd",
+      "input_fields": [
+        {
+          "field_name": "title",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "title",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "author",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "author",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "isbn",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "isbn",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "updated_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "updated_at",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "BookRepository"
+    },
+    {
+      "action_name": "bookdelete",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Book",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "title",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "title",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "author",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "author",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "isbn",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "isbn",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "updated_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "updated_at",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "BookRepository"
+    },
+    {
+      "action_name": "booksearch",
+      "input_fields": [
+        {
+          "field_name": "query",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "query",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "booksearch",
+      "target_service": "BookRepository"
+    },
+    {
+      "action_name": "bookupdate",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Book",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "title",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "title",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "author",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "author",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "isbn",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "isbn",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "updated_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "updated_at",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "BookRepository"
+    }
+  ]
+}

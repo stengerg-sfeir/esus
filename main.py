@@ -3,7 +3,7 @@
 
     python3 main.py prompts/initial/prompt_library_system.txt
 
-The intermediate messages of `extract_arch.py` and `generator.py` are hidden.
+The intermediate messages of `pipeline.extract_arch` and `pipeline.generator` are hidden.
 Their full output is saved in the output folder (`logs/extract.log`,
 `logs/generate.log`, plus the extractor's own `run.log`), and the terminal shows
 the major steps with an ok/KO status and a rolling spinner while one runs.
@@ -63,7 +63,7 @@ BLOCKER = re.compile(r"^\s+- \[(\w+)\] (.+)$", re.M)
 def parse_verdict(text):
     """The last extraction summary as a dict, or None when there is none.
 
-    `extract_arch.py` exits 0 even when its own verdict is `GENERATABLE: NO`,
+    `pipeline.extract_arch` exits 0 even when its own verdict is `GENERATABLE: NO`,
     so the verdict is read from the summary it prints, never from the code.
     """
     start = text.rfind(SUMMARY_MARK)
@@ -336,13 +336,13 @@ def echo(text):
 
 
 def build_extract_command(prompt, output, model, review):
-    return [sys.executable, "-u", str(ROOT / "extract_arch.py"),
+    return [sys.executable, "-u", "-m", "pipeline.extract_arch",
             "--model", model, "--output", str(output),
             "--requirements", str(prompt), "--chat" if review else "--no-chat"]
 
 
 def build_generate_command(output, model):
-    return [sys.executable, "-u", str(ROOT / "generator.py"), str(output),
+    return [sys.executable, "-u", "-m", "pipeline.generator", str(output),
             "--model", model, "--verbose", "--stub-context", "exact",
             "--reuse-reviewed-bodies"]
 
@@ -396,7 +396,7 @@ def run_pipeline(args, display):
         extract_log, on_extract, env, interactive=args.review,
         echo=echo if stream else None)
     if code != 0:
-        fail(display, f"extract_arch.py exited with {code}",
+        fail(display, f"pipeline.extract_arch exited with {code}",
              [line for line in tail if line.strip()][-3:], _shown(extract_log))
         return 1
     steps = ran.get("steps", len(done))
@@ -409,11 +409,11 @@ def run_pipeline(args, display):
         review_log = logs / "grounding-review.log"
         display.begin("Grounding review", stream=True)
         code, tail = run_command(
-            [sys.executable, "-u", str(ROOT / "review_grounding.py"),
+            [sys.executable, "-u", "-m", "reviews.review_grounding",
              str(output), "--review"],
             review_log, env=env, interactive=True, echo=echo)
         if code != 0:
-            fail(display, f"review_grounding.py exited with {code}",
+            fail(display, f"reviews.review_grounding exited with {code}",
                  [line for line in tail if line.strip()][-3:], _shown(review_log))
             return 1
         display.end(True, "reviewed")
@@ -452,7 +452,7 @@ def run_pipeline(args, display):
         build_generate_command(output, args.model), generate_log, on_generate,
         env, echo=echo if args.verbose else None)
     if code != 0:
-        fail(display, f"generator.py exited with {code}",
+        fail(display, f"pipeline.generator exited with {code}",
              [line for line in tail if line.strip()][-3:], _shown(generate_log))
         return 2
     ok, detail = generated_summary(output / "generated")

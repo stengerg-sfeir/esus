@@ -35,7 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
-from probe_readiness import check_prompt, open_questions  # noqa: E402
+from pipeline.probe_readiness import check_prompt, open_questions  # noqa: E402
 
 DEFAULT_PROMPTS = ROOT / "prompts" / "validation"
 DEFAULT_RUN_ROOT = ROOT / "out" / "validation" / "runs"
@@ -177,7 +177,7 @@ def classify(summary: dict | None, exit_code: int, timed_out: bool) -> str:
 def repair_and_probe(output_dir: Path, timeout: int) -> tuple[dict | None, str, str]:
     """Apply deterministic repairs, then classify the repaired documents."""
     command = [
-        sys.executable, str(ROOT / "extract_arch.py"),
+        sys.executable, "-m", "pipeline.extract_arch",
         "--repair", "--output", str(output_dir), "--check",
     ]
     try:
@@ -218,7 +218,7 @@ def run_one(prompt: Path, output_dir: Path, *, run_id: str,
     stdout_path = output_dir / "extract.out"
     stderr_path = output_dir / "extract.err"
     cmd = [
-        sys.executable, str(ROOT / "extract_arch.py"),
+        sys.executable, "-m", "pipeline.extract_arch",
         "--model", model,
         "--requirements", str(prompt),
         "--output", str(output_dir),
@@ -282,7 +282,7 @@ def run_one(prompt: Path, output_dir: Path, *, run_id: str,
         "classification": classification,
         "outcome": outcome_for(classification),
         "commands": {"extract": cmd, "repair": [
-            sys.executable, str(ROOT / "extract_arch.py"),
+            sys.executable, "-m", "pipeline.extract_arch",
             "--repair", "--output", str(output_dir), "--check"]},
     }
 

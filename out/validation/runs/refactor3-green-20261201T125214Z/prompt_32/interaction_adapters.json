@@ -1,0 +1,123 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "orderadd",
+      "input_fields": [
+        {
+          "field_name": "state",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "state",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "updated_at",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "updated_at",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "create_order",
+      "target_service": "OrderService"
+    },
+    {
+      "action_name": "ordercancel",
+      "input_fields": [
+        {
+          "field_name": "order_id",
+          "lookup_entity": "Order",
+          "required": true,
+          "target_param": "order_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "cancel_order",
+      "target_service": "OrderService"
+    },
+    {
+      "action_name": "orderconfirm",
+      "input_fields": [
+        {
+          "field_name": "order_id",
+          "lookup_entity": "Order",
+          "required": true,
+          "target_param": "order_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "confirm_order",
+      "target_service": "OrderService"
+    },
+    {
+      "action_name": "orderdelete",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Order",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "delete_order",
+      "target_service": "OrderService"
+    },
+    {
+      "action_name": "ordership",
+      "input_fields": [
+        {
+          "field_name": "order_id",
+          "lookup_entity": "Order",
+          "required": true,
+          "target_param": "order_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "ship_order",
+      "target_service": "OrderService"
+    },
+    {
+      "action_name": "orderupdate",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Order",
+          "required": false,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "state",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "state",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "updated_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "updated_at",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "update_order",
+      "target_service": "OrderService"
+    }
+  ]
+}

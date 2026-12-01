@@ -18,8 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from kernel.consistency.loader import load_documents  # noqa: E402
 from kernel.consistency.report import Report  # noqa: E402
 from kernel.extraction import writer  # noqa: E402
-from probe_readiness import check_prompt  # noqa: E402
-from review_aliases import run_review  # noqa: E402
+from pipeline.probe_readiness import check_prompt  # noqa: E402
+from reviews.review_aliases import run_review  # noqa: E402
 
 
 def write_doc(directory, name, body):

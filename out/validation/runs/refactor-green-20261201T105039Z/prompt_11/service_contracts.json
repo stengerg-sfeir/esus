@@ -1,0 +1,153 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Booksearch.",
+          "name": "booksearch",
+          "params": [
+            {
+              "name": "query",
+              "type": "str"
+            }
+          ],
+          "provenance": "capability_adapter",
+          "raises": [],
+          "return_type": "list[Book]",
+          "review_required": true
+        },
+        {
+          "description": "Creates a new Book.",
+          "name": "create",
+          "params": [
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "author",
+              "type": "str"
+            },
+            {
+              "name": "isbn",
+              "type": "str"
+            },
+            {
+              "name": "publication_year",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Book"
+        },
+        {
+          "description": "Deletes an existing Book.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "author",
+              "type": "str"
+            },
+            {
+              "name": "isbn",
+              "type": "str"
+            },
+            {
+              "name": "publication_year",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Book; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "author",
+              "type": "str"
+            },
+            {
+              "name": "isbn",
+              "type": "str"
+            },
+            {
+              "name": "publication_year",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Book]"
+        },
+        {
+          "description": "Reads one Book by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Book"
+        },
+        {
+          "description": "Searches Book records across their text fields.",
+          "name": "search_books",
+          "params": [
+            {
+              "name": "query",
+              "type": "str"
+            }
+          ],
+          "provenance": "prose_query",
+          "raises": [],
+          "return_type": "list[Book]",
+          "review_required": true
+        },
+        {
+          "description": "Updates an existing Book.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "author",
+              "type": "str"
+            },
+            {
+              "name": "isbn",
+              "type": "str"
+            },
+            {
+              "name": "publication_year",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Book"
+        }
+      ],
+      "service_name": "BookRepository"
+    }
+  ]
+}

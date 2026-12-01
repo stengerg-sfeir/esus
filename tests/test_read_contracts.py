@@ -13,8 +13,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import generator  # noqa: E402
-import review_contracts  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
+import reviews.review_contracts as review_contracts  # noqa: E402
 from kernel.extraction import contracts  # noqa: E402
 
 

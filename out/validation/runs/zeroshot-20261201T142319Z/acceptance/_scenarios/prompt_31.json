@@ -1,0 +1,40 @@
+{
+  "scenarios": [
+    {
+      "name": "cli:Account add",
+      "when": {
+        "cli_variants": [
+          [
+            "Account",
+            "add",
+            "--customer-id",
+            "1",
+            "--balance",
+            "2"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Customer list",
+      "when": {
+        "cli_variants": [
+          [
+            "Customer",
+            "list",
+            "--name",
+            "value1",
+            "--email",
+            "cli1@example.test"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    }
+  ]
+}

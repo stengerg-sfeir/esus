@@ -49,7 +49,7 @@ ESUS is an experimental research prototype. The stored v8 benchmark (2026-11-19)
 
 The acceptance and unit-test figures are the stored v8 replay; the verifier figure is from the 2026-11-24 backlog.
 
-The latest macOS chain (2026-11-26) is a separate run and stopped at the acceptance gate; see [`docs/final.md`](docs/final.md). The active backlog and the current limitations are in [`doc/open-points.md`](doc/open-points.md) and [`doc/checks-coverage-and-gaps.md`](doc/checks-coverage-and-gaps.md).
+The macOS chain report (2026-11-26) is historical; see [`doc/archive/final.md`](doc/archive/final.md). The active backlog and the current limitations are in [`doc/open-points.md`](doc/open-points.md) and [`doc/checks-coverage-and-gaps.md`](doc/checks-coverage-and-gaps.md).
 
 A clean acceptance run is not a proof of semantic correctness. The benchmark is curated, acceptance is extraction-relative, and the verifier currently shares a model family with the extractor. The docs are explicit about what each layer does and does not establish.
 
@@ -119,10 +119,17 @@ python3 main.py prompts/initial/prompt_library_system.txt --server-url http://12
 The individual steps are available when you need to inspect or resume a run:
 
 ```bash
-python3 extract_arch.py --model server --output out/library_system \
+python3 -m pipeline.extract_arch --model server --output out/library_system \
   --requirements prompts/initial/prompt_library_system.txt --check
-python3 probe_readiness.py --dirs library_system:out/library_system
-python3 generator.py out/library_system --model server
+python3 -m pipeline.probe_readiness --dirs library_system:out/library_system
+python3 -m pipeline.generator out/library_system --model server
+```
+
+Interactive reviews are modules too:
+
+```bash
+python3 -m reviews.review_slots out/library_system
+python3 -m reviews.review_contracts out/library_system
 ```
 
 See [`doc/how-the-agent-works.md`](doc/how-the-agent-works.md#running-the-main-steps) for the review loop, resume behavior, and the exact flags.
@@ -149,20 +156,23 @@ The unit suite uses `unittest`:
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-See [`doc/validation.md`](doc/validation.md) for the methodology, classification rules, and the v8 baseline.
+See [`doc/archive/validation.md`](doc/archive/validation.md) for the historical methodology, classification rules, and the v8 baseline.
 
 ## Repository layout
+
+`main.py` is the only Python entry point kept at the repository root; the pipeline and review commands are packages.
 
 | Path | What it is |
 | --- | --- |
 | `main.py` | One-command pipeline: extract, check readiness, generate. |
-| `extract_arch.py` | Extraction, review, repair, and resume. |
+| `pipeline/` | Extraction, generation, readiness and maintenance entry points. |
 | `kernel/extraction/` | Prompts, grammars, model runner, and extraction pipeline. |
 | `kernel/consistency/` | Checks over the saved architecture documents. |
-| `probe_readiness.py` | Generator blockers and separate residual risks. |
-| `review_*.py` | Interactive reviews for ties, slots, surface, aliases, contracts, flags, and uniqueness. |
-| `generator.py`, `kernel/codegen.py` | Code generation and body checks. |
-| `scripts/run_bench_acceptance.py`, `tests/runtime/` | Generic acceptance harness and runtime scenarios. |
+| `reviews/` | Interactive reviews for ties, slots, surface, aliases, contracts, flags, and uniqueness. |
+| `generation/` | File emitters, pattern slots, the LLM stub pass and rendering. |
+| `kernel/codegen.py` | Code generation and body checks. |
+| `scripts/` | Validation, oracle, reporting and acceptance utilities. |
+| `tests/` | Unit tests, runtime acceptance harness and fixtures. |
 | `prompts/initial/`, `prompts/validation/` | Initial examples and the 60-prompt validation set. |
 | `doc/` | Design, validation, performance, and backlog documents. |
 | `kaggle/` | Kaggle notebooks and dataset instructions for validation runs. |
@@ -174,16 +184,18 @@ Current:
 - [How the ESUS agent works](doc/how-the-agent-works.md) — architecture, review loop, and commands.
 - [What ESUS checks, what it covers, and what is missing](doc/checks-coverage-and-gaps.md) — what a clean check establishes, and what it does not.
 - [Active backlog](doc/open-points.md) — current status, open work, and the definition of done.
-- [Validation of the 66-prompt suite](doc/validation.md) — methodology and the v8 baseline.
-- [Performance notes](doc/speed.md) — measured timings and speed levers (2026-11-19 snapshot).
-- [Verifier kernel plan](doc/verifier-kernel-plan.md) — prompt-derived verifier design and trial results.
-- [Latest macOS chain report](docs/final.md) — the 2026-11-26 run report.
 
 Historical, not current guidance:
 
-- `doc/archive/` — superseded behavioral review, library fix plan, and old open points.
-- [Validation triage](doc/validation-triage.md) — the 2026-11-13 triage of 10 non-generatable prompts, with its 2026-11-14 resolution.
-- [Consolidated audit findings](doc/esus_findings_consolides.md) — a French audit snapshot of an older archive; line references may not match the current code.
+- `doc/archive/` — [archive index](doc/archive/README.md); superseded run reports, audits, triage notes, behavioral review, library fix plan, and old open points.
+- [macOS chain report](doc/archive/final.md) — the 2026-11-26 run report.
+- [Verifier kernel plan](doc/archive/verifier-kernel-plan.md) — completed P0-P5 design and trial results.
+- [Validation methodology](doc/archive/validation.md) — historical methodology and v8 baseline.
+- [Performance notes](doc/archive/speed.md) — historical timings and speed levers (2026-11-19 snapshot).
+- [Extraction candidate resolution](doc/archive/extraction-candidate-resolution-review.md) — historical resolver review.
+- [Extraction determinism](doc/archive/extraction-determinism-and-canonicalization.md) — historical reproducibility and canonicalization study.
+- [Validation triage](doc/archive/validation-triage.md) — the 2026-11-13 triage of 10 non-generatable prompts, with its 2026-11-14 resolution.
+- [Consolidated audit findings](doc/archive/esus_findings_consolides.md) — a French audit snapshot of an older archive; line references may not match the current code.
 
 ## Project history
 

@@ -1,0 +1,19 @@
+{
+  "errors": [
+    {
+      "base": "KeyError",
+      "description": "Raised when trying to assign a sold artwork to an exhibition room.",
+      "name": "ArtworkAlreadySoldError"
+    },
+    {
+      "base": "RuntimeError",
+      "description": "Raised when attempting to assign an artwork with status 'on_display' to an exhibition room that would exceed its max_artworks limit.",
+      "name": "GalleryRoomFullError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when an artwork's asking price is less than or equal to its acquisition cost.",
+      "name": "InvalidArtworkPricingError"
+    }
+  ]
+}

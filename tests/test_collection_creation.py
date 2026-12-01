@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import review_contracts  # noqa: E402
+import reviews.review_contracts as review_contracts  # noqa: E402
 
 
 class CollectionCreationTests(unittest.TestCase):

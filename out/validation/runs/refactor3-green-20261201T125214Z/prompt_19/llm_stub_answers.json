@@ -1,0 +1,17 @@
+[
+  {
+    "label": "TaskService.import_tasks_from_json",
+    "status": "written",
+    "note": "",
+    "answer": "with open(file_path, 'r', encoding='utf-8') as handle:\n            data = json.load(handle)\n        \n        # Validate input structure\n        if not isinstance(data, list):\n            raise errors.AppError(\"Invalid JSON: expected a list of tasks\")\n        \n        # Validate each task\n        for task_data in data:\n            # Validate required fields\n            if not isinstance(task_data, dict):\n                raise errors.AppError(\"Invalid task entry: must be an object\")\n            \n            title = task_data.get('title')\n            description = task_data.get('description')\n            due_date_str = task_data.get('due_date')\n            status = task_data.get('status')\n            priority = task_data.get('priority')\n            \n            # Validate due_date format\n            if due_date_str is not None:\n                try:\n                    due_date = _as_date(due_date_str)\n                except ValueError:\n                    raise errors.AppError(\"Invalid due_date format: must be ISO date string or date object\")\n            else:\n                due_date = None\n            \n            # Validate status and priority\n            valid_statuses = ['pending', 'in_progress', 'completed']\n            valid_priorities = ['low', 'medium', 'high']\n            \n            if status is not None and status not in valid_statuses:\n                raise errors.AppError(f\"Invalid status: {status}. Must be one of {valid_statuses}\")\n            \n            if priority is not None and priority not in valid_priorities:\n                raise errors.AppError(f\"Invalid priority: {priority}. Must be one of {valid_priorities}\")\n            \n            # Create task using repository\n            try:\n                new_task = self._repos['TaskRepository'].create(\n                    title=title,\n                    description=description,\n                    due_date=due_date,\n                    status=status,\n                    priority=priority\n                )\n            except Exception as e:\n                raise errors.AppError(f\"Failed to create task: {str(e)}\")\n            \n            # Return the count of successfully imported tasks\n        return len(data)",
+    "finish_reason": "stop",
+    "tokens": 411,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 3.262608528137207,
+    "decode_seconds": 2.720145,
+    "prompt_tokens": 2109,
+    "cached_tokens": 658,
+    "context": "exact"
+  }
+]

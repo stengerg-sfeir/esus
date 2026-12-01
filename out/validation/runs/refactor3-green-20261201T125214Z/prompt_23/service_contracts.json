@@ -1,0 +1,402 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Creates a new Author.",
+          "name": "create",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Author"
+        },
+        {
+          "description": "Deletes an existing Author.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "author_id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Author; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Author]"
+        },
+        {
+          "description": "Reads one Author by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "author_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Author"
+        },
+        {
+          "description": "Updates an existing Author.",
+          "name": "update",
+          "params": [
+            {
+              "name": "author_id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "email",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Author"
+        }
+      ],
+      "service_name": "AuthorRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Post.",
+          "name": "create",
+          "params": [
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "content",
+              "type": "str"
+            },
+            {
+              "name": "author_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Post"
+        },
+        {
+          "description": "Deletes an existing Post.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "post_id",
+              "type": "int"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "content",
+              "type": "str"
+            },
+            {
+              "name": "author_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists the Post records belonging to one Author.",
+          "name": "get_posts_by_author_id",
+          "params": [
+            {
+              "name": "author_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Post]"
+        },
+        {
+          "description": "Lists every Post; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "content",
+              "type": "str"
+            },
+            {
+              "name": "author_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Post]"
+        },
+        {
+          "description": "Reads one Post by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "post_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Post"
+        },
+        {
+          "description": "Updates an existing Post.",
+          "name": "update",
+          "params": [
+            {
+              "name": "post_id",
+              "type": "int"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "content",
+              "type": "str"
+            },
+            {
+              "name": "author_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Post"
+        }
+      ],
+      "service_name": "PostRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Associates a Tag with a Post.",
+          "name": "associate_tag_with_post",
+          "params": [
+            {
+              "name": "post_id",
+              "type": "int"
+            },
+            {
+              "name": "tag_id",
+              "type": "int"
+            }
+          ],
+          "provenance": "prose_association",
+          "raises": [],
+          "return_type": "None",
+          "review_required": true
+        },
+        {
+          "description": "Creates a new PostTag.",
+          "name": "create",
+          "params": [
+            {
+              "name": "post_id",
+              "type": "int"
+            },
+            {
+              "name": "tag_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.PostTag"
+        },
+        {
+          "description": "Deletes an existing PostTag.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "post_tag_id",
+              "type": "int"
+            },
+            {
+              "name": "post_id",
+              "type": "int"
+            },
+            {
+              "name": "tag_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists the PostTag records belonging to one Post.",
+          "name": "get_post_tags_by_post_id",
+          "params": [
+            {
+              "name": "post_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[PostTag]"
+        },
+        {
+          "description": "Lists every PostTag; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "post_id",
+              "type": "int"
+            },
+            {
+              "name": "tag_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[PostTag]"
+        },
+        {
+          "description": "Reads one PostTag by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "post_tag_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.PostTag"
+        },
+        {
+          "description": "Updates an existing PostTag.",
+          "name": "update",
+          "params": [
+            {
+              "name": "post_tag_id",
+              "type": "int"
+            },
+            {
+              "name": "post_id",
+              "type": "int"
+            },
+            {
+              "name": "tag_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.PostTag"
+        }
+      ],
+      "service_name": "PostTagRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Tag.",
+          "name": "create",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Tag"
+        },
+        {
+          "description": "Deletes an existing Tag.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "tag_id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Tag; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Tag]"
+        },
+        {
+          "description": "Reads one Tag by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "tag_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Tag"
+        },
+        {
+          "description": "Updates an existing Tag.",
+          "name": "update",
+          "params": [
+            {
+              "name": "tag_id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Tag"
+        }
+      ],
+      "service_name": "TagRepository"
+    }
+  ]
+}

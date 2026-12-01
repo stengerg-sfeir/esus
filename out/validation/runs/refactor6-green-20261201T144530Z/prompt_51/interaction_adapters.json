@@ -1,0 +1,144 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "productadd",
+      "input_fields": [
+        {
+          "field_name": "sku",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "sku",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "category_id",
+          "lookup_entity": "Category",
+          "required": false,
+          "target_param": "category_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "product_name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "product_name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "updated_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "updated_at",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "ProductRepository"
+    },
+    {
+      "action_name": "productdelete",
+      "input_fields": [
+        {
+          "field_name": "product_id",
+          "lookup_entity": "Product",
+          "required": true,
+          "target_param": "product_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "sku",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "sku",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "category_id",
+          "lookup_entity": "Category",
+          "required": false,
+          "target_param": "category_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "product_name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "product_name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "updated_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "updated_at",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "ProductRepository"
+    },
+    {
+      "action_name": "productupdate",
+      "input_fields": [
+        {
+          "field_name": "product_id",
+          "lookup_entity": "Product",
+          "required": true,
+          "target_param": "product_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "sku",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "sku",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "category_id",
+          "lookup_entity": "Category",
+          "required": false,
+          "target_param": "category_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "product_name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "product_name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "created_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "created_at",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "updated_at",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "updated_at",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "ProductRepository"
+    }
+  ]
+}
