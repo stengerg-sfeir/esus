@@ -125,6 +125,13 @@ python3 -m pipeline.probe_readiness --dirs library_system:out/library_system
 python3 -m pipeline.generator out/library_system --model server
 ```
 
+Interactive reviews are modules too:
+
+```bash
+python3 -m reviews.review_slots out/library_system
+python3 -m reviews.review_contracts out/library_system
+```
+
 See [`doc/how-the-agent-works.md`](doc/how-the-agent-works.md#running-the-main-steps) for the review loop, resume behavior, and the exact flags.
 
 ## Validation and tests
@@ -153,6 +160,8 @@ See [`doc/archive/validation.md`](doc/archive/validation.md) for the historical 
 
 ## Repository layout
 
+`main.py` is the only Python entry point kept at the repository root; the pipeline and review commands are packages.
+
 | Path | What it is |
 | --- | --- |
 | `main.py` | One-command pipeline: extract, check readiness, generate. |
@@ -160,8 +169,10 @@ See [`doc/archive/validation.md`](doc/archive/validation.md) for the historical 
 | `kernel/extraction/` | Prompts, grammars, model runner, and extraction pipeline. |
 | `kernel/consistency/` | Checks over the saved architecture documents. |
 | `reviews/` | Interactive reviews for ties, slots, surface, aliases, contracts, flags, and uniqueness. |
+| `generation/` | File emitters, pattern slots, the LLM stub pass and rendering. |
 | `kernel/codegen.py` | Code generation and body checks. |
-| `scripts/run_bench_acceptance.py`, `tests/runtime/` | Generic acceptance harness and runtime scenarios. |
+| `scripts/` | Validation, oracle, reporting and acceptance utilities. |
+| `tests/` | Unit tests, runtime acceptance harness and fixtures. |
 | `prompts/initial/`, `prompts/validation/` | Initial examples and the 60-prompt validation set. |
 | `doc/` | Design, validation, performance, and backlog documents. |
 | `kaggle/` | Kaggle notebooks and dataset instructions for validation runs. |
