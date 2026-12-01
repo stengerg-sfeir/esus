@@ -118,6 +118,34 @@ class OracleBinderTests(unittest.TestCase):
                                 [{"ref": "department.name"}]),
             {"department_id": {"ref": "department.id"}})
 
+    def test_an_update_fk_value_seeds_the_target_row(self):
+        docs = {
+            "models": [
+                {"name": "Department", "fields": [
+                    {"name": "department_id", "type": "int",
+                     "primary_key": True}]},
+                {"name": "Employee", "fields": [
+                    {"name": "employee_id", "type": "int",
+                     "primary_key": True},
+                    {"name": "department_id", "type": "int",
+                     "foreign_key": {"target_entity": "Department",
+                                     "target_field": "department_id"}}]},
+            ],
+            "services": [], "repos": [],
+        }
+        setup = [{"entity": "Employee", "as": "employee",
+                  "values": {"employee_id": 101, "department_id": 1}}]
+        case_value = {"then": {"state": {"employee.department_id": 2}}}
+        method = {"name": "update", "params": [
+            {"name": "employee_id", "type": "int"},
+            {"name": "department_id", "type": "int"}]}
+        setup = binder._complete_update_fk_targets(
+            case_value, docs, setup, method)
+        self.assertTrue(any(
+            step.get("entity") == "Department"
+            and step.get("values", {}).get("department_id") == 2
+            for step in setup))
+
     def test_a_create_drops_a_generated_id_argument(self):
         method = {"name": "create", "params": [
             {"name": "name", "type": "str"}]}

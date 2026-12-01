@@ -1697,6 +1697,64 @@ def _mark_create_target(case, setup):
     return matches[0]
 
 
+def _complete_update_fk_targets(case, docs, setup, method):
+    """Seed the parent row an update points a foreign key at.
+
+    `update_employee(..., department_id=2)` expects a Department 2 to exist.
+    A case that names that new parent value but only seeds the old one leaves
+    the generated update to fail with an FK error; the verifier must provide
+    the row, not treat the failure as generated behavior.
+    """
+    if codegen.classify_crud(method.get("name") or "") != "update":
+        return setup
+    state = (case.get("then") or {}).get("state")
+    if not isinstance(state, dict):
+        return setup
+    models = _models(docs)
+    by_alias = {normalize(step.get("as") or ""): step for step in setup}
+    used_aliases = {normalize(step.get("as") or "") for step in setup}
+    additions = []
+    for target, expected in state.items():
+        alias, _, field = str(target).partition(".")
+        step = by_alias.get(normalize(alias))
+        if step is None or isinstance(expected, dict):
+            continue
+        model = models.get(normalize(step.get("entity") or ""))
+        if model is None:
+            continue
+        canonical = _field_name(model, field)
+        foreign = next(
+            (item.get("foreign_key") for item in model.get("fields") or []
+             if isinstance(item, dict)
+             and normalize(item.get("name")) == normalize(canonical)
+             and isinstance(item.get("foreign_key"), dict)),
+            None)
+        if not foreign:
+            continue
+        target_entity = foreign.get("target_entity")
+        target_field = foreign.get("target_field")
+        target_model = models.get(normalize(target_entity or ""))
+        if target_model is None or not target_field:
+            continue
+        if any(normalize(item.get("entity") or "") == normalize(target_entity)
+               and (item.get("values") or {}).get(target_field) == expected
+               for item in setup):
+            continue
+        alias_name = normalize(target_entity)
+        number = 2
+        while alias_name in used_aliases:
+            alias_name = f"{normalize(target_entity)}_{number}"
+            number += 1
+        used_aliases.add(alias_name)
+        additions.append(_normalise_step({
+            "entity": target_entity,
+            "as": alias_name,
+            "values": {target_field: expected},
+            "synthetic": True,
+        }, docs))
+    return setup + additions
+
+
 def _complete_setup_parents(setup, docs, case):
     """Add synthetic required FK parents to a successful setup graph.
 
@@ -3024,6 +3082,7 @@ def bind_case(case, docs):
     _drop_generated_key_state(case, docs, method)
     _drop_unobservable_create_state(case, method, create_target)
     _ensure_update_key(method, case, setup, holder)
+    setup = _complete_update_fk_targets(case, docs, setup, method)
     direction = _file_direction(case_when.get("action"))
     if direction and _file_direction(method.get("name")) not in (None, direction):
         return None, (f"no generated method matches {case_when.get('action')!r} "

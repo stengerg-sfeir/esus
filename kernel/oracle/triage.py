@@ -132,6 +132,13 @@ def classify(status, reason, source=None):
         if not named:
             return "under_specified"
         return "behavior: state value"
+    if ("already" in text and "expected none" in text
+            and "already" not in requirement
+            and "duplicate" not in requirement):
+        # The prompt does not say whether repeating a transition is
+        # idempotent or an error. A guard that refuses the repeat is a case
+        # assumption, not a behavior finding.
+        return "under_specified"
     if "expected" in text and "no error was raised" in text:
         return "behavior: expected error missing"
     if text.startswith("raised ") and "expected" in text:
