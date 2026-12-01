@@ -209,6 +209,36 @@ class OracleBinderTests(unittest.TestCase):
                          {"id": {"ref": "batch.id"},
                           "storage_unit_id": {"ref": "unit.id"}})
 
+    def test_assign_aliases_with_numeric_suffixes_pick_source_and_target(self):
+        docs = {
+            "models": [
+                {"name": "StorageUnit", "fields": [
+                    {"name": "id", "type": "int", "primary_key": True}]},
+                {"name": "Batch", "fields": [
+                    {"name": "id", "type": "int", "primary_key": True},
+                    {"name": "storage_unit_id", "type": "int",
+                     "foreign_key": {"target_entity": "StorageUnit",
+                                     "target_field": "id"}}]},
+            ],
+            "repos": [{"interface_name": "BatchRepository",
+                       "entity": "Batch", "methods": [{
+                           "name": "update", "params": [
+                               {"name": "id", "type": "int"},
+                               {"name": "storage_unit_id", "type": "int"}]}]}],
+            "services": [],
+        }
+        setup = [
+            {"entity": "StorageUnit", "as": "storage_unit",
+             "values": {"id": 1}},
+            {"entity": "Batch", "as": "batch_1", "values": {"id": 1}},
+            {"entity": "Batch", "as": "batch_2", "values": {"id": 2}},
+        ]
+        scenario = binder._special_action_scenario(
+            {"when": {"action": "assign_batch_to_storage_unit"}}, docs, setup)
+        self.assertEqual(scenario["args"]["id"], {"ref": "batch_1.id"})
+        self.assertEqual(scenario["args"]["storage_unit_id"],
+                         {"ref": "storage_unit.id"})
+
     def test_an_approve_action_binds_to_the_status_update(self):
         docs = {
             "models": [{"name": "Allocation", "fields": [

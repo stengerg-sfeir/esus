@@ -201,6 +201,10 @@ def run(project, include_assumed=False, cases_name=None):
             action_info = (case.get("alignment") or {}).get("action") or {}
             if action_info.get("status") == "under_specified":
                 kind = "under_specified"
+            if (kind.startswith("case_defect")
+                    and action_info.get("status") in ("ambiguous",
+                                                      "under_specified")):
+                kind = "under_specified"
             if kind == "coverage_gap: missing action":
                 if action_info.get("status") == "invented":
                     # The case invented an action that the prompt does not

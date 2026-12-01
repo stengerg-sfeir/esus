@@ -1833,15 +1833,31 @@ def _special_action_scenario(case, docs, setup):
     }
     if raw_action.startswith("assign_"):
         positions = []
-        for name in models:
-            position = action.find(normalize(name))
+        for step in setup:
+            alias = normalize(step.get("as") or "")
+            if not alias:
+                continue
+            position = action.find(alias)
+            if position < 0:
+                position = action.find(re.sub(r"\d+$", "", alias))
             if position >= 0:
-                positions.append((position, name))
+                positions.append((position, step.get("entity")))
+        if len(positions) < 2:
+            positions = []
+            for name in models:
+                position = action.find(normalize(name))
+                if position >= 0:
+                    positions.append((position, name))
         positions.sort()
-        source = positions[0][1] if positions else None
+        unique = []
+        for _position, entity in positions:
+            if entity and normalize(entity) not in {
+                    normalize(item) for item in unique}:
+                unique.append(entity)
+        source = unique[0] if unique else None
         if source is None:
             return None
-        target = positions[1][1] if len(positions) > 1 else None
+        target = unique[1] if len(unique) > 1 else None
         if target is None:
             for alias, step in aliases.items():
                 entity = step.get("entity")

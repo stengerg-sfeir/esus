@@ -19,6 +19,15 @@ class RepeatTransitionTests(unittest.TestCase):
             "it delivered, and list parcels by status.")
         self.assertEqual(kind, "under_specified")
 
+    def test_a_missing_literal_parent_key_is_under_specified(self):
+        kind = triage.classify(
+            "failed",
+            "raised KeyError: \"ExperimentAllocation.batch_id='BATCH-789' "
+            "references missing ReagentBatch.id\"; expected None",
+            "ExperimentAllocation: id, batch_id, researcher_email, "
+            "vials_allocated, status")
+        self.assertEqual(kind, "under_specified")
+
     def test_a_prompt_that_states_already_is_an_error_keeps_the_finding(self):
         kind = triage.classify(
             "failed",

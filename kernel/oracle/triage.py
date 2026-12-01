@@ -77,6 +77,10 @@ def classify(status, reason, source=None):
         # `2 + 3` and `add 2 3` are both faithful; an execution that used
         # the other protocol is under-specified, not a behavior finding.
         return "under_specified"
+    if "references missing" in text and "expected none" in text:
+        # The case supplied a label where the generated key is an integer;
+        # the prompt does not determine that identity value.
+        return "under_specified"
     if "takes from" in text and "positional argument" in text:
         return "coverage_gap: method signature"
     if "unknown expected entity" in text:
