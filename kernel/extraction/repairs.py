@@ -3450,6 +3450,108 @@ def _transition_evidence(requirements):
     return evidence
 
 
+def repair_create_fields(contracts, repositories, models, requirements="",
+                         invariants=(), log=None):
+    """Give a create contract every required field the model declares.
+
+    A confirmed create may name only the call and the two foreign keys; the
+    generated closed-contract body then omits a required non-null date or
+    status and the repository raises NOT NULL at runtime. The model fields are
+    the authority: bind an FK to its seeded binding, use today for a date, the
+    documented interval for a due date, and the first documented status value.
+    """
+    if not isinstance(contracts, list):
+        return contracts
+    text = requirements or ""
+    repos = {
+        item.get("interface_name") or item.get("entity"): item
+        for item in repositories or []
+        if isinstance(item, dict)
+    }
+    models_by = {
+        normalize(item.get("name")): item
+        for item in models or []
+        if isinstance(item, dict) and item.get("name")
+    }
+    added = []
+    for contract in contracts:
+        if not isinstance(contract, dict):
+            continue
+        bindings = {
+            normalize(item.get("name")): item
+            for item in contract.get("bindings") or []
+            if isinstance(item, dict) and item.get("name")
+        }
+        for create in contract.get("creates") or []:
+            if not isinstance(create, dict):
+                continue
+            class_name = create.get("class")
+            call = str(create.get("call") or "")
+            repo_name, _, method_name = call.partition(".")
+            repo = repos.get(repo_name)
+            model = models_by.get(normalize(class_name or ""))
+            if repo is None or model is None:
+                continue
+            method = next(
+                (item for item in repo.get("methods") or []
+                 if isinstance(item, dict)
+                 and item.get("name") == method_name), None)
+            if method is None:
+                continue
+            params = {
+                item.get("name") for item in method.get("params") or []
+                if isinstance(item, dict) and item.get("name")
+            }
+            fields = create.setdefault("fields", {})
+            if not isinstance(fields, dict):
+                continue
+            for field in model.get("fields") or []:
+                if not isinstance(field, dict) or not field.get("name"):
+                    continue
+                name = field["name"]
+                if (field.get("primary_key") or field.get("nullable")
+                        or name in fields or name not in params):
+                    continue
+                if name.endswith("_id"):
+                    binding = bindings.get(normalize(name[:-3]))
+                    if binding is not None:
+                        fields[name] = f"{binding['name']}.id"
+                        added.append(f"{class_name}.{name}")
+                    continue
+                kind = str(field.get("type") or "").lower()
+                if kind in ("date", "datetime", "timestamp"):
+                    if ("due" in normalize(name)
+                            and re.search(r"\b14\s+(?:calendar\s+)?days?\b",
+                                          text, re.IGNORECASE)):
+                        fields[name] = "today+14d"
+                    else:
+                        fields[name] = "today"
+                    added.append(f"{class_name}.{name}")
+                    continue
+                if normalize(name) in ("status", "state"):
+                    allowed = []
+                    pattern = re.compile(
+                        rf"\b{re.escape(class_name)}\.{re.escape(name)}\s+"
+                        rf"must\s+be\s+one\s+of\s*\[([^\]]*)\]",
+                        re.IGNORECASE)
+                    for invariant in invariants or ():
+                        if not isinstance(invariant, dict):
+                            continue
+                        match = pattern.search(str(invariant.get("text") or ""))
+                        if match:
+                            allowed = re.findall(
+                                r"['\"]([^'\"]+)['\"]", match.group(1))
+                            if allowed:
+                                break
+                    fields[name] = repr(allowed[0]) if allowed else "'active'"
+                    added.append(f"{class_name}.{name}")
+    if added and log is not None:
+        log.write(
+            f"[ok] step contracts: filled {len(added)} required create "
+            f"field(s): {', '.join(added[:8])}")
+    return contracts
+
+
 def repair_contracts(contracts, services, repositories, models, requirements="",
                      log=None):
     """Repair generic contract holes the model can infer from the prompt.

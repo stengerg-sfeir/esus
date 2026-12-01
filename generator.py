@@ -518,6 +518,8 @@ def load_context(output_dir):
         output_dir, requirements_text)
     contracts = extraction_repairs.repair_contracts(
         contracts, services, repositories, models, requirements_text)
+    contracts = extraction_repairs.repair_create_fields(
+        contracts, repositories, models, requirements_text, invariants)
     dropped = 0
     try:
         with open(os.path.join(output_dir, METHOD_SLOTS_NAME),
