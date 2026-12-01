@@ -18,8 +18,8 @@ findings into generator blockers vs consistency risks:
 
 Exit code is 0 when no blocker was found and 1 otherwise, so CI can gate on it.
 Usage:
-    python probe_readiness.py [--dirs NAME:PATH ...]
-    python probe_readiness.py   # checks out/<PROMPTS>
+    python -m pipeline.probe_readiness [--dirs NAME:PATH ...]
+    python -m pipeline.probe_readiness   # checks out/<PROMPTS>
 """
 
 import argparse
@@ -27,7 +27,7 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from kernel.consistency import check_directory  # noqa: E402
 from kernel import tie_rules  # noqa: E402
@@ -56,7 +56,7 @@ BOOLEAN_FLAG_SUFFIXES = frozenset({
 
 
 def open_questions(path):
-    """Ties needing a human that have no recorded answer (`review_ties.py`)."""
+    """Ties needing a human that have no recorded answer (`reviews.review_ties`)."""
     import json
 
     try:
@@ -118,7 +118,7 @@ def generation_surface_findings(path):
     the CLI emitter. Reusing that plan here prevents readiness from blessing
     an option that parses successfully but never reaches an adapter.
     """
-    from generator import (load_context, render_program, _leaf_scan,
+    from pipeline.generator import (load_context, render_program, _leaf_scan,
                            _service_method)
 
     findings = []
@@ -321,7 +321,7 @@ def create_field_findings(path):
     service body does. The defaults are the generator's own predicates, so
     readiness and generation cannot disagree about what has one.
     """
-    from generator import load_context, fields_of, _field_default, _create_defaults
+    from pipeline.generator import load_context, fields_of, _field_default, _create_defaults
 
     ctx = load_context(path)
     findings = []
@@ -352,7 +352,7 @@ def create_field_findings(path):
 
 def contract_record_findings(path):
     """Reject recorded effects that mutate keys or contradict themselves."""
-    from generator import load_context
+    from pipeline.generator import load_context
 
     try:
         ctx = load_context(path)
@@ -409,10 +409,10 @@ def contract_record_findings(path):
 
 def open_review_findings(path):
     """Block generation while any architecture review question is unanswered."""
-    import review_aliases
-    import review_contracts
-    import review_slots
-    import review_surface
+    import reviews.review_aliases as review_aliases
+    import reviews.review_contracts as review_contracts
+    import reviews.review_slots as review_slots
+    import reviews.review_surface as review_surface
 
     groups = []
     slots, _ = review_slots.collect_slots(path)
@@ -524,7 +524,7 @@ def main(argv=None):
     print(f"TOTAL consistency risks: {total_risks} (narrow/low/missing/corrected)")
     if total_questions:
         print(f"TOTAL open ties needing a human: {total_questions} "
-              f"(python review_ties.py OUT_DIR)")
+              f"(python -m reviews.review_ties OUT_DIR)")
     return 1 if total_blockers else 0
 
 

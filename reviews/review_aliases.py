@@ -10,8 +10,8 @@ entity-targeted fields spelling no model field — and records each answer as
 like pattern decisions.
 
 Usage:
-    python review_aliases.py out/expenses          # ask open questions
-    python review_aliases.py out/expenses --list   # show open questions only
+    python -m reviews.review_aliases out/expenses          # ask open questions
+    python -m reviews.review_aliases out/expenses --list   # show open questions only
 
 Each question shows the action, the field, its target, the bound leaf with
 its flags, and numbered suggestions (leaf flags the field resembles); answer
@@ -26,7 +26,7 @@ import os
 import sys
 from difflib import SequenceMatcher
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from kernel import codegen  # noqa: E402
 from kernel.consistency.checks_surface import COMMAND_VERB_STEMS  # noqa: E402
@@ -529,7 +529,7 @@ def main(argv=None):
     args = [a for a in args if a != "--list"]
     if len(args) != 1:
         print(__doc__.splitlines()[0], file=sys.stderr)
-        print("usage: python review_aliases.py OUT_DIR [--list]", file=sys.stderr)
+        print("usage: python -m reviews.review_aliases OUT_DIR [--list]", file=sys.stderr)
         return 2
     if list_only:
         questions, _ = collect_questions(args[0])

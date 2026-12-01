@@ -2,7 +2,7 @@
 """Meter mechanical coverage: implemented vs stub methods per prompt.
 
 Usage:
-    python meter_coverage.py [OUT_DIR ...]     # default: every out/*/ with documents
+    python -m pipeline.meter_coverage [OUT_DIR ...]     # default: every out/*/ with documents
 
 For each output directory the gate runs first: blocked ones report BLOCKED
 with their count, generatable ones render (pure text, nothing written) and
@@ -15,9 +15,9 @@ import os
 import sys
 from collections import Counter
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import generator  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
 
 
 def measure(out_dir):

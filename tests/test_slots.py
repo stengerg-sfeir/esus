@@ -8,9 +8,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import generator  # noqa: E402
-import review_slots  # noqa: E402
-from review_slots import collect_slots, run_review  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
+import reviews.review_slots as review_slots  # noqa: E402
+from reviews.review_slots import collect_slots, run_review  # noqa: E402
 
 
 EXPENSE_MODEL = {"name": "Expense", "fields": [
@@ -451,7 +451,7 @@ class CollectTests(unittest.TestCase):
 
     def test_boundless_threshold_is_never_asked(self):
         """No date field, no parameters: no bound exists to offer."""
-        import review_slots as slots_module
+        import reviews.review_slots as slots_module
         ctx = {"models": [{"name": "W", "fields": [
                     {"name": "level", "type": "int"}]}],
                "entity_names": ["W"]}
@@ -462,7 +462,7 @@ class CollectTests(unittest.TestCase):
 
     def test_overdue_does_not_offer_return_date_as_the_threshold(self):
         """Overdue is due_date < today plus an implicit null-return guard."""
-        import review_slots as slots_module
+        import reviews.review_slots as slots_module
         ctx = {"models": [{"name": "Loan", "fields": [
                     {"name": "id", "type": "int", "primary_key": True},
                     {"name": "due_date", "type": "date"},

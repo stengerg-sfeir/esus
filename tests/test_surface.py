@@ -16,8 +16,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import review_surface  # noqa: E402
-from review_surface import (  # noqa: E402
+import reviews.review_surface as review_surface  # noqa: E402
+from reviews.review_surface import (  # noqa: E402
     apply_surface_decisions,
     collect_duplicates,
     run_review,

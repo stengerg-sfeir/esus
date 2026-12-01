@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import generator  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
 from generation import cli as generation_cli  # noqa: E402
 from generation import render as generation_render  # noqa: E402
 from generation import stubs as generation_stubs  # noqa: E402

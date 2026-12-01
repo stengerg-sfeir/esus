@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests" / "runtime"))
 
-import generator  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
 import worker  # noqa: E402
 
 

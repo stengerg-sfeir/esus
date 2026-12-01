@@ -16,10 +16,10 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import generator  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
 from kernel.consistency import checks_surface as surface_checks  # noqa: E402
 from kernel.consistency.naming import normalize  # noqa: E402
 from kernel.extraction import repairs  # noqa: E402

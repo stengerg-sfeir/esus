@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import generator  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
 
 PRECONDITION = {
     "check": "getattr(self._repos['LoanRepository'].read_one(loan_id), "

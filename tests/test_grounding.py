@@ -10,8 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from kernel.extraction import grounding  # noqa: E402
 from kernel import codegen  # noqa: E402
-import generator  # noqa: E402
-import review_grounding  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
+import reviews.review_grounding as review_grounding  # noqa: E402
 
 
 def service(name, *methods):

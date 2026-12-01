@@ -3,7 +3,7 @@
 
 The probe proves the documents agree; this writes the program they describe:
 
-    python generator.py out/expenses
+    python -m pipeline.generator out/expenses
 
 writes `out/expenses/generated/` — `models.py`, `errors.py`, `schema.py`,
 `store.py`, `repositories.py`, `services.py`, `cli.py` — and refuses (exit 1) when the
@@ -58,7 +58,7 @@ repeats the target signature and return dataclass; the other contexts
 remain available for experiments.
 
 `--model server` selects an already-running llama-server instead of a GGUF
-path, using the same `LLAMA_SERVER_URL` setting as `extract_arch.py`.
+path, using the same `LLAMA_SERVER_URL` setting as `pipeline/pipeline/extract_arch.py`.
 """
 
 import argparse
@@ -74,9 +74,9 @@ import sys
 import textwrap
 import tokenize
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import probe_readiness  # noqa: E402
+import pipeline.probe_readiness as probe_readiness  # noqa: E402
 from kernel import codegen  # noqa: E402
 from kernel import contract_compiler  # noqa: E402
 from kernel import tie_rules  # noqa: E402
@@ -207,7 +207,7 @@ from generation.emitters.gui import (  # noqa: E402
 )
 
 
-# Patterns whose slots a human can answer (see review_slots.py): with every
+# Patterns whose slots a human can answer (see reviews/review_slots.py): with every
 # required slot recorded, the emitters below write the body mechanically.
 # Guard patterns are deliberately absent — a guard must run its check, never
 # delegate past it or reduce to a scan; those stay stubs until we design them.
@@ -218,7 +218,7 @@ from generation.emitters.gui import (  # noqa: E402
 # `method_slots.json` beside the documents: `{holder, method, pattern,
 # slots, decided_by, requirements_sha}` from the slot review.
 
-# `method_plans.json` beside the documents (written by extract_arch.py):
+# `method_plans.json` beside the documents (written by pipeline/extract_arch.py):
 # extraction-side decisions that a body is mechanically emittable.
 
 # `method_programs.json` beside the documents: reviewed, declarative service
@@ -241,7 +241,7 @@ from generation.emitters.gui import (  # noqa: E402
 # chosen, so the behavior is not left to a model prompt.
 
 # `surface_decisions.json` beside the documents (written by
-# review_surface.py): duplicate-node keeps, and `kind: "route"` records
+# reviews/review_surface.py): duplicate-node keeps, and `kind: "route"` records
 # binding a declared CLI flag to the method it selects. Route records are
 # consumed here, at generation time — they shape the emitted dispatch.
 

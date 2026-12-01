@@ -16,11 +16,11 @@ generatable while the generated code is still incomplete or wrong. Pass
 `--chat`/`--no-chat` to override the default.
 
 Usage:
-    python3.12 extract_arch.py --model MODEL.gguf --output out/library \\
+    python3.12 -m pipeline.extract_arch --model MODEL.gguf --output out/library \\
         --requirements prompts/initial/prompt_library_system.txt
-    python3.12 extract_arch.py --model MODEL.gguf --output out/library \\
+    python3.12 -m pipeline.extract_arch --model MODEL.gguf --output out/library \\
         --requirements prompts/initial/prompt_library_system.txt --chat
-    python3.12 extract_arch.py --model server --output out/library \\
+    python3.12 -m pipeline.extract_arch --model server --output out/library \\
         --requirements prompts/initial/prompt_library_system.txt --no-chat
 
 `--model server` uses an already-running llama-server instead of loading the
@@ -34,6 +34,8 @@ import shutil
 import sys
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from kernel.extraction import adapters_mechanical
 from kernel.extraction import generation_plans
 from kernel.extraction import mappings
@@ -43,7 +45,7 @@ from kernel.extraction.aliases import apply_aliases, apply_model_fields, load_al
 from kernel.extraction.server_backend import ServerError
 from kernel.extraction.decisions import apply_decisions, load_decisions
 from kernel.extraction.contracts import load_method_contracts, save_method_contracts
-from review_surface import apply_surface_decisions, load_surface_decisions
+from reviews.review_surface import apply_surface_decisions, load_surface_decisions
 
 
 def build_parser():
@@ -274,13 +276,13 @@ def chat_flow(output_dir, out_fn=print, tie_runner=None, alias_runner=None,
     `*_runner` override the reviews (output_dir -> (asked, answered)) for
     tests.
     """
-    import probe_readiness
-    import review_aliases
-    import review_contracts
-    import review_slots
-    import review_surface
-    import review_ties
-    import review_uniqueness
+    import pipeline.probe_readiness as probe_readiness
+    import reviews.review_aliases as review_aliases
+    import reviews.review_contracts as review_contracts
+    import reviews.review_slots as review_slots
+    import reviews.review_surface as review_surface
+    import reviews.review_ties as review_ties
+    import reviews.review_uniqueness as review_uniqueness
 
     unique_questions, _ = review_uniqueness.collect_questions(str(output_dir))
     if unique_questions:
@@ -968,14 +970,14 @@ def resume_in_subprocess(args, output_dir, start):
     """
     import subprocess
 
-    script = Path(__file__).resolve().parent / "extract_arch.py"
-    cmd = [sys.executable, str(script),
+    root = Path(__file__).resolve().parent.parent
+    cmd = [sys.executable, "-m", "pipeline.extract_arch",
            "--model", args.model, "--output", str(output_dir),
            "--context", str(args.context), "--from-step", start,
            "--resume-round"]
     if getattr(args, "quiet", False):
         cmd.append("--quiet")
-    completed = subprocess.run(cmd)
+    completed = subprocess.run(cmd, cwd=root)
     if completed.returncode != 0:
         raise RuntimeError(f"resume exited {completed.returncode}")
 
@@ -1019,7 +1021,7 @@ def report_verdict(output_dir, out_fn=print, reviewed=True):
     the summary says the output was never reviewed by a human.
     Returns the blocker count.
     """
-    import probe_readiness
+    import pipeline.probe_readiness as probe_readiness
 
     name = os.path.basename(str(output_dir).rstrip(os.sep))
     blockers, _, _ = probe_readiness.check_prompt(name, str(output_dir))
@@ -1030,18 +1032,18 @@ def report_verdict(output_dir, out_fn=print, reviewed=True):
     out_fn(f"blockers: {len(blockers)}, open tie(s): {questions}")
     if not blockers and not questions:
         if reviewed:
-            out_fn("GENERATABLE: YES — `generator.py` can run on this output")
+            out_fn("GENERATABLE: YES — `pipeline.generator` can run on this output")
         else:
-            out_fn("GENERATABLE: YES (UNREVIEWED) — `generator.py` can run, "
+            out_fn("GENERATABLE: YES (UNREVIEWED) — `pipeline.generator` can run, "
                    "but no human review ran; the generated code may be "
                    "incomplete or wrong")
     else:
-        out_fn("GENERATABLE: NO — `generator.py` will refuse this output")
+        out_fn("GENERATABLE: NO — `pipeline.generator` will refuse this output")
         for finding in blockers:
             out_fn(f"  - [{finding.rule}] {finding.message}")
         if questions:
             out_fn(f"  - {questions} tie(s) still need a human answer "
-                   f"(`review_ties.py`)")
+                   f"(`reviews.review_ties`)")
     return len(blockers)
 
 
@@ -1057,7 +1059,7 @@ def chat_loop(output_dir, rerun, out_fn=print, max_rounds=ROUND_LIMIT,
     always terminates — 0 blockers, nothing rerunnable, a crash, a
     non-improving round, or `max_rounds`. Returns remaining blockers.
     """
-    import probe_readiness
+    import pipeline.probe_readiness as probe_readiness
 
     name = os.path.basename(str(output_dir).rstrip(os.sep))
     current = None

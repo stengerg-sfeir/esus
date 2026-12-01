@@ -2,7 +2,7 @@
 
 import os
 
-import probe_readiness
+import pipeline.probe_readiness as probe_readiness
 
 from generation.surface import load_context
 

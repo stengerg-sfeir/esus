@@ -14,15 +14,15 @@ created, declared-error preconditions, the repository calls that save them —
 and asks the human only for the values an English sentence does not settle:
 the amount, the date/status value, the order, and any condition behind an
 error such as `InvalidReturnDateError`. The answers are written to
-`method_contracts.json`, stamped with the requirements sha; `generator.py`
+`method_contracts.json`, stamped with the requirements sha; `pipeline/generator.py`
 reads them on every run. Skipping a required value records nothing, so the
 stub stays and the question reopens.
 
 Usage:
-    python review_contracts.py out/library          # ask open contracts
-    python review_contracts.py out/library --list   # show proposals only
+    python -m reviews.review_contracts out/library          # ask open contracts
+    python -m reviews.review_contracts out/library --list   # show proposals only
 
-This is deliberately a separate pass from extraction. `extract_arch.py
+This is deliberately a separate pass from extraction. `pipeline/extract_arch.py
 --chat` runs it at the end when asked; a full extraction is not required to
 create the file for an existing tree.
 """
@@ -32,9 +32,9 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import generator  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
 from kernel.consistency.loader import load_requirements  # noqa: E402
 from kernel.consistency.naming import normalize  # noqa: E402
 from kernel.extraction import contracts as contract_rules  # noqa: E402
@@ -1427,7 +1427,7 @@ def main(argv=None):
     args = [a for a in args if a != "--list"]
     if len(args) != 1:
         print(__doc__.splitlines()[0], file=sys.stderr)
-        print("usage: python review_contracts.py OUT_DIR [--list]",
+        print("usage: python -m reviews.review_contracts OUT_DIR [--list]",
               file=sys.stderr)
         return 2
     if list_only:

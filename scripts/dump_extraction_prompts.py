@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import generator  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
 from kernel.consistency.loader import load_documents  # noqa: E402
 from kernel.consistency.report import Report  # noqa: E402
 from kernel.extraction import command_lines, prompts, vocabulary  # noqa: E402

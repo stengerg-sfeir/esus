@@ -27,8 +27,8 @@ When both take exactly the same flags and no requirements line names the
 pair, it is asked as a redundant subcommand; dropping it keeps the parent.
 
 Usage:
-    python review_surface.py out/expenses          # ask open questions
-    python review_surface.py out/expenses --list   # show open questions only
+    python -m reviews.review_surface out/expenses          # ask open questions
+    python -m reviews.review_surface out/expenses --list   # show open questions only
 
 Keeping the parent drops the subcommand; keeping the sub drops the top-level
 command; keeping both records the pair as resolved without touching it.
@@ -42,9 +42,9 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import generator  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
 from kernel import codegen  # noqa: E402
 from kernel.consistency.checks_surface import COMMAND_VERB_STEMS  # noqa: E402
 from kernel.consistency.loader import load_documents, load_requirements  # noqa: E402
@@ -1011,7 +1011,7 @@ def main(argv=None):
     args = [a for a in args if a != "--list"]
     if len(args) != 1:
         print(__doc__.splitlines()[0], file=sys.stderr)
-        print("usage: python review_surface.py OUT_DIR [--list]", file=sys.stderr)
+        print("usage: python -m reviews.review_surface OUT_DIR [--list]", file=sys.stderr)
         return 2
     if list_only:
         duplicates, _ = collect_duplicates(args[0])

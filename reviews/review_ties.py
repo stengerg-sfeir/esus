@@ -8,7 +8,7 @@ the classifier nor the generator knows which failure the requirement means —
 are questions for the requirements author, and this is where they are asked.
 
 Usage:
-    python review_ties.py out/library
+    python -m reviews.review_ties out/library
 
 Each open question shows the text, the source, both candidates with confidence
 and margin, and the concrete alternative where one exists. Answers persist in
@@ -21,7 +21,7 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from kernel import tie_rules  # noqa: E402
 from kernel.consistency.loader import load_requirements  # noqa: E402
@@ -159,7 +159,7 @@ def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     if len(args) != 1:
         print(__doc__.splitlines()[0], file=sys.stderr)
-        print("usage: python review_ties.py OUT_DIR", file=sys.stderr)
+        print("usage: python -m reviews.review_ties OUT_DIR", file=sys.stderr)
         return 2
     asked, _ = run_review(args[0])
     return 0

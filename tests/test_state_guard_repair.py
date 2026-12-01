@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import generator  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
 
 SERVICES = '''class OrderService:
     def cancel_order(self, order_id: int = None) -> None:

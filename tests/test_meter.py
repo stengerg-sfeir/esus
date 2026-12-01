@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import meter_coverage  # noqa: E402
+import pipeline.meter_coverage as meter_coverage  # noqa: E402
 
 
 def degenerate_dir(parent):

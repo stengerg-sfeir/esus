@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Cross-check the internal consistency of extract_arch.py output.
+"""Cross-check the internal consistency of pipeline.extract_arch output.
 
 Each directory passed to --dirs is given as "name:path" and must hold the
-per-step JSON documents written by extract_arch.py. The exit code is 0 when no
+per-step JSON documents written by pipeline.extract_arch. The exit code is 0 when no
 error was found and 1 otherwise.
 
 Usage:
-    python check_consistency.py --dirs hello:out/hello library:out/library
+    python -m pipeline.check_consistency --dirs hello:out/hello library:out/library
 """
 
 import argparse
+import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from kernel.consistency import check_directory, render_grand_total, render_report
 

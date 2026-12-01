@@ -155,9 +155,9 @@ That mapping would make omissions easier to see and provide stronger evidence th
 - `kernel/consistency/` contains the checks between extracted documents.
 - `kernel/consistency/checks_surface.py` compares selected command and flag examples with the extracted command-line definition.
 - `kernel/consistency/checks_invariants.py` compares a small set of invariant claims with model fields.
-- `probe_readiness.py` groups findings into generator blockers and separate risks, including the adapter, relation-filter, create-field and contract-record checks.
-- `extract_arch.py` runs selected interactive reviews when `--chat` is used; the reviews themselves are the `review_*.py` scripts.
-- `generator.py` checks each model-written body (`_body_complaints`, `_contract_complaints`) before accepting it.
+- `pipeline/probe_readiness.py` groups findings into generator blockers and separate risks, including the adapter, relation-filter, create-field and contract-record checks.
+- `pipeline/extract_arch.py` runs selected interactive reviews when `--chat` is used; the reviews themselves are the `reviews/review_*.py` scripts.
+- `pipeline/generator.py` checks each model-written body (`_body_complaints`, `_contract_complaints`) before accepting it.
 - `kernel/pattern_shapes.py` rejects a pattern claim that cannot fit a method's return type.
 - `tests/e2e_library_acceptance.py` runs the generated library program against a real database.
 - `scripts/run_bench_acceptance.py` and `tests/runtime/worker.py` implement the generic 66-project acceptance harness; `tests/runtime/scenarios/` holds CLI and semantic fixtures.

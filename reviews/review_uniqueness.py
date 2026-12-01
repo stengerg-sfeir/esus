@@ -8,7 +8,7 @@ the answers in `unique_decisions.json`; the next repair or extraction applies
 them to `data_models.json`.
 
 Usage:
-    python review_uniqueness.py OUT_DIR
+    python -m reviews.review_uniqueness OUT_DIR
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from kernel.extraction import uniqueness  # noqa: E402

@@ -119,10 +119,10 @@ python3 main.py prompts/initial/prompt_library_system.txt --server-url http://12
 The individual steps are available when you need to inspect or resume a run:
 
 ```bash
-python3 extract_arch.py --model server --output out/library_system \
+python3 -m pipeline.extract_arch --model server --output out/library_system \
   --requirements prompts/initial/prompt_library_system.txt --check
-python3 probe_readiness.py --dirs library_system:out/library_system
-python3 generator.py out/library_system --model server
+python3 -m pipeline.probe_readiness --dirs library_system:out/library_system
+python3 -m pipeline.generator out/library_system --model server
 ```
 
 See [`doc/how-the-agent-works.md`](doc/how-the-agent-works.md#running-the-main-steps) for the review loop, resume behavior, and the exact flags.
@@ -156,12 +156,11 @@ See [`doc/archive/validation.md`](doc/archive/validation.md) for the historical 
 | Path | What it is |
 | --- | --- |
 | `main.py` | One-command pipeline: extract, check readiness, generate. |
-| `extract_arch.py` | Extraction, review, repair, and resume. |
+| `pipeline/` | Extraction, generation, readiness and maintenance entry points. |
 | `kernel/extraction/` | Prompts, grammars, model runner, and extraction pipeline. |
 | `kernel/consistency/` | Checks over the saved architecture documents. |
-| `probe_readiness.py` | Generator blockers and separate residual risks. |
-| `review_*.py` | Interactive reviews for ties, slots, surface, aliases, contracts, flags, and uniqueness. |
-| `generator.py`, `kernel/codegen.py` | Code generation and body checks. |
+| `reviews/` | Interactive reviews for ties, slots, surface, aliases, contracts, flags, and uniqueness. |
+| `kernel/codegen.py` | Code generation and body checks. |
 | `scripts/run_bench_acceptance.py`, `tests/runtime/` | Generic acceptance harness and runtime scenarios. |
 | `prompts/initial/`, `prompts/validation/` | Initial examples and the 60-prompt validation set. |
 | `doc/` | Design, validation, performance, and backlog documents. |

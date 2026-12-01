@@ -6,8 +6,8 @@ the reviewed drops go in ``grounding_decisions.json`` and the generator applies
 them before adapters/commands are emitted.
 
 Usage:
-    python review_grounding.py out/60_program_clean
-    python review_grounding.py out/60_program_clean --write-report
+    python -m reviews.review_grounding out/60_program_clean
+    python -m reviews.review_grounding out/60_program_clean --write-report
 """
 
 import argparse
@@ -16,7 +16,7 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from kernel.extraction import grounding  # noqa: E402
 from kernel.extraction.decisions import requirements_sha  # noqa: E402

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from kernel.extraction import uniqueness  # noqa: E402
-import generator  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
 
 
 def models(**field):

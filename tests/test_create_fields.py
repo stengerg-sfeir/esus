@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import probe_readiness  # noqa: E402
+import pipeline.probe_readiness as probe_readiness  # noqa: E402
 from kernel.extraction import repairs  # noqa: E402
 
 

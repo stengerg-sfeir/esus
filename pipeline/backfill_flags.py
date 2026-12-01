@@ -8,7 +8,7 @@ happen (flag name from the run's own requirements, type from its data
 model); anything else is left for the retry and the probe.
 
 Usage:
-    python backfill_flags.py out/inventory
+    python -m pipeline.backfill_flags out/inventory
 
 Exit code is always 0: this reports what it changed, and the probe judges
 whether anything remains.
@@ -18,7 +18,7 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from kernel.consistency.loader import load_requirements  # noqa: E402
 from kernel.extraction import repairs  # noqa: E402
@@ -68,7 +68,7 @@ def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     if len(args) != 1:
         print(__doc__.splitlines()[0], file=sys.stderr)
-        print("usage: python backfill_flags.py OUT_DIR", file=sys.stderr)
+        print("usage: python -m pipeline.backfill_flags OUT_DIR", file=sys.stderr)
         return 2
     backfill(args[0])
     return 0

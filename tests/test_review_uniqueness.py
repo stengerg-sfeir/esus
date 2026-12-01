@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import review_uniqueness  # noqa: E402
+import reviews.review_uniqueness as review_uniqueness  # noqa: E402
 from kernel.extraction import uniqueness  # noqa: E402
 
 

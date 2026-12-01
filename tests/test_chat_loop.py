@@ -14,7 +14,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import extract_arch  # noqa: E402
+import pipeline.extract_arch as extract_arch  # noqa: E402
 from kernel.consistency.report import Finding  # noqa: E402
 
 
@@ -87,7 +87,7 @@ class ChatLoopTests(unittest.TestCase):
                                                      encoding="utf-8")
 
         with mock.patch.object(extract_arch, "chat_flow", side_effect=fake_flow), \
-             mock.patch("probe_readiness.check_prompt", side_effect=fake_check):
+             mock.patch("pipeline.probe_readiness.check_prompt", side_effect=fake_check):
             for filename, content in dict(params.get("writes", {})).items():
                 Path(directory, filename).write_text(content, encoding="utf-8")
             remaining = extract_arch.chat_loop(
@@ -169,7 +169,7 @@ class ResumeRetryTests(unittest.TestCase):
 
         calls = {"reruns": []}
         with tempfile.TemporaryDirectory() as directory:
-            with unittest.mock.patch("probe_readiness.check_prompt") as checked:
+            with unittest.mock.patch("pipeline.probe_readiness.check_prompt") as checked:
                 one = [Finding("warning", "uncovered_field", "x")]
                 checked.side_effect = [(one, [], None), (one, [], None),
                                        ([], [], None), ([], [], None),
@@ -191,7 +191,7 @@ class ResumeRetryTests(unittest.TestCase):
             target = Path(tmp) / "out"
             target.mkdir()
             (target / "marker.txt").write_text("before", encoding="utf-8")
-            with unittest.mock.patch("probe_readiness.check_prompt") as checked:
+            with unittest.mock.patch("pipeline.probe_readiness.check_prompt") as checked:
                 one = [Finding("warning", "uncovered_field", "x")]
                 checked.side_effect = [(one, [], None), (one, [], None),
                                        ([], [], None)]
@@ -236,7 +236,7 @@ class ResumeSubprocessTests(unittest.TestCase):
             self.assertIsNone(extract_arch.resume_in_subprocess(
                 self.args(), "out/shop", "components"))
         self.assertEqual(seen["cmd"][:2], [sys.executable, unittest.mock.ANY])
-        self.assertTrue(str(seen["cmd"][1]).endswith("extract_arch.py"))
+        self.assertEqual(seen["cmd"][:3], [sys.executable, "-m", "pipeline.extract_arch"])
         for flag, value in [("--model", "m.gguf"), ("--output", "out/shop"),
                             ("--context", "8192"),
                             ("--from-step", "components")]:
@@ -273,9 +273,9 @@ class VerdictTests(unittest.TestCase):
     @staticmethod
     def verdict(reviewed):
         with tempfile.TemporaryDirectory() as directory, \
-                mock.patch("probe_readiness.check_prompt",
+                mock.patch("pipeline.probe_readiness.check_prompt",
                            return_value=([], [], None)), \
-                mock.patch("probe_readiness.open_questions", return_value=0):
+                mock.patch("pipeline.probe_readiness.open_questions", return_value=0):
             lines = []
             extract_arch.report_verdict(
                 directory, out_fn=lines.append, reviewed=reviewed)

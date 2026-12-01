@@ -10,8 +10,8 @@ like every other human answer), and the generator emits the body from the
 recorded slots on every run while the prompt stands.
 
 Usage:
-    python review_slots.py out/expenses          # ask open questions
-    python review_slots.py out/expenses --list   # show open questions only
+    python -m reviews.review_slots out/expenses          # ask open questions
+    python -m reviews.review_slots out/expenses --list   # show open questions only
 
 Only slottable patterns are asked (`generator.SLOT_PATTERNS` — aggregates,
 threshold scans, parameterless status filters via the synthetic
@@ -26,9 +26,9 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import generator  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
 from kernel import codegen  # noqa: E402
 from kernel.consistency.loader import load_requirements  # noqa: E402
 from kernel.consistency.naming import normalize  # noqa: E402
@@ -546,7 +546,7 @@ def main(argv=None):
     args = [a for a in args if a != "--list"]
     if len(args) != 1:
         print(__doc__.splitlines()[0], file=sys.stderr)
-        print("usage: python review_slots.py OUT_DIR [--list]", file=sys.stderr)
+        print("usage: python -m reviews.review_slots OUT_DIR [--list]", file=sys.stderr)
         return 2
     if list_only:
         questions, _ = collect_slots(args[0])

@@ -462,7 +462,7 @@ attended-review work rather than being implied by a sidecar.
 
 `repair_missing_method_flags` still refuses to choose between several matching
 methods. It now logs every candidate and points to `flag_decisions.json`;
-`review_flags.py` presents the candidates and records the chosen service,
+`reviews/review_flags.py` presents the candidates and records the chosen service,
 method, parameter and option type. A later repair run applies that record and
 adds the flag; without a record the flag stays open.
 
@@ -475,7 +475,7 @@ flag). `scripts/review_queue.py` includes these questions under `flags`.
 
 ### 15. ✅ Spurious extraction methods are removed (done 2026-11-20)
 
-`extract_arch.py --repair` now calls a deterministic grounding pass after
+`pipeline.extract_arch --repair` now calls a deterministic grounding pass after
 persistence repairs. It removes a non-CRUD method only when both the existing
 grounding report and the owning model agree there is no evidence:
 
@@ -516,7 +516,7 @@ Only `explicit` and `confirmed` fields reach the generated schema, create/update
 guards and schema invariants. Inferred fields stay in the document as evidence
 but are not enforced. The human decision is recorded at the validation root as
 “reject all inferred” for conventional, display and other policy classes.
-`review_uniqueness.py` groups them by policy class
+`reviews/review_uniqueness.py` groups them by policy class
 (conventional identifiers, display names, other) and writes
 `unique_decisions.json` per prompt or `unique_policy.json` at a validation
 root. `scripts/review_queue.py` presents the grouped decision once and names

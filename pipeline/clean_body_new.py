@@ -1,3 +1,11 @@
+"""Legacy scratch helper for extracting a function body; not imported."""
+
+import ast
+import re
+
+from generation.stubs.parser import extract_code
+
+
 def _clean_body(text):
     """Extract the function body from a complete function definition, or
     handle the legacy body-only format.

@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import generator  # noqa: E402
+import pipeline.generator as generator  # noqa: E402
 from generation.emitters.services import emit as generator_services_emit  # noqa: E402
 from kernel.store_contract import DEFAULT_STORE  # noqa: E402
 

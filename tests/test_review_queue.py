@@ -21,7 +21,7 @@ class ReviewQueueTests(unittest.TestCase):
             {"holder": "OrderService", "method": "cancel_order"})
         self.assertEqual(item["prompt"], "prompt_x")
         self.assertEqual(item["source"], "OrderService.cancel_order")
-        self.assertIn("review_contracts.py", item["review_command"])
+        self.assertIn("reviews.review_contracts", item["review_command"])
 
     def test_markdown_omits_prompts_with_no_questions(self):
         report = {
@@ -81,7 +81,7 @@ class ReviewQueueTests(unittest.TestCase):
             report = review_queue.collect_for_directory(root)
         self.assertEqual(report[0]["group"], "uniqueness")
         self.assertEqual(report[0]["source"], "Contact.email")
-        self.assertIn("review_uniqueness.py", report[0]["review_command"])
+        self.assertIn("reviews.review_uniqueness", report[0]["review_command"])
 
     def test_main_groups_unique_fields_under_one_root_question(self):
         with tempfile.TemporaryDirectory() as directory:
