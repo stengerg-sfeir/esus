@@ -11,4 +11,5 @@ audits and are **not current guidance**. The active documents are listed in the
 | [open-points.md](open-points.md) | Superseded backlog; the active one is [`../open-points.md`](../open-points.md). |
 | [final.md](final.md) | Point-in-time macOS chain report (2026-11-26). |
 | [validation-triage.md](validation-triage.md) | Historical 2026-11-13 triage, resolved and superseded by the active backlog. |
+| [verifier-kernel-plan.md](verifier-kernel-plan.md) | Completed P0-P5 verifier plan; remaining clause classification lives in the active backlog. |
 | [esus_findings_consolides.md](esus_findings_consolides.md) | Audit snapshot of an older archive; line references may not match the current code. |

@@ -1,3 +1,6 @@
+> **Archived on 2026-12-01.** P0-P5 are implemented; the remaining clause
+> classification is tracked in [Open points](../open-points.md).
+
 # Verifier kernel plan
 
 ## Goal
@@ -199,7 +202,7 @@ evidence before they can be promoted.
 ## Trial result
 
 > This is the trial snapshot. The canonical merged verifier result is in
-> [Open points](open-points.md): 51 passed, 0 failed, 0 unbound.
+> [Open points](../open-points.md): 51 passed, 0 failed, 0 unbound.
 
 Across the 35 mapped-untested clauses:
 

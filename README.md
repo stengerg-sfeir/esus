@@ -176,12 +176,12 @@ Current:
 - [Active backlog](doc/open-points.md) — current status, open work, and the definition of done.
 - [Validation of the 66-prompt suite](doc/validation.md) — methodology and the v8 baseline.
 - [Performance notes](doc/speed.md) — measured timings and speed levers (2026-11-19 snapshot).
-- [Verifier kernel plan](doc/verifier-kernel-plan.md) — prompt-derived verifier design and trial results.
 
 Historical, not current guidance:
 
 - `doc/archive/` — [archive index](doc/archive/README.md); superseded run reports, audits, triage notes, behavioral review, library fix plan, and old open points.
 - [macOS chain report](doc/archive/final.md) — the 2026-11-26 run report.
+- [Verifier kernel plan](doc/archive/verifier-kernel-plan.md) — completed P0-P5 design and trial results.
 - [Validation triage](doc/archive/validation-triage.md) — the 2026-11-13 triage of 10 non-generatable prompts, with its 2026-11-14 resolution.
 - [Consolidated audit findings](doc/archive/esus_findings_consolides.md) — a French audit snapshot of an older archive; line references may not match the current code.
 

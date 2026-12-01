@@ -315,7 +315,7 @@ a rejected diagnostic. The verifier now has a concept-alignment layer
 ambiguous matches, prompt-grounded coverage gaps and invented references
 before a case is called defective. Current annotation across the 79 cases:
 232 aligned, 22 aliases, 51 ambiguous, 9 coverage gaps and 24 invented
-references. The implementation plan is in `doc/verifier-kernel-plan.md`.
+references. The implementation plan is in `doc/archive/verifier-kernel-plan.md`.
 
 The default verifier remains prompt-only. A per-clause trial (one plan,
 three materializations, per-case repair) produced 9 selected cases with zero
@@ -323,7 +323,7 @@ passes on five target clauses, so process strength alone did not overcome the
 model's case-construction errors.
 
 The intent kernel is now implemented through P5 in
-`doc/verifier-kernel-plan.md`. Test intents are validated in
+`doc/archive/verifier-kernel-plan.md`. Test intents are validated in
 `kernel/oracle/intents.py`, planned into FK-complete case fixtures by
 `kernel/oracle/fixtures.py`, and executed through the existing binder and
 worker. Across the 35 mapped-but-untested clauses it generated 65 intents and
