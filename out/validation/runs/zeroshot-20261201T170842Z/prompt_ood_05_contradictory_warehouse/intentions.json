@@ -1,0 +1,12 @@
+{
+  "intentions": [
+    "Allow users to receive a parcel with a unique tracking code and positive weight",
+    "Enable marking a parcel as delivered, with immutability of past status transitions",
+    "Enable transitioning a parcel from received to in_transit status",
+    "Enforce business rules preventing reversal of delivery status",
+    "Ensure tracking codes are unique per parcel entry",
+    "Persist parcel data using SQLite database",
+    "Provide a command to list all parcels filtered by current status (received, in_transit, delivered)",
+    "Validate that parcel weight is strictly positive"
+  ]
+}
