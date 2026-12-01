@@ -1,0 +1,14 @@
+{
+  "errors": [
+    {
+      "base": "LookupError",
+      "description": "Raised when an attempt is made to retrieve an appointment by ID that does not exist in the system.",
+      "name": "AppointmentNotFoundError"
+    },
+    {
+      "base": "RuntimeError",
+      "description": "Raised when an appointment is scheduled during a time that conflicts with an existing appointment.",
+      "name": "AppointmentTimeConflictError"
+    }
+  ]
+}

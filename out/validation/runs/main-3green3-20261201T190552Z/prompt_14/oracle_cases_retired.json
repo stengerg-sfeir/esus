@@ -1,0 +1,53 @@
+{
+  "counts": {
+    "legacy": 4,
+    "kept": 3,
+    "retired": 1,
+    "confirmed_intents": 0,
+    "merged": 3
+  },
+  "cases": [
+    {
+      "case": {
+        "id": "create_duplicate_project_name",
+        "source": "Projects have a name, description and status.",
+        "given": {
+          "project_1": {
+            "name": "Project A",
+            "description": "First project"
+          },
+          "project_2": {
+            "name": "Project A",
+            "description": "Second project"
+          }
+        },
+        "when": {
+          "action": "create_project",
+          "args": [
+            "project_2.name",
+            "project_2.description",
+            "active"
+          ]
+        },
+        "then": {
+          "state": {
+            "project_2.name": "Project A",
+            "project_2.description": "Second project",
+            "project_2.status": "active"
+          },
+          "rows": {
+            "Project": 2
+          }
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [
+          "The requirements state that unique_policy is false for all fields, so duplicate names are allowed. This is explicitly confirmed by the human decision."
+        ],
+        "ambiguities": []
+      },
+      "status": "not_run",
+      "reason": ""
+    }
+  ]
+}

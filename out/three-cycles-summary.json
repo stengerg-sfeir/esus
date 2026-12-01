@@ -1,0 +1,55 @@
+{
+  "campaign": "three consecutive full validation cycles plus canonical verifier",
+  "runs": [
+    {
+      "run": "main-3green1-20261201T181224Z",
+      "classification": {
+        "successful": 59,
+        "review": 7,
+        "failed": 0
+      },
+      "acceptance": "passed",
+      "acceptance_counts": {
+        "passed": 66
+      },
+      "stubs": 0
+    },
+    {
+      "run": "main-3green2-20261201T183908Z",
+      "classification": {
+        "successful": 59,
+        "review": 7,
+        "failed": 0
+      },
+      "acceptance": "passed",
+      "acceptance_counts": {
+        "passed": 66
+      },
+      "stubs": 0
+    },
+    {
+      "run": "main-3green3-20261201T190552Z",
+      "classification": {
+        "successful": 59,
+        "review": 7,
+        "failed": 0
+      },
+      "acceptance": "passed",
+      "acceptance_counts": {
+        "passed": 66
+      },
+      "stubs": 0
+    }
+  ],
+  "verifier": {
+    "projects": 66,
+    "cases": 50,
+    "counts": {
+      "passed": 50
+    },
+    "triage_counts": {
+      "passed": 50
+    }
+  },
+  "verifier_exit": 0
+}

@@ -1,0 +1,17 @@
+[write] out/validation/runs/main-3green1-20261201T181224Z/prompt_58/intentions.json
+[write] out/validation/runs/main-3green1-20261201T181224Z/prompt_58/invariants.json
+[write] out/validation/runs/main-3green1-20261201T181224Z/prompt_58/data_models.json
+[write] out/validation/runs/main-3green1-20261201T181224Z/prompt_58/errors.json
+[write] out/validation/runs/main-3green1-20261201T181224Z/prompt_58/components.json
+[write] out/validation/runs/main-3green1-20261201T181224Z/prompt_58/service_contracts.json
+[write] out/validation/runs/main-3green1-20261201T181224Z/prompt_58/pattern_matches.json
+[write] out/validation/runs/main-3green1-20261201T181224Z/prompt_58/interaction_adapters.json
+[write] out/validation/runs/main-3green1-20261201T181224Z/prompt_58/persistence_ports.json
+
+[ok] step adapters: customerdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: customerexternaldatadelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: customerexternaldataupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: customerupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: rebuilt prose-derived surface from 6 adapter(s)
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set

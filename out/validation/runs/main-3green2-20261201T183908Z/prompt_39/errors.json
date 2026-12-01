@@ -1,0 +1,39 @@
+{
+  "errors": [
+    {
+      "base": "ValueError",
+      "description": "Raised when an order status is set to a value not in the allowed status list (e.g., 'completed', 'pending', 'cancelled').",
+      "name": "InvalidOrderStatusError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when a product price is set to a negative or non-numeric value.",
+      "name": "InvalidProductPriceError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when a required field (e.g., user email, product name) is missing or empty during creation.",
+      "name": "MissingRequiredFieldError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when an order with a specified order_id is not found in the system.",
+      "name": "OrderNotFoundError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a product with a specified product_id is not found in the system.",
+      "name": "ProductNotFoundError"
+    },
+    {
+      "base": "PermissionError",
+      "description": "Raised when a non-admin user attempts to perform an action restricted to administrators, such as modifying a product or user.",
+      "name": "UnauthorizedAccessError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a user with a specified user_id is not found in the system.",
+      "name": "UserNotFoundError"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "label": "InventoryService.restock",
+    "status": "written",
+    "note": "",
+    "answer": "if qty is None or qty < 0:\n            raise ValueError('restock quantity must be non-negative')\n        product = self._repos['ProductRepository'].read_one(id=id)\n        if product is None:\n            raise errors.ProductNotFoundError(f\"Product with id {id} not found\")\n        new_stock_qty = product.stock_qty + qty\n        self._repos['ProductRepository'].update(id=id, stock_qty=new_stock_qty)",
+    "finish_reason": "stop",
+    "tokens": 90,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.0471889972686768,
+    "decode_seconds": 0.612154,
+    "prompt_tokens": 3595,
+    "cached_tokens": 0,
+    "context": "exact"
+  }
+]

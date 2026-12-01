@@ -1,0 +1,249 @@
+{
+  "prompt_sha": null,
+  "cases": [
+    {
+      "id": "create_employee",
+      "source": "Create a Python 3.12 employee management application. Employees belong to departments.",
+      "given": {
+        "employee": {
+          "name": "David",
+          "department_id": 1
+        }
+      },
+      "when": {
+        "action": "create_employee",
+        "args": [
+          "David",
+          "1"
+        ]
+      },
+      "then": {
+        "state": {
+          "employee.department_id": 1
+        },
+        "rows": {
+          "Employee": 1
+        }
+      },
+      "status": "confirmed",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "employee": {
+            "status": "aligned",
+            "canonical": "Employee",
+            "score": 13.0,
+            "evidence": [
+              "name/fields match Employee",
+              "score 13.0"
+            ],
+            "alternatives": [
+              "Department"
+            ]
+          }
+        },
+        "fields": {
+          "employee.name": {
+            "status": "invented",
+            "canonical": null,
+            "score": 0.0,
+            "evidence": [
+              "no prompt evidence for field 'name'",
+              "not declared on Employee"
+            ],
+            "alternatives": []
+          },
+          "employee.department_id": {
+            "status": "aligned",
+            "canonical": "department_id",
+            "score": 10.0,
+            "evidence": [
+              "Employee.department_id exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "alias",
+          "canonical": "EmployeeRepository.create",
+          "score": 4.0,
+          "evidence": [
+            "same operation with a different name"
+          ],
+          "alternatives": []
+        }
+      },
+      "execution": {
+        "status": "passed",
+        "reason": ""
+      },
+      "triage": "passed",
+      "needs_review": false
+    },
+    {
+      "id": "update_employee_department",
+      "source": "Employees belong to departments. Each department can contain many employees.",
+      "given": {
+        "employee": {
+          "id": 101,
+          "name": "Alice",
+          "department_id": 1
+        }
+      },
+      "when": {
+        "action": "update_employee",
+        "args": [
+          "101",
+          "2"
+        ]
+      },
+      "then": {
+        "state": {
+          "employee.employee_id": 101,
+          "employee.department_id": 2
+        },
+        "rows": {
+          "Employee": 1
+        }
+      },
+      "status": "confirmed",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "employee": {
+            "status": "aligned",
+            "canonical": "Employee",
+            "score": 12.333333333333334,
+            "evidence": [
+              "name/fields match Employee",
+              "score 12.3"
+            ],
+            "alternatives": [
+              "Department"
+            ]
+          }
+        },
+        "fields": {
+          "employee.id": {
+            "status": "coverage_gap",
+            "canonical": null,
+            "score": 0.0,
+            "evidence": [
+              "prompt mentions field 'id'",
+              "not declared on Employee"
+            ],
+            "alternatives": []
+          },
+          "employee.name": {
+            "status": "invented",
+            "canonical": null,
+            "score": 0.0,
+            "evidence": [
+              "no prompt evidence for field 'name'",
+              "not declared on Employee"
+            ],
+            "alternatives": []
+          },
+          "employee.department_id": {
+            "status": "aligned",
+            "canonical": "department_id",
+            "score": 10.0,
+            "evidence": [
+              "Employee.department_id exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "alias",
+          "canonical": "EmployeeRepository.update",
+          "score": 4.0,
+          "evidence": [
+            "same operation with a different name"
+          ],
+          "alternatives": []
+        }
+      },
+      "execution": {
+        "status": "passed",
+        "reason": ""
+      },
+      "triage": "passed",
+      "needs_review": false
+    },
+    {
+      "id": "create_department",
+      "source": "Employees belong to departments. Each department can contain many employees.",
+      "given": {
+        "department": {
+          "name": "Marketing"
+        }
+      },
+      "when": {
+        "action": "create_department",
+        "args": [
+          "Marketing"
+        ]
+      },
+      "then": {
+        "state": {},
+        "rows": {
+          "Department": 1
+        }
+      },
+      "status": "confirmed",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "department": {
+            "status": "aligned",
+            "canonical": "Department",
+            "score": 11.0,
+            "evidence": [
+              "name/fields match Department",
+              "score 11.0"
+            ],
+            "alternatives": [
+              "Employee"
+            ]
+          }
+        },
+        "fields": {
+          "department.name": {
+            "status": "invented",
+            "canonical": null,
+            "score": 0.0,
+            "evidence": [
+              "no prompt evidence for field 'name'",
+              "not declared on Department"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "alias",
+          "canonical": "DepartmentRepository.create",
+          "score": 4.0,
+          "evidence": [
+            "highest action-name specificity"
+          ],
+          "alternatives": [
+            "EmployeeRepository.create"
+          ]
+        }
+      },
+      "execution": {
+        "status": "passed",
+        "reason": ""
+      },
+      "triage": "passed",
+      "needs_review": false
+    }
+  ]
+}

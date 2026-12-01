@@ -1,0 +1,50 @@
+{
+  "prompt": "prompt_12",
+  "run_id": "main-3green1-20261201T181224Z",
+  "prompt_file": "prompts/validation/prompt_12.txt",
+  "output_dir": "out/validation/runs/main-3green1-20261201T181224Z/prompt_12",
+  "sha256": "f53835f635ef43c0b9b9c83e7c6b9f6dce6f5504899f189d5b7b9bb205a7d70a",
+  "bytes": 228,
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 10.599,
+  "tokens": {
+    "calls": 7,
+    "tokens_out": 1356,
+    "tokens_prompt": 3336,
+    "decode_seconds": 8.788
+  },
+  "summary": {
+    "generatable": true,
+    "verdict_note": "post-repair",
+    "blockers": 0,
+    "open_ties": 1,
+    "rules": []
+  },
+  "classification": "successful",
+  "outcome": "successful",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "-m",
+      "pipeline.extract_arch",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/validation/prompt_12.txt",
+      "--output",
+      "out/validation/runs/main-3green1-20261201T181224Z/prompt_12",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "-m",
+      "pipeline.extract_arch",
+      "--repair",
+      "--output",
+      "out/validation/runs/main-3green1-20261201T181224Z/prompt_12",
+      "--check"
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+steps:
+  intentions: the program's own phrases from the requirements
+  data_models: entities and their fields
+  errors: application error types
+  invariants: rules the program must always hold
+  components: CLI surface and CRUD services
+  service_contracts: service methods with params and raises
+  errors_repair: deterministic error-registry fix (no model call)
+  pattern_matches: pattern classification of invariants and methods
+  interaction_adapters: CLI input to service-method mapping
+  persistence_ports: repository interfaces for the entities
+intentions: 5 phrase(s)
+data_models: 3 entities, 14 field(s)
+errors: 6 error(s)
+invariants: 36 invariant(s)
+components: 3 command(s)
+service_contracts: 4 service(s), 23 method(s)
+errors_repair: 6 error(s), 4 service(s) after repair
+persistence_ports: 3 repositor(y/ies)
+pattern_matches: 35 item(s)
+interaction_adapters: 9 adapter(s)
+[intentions] 109 tokens in 0.8s (144.4 tok/s, 169.5 decode, 73 prompt)
+[data_models] 848 tokens in 5.4s (156.6 tok/s, 159.4 decode, 611 prompt)
+[errors] 250 tokens in 1.7s (147.9 tok/s, 165.6 decode, 509 prompt)
+[invariants] 402 tokens in 2.5s (158.7 tok/s, 165.8 decode, 301 prompt)
+[components] 2047 tokens in 14.2s (144.4 tok/s, 146.4 decode, 1009 prompt)
+[service_contracts] 374 tokens in 2.7s (140.7 tok/s, 164.0 decode, 631 prompt)
+[persistence_ports] 268 tokens in 1.8s (152.0 tok/s, 165.7 decode, 446 prompt)
+[run] 7 steps, 4298 generated tokens in 29.0s
+==== SUMMARY ====
+review: none — the documents are unreviewed
+blockers: 0, open tie(s): 1
+GENERATABLE: NO — `pipeline.generator` will refuse this output
+  - 1 tie(s) still need a human answer (`reviews.review_ties`)

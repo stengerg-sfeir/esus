@@ -1,0 +1,167 @@
+{
+  "counts": {
+    "legacy": 6,
+    "kept": 2,
+    "retired": 4,
+    "confirmed_intents": 0,
+    "merged": 2
+  },
+  "cases": [
+    {
+      "case": {
+        "id": "cancel_pending_order",
+        "source": "Cancelling a confirmed order releases the reserved stock.",
+        "given": {
+          "order": {
+            "status": "pending",
+            "customer_id": 1
+          },
+          "product": {
+            "stock_quantity": 5
+          }
+        },
+        "when": {
+          "action": "cancel_order",
+          "args": [
+            "order.id"
+          ]
+        },
+        "then": {
+          "state": {
+            "order.status": "cancelled"
+          },
+          "rows": {
+            "Order": 1
+          }
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [
+          "Cancelling a confirmed order releases stock, but the order status is pending, not confirmed — this contradicts the requirement that only confirmed orders can be cancelled."
+        ],
+        "ambiguities": [
+          "The requirement states that cancelling a confirmed order releases stock, but does not specify what happens when cancelling a pending order. This creates ambiguity about whether pending orders can be cancelled or not."
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    },
+    {
+      "case": {
+        "id": "confirm_order_decreases_stock",
+        "source": "Confirming an order reserves stock.",
+        "given": {
+          "order": {
+            "status": "pending",
+            "customer_id": 5
+          },
+          "product": {
+            "stock_quantity": 20
+          }
+        },
+        "when": {
+          "action": "confirm_order",
+          "args": [
+            "order.id"
+          ]
+        },
+        "then": {
+          "state": {
+            "order.status": "confirmed",
+            "product.stock_quantity": 15
+          },
+          "rows": {
+            "Order": 1
+          }
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [
+          "The requirement states that confirming an order reserves stock, but does not specify how much stock is reserved or whether it is deducted from the original quantity. The exact reduction is not defined."
+        ],
+        "ambiguities": [
+          "It is not clear whether the stock quantity is reduced by the order quantity or if the reservation is a separate logic. The expected stock change is not explicitly defined."
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    },
+    {
+      "case": {
+        "id": "create_invoice_on_confirmation",
+        "source": "An invoice is created when an order is confirmed.",
+        "given": {
+          "order": {
+            "status": "pending",
+            "customer_id": 6
+          }
+        },
+        "when": {
+          "action": "confirm_order",
+          "args": [
+            "order.id"
+          ]
+        },
+        "then": {
+          "state": {
+            "order.status": "confirmed"
+          },
+          "rows": {
+            "Invoice": 1
+          }
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [
+          "The requirement states that an invoice is created when an order is confirmed, but does not specify whether the invoice is created immediately or asynchronously, nor does it define the invoice structure or fields."
+        ],
+        "ambiguities": [
+          "It is not clear whether the invoice creation is a side effect of confirmation or a separate action. The expected row count and structure are not defined."
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    },
+    {
+      "case": {
+        "id": "admin_manage_product_category",
+        "source": "Administrators should be able to manage products and categories.",
+        "given": {
+          "product": {
+            "name": "Laptop",
+            "category": "Electronics",
+            "stock_quantity": 10
+          }
+        },
+        "when": {
+          "action": "add_product",
+          "args": [
+            "Laptop",
+            "Electronics",
+            10
+          ]
+        },
+        "then": {
+          "state": {
+            "product.name": "Laptop",
+            "product.category": "Electronics",
+            "product.stock_quantity": 10
+          },
+          "rows": {
+            "Product": 1
+          }
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [
+          "The requirement does not specify whether the product category must exist or whether it is created automatically. The behavior of category management is not defined."
+        ],
+        "ambiguities": [
+          "It is unclear whether the admin can create a new category or only modify existing ones. The requirement does not define the scope of product and category management."
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    }
+  ]
+}

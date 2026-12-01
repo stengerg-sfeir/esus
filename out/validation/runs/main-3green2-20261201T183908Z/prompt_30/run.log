@@ -1,0 +1,63 @@
+[run] requirements: 243 characters
+[run] temperature=0.0 seed=20261012
+[intentions] 85 tokens in 0.6s (145.0 tok/s, 170.7 decode, 84 prompt)
+[data_models] 391 tokens in 2.5s (154.6 tok/s, 159.6 decode, 598 prompt)
+[ok] step data_models: Task.primary_key became the integer primary key id
+[ok] step data_models: uniqueness provenance — 1 explicit, 1 inferred (inferred fields are not enforced until confirmed)
+[errors] 8 tokens in 0.2s (44.8 tok/s, 186.2 decode, 494 prompt)
+[invariants] 390 tokens in 2.4s (159.4 tok/s, 165.7 decode, 286 prompt)
+[ok] step invariants: 21 invariant(s) — 11 schema generated mechanically, 10 rule(s) from the model
+[!] step components: no command lines extracted — deriving the surface from prose
+[ok] step components: split disabled — no command lines to divide into groups
+[components] 475 tokens in 3.5s (137.6 tok/s, 144.3 decode, 994 prompt)
+[ok] step components: normalized option '-title' to '--title'
+[ok] step components: normalized option '-description' to '--description'
+[ok] step components: normalized option '-status' to '--status'
+[ok] step components: normalized option '-due-date' to '--due-date'
+[ok] step components: normalized option '-help' to '--help'
+[ok] step components: normalized option '-version' to '--version'
+[service_contracts] 10 tokens in 0.2s (43.4 tok/s, 179.0 decode, 504 prompt)
+[ok] step contracts: added 1 mechanical repository entries
+[ok] step components: added 3 CRUD subcommand(s) from the service contracts: Task add, Task update, Task delete
+[ok] step contracts: normalized 3 generic type spelling(s) to Python annotations
+[persistence_ports] 44 tokens in 0.3s (128.1 tok/s, 171.0 decode, 403 prompt)
+[ok] step persistence: 1 repository interface(s) adopted from service_contracts, so both documents declare one method set
+  [1/15] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [2/15] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [3/15] invariant -> READ_ONE_BY_ID (0.94)
+  [4/15] invariant -> PRICE_MARGIN_GUARD (0.45)  <- undecided (pattern): STOCK_SUFFICIENCY_GUARD at 0.33
+  [5/15] invariant -> BUDGET_OVERFLOW_GUARD (0.85)
+  [6/15] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [7/15] invariant -> NO_PATTERN_IN_DOMAIN (1.00)  <- GAP: no pattern for this
+  [8/15] invariant -> STATE_TRANSITION_GUARD (1.00)
+  [9/15] invariant -> BUDGET_OVERFLOW_GUARD (0.52)  <- undecided (pattern): STATE_TRANSITION_GUARD at 0.46
+  [10/15] invariant -> STATE_TRANSITION_GUARD (0.92)
+  [11/15] contract:TaskRepository.create -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [12/15] contract:TaskRepository.read_all -> FILTER_BY_FIELD (1.00)  <- deterministic (repository CRUD)
+  [13/15] contract:TaskRepository.read_one -> READ_ONE_BY_ID (1.00)  <- deterministic (repository CRUD)
+  [14/15] contract:TaskRepository.update -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+  [15/15] contract:TaskRepository.delete -> STANDARD_CRUD (1.00)  <- deterministic (repository CRUD)
+[ok] step patterns: 15 item(s) — 3 standard CRUD, 11 pattern(s), 1 gap(s)
+    gap [NO_PATTERN_IN_DOMAIN] invariant: The CLI must not directly query or modify the SQLite database; all operations must go through the service layer.
+[ok] step patterns: dropped price-margin guard with no price/cost pair
+[ok] step adapters: 7 adapter(s) derived mechanically from the model-chosen prose surface
+[ok] step adapters: taskupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: taskdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: added 4 required create field(s)
+[ok] step adapters: removed 3 duplicate adapter(s)
+[ok] step persistence: 1 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: update  lacked '--id' required by 'taskupdate' — added as int
+[ok] step adapters: delete  lacked '--id' required by 'taskdelete' — added as int
+[ok] step adapters: rebuilt prose-derived surface from 3 adapter(s)
+[write] out/validation/runs/main-3green2-20261201T183908Z/prompt_30/method_plans.json
+[write] out/validation/runs/main-3green2-20261201T183908Z/prompt_30/intentions.json
+[write] out/validation/runs/main-3green2-20261201T183908Z/prompt_30/data_models.json
+[write] out/validation/runs/main-3green2-20261201T183908Z/prompt_30/errors.json
+[write] out/validation/runs/main-3green2-20261201T183908Z/prompt_30/invariants.json
+[write] out/validation/runs/main-3green2-20261201T183908Z/prompt_30/components.json
+[write] out/validation/runs/main-3green2-20261201T183908Z/prompt_30/service_contracts.json
+[write] out/validation/runs/main-3green2-20261201T183908Z/prompt_30/persistence_ports.json
+[write] out/validation/runs/main-3green2-20261201T183908Z/prompt_30/pattern_matches.json
+[write] out/validation/runs/main-3green2-20261201T183908Z/prompt_30/interaction_adapters.json
+[write] out/validation/runs/main-3green2-20261201T183908Z/prompt_30/requirements.txt
+[run] 7 steps, 1403 generated tokens in 9.8s

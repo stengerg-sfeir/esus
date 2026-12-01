@@ -1,0 +1,485 @@
+{
+  "persistence_ports": {
+    "entity_mappings": [
+      {
+        "entity": "Book",
+        "indexes": [
+          "isbn"
+        ],
+        "primary_key": "book_id",
+        "table": "books"
+      },
+      {
+        "entity": "BorrowRecord",
+        "indexes": [
+          "book_id",
+          "member_id",
+          "borrow_date",
+          "return_date"
+        ],
+        "primary_key": "borrow_id",
+        "table": "borrow_records"
+      },
+      {
+        "entity": "Member",
+        "indexes": [
+          "email"
+        ],
+        "primary_key": "member_id",
+        "table": "members"
+      }
+    ],
+    "repositories": [
+      {
+        "entity": "Book",
+        "interface_name": "BookRepository",
+        "methods": [
+          {
+            "description": "Borrows a Book.",
+            "name": "borrow_book",
+            "params": [
+              {
+                "name": "book_id",
+                "type": "int"
+              },
+              {
+                "name": "member_id",
+                "type": "int"
+              }
+            ],
+            "provenance": "prose_state_action",
+            "raises": [],
+            "return_type": "None",
+            "review_required": true
+          },
+          {
+            "description": "Creates a new Book.",
+            "name": "create",
+            "params": [
+              {
+                "name": "title",
+                "type": "str"
+              },
+              {
+                "name": "author",
+                "type": "str"
+              },
+              {
+                "name": "isbn",
+                "type": "str"
+              },
+              {
+                "name": "available_status",
+                "type": "bool"
+              },
+              {
+                "name": "borrow_status",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Book"
+          },
+          {
+            "description": "Deletes an existing Book.",
+            "name": "delete",
+            "params": [
+              {
+                "name": "book_id",
+                "type": "int"
+              },
+              {
+                "name": "title",
+                "type": "str"
+              },
+              {
+                "name": "author",
+                "type": "str"
+              },
+              {
+                "name": "isbn",
+                "type": "str"
+              },
+              {
+                "name": "available_status",
+                "type": "bool"
+              },
+              {
+                "name": "borrow_status",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "None"
+          },
+          {
+            "description": "Retrieves all books that are currently available (not currently borrowed) and have a borrow_status of 'available'.",
+            "name": "findAvailableBooks",
+            "params": [
+              {
+                "name": "book_id",
+                "type": "int"
+              }
+            ],
+            "return_type": "list[models.Book]"
+          },
+          {
+            "description": "Finds a book by its title, returning the book if found, otherwise null.",
+            "name": "findBookByTitle",
+            "params": [
+              {
+                "name": "title",
+                "type": "str"
+              }
+            ],
+            "return_type": "models.Book"
+          },
+          {
+            "description": "Lists every Book; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "title",
+                "type": "str"
+              },
+              {
+                "name": "author",
+                "type": "str"
+              },
+              {
+                "name": "isbn",
+                "type": "str"
+              },
+              {
+                "name": "available_status",
+                "type": "bool"
+              },
+              {
+                "name": "borrow_status",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Book]"
+          },
+          {
+            "description": "Reads one Book by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "book_id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Book"
+          },
+          {
+            "description": "Updates an existing Book.",
+            "name": "update",
+            "params": [
+              {
+                "name": "book_id",
+                "type": "int"
+              },
+              {
+                "name": "title",
+                "type": "str"
+              },
+              {
+                "name": "author",
+                "type": "str"
+              },
+              {
+                "name": "isbn",
+                "type": "str"
+              },
+              {
+                "name": "available_status",
+                "type": "bool"
+              },
+              {
+                "name": "borrow_status",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Book"
+          }
+        ]
+      },
+      {
+        "entity": "BorrowRecord",
+        "interface_name": "BorrowRecordRepository",
+        "methods": [
+          {
+            "description": "Creates a new BorrowRecord.",
+            "name": "create",
+            "params": [
+              {
+                "name": "book_id",
+                "type": "int"
+              },
+              {
+                "name": "member_id",
+                "type": "int"
+              },
+              {
+                "name": "borrow_date",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "return_date",
+                "type": "datetime.datetime"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.BorrowRecord"
+          },
+          {
+            "description": "Deletes an existing BorrowRecord.",
+            "name": "delete",
+            "params": [
+              {
+                "name": "borrow_id",
+                "type": "int"
+              },
+              {
+                "name": "book_id",
+                "type": "int"
+              },
+              {
+                "name": "member_id",
+                "type": "int"
+              },
+              {
+                "name": "borrow_date",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "return_date",
+                "type": "datetime.datetime"
+              }
+            ],
+            "raises": [],
+            "return_type": "None"
+          },
+          {
+            "description": "Finds all borrow records associated with a specific book, useful for tracking borrowing history.",
+            "name": "findBorrowRecordByBookId",
+            "params": [
+              {
+                "name": "book_id",
+                "type": "Long"
+              }
+            ],
+            "return_type": "list[models.BorrowRecord]"
+          },
+          {
+            "description": "Finds a borrow record for a specific book and member, indicating if the book is currently borrowed by that member.",
+            "name": "findBorrowRecordByBookIdAndMemberId",
+            "params": [
+              {
+                "name": "book_id",
+                "type": "Long"
+              },
+              {
+                "name": "member_id",
+                "type": "Long"
+              }
+            ],
+            "return_type": "models.BorrowRecord"
+          },
+          {
+            "description": "Lists the BorrowRecord records belonging to one Book.",
+            "name": "get_borrow_records_by_book_id",
+            "params": [
+              {
+                "name": "book_id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[BorrowRecord]"
+          },
+          {
+            "description": "Lists every BorrowRecord; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "book_id",
+                "type": "int"
+              },
+              {
+                "name": "member_id",
+                "type": "int"
+              },
+              {
+                "name": "borrow_date",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "return_date",
+                "type": "datetime.datetime"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[BorrowRecord]"
+          },
+          {
+            "description": "Reads one BorrowRecord by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "borrow_id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.BorrowRecord"
+          },
+          {
+            "description": "Updates an existing BorrowRecord.",
+            "name": "update",
+            "params": [
+              {
+                "name": "borrow_id",
+                "type": "int"
+              },
+              {
+                "name": "book_id",
+                "type": "int"
+              },
+              {
+                "name": "member_id",
+                "type": "int"
+              },
+              {
+                "name": "borrow_date",
+                "type": "datetime.datetime"
+              },
+              {
+                "name": "return_date",
+                "type": "datetime.datetime"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.BorrowRecord"
+          }
+        ]
+      },
+      {
+        "entity": "Member",
+        "interface_name": "MemberRepository",
+        "methods": [
+          {
+            "description": "Creates a new Member.",
+            "name": "create",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Member"
+          },
+          {
+            "description": "Deletes an existing Member.",
+            "name": "delete",
+            "params": [
+              {
+                "name": "member_id",
+                "type": "int"
+              },
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "None"
+          },
+          {
+            "description": "Finds a member by their email address, returning the member if found, otherwise null.",
+            "name": "findMemberByEmail",
+            "params": [
+              {
+                "name": "email",
+                "type": "str"
+              }
+            ],
+            "return_type": "models.Member"
+          },
+          {
+            "description": "Retrieves all active members in the system, useful for displaying available users who can borrow books.",
+            "name": "findMembersByActiveStatus",
+            "params": [
+              {
+                "name": "member_id",
+                "type": "int"
+              }
+            ],
+            "return_type": "list[models.Member]"
+          },
+          {
+            "description": "Lists every Member; optional fields narrow the result.",
+            "name": "read_all",
+            "params": [
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "list[Member]"
+          },
+          {
+            "description": "Reads one Member by its key.",
+            "name": "read_one",
+            "params": [
+              {
+                "name": "member_id",
+                "type": "int"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Member"
+          },
+          {
+            "description": "Updates an existing Member.",
+            "name": "update",
+            "params": [
+              {
+                "name": "member_id",
+                "type": "int"
+              },
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "email",
+                "type": "str"
+              }
+            ],
+            "raises": [],
+            "return_type": "models.Member"
+          }
+        ]
+      }
+    ]
+  }
+}
