@@ -2940,7 +2940,7 @@ class StoreContractTests(unittest.TestCase):
     def fake_contract():
         from dataclasses import replace
         return replace(
-            generation_stubs.STORE_CONTRACT,
+            generation_stubs.config.STORE_CONTRACT,
             name="objects",
             read_shape="already-decoded objects",
             criteria_operators=("eq", "contains"),
@@ -2956,7 +2956,7 @@ class StoreContractTests(unittest.TestCase):
             "models.py": "class Widget:\n    title: str = None\n",
             "errors.py": "",
         }
-        with mock.patch.object(generation_stubs, "STORE_CONTRACT",
+        with mock.patch.object(generation_stubs.config, "STORE_CONTRACT",
                                self.fake_contract()):
             text = "\n".join(
                 generator._exact_api_reference(files, "repositories.py"))
@@ -2972,7 +2972,7 @@ class StoreContractTests(unittest.TestCase):
                 "def": "def find_widgets(self):",
                 "reason": "test", "file": "repositories.py"}
         module = "class WidgetRepository:\n    pass\n"
-        with mock.patch.object(generation_stubs, "STORE_CONTRACT",
+        with mock.patch.object(generation_stubs.config, "STORE_CONTRACT",
                                self.fake_contract()):
             prompt = generator.stub_prompt("requirements", module, info,
                                            context="exact")

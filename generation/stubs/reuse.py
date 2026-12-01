@@ -1,0 +1,193 @@
+"""Stub subsystem module.
+
+Split by responsibility; the package re-exports the public surface.
+"""
+
+from __future__ import annotations
+
+import ast
+import builtins
+import datetime
+import io
+import json
+import os
+import re
+import sys
+import textwrap
+import tokenize
+
+from kernel import codegen
+from kernel.consistency.naming import normalize
+from kernel.extraction import runner
+from kernel.extraction.contracts import contract_for
+
+from ..constants import (
+    DEFAULT_STUB_CONTEXT, FALLBACK_SEED, FALLBACK_TEMPERATURE,
+    GENERATED_DIR, HINT_SEED, HINT_TEMPERATURE, METHOD_REPAIRS_NAME,
+    STORE_CONTRACT,
+)
+from . import config
+
+from .config import STUB_FILES
+from .config import STUB_FILES
+from .parser import _add_imports, _stub_method, find_stub_spans
+
+
+def load_method_repairs(output_dir):
+    """Complaints for reviewed LLM body repairs, keyed by holder/method."""
+    try:
+        with open(os.path.join(output_dir, METHOD_REPAIRS_NAME),
+                  encoding="utf-8") as handle:
+            payload = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    records = payload.get("repairs") if isinstance(payload, dict) else None
+    repairs = {}
+    for record in records or []:
+        if not isinstance(record, dict):
+            continue
+        holder = record.get("holder")
+        method = record.get("method")
+        if isinstance(holder, str) and isinstance(method, str):
+            repairs[(holder, method)] = record
+    return repairs
+
+
+def load_previous_generated(out_dir):
+    """The generated stub modules already on disk, before this run overwrites them."""
+    target = os.path.join(out_dir, GENERATED_DIR)
+    files = {}
+    for filename in STUB_FILES:
+        path = os.path.join(target, filename)
+        if os.path.isfile(path):
+            with open(path, "r", encoding="utf-8") as handle:
+                files[filename] = handle.read()
+    return files
+
+
+def reviewed_bodies(files):
+    """`{(filename, class, method): (docstring, body_lines)}` for tagged bodies.
+
+    A body that a previous run tagged `llm-written` has been read or run at
+    least once; the mechanical emitter is allowed to evolve underneath it
+    (new imports, new CRUD helpers), but regenerating must not silently throw
+    a reviewed answer away. Only exact method labels are cached; a method the
+    emitter now handles mechanically is not overwritten.
+    """
+    found = {}
+    for filename in STUB_FILES:
+        text = files.get(filename)
+        if not isinstance(text, str):
+            continue
+        lines = text.splitlines()
+        cls = None
+        index = 0
+        while index < len(lines):
+            class_match = re.match(r"^class (\w+)", lines[index])
+            if class_match:
+                cls = class_match.group(1)
+                index += 1
+                continue
+            method_match = re.match(r"^    def (\w+)\(", lines[index])
+            if not method_match or cls is None:
+                index += 1
+                continue
+            method = method_match.group(1)
+            docstring = None
+            cursor = index + 1
+            if cursor < len(lines) and lines[cursor].lstrip().startswith('"""'):
+                docstring = lines[cursor]
+                cursor += 1
+            body = []
+            while cursor < len(lines):
+                line = lines[cursor]
+                if line.strip() and not line.startswith("        "):
+                    break
+                body.append(line[8:] if line.startswith("        ") else line)
+                cursor += 1
+            while body and not body[-1].strip():
+                body.pop()
+            if docstring and "llm-written by" in docstring:
+                found[(filename, cls, method)] = (docstring, body)
+            index = max(cursor, index + 1)
+    return found
+
+
+def _spliced_reviewed(text, start, end, info, cached):
+    """Replace one fresh stub with a reviewed body, keeping its original tag.
+
+    The docstring is generated from the current contract; the body is the
+    reviewed part. A description corrected after the review (a live
+    `renew_membership` still said "toggling" after the contract changed it
+    to set `True`) must reach the reused method, so the fresh stub's
+    docstring wins and only the `[llm-written ...]` tag is carried over.
+    """
+    docstring, body = cached
+    fresh = info.get("docstring")
+    if fresh:
+        indent = fresh[:len(fresh) - len(fresh.lstrip())]
+        current = fresh.strip()
+        current = re.sub(r'\s*\[[^\]]*\]"""\s*$', '"""', current)
+        current = current[:-3].rstrip()
+        match = re.search(r"\[llm-written by [^\]]*\]", docstring or "")
+        if match and "llm-written by" not in current:
+            current = f"{current} {match.group(0)}"
+        replacement = [f'{indent}{current}"""']
+    else:
+        replacement = [docstring] if docstring else []
+        if not replacement and info.get("docstring"):
+            replacement.append(info["docstring"])
+    replacement.extend("        " + line if line.strip() else ""
+                       for line in body)
+    lines = text.splitlines()
+    candidate = "\n".join(lines[:start] + replacement + lines[end + 1:])
+    if text.endswith("\n"):
+        candidate += "\n"
+    return candidate
+
+
+def reuse_reviewed_bodies(files, previous):
+    """Re-splice reviewed LLM bodies into the freshly emitted stubs.
+
+    Returns `[(label, status, note)]`: `reused` for a matching body, `kept`
+    when a cached body no longer compiles against the new module. This is a
+    preservation step, not generation: it never invents a body and never
+    changes one that the current emitter made mechanical.
+    """
+    cache = reviewed_bodies(previous)
+    if not cache:
+        return []
+    rows = []
+    for filename in STUB_FILES:
+        text = files.get(filename)
+        if not isinstance(text, str):
+            continue
+        labels = [f"{info['cls']}.{_stub_method(info)}"
+                  for _start, _end, info in find_stub_spans(text)]
+        for label in reversed(labels):
+            current = next(
+                (found for found in find_stub_spans(text)
+                 if f"{found[2]['cls']}.{_stub_method(found[2])}" == label),
+                None)
+            if current is None:
+                continue
+            _start, _end, info = current
+            cached = cache.get((filename, info["cls"], _stub_method(info)))
+            if cached is None:
+                continue
+            candidate = _spliced_reviewed(text, _start, _end, info, cached)
+            candidate, added = _add_imports(candidate, "\n".join(cached[1]))
+            try:
+                compile(candidate, filename, "exec")
+            except SyntaxError as error:
+                rows.append((label, "kept",
+                             f"the reviewed body no longer compiles ({error.msg})"))
+                continue
+            text = candidate
+            note = "reviewed body preserved"
+            if added:
+                note += "; added import " + ", ".join(added)
+            rows.append((label, "reused", note))
+        files[filename] = text
+    return rows
+

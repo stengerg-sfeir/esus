@@ -1,0 +1,148 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "A client must have a valid email address to be created in the system."
+    },
+    {
+      "kind": "rule",
+      "text": "A payment can only be recorded after the invoice it is linked to has been issued."
+    },
+    {
+      "kind": "rule",
+      "text": "A payment must be associated with an invoice that exists in the system."
+    },
+    {
+      "kind": "rule",
+      "text": "An invoice cannot be issued to a client whose account status is inactive."
+    },
+    {
+      "kind": "rule",
+      "text": "An invoice is considered outstanding if it has not been paid and its due date has not passed."
+    },
+    {
+      "kind": "schema",
+      "text": "Client.account_status must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Client.account_status must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Client.email must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Client.email must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Client.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Client.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Client.name must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Client.phone must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.amount must be a number"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.amount must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.client_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.client_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.client_id must reference an existing Client.id"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.description must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.due_date must be a date"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.due_date must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Invoice.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Payment.amount must be a number"
+    },
+    {
+      "kind": "schema",
+      "text": "Payment.amount must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Payment.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Payment.invoice_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Payment.invoice_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Payment.invoice_id must reference an existing Invoice.id"
+    },
+    {
+      "kind": "schema",
+      "text": "Payment.payment_date must be a date"
+    },
+    {
+      "kind": "schema",
+      "text": "Payment.payment_date must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Payment.payment_method must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Payment.payment_method must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "The amount of a payment must be greater than zero."
+    },
+    {
+      "kind": "rule",
+      "text": "The amount of an invoice must be greater than zero."
+    },
+    {
+      "kind": "rule",
+      "text": "The due date of an invoice must be after or on the current date."
+    },
+    {
+      "kind": "rule",
+      "text": "The sum of all payments made on invoices for a given client must not exceed the total amount of invoices issued to that client."
+    }
+  ]
+}

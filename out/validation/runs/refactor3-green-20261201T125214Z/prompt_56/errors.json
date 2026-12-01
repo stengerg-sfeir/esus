@@ -1,0 +1,39 @@
+{
+  "errors": [
+    {
+      "base": "LookupError",
+      "description": "Raised when a customer is requested but not found in the database by customer_id.",
+      "name": "CustomerNotFoundError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when an order status is set to a value not in the allowed set (e.g., 'pending', 'shipped', 'cancelled').",
+      "name": "InvalidOrderStatusError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when a product stock quantity is set to a negative value.",
+      "name": "InvalidProductStockError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when a product search query contains invalid or malformed input (e.g., non-string filters or unsupported search criteria).",
+      "name": "MalformedProductSearchError"
+    },
+    {
+      "base": "RuntimeError",
+      "description": "Raised when attempting to cancel an order that is already cancelled or in a status that does not allow cancellation (e.g., 'shipped').",
+      "name": "OrderCancellationConflictError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when an order is requested but not found in the database by order_id.",
+      "name": "OrderNotFoundError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a product is requested but not found in the database by product_id.",
+      "name": "ProductNotFoundError"
+    }
+  ]
+}

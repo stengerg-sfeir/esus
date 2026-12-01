@@ -1,0 +1,164 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "A project's name must be unique across all projects in the system."
+    },
+    {
+      "kind": "rule",
+      "text": "A task must belong to a project, as indicated by the project_id field in the Task entity."
+    },
+    {
+      "kind": "rule",
+      "text": "A task's priority must be one of the defined priority levels, and any attempt to set a priority outside this range must fail."
+    },
+    {
+      "kind": "rule",
+      "text": "A user can only view tasks that belong to projects they have access to, and access is granted by project ownership or assignment."
+    },
+    {
+      "kind": "rule",
+      "text": "Each task must have a title, and a task without a title is invalid and cannot be saved."
+    },
+    {
+      "kind": "schema",
+      "text": "Project.created_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Project.created_at must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Project.description must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Project.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Project.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Project.name must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Project.updated_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Project.updated_at must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.created_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.created_at must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.description must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.priority must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.priority must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.project_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.project_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.project_id must reference an existing Project.id"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.status must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.status must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.title must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.title must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.updated_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Task.updated_at must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "The status of a task can only be updated if the task is not already in a final status such as 'Completed' or 'Cancelled'."
+    },
+    {
+      "kind": "rule",
+      "text": "The status of a task cannot be changed to 'Completed' if it is already in a status that implies completion, such as 'Done'."
+    },
+    {
+      "kind": "rule",
+      "text": "The total number of tasks assigned to a project must be reflected in the project's task count, which is derived from the sum of all active and pending tasks in that project."
+    },
+    {
+      "kind": "schema",
+      "text": "User.created_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "User.created_at must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "User.email must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "User.email must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "User.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "User.name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "User.name must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "When a project is deleted, all associated tasks must be removed from the system."
+    },
+    {
+      "kind": "rule",
+      "text": "When a task is marked as completed, its status must be updated to 'Completed' and the updated_at timestamp must be set to the current time."
+    }
+  ]
+}

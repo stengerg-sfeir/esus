@@ -10,21 +10,21 @@
     },
     "cost": 0,
     "tokens": {
-      "input": 14369453,
-      "output": 723046,
-      "reasoning": 996847,
+      "input": 16003254,
+      "output": 730225,
+      "reasoning": 1004237,
       "cache": {
-        "read": 1297561984,
+        "read": 1311508992,
         "write": 0
       }
     },
     "outcome": "succeeded",
     "time": {
       "created": 1795759686129,
-      "updated": 1796126937398,
-      "busy": 1796126924092,
-      "idle": 1796126578947,
-      "viewed": 1796126578947
+      "updated": 1796131166683,
+      "busy": 1796131158705,
+      "idle": 1796129546386,
+      "viewed": 1796129546386
     },
     "title": "Latest validation run status",
     "location": {
@@ -247517,6 +247517,1553 @@
         "reasoning": 71,
         "cache": {
           "read": 804992,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231820aca001LaNeN33FPySJn9",
+      "time": {
+        "created": 1796126935770,
+        "firstToken": 1796126937401,
+        "streamed": 1796126942912,
+        "completed": 1796126955155
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Now commit the run output and refresh session export? The user asked export session and push all modifications. We already exported before cycle. We can refresh session after final run, commit run + session, push. Do that.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796126937403,
+            "completed": 1796126942908
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_6b3a8f88fd774aec9d79369c",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && opencode session export \"$OPENCODE_SESSION_ID\" > \"sessions/${OPENCODE_SESSION_ID}.json\" 2> /tmp/session_export_refactor2_final.err; echo export=$?; git add out/validation/runs/refactor2-green-20261201T114140Z \"sessions/${OPENCODE_SESSION_ID}.json\" && git commit -m \"Record the refactor2 green validation run\" -m \"Full 66-prompt cycle on the modularized generator: 66/66 acceptance, 0 stubs, 0 probe blockers, 0 generation failures. Refresh the session export beside it.\" | tail -3; git push git@github.com:stengerg-sfeir/esus.git refactor/modularize-generator 2>&1 | tail -3; git fetch git@github.com:stengerg-sfeir/esus.git refactor/modularize-generator:refs/remotes/origin/refactor/modularize-generator >/dev/null 2>&1; git rev-parse HEAD; git rev-parse origin/refactor/modularize-generator; git status --short | head -5",
+              "timeout": 600000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "export=0\n create mode 100644 out/validation/runs/refactor2-green-20261201T114140Z/summary.csv\n create mode 100644 out/validation/runs/refactor2-green-20261201T114140Z/summary.json\n create mode 100644 out/validation/runs/refactor2-green-20261201T114140Z/unique_policy.json\nTo github.com:stengerg-sfeir/esus.git\n   27c1fbf6..ddd11bed  refactor/modularize-generator -> refactor/modularize-generator\nddd11bed5ffa1bf67b3fa1c3464e33f7293e079f\nddd11bed5ffa1bf67b3fa1c3464e33f7293e079f\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796126938917,
+            "ran": 1796126942911,
+            "completed": 1796126954775
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "c354c833c0ac782500b6ce26bfb73a87c1317fd2",
+        "end": "f8fa96786e4ffad626cf7a9eeb69a2d99dd4df8f",
+        "files": [
+          "sessions/ses_de461be19ffeGLk77AHNLtw19N.json"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 638,
+        "output": 309,
+        "reasoning": 44,
+        "cache": {
+          "read": 805632,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2318256cf001BqBjq51E9xzu3Q",
+      "time": {
+        "created": 1796126955229,
+        "firstToken": 1796126957589,
+        "streamed": 1796126962827,
+        "completed": 1796126963065
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Working tree clean? `git status --short | head -5` output empty after remote; yes.\n\nFinal answer: Stage 2 full cycle green 66/66, 0 stubs; session exported; branch pushed commit ddd11bed. Mention no uncommitted changes. Also note generator now 9,665 lines and modules. Provide branch/commits.\n\nLet's craft concise French.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796126957591,
+            "completed": 1796126962824
+          }
+        },
+        {
+          "type": "text",
+          "text": "C’est poussé et propre.\n\n## Cycle complet refactor 2\n\n```text\nrun      : refactor2-green-20261201T114140Z\nacceptance : 66/66 passed\nstubs      : 0\nprobe      : 0 blocker\ngénération : 0 échec\n```\n\n## État du refactoring\n\n```text\ngenerator.py                  : 9 665 lignes\ngeneration/stubs.py           : 5 624\ngeneration/emitters/models.py : 114\ngeneration/emitters/schema.py : 60\ngeneration/emitters/gui.py    : 329\ngeneration/relations.py       : 108\ngeneration/context.py         : 55\ngeneration/constants.py       : 22\n```\n\n## GitHub\n\n```text\nbranche : refactor/modularize-generator\ncommit  : ddd11bed\norigin  : ddd11bed\n```\n\nDerniers commits :\n\n```text\nddd11bed Record the refactor2 green validation run\n27c1fbf6 Extract model, schema and GUI emitters into generation modules\n1c5d03e0 Extract the LLM stub subsystem into the generation package\n```\n\nSession exportée :\n\n```text\nsessions/ses_de461be19ffeGLk77AHNLtw19N.json\n```\n\nLe working tree est clean, et le cycle complet après extraction des modules est vert."
+        }
+      ],
+      "snapshot": {
+        "start": "f8fa96786e4ffad626cf7a9eeb69a2d99dd4df8f",
+        "end": "f8fa96786e4ffad626cf7a9eeb69a2d99dd4df8f",
+        "files": []
+      },
+      "finish": "stop",
+      "rawFinish": "stop",
+      "cost": 0,
+      "tokens": {
+        "input": 671,
+        "output": 310,
+        "reasoning": 82,
+        "cache": {
+          "read": 806144,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2318275af0013OJBDVCO3pbGZV",
+      "time": {
+        "created": 1796126963119
+      },
+      "type": "idle",
+      "outcome": "succeeded"
+    },
+    {
+      "id": "msg_231a69dfc001qwrhr8VSlYsRXn",
+      "time": {
+        "created": 1796129332824
+      },
+      "text": "ok, on peut continuer, 5624 et 9665 lignes c'est encore gros ",
+      "files": [],
+      "agents": [],
+      "type": "user"
+    },
+    {
+      "id": "msg_231a69eb6001l5kYqZVMhxanXJ",
+      "time": {
+        "created": 1796129332941,
+        "firstToken": 1796129340149,
+        "streamed": 1796129342817,
+        "completed": 1796129343214
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "We need continue refactoring. Current branch `refactor/modularize-generator` at ddd11bed. generator.py 9665, stubs.py 5624. User says still big. Need continue splitting stubs and generator.\n\nWe need plan next stages:\n1. Split `generation/stubs.py` (5624 lines) into:\n   - `stubs/parser.py` (extract_code, fences, stub spans, clean body, continuation)\n   - `stubs/checks.py` (body refusal/complaints/normalizers/contract checks)\n   - `stubs/prompt.py` (stub_prompt + API references)\n   - `stubs/fill.py` (fill_stubs, fallbacks, repairs, hints)\n   - maybe `stubs/hints.py`, `stubs/reuse.py`.\n2. Split generator.py further:\n   - `emitters/repositories.py` (emit_repositories + repo bodies) ~3k lines\n   - `emitters/services.py` (emit_services + service bodies) ~3.5k\n   - `emitters/cli.py` (~700)\n   - `patterns/...` to avoid circular: repo/service body patterns can live in modules and be imported by emitters.\n   - `surface` and `gate/fallback/cli`.\n\nWe need do it carefully. Stage 3 likely split stubs. Stage 4 split repositories/services.\n\nLet's analyze `generation/stubs.py` structure and function groups/dependencies. Use AST.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796129340151,
+            "completed": 1796129342806
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_00_hl1zpbQUbGopQSMipLlj9824",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && wc -l generation/stubs.py generator.py; python3 - <<'EOF'\nimport ast\nsrc=open('generation/stubs.py').read(); tree=ast.parse(src)\nfor n in tree.body:\n if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)):\n  print(f'{n.lineno:5}-{n.end_lineno:5} {n.name}')\nEOF",
+              "timeout": 30000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "  5624 generation/stubs.py\n  9665 generator.py\n 15289 total\n   34-   61 fallback_prompt\n   64-  109 extract_code\n  120-  136 _is_stub_echo\n  139-  141 _looks_like_code\n  144-  163 _fenced_blocks\n  166-  193 _continuation_block\n  196-  198 strip_code_fences\n  214-  253 find_stub_spans\n  256-  259 _stub_method\n  262-  279 load_method_repairs\n  282-  291 load_previous_generated\n  294-  339 reviewed_bodies\n  342-  372 _spliced_reviewed\n  375-  418 reuse_reviewed_bodies\n  421-  439 _split_signature\n  442-  452 _stub_params\n  455-  464 _stub_parameter_optional\n  467-  470 _first_model\n  473-  484 _direct_model\n  487-  491 _return_annotation\n  494-  496 _declared_return\n  499-  520 _clip_module\n  523-  971 stub_prompt\n  974- 1121 _clean_body\n 1123- 1147 _answer_continued\n 1150- 1155 _raised_by_repository\n 1158- 1200 _permits_post_write_raise\n 1203- 1217 _last_code_block\n 1220- 1229 _raised_name\n 1232- 1256 _block_chain\n 1259- 1268 _in_nested_function\n 1271- 1278 _module_names\n 1281- 1320 _module_bindings\n 1323- 1326 _class_names\n 1329- 1349 _model_fields\n 1352- 1391 _api_reference\n 1394- 1447 _honest_api_reference\n 1450- 1482 _store_signatures\n 1485- 1495 _store_api_lines\n 1498- 1519 _class_constants\n 1522- 1541 _schema_primary_keys\n 1544- 1613 _store_call_complaints\n 1616- 1630 _class_source\n 1633- 1701 _exact_api_reference\n 1704- 1717 _requirements_line\n 1720- 1743 _ordered_assigned_fields\n 1746- 1892 _contract_lines\n 1895- 1929 _target_contract\n 1932- 1971 _body_refusal\n 1974- 1982 _field_map\n 1985- 2001 _call_owner\n 2004- 2029 _method_returns\n 2032- 2041 _target_names\n 2054- 2114 _state_transition_complaints\n 2117- 2617 _body_complaints\n 2620- 2622 _last_name\n 2625- 2638 _target_names_of\n 2641- 2649 _assignment\n 2652- 2683 _date_assignment_complaints\n 2686- 2699 _mapping_items\n 2702- 2724 _field_writes\n 2727- 2747 _mentions_field\n 2750- 2779 _mentions_field_resolved\n 2782- 2800 _resolved_binops\n 2803- 2821 _contract_literal\n 2824- 2848 _target_expression\n 2851- 2864 _rhs_has_literal\n 2867- 2872 _is_expression\n 2875- 2892 _read_call_matches\n 2895- 2971 _read_usage\n 2974- 2978 _call_names\n 2981- 3024 _signature_parameters\n 3027- 3040 _repo_name\n 3048- 3118 _store_operator_complaints\n 3121- 3145 _keyword_parameter\n 3148- 3167 _positional_call\n 3170- 3186 _qualify_error_names\n 3189- 3254 _normalise_repository_returns\n 3257- 3326 _normalise_store_calls\n 3329- 3399 _normalise_create_return_usage\n 3402- 3504 _add_collection_creates\n 3507- 3567 _normalise_repository_keywords\n 3570- 3636 _entity_create_usage_complaints\n 3639- 3685 _keyword_call_complaints\n 3688- 3722 _positional_dict_complaints\n 3725- 3772 _scalar_return_complaints\n 3775- 3809 _repository_call_complaints\n 3812- 3815 _raise_names\n 3818- 3823 _expression\n 3826- 3830 _same_expression\n 3833- 3867 _alias_expression\n 3870- 3873 _same_expression_ignoring_alias\n 3876- 3890 _negated_expression\n 3893- 3897 _guard_expression\n 3900- 3902 _raise_guards\n 3905- 3921 _raise_guard_positions\n 3924- 3940 _assigned_values\n 3943- 3950 _with_assignment\n 3953- 3974 _precondition_match\n 3977- 3988 _guard_satisfies\n 3991- 4037 _raise_when_complaints\n 4040- 4089 _precondition_order_complaints\n 4092- 4105 _call_target_count\n 4108- 4252 _contract_complaints\n 4255- 4270 _add_imports\n 4273- 4285 _method_signatures\n 4288- 4303 _spliced_candidate\n 4306- 4320 _attempt_fields\n 4323- 4325 _first_fields\n 4328- 4351 _answered\n 4354- 4372 _equivalence_prompt\n 4375- 4382 _parse_equivalence\n 4385- 4406 _archive_previous_dump\n 4409- 4415 _service_entity\n 4418- 4514 fill_simple_service_crud\n 4516- 4517 _dict_record\n 4520- 4656 fill_simple_service_reads\n 4659- 4723 fill_import_service_bodies\n 4726- 4829 fill_contract_create_bodies\n 4832- 4835 _public_methods\n 4838- 4851 _repository_primary_key\n 4854- 4868 _repository_returns\n 4871- 4879 _model_for_local\n 4882- 4888 _repository_for_model\n 4891- 4913 _lookup_replacement\n 4916- 4922 _first_record_usage\n 4925- 4950 _persistence_hint\n 4953- 5080 _hints_for_complaint\n 5083- 5102 _repair_hints\n 5105- 5455 fill_stubs\n 5458- 5508 repair_invented_state_guards\n 5511- 5535 repair_related_primary_keys\n 5538- 5560 repair_service_dates\n 5563- 5599 normalize_state_spellings\n 5602- 5624 _clean_error_boundary\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796129342137,
+            "ran": 1796129342813,
+            "completed": 1796129342952
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_01_gxfDKmCHL4qGPG7Ef7D03814",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && sed -n '1,60p' generation/stubs.py; grep -nE '^(def|class) ' generation/stubs.py | tail -40",
+              "timeout": 30000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "\"\"\"LLM stub prompts, body parsing, validation, repair and fallback filling.\"\"\"\n\nfrom __future__ import annotations\n\nimport ast\nimport builtins\nimport datetime\nimport io\nimport json\nimport os\nimport re\nimport sys\nimport textwrap\nimport tokenize\n\nfrom kernel import codegen\nfrom kernel.consistency.naming import normalize\nfrom kernel.extraction import runner\nfrom kernel.extraction.contracts import contract_for\n\nfrom .constants import (\n    DEFAULT_STUB_CONTEXT,\n    FALLBACK_SEED,\n    FALLBACK_TEMPERATURE,\n    GENERATED_DIR,\n    HINT_SEED,\n    HINT_TEMPERATURE,\n    METHOD_REPAIRS_NAME,\n    STORE_CONTRACT,\n)\nfrom .context import primary_key_of\n\n\ndef fallback_prompt(requirements, errors):\n    \"\"\"The whole tiny program, asked for directly: there is no architecture.\"\"\"\n    lines = [\"Write a single-file Python 3 program (standard library only)\",\n             \"implementing these requirements:\", \"\",\n             requirements.strip(), \"\"]\n    named = [e for e in (errors or []) if isinstance(e, dict) and e.get(\"name\")]\n    if named:\n        lines.append(\"Registered application errors (define and raise them where fitting):\")\n        for error in named:\n            base = error.get(\"base\") if isinstance(error.get(\"base\"), str) and error[\"base\"].strip() else \"Exception\"\n            description = (error.get(\"description\") or \"\").strip()\n            lines.append(f\"- {error['name']}({base}): {description}\")\n        lines.append(\"\")\n    lines += [\"Rules:\",\n              \"- Output ONLY Python code: no fences, no prose before or after,\",\n              \"  no bullet points, no explanations.\",\n              '- Include `def main():` and the `if __name__ == \"__main__\": main()` guard.',\n              \"- Type hints throughout.\",\n              \"- Define application errors named by the requirements as Python\",\n              \"  exception classes (subclasses of `Exception`); raise each where\",\n              \"  the failure occurs, with a clear message.\",\n              \"- Expected input, decoding and file errors must be caught at the\",\n              \"  command boundary: print a concise `error: ...` message to stderr\",\n              \"  and exit nonzero. Never let an expected error escape as a\",\n              \"  traceback.\",\n              \"\",\n              \"Remember: your entire response must be Python code and nothing else.\"]\n3905:def _raise_guard_positions(tree, error):\n3924:def _assigned_values(tree, target):\n3943:def _with_assignment(node, target, value):\n3953:def _precondition_match(precondition, tree):\n3977:def _guard_satisfies(guard, expected, target, assigned):\n3991:def _raise_when_complaints(tree, precondition, judge=None, body_text=\"\"):\n4040:def _precondition_order_complaints(tree, contract):\n4092:def _call_target_count(tree, call):\n4108:def _contract_complaints(tree, contract, judge=None, body_text=\"\"):\n4255:def _add_imports(text, body_text):\n4273:def _method_signatures(text):\n4288:def _spliced_candidate(text, start, end, info, body, model_name):\n4306:def _attempt_fields(result):\n4323:def _first_fields(result):\n4328:def _answered(framing, llm, prompt, label, temperature=FALLBACK_TEMPERATURE,\n4354:def _equivalence_prompt(precondition, body_text):\n4375:def _parse_equivalence(text):\n4385:def _archive_previous_dump(dump_path):\n4409:def _service_entity(cls, repositories):\n4418:def fill_simple_service_crud(files, ctx):\n4516:def _dict_record(expr=\"record\"):\n4520:def fill_simple_service_reads(files, ctx):\n4659:def fill_import_service_bodies(files, ctx):\n4726:def fill_contract_create_bodies(files, ctx):\n4832:def _public_methods(methods):\n4838:def _repository_primary_key(references_text, repo):\n4854:def _repository_returns(references_text):\n4871:def _model_for_local(name, files):\n4882:def _repository_for_model(model, signatures):\n4891:def _lookup_replacement(signatures, repo, keyword):\n4916:def _first_record_usage(repo, method, returns):\n4925:def _persistence_hint(object_name, field, signatures, references_text, files):\n4953:def _hints_for_complaint(complaint, signatures, references_text, files):\n5083:def _repair_hints(complaints, info, references_text, files):\n5105:def fill_stubs(files, model_path, requirements, out=print, dump_path=None,\n5458:def repair_invented_state_guards(files, ctx):\n5511:def repair_related_primary_keys(files, ctx):\n5538:def repair_service_dates(files):\n5563:def normalize_state_spellings(files, ctx):\n5602:def _clean_error_boundary(source):\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796129342447,
+            "ran": 1796129342816,
+            "completed": 1796129342852
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "f8fa96786e4ffad626cf7a9eeb69a2d99dd4df8f",
+        "end": "f8fa96786e4ffad626cf7a9eeb69a2d99dd4df8f",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 804433,
+        "output": 233,
+        "reasoning": 319,
+        "cache": {
+          "read": 2816,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231a6c72e001eHBkS03MukHcs1",
+      "time": {
+        "created": 1796129343295,
+        "firstToken": 1796129346736,
+        "streamed": 1796129362936,
+        "completed": 1796129363228
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "We can split stubs.py into:\n- `generation/stubs/parser.py`: fallback_prompt? No, fallback belongs fallback. Parser: extract_code, `_is_stub_echo`, `_looks_like_code`, `_fenced_blocks`, `_continuation_block`, `strip_code_fences`, `find_stub_spans`, `_stub_method`, `_clean_body`, `_answer_continued`, `_last_code_block`, `_split_signature`, `_stub_params`, `_stub_parameter_optional`, `_first_model`, `_direct_model`, `_return_annotation`, `_declared_return`, `_clip_module`, `_module_names`, `_module_bindings`, `_class_names`, `_model_fields`, `_field_map`, `_call_owner`, `_method_returns`, `_target_names`, maybe `_add_imports`? Parser-ish.\n- `generation/stubs/prompt.py`: stub_prompt, `_api_reference`, `_honest_api_reference`, `_store_signatures`, `_store_api_lines`, `_class_constants`, `_schema_primary_keys`, `_class_source`, `_exact_api_reference`, `_requirements_line`, `_ordered_assigned_fields`, `_contract_lines`, `_target_contract`.\n- `generation/stubs/checks.py`: `_body_refusal`, `_store_call_complaints`, `_state_transition_complaints`, `_body_complaints`, `_date_assignment_complaints`, `_contract_complaints`, `_raise_when_complaints`, `_precondition_order_complaints`, all helper normalization/comparison/read usage, `_qualify_error_names`, `_normalise_*`, `_keyword_call_complaints`, `_entity_create...`, `_scalar...`, `_repository_call...`, `_store_operator_complaints`, `_signature_parameters`, `_repo_name`, etc.\n- `generation/stubs/fill.py`: `load_method_repairs`, `load_previous_generated`, `reviewed_bodies`, `_spliced_reviewed`, `reuse_reviewed_bodies`, `_spliced_candidate`, `_attempt_fields`, `_first_fields`, `_answered`, `_archive_previous_dump`, `fill_stubs`, repairs (`repair_invented...`, `repair_related...`, `repair_service_dates`, `normalize_state_spellings`), `_service_entity`, fill_simple_* fallbacks, hints (`_public_methods`...`_repair_hints`), `_clean_error_boundary`, `fallback_prompt` maybe `fallback.py`.\n- `generation/fallback.py`: `fallback_prompt`, `_clean_error_boundary`? `_clean_error_boundary` used by generate_fallback in generator. Move both? `generate_fallback` is in generator, could move later.\n- `generation/stubs/hints.py`: `_public_methods` through `_repair_hints`.\n- `generation/stubs/reuse.py`: reviewed bodies etc.\nThis is a lot of modules but cohesive.\n\nWe can do a mechanical split with AST and imports. Dependencies between groups:\n- prompt uses parser helpers? `stub_prompt` uses `_clip_module` (parser), `_requirements_line`, `_contract_lines`, `_target_contract` (prompt), `_stub_method` (parser), `_return_annotation` (parser), `_stub_parameter_optional`? Let's analyze function refs across proposed groups.\n- checks uses parser helpers (`_field_map`, `_call_owner`, `_method_returns`, `_target_names`, `_signature_parameters`, `_repo_name`, etc.) and maybe prompt? `_body_complaints` uses `_field_map`, etc. It may use `_class_names`? yes.\n- fill uses parser (`_clean_body`, `_spliced_candidate`, `_answered`?), checks (`_body_refusal`, `_body_complaints`), prompt (`stub_prompt`), hints, repairs, fallbacks.\nWe can create `stubs/shared.py` for parser + common helpers? Simpler: create `stubs/parser.py` with parser + common AST helpers; `stubs/prompt.py` imports parser; `stubs/checks.py` imports parser; `stubs/fill.py` imports parser/checks/prompt/hints/repairs/fallbacks. Need avoid circular:\n  - `fill` imports checks/prompt/hints; `prompt` imports parser; `checks` imports parser; `hints` imports parser (signatures). No cycles.\n  - `repairs` imports parser/context? `repair_related_primary_keys` uses `primary_key_of`; `normalize_state_spellings` uses normalize; fine.\n  - `fallbacks` imports parser? fill_simple functions use `_spliced_candidate` (fill) and codegen; if in fill.py, okay.\n  - `fallback.py` uses no parser except maybe `_clean_error_boundary`; can be separate.\n\nThis is a sizable but manageable Stage 3. We need generate imports. We can use source blocks and explicit import lists based on AST refs. Automate:\n- Define groups and names.\n- For each group, collect external top-level names referenced; map to module of definition; add imports. Constants/imports from stubs header need distribution.\n- Could simpler put **all** stub functions into modules with `from . import parser, prompt, checks, hints, repairs` imports, but we need know.\nMaybe use a shared `stubs/_common.py` that contains all parser helpers and constants; prompt/checks import `from ._common import *` (including underscore via explicit __all__?). Star import doesn't import underscores. Could dynamically re-export or list. We can make `_common.py` define `__all__` with all names, then `from ._common import *` works. But `_common` would include parser functions only; prompt/checks need them. We can set `__all__` to all public+private names. This is pragmatic.\n- `stubs/parser.py` contains parser/common functions and constants (STUB_FILES etc.?) and `__all__`.\n- `prompt.py`: `from .parser import *` (with __all__) plus imports.\n- `checks.py`: `from .parser import *`.\n- `hints.py`: `from .parser import *`, `from .checks import *`? Hints uses `_param_for_label`? Let's check refs.\n- `fill.py`: `from .parser import *`, `from .prompt import *`, `from .checks import *`, `from .hints import *`, `from .repairs import *`; but star imports with __all__ needed. We can define `__all__` in each module listing all top-level names (including underscore). Generate automatically.\n\nThis is doable. But 5 modules and imports; a script can assign functions to groups and create `__all__`.\n\nLet's analyze dependencies between proposed groups to order imports. Define groups:\n1. `parser`: extras: fallback_prompt? No, fallback separate.\n2. `prompt`\n3. `checks`\n4. `hints`\n5. `reuse`\n6. `fallbacks` (fill_simple_service_crud/reads/import/contract)\n7. `repairs`\n8. `fill` (fill_stubs, _answered, _archive...)\n9. `fallback` (fallback_prompt, _clean_error_boundary)\n\nMaybe too many modules. User wants modular; fine.\n\nBut time. Could do a simpler split into 3:\n- `stubs/parser.py`: parsing + prompt + checks (all pure functions) ~4.2k\n- `stubs/fill.py`: fill_stubs, fallbacks, repairs, hints, reuse ~1.4k\n- `stubs/fallback.py`: fallback prompt/cleanup\nStill stubs parser 4.2k big. The user specifically says 5624 is big; splitting to 3 modules helps but parser still 4.2k.\n\nMaybe split into 6 modules. Let's automate.\n\nFirst, get all top-level function names in stubs.py and group by ranges. We can define groups by names:\n- `parser`: `extract_code`, `_is_stub_echo`, `_looks_like_code`, `_fenced_blocks`, `_continuation_block`, `strip_code_fences`, `find_stub_spans`, `_stub_method`, `_clean_body`, `_answer_continued`, `_last_code_block`, `_split_signature`, `_stub_params`, `_stub_parameter_optional`, `_first_model`, `_direct_model`, `_return_annotation`, `_declared_return`, `_clip_module`, `_module_names`, `_module_bindings`, `_class_names`, `_model_fields`, `_field_map`, `_call_owner`, `_method_returns`, `_target_names`, `_add_imports`? `_add_imports` used by fill; parser-ish.\n- `prompt`: `stub_prompt`, `_api_reference`, `_honest_api_reference`, `_store_signatures`, `_store_api_lines`, `_class_constants`, `_schema_primary_keys`, `_class_source`, `_exact_api_reference`, `_requirements_line`, `_ordered_assigned_fields`, `_contract_lines`, `_target_contract`.\n- `checks`: `_body_refusal`, `_store_call_complaints`, `_state_transition_complaints`, `_body_complaints`, `_last_name`, `_target_names_of`, `_assignment`, `_date_assignment_complaints`, `_mapping_items`, `_field_writes`, `_mentions_field`, `_mentions_field_resolved`, `_resolved_binops`, `_contract_literal`, `_target_expression`, `_rhs_has_literal`, `_is_expression`, `_read_call_matches`, `_read_usage`, `_call_names`, `_signature_parameters`, `_repo_name`, `_store_operator_complaints`, `_keyword_parameter`, `_positional_call`, `_qualify_error_names`, `_normalise_repository_returns`, `_normalise_store_calls`, `_normalise_create_return_usage`, `_add_collection_creates`, `_normalise_repository_keywords`, `_entity_create_usage_complaints`, `_keyword_call_complaints`, `_positional_dict_complaints`, `_scalar_return_complaints`, `_repository_call_complaints`, `_raise_names`, `_expression`, `_same_expression`, `_alias_expression`, `_same_expression_ignoring_alias`, `_negated_expression`, `_guard_expression`, `_raise_guards`, `_raise_guard_positions`, `_assigned_values`, `_with_assignment`, `_precondition_match`, `_guard_satisfies`, `_raise_when_complaints`, `_precondition_order_complaints`, `_call_target_count`, `_contract_complaints`.\n- `hints`: `_public_methods`, `_repository_primary_key`, `_repository_returns`, `_model_for_local`, `_repository_for_model`, `_lookup_replacement`, `_first_record_usage`, `_persistence_hint`, `_hints_for_complaint`, `_repair_hints`.\n- `reuse`: `load_method_repairs`, `load_previous_generated`, `reviewed_bodies`, `_spliced_reviewed`, `reuse_reviewed_bodies`.\n- `fallbacks`: `_service_entity`, `fill_simple_service_crud`, `_dict_record`, `fill_simple_service_reads`, `fill_import_service_bodies`, `fill_contract_create_bodies`.\n- `repairs`: `repair_invented_state_guards`, `repair_related_primary_keys`, `repair_service_dates`, `normalize_state_spellings`.\n- `fill`: `fill_stubs`, `_spliced_candidate`, `_attempt_fields`, `_first_fields`, `_answered`, `_equivalence_prompt`, `_parse_equivalence`, `_archive_previous_dump`.\n- `fallback`: `fallback_prompt`, `_clean_error_boundary`.\n\nBut `_spliced_candidate` used by fallbacks; fallbacks imports fill -> circular if fill imports fallbacks? fill_stubs doesn't import fallbacks; generator calls fill_simple... after fill_stubs. We can put `_spliced_candidate` in `parser` or `fill`. Fallbacks import from fill; fill doesn't import fallbacks, so no cycle. Good.\n- `fallbacks` also uses `_dict_record` etc. imports parser/checks? Fill_simple uses `_service_entity`, codegen; maybe `_method_signatures`? We'll let dependency script add.\n\nWe can automate imports using AST refs:\n- Build mapping name->module.\n- For each module, collect refs to names in other modules; generate `from .module import a, b`.\n- Also collect refs to constants/imports from stubs header: `DEFAULT_STUB_CONTEXT`, `FALLBACK_*`, `GENERATED_DIR`, `HINT_*`, `METHOD_REPAIRS_NAME`, `STORE_CONTRACT`, `codegen`, `normalize`, `runner`, `contract_for`, `ast`, `builtins`, `datetime`, `io`, `json`, `os`, `re`, `sys`, `textwrap`, `tokenize`.\nWe can put common imports/constants in each module as needed; or create `stubs/shared.py` with imports/constants and `from .shared import *`? Star import of imported modules doesn't import modules names unless __all__. Simpler: each module header includes all standard imports and `from ..constants import ...`; unused imports are okay (lint not enforced). Add common imports to every module to avoid NameErrors:\n```\nimport ast, builtins, datetime, io, json, os, re, sys, textwrap, tokenize\nfrom kernel import codegen\nfrom kernel.consistency.naming import normalize\nfrom kernel.extraction import runner\nfrom kernel.extraction.contracts import contract_for\nfrom ..constants import ...\n```\nThen only cross-module function imports needed. Use AST mapping for functions/classes.\n\nWe also need `STUB_FILES`, `STUB_PROMPT_BUDGET`, `BODY_IMPORTS`, `_CODE_LINE`, `_FENCE_LINE`, `_PYTHON_TAGS`, `_STATE_VERBS`, `_OPERATOR_SYNONYMS`, `_Unmappable`? Constants defined in stubs slice. They need to go to the module that uses them, or a shared `stubs/constants.py`. Let's identify which functions use each:\n- `STUB_FILES`, `STUB_PROMPT_BUDGET`: parser/prompt/fill? `find_stub_spans`? fill_stubs uses STUB_FILES; prompt uses STUB_PROMPT_BUDGET. Put in `stubs/config.py` and import.\n- `BODY_IMPORTS`: checks/prompt? `_body_refusal` uses; `_api_reference` maybe. Put config.\n- `_CODE_LINE`, `_FENCE_LINE`, `_PYTHON_TAGS`: parser only.\n- `_STATE_VERBS`: checks only.\n- `_OPERATOR_SYNONYMS`: checks only.\nCreate `generation/stubs/config.py` with STUB_FILES, STUB_PROMPT_BUDGET, BODY_IMPORTS (and maybe DEFAULT constants re-export). Import in modules.\n\n`_Unmappable`? In stubs? Search.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796129346738,
+            "completed": 1796129362929
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_00_Qxt1EhFkLn8q8A9MZwoP6731",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && grep -n \"^STUB_FILES\\|^STUB_PROMPT_BUDGET\\|^BODY_IMPORTS\\|^_CODE_LINE\\|^_FENCE_LINE\\|^_PYTHON_TAGS\\|^_STATE_VERBS\\|^_OPERATOR_SYNONYMS\\|^class _Unmappable\" generation/stubs.py",
+              "timeout": 30000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "112:_FENCE_LINE = re.compile(r\"^\\s*```([A-Za-z0-9_+.-]*)\\s*$\")\n113:_PYTHON_TAGS = (\"python\", \"py\", \"python3\")\n114:_CODE_LINE = re.compile(\n204:STUB_FILES = (\"repositories.py\", \"services.py\")\n205:STUB_PROMPT_BUDGET = 24000  # chars of module text one prompt may carry\n209:BODY_IMPORTS = (\"calendar\", \"csv\", \"json\", \"os\", \"re\", \"math\", \"time\", \"io\",\n2044:_STATE_VERBS = {\n3044:_OPERATOR_SYNONYMS = {\"is\": \"eq\", \"==\": \"eq\", \"=\": \"eq\", \"equals\": \"eq\",\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796129362565,
+            "ran": 1796129362935,
+            "completed": 1796129362953
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "f8fa96786e4ffad626cf7a9eeb69a2d99dd4df8f",
+        "end": "f8fa96786e4ffad626cf7a9eeb69a2d99dd4df8f",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 2945,
+        "output": 136,
+        "reasoning": 3527,
+        "cache": {
+          "read": 807680,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231a71556001rxFQGQs5XqiUEC",
+      "time": {
+        "created": 1796129363300,
+        "firstToken": 1796129413889,
+        "streamed": 1796129430702,
+        "completed": 1796129430959
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "No `_Unmappable` in stubs.\n\nLet's write a Python splitter with groups and auto imports. Approach:\n1. Parse stubs.py AST.\n2. Build `segments` for each top-level function plus top-level assignments/constants. We need handle assignments:\n   - `_FENCE_LINE`, `_PYTHON_TAGS`, `_CODE_LINE` -> parser.\n   - `STUB_FILES`, `STUB_PROMPT_BUDGET`, `BODY_IMPORTS` -> config.\n   - `_STATE_VERBS` -> checks.\n   - `_OPERATOR_SYNONYMS` -> checks.\n   - `__all__`? none.\n3. Define group->names as above plus assignments.\n4. Build mapping name->group.\n5. For each group, collect references (ast.Name Load) to names assigned to other groups; generate imports.\n6. Write files with common header + imports + segments.\n7. Create `generation/stubs/__init__.py` that imports everything and defines `__all__` so `generation.stubs.fill_stubs` etc. works; generator currently does `from generation import stubs as _stub_module` and re-exports. `generation/stubs.py` must become package `generation/stubs/`; remove file. Need `__init__.py` re-export all names from submodules.\n8. Update generator import? It imports `from generation import stubs as _stub_module`; package works. `generation/stubs.py` file removed.\n9. Maybe tests import `generation.stubs` and patch STORE_CONTRACT; `__init__` needs `STORE_CONTRACT` attribute for tests. We can import constants into `__init__` or define `STORE_CONTRACT` alias. Tests patch `generation_stubs.STORE_CONTRACT`, but the actual functions use `stubs.config.STORE_CONTRACT` or constants module; patching package attr won't affect. We need adjust tests again or design shared mutable config. Better: put **all constants** in `generation/stubs/config.py` and have modules read `config.STORE_CONTRACT` dynamically? Many references in prompt/checks. Or keep `STORE_CONTRACT` in each module imported; patching package won't. We can update tests to patch `generation.stubs.config.STORE_CONTRACT`? But modules imported value at import. Hmm.\n\nSimpler: keep all stub constants in a `stubs/config.py` and modules use `from . import config` then `config.STORE_CONTRACT`. Then patching `stubs.config.STORE_CONTRACT` works. But prompt functions refer to `STORE_CONTRACT` many times; we can alias at module level and tests patch module-specific. We only need STORE_CONTRACT for tests; other constants not patched. We can leave STORE_CONTRACT imported into `prompt.py` and update tests to patch `generation.stubs.prompt.STORE_CONTRACT`. The package `generation.stubs` re-exports prompt's `STORE_CONTRACT`? Patching package attr still not prompt. Tests can import prompt. Fine. We already updated tests to patch `generation_stubs.STORE_CONTRACT`; we can update to `generation_stubs.prompt.STORE_CONTRACT`.\n\nAlternatively, define a getter in prompt:\n```\nfrom ..constants import STORE_CONTRACT as _STORE_CONTRACT\n```\nNo.\n\nWe'll update tests after split.\n\nLet's write splitter. Need group assignments names:\n```\ngroups = {\n 'config': ['STUB_FILES','STUB_PROMPT_BUDGET','BODY_IMPORTS'],\n 'parser': [...],\n 'prompt': [...],\n 'checks': [...],\n 'hints': [...],\n 'reuse': [...],\n 'fallbacks': [...],\n 'repairs': [...],\n 'fill': [...],\n 'fallback': [...]\n}\n```\nCheck every top-level def/assignment assigned. Use list from AST; if unassigned, add to parser or fill. Let's code with explicit lists and assert coverage.\n\nFor assignments `_FENCE_LINE`, `_PYTHON_TAGS`, `_CODE_LINE` parser; `_STATE_VERBS`, `_OPERATOR_SYNONYMS` checks; config.\nThere may be docstrings/comments; segments use ast lines. We'll write module files with headers. For function segments, use lines. For assignments, use lines.\n\nCommon header:\n```\n\"\"\"...\"\"\"\nfrom __future__ import annotations\nimport ast, builtins, datetime, io, json, os, re, sys, textwrap, tokenize\nfrom kernel import codegen\nfrom kernel.consistency.naming import normalize\nfrom kernel.extraction import runner\nfrom kernel.extraction.contracts import contract_for\nfrom ...constants? \n```\nPackage path: `generation/stubs/config.py`; constants are `generation.constants`; use `from ..constants import ...` in modules. For config module, `from ..constants import STORE_CONTRACT, ...` and define STUB_FILES etc.\nTo minimize unused imports issues, include all common imports; fine.\n\nAuto cross imports:\n- For each group, refs to names in other groups -> `from .<group> import <names>`.\n- Config names STUB_FILES etc. imported.\n- Constants names from generation.constants: detect refs to `DEFAULT_STUB_CONTEXT, FALLBACK_*, GENERATED_DIR, HINT_*, METHOD_REPAIRS_NAME, STORE_CONTRACT` and import from `..constants`.\n- External imports (ast, codegen, runner, contract_for, normalize, etc.) included in common header.\n- `sys` maybe not used; okay.\n\nNeed ensure `__all__` in each module? For package __init__, we can import `*` from each module; star import skips underscore names. We need underscore functions for tests (`generator._clean_body`). The package `__init__` can dynamically copy names:\n```\nfrom . import parser, prompt, checks, hints, reuse, fallbacks, repairs, fill, fallback, config\nimport sys as _sys\nfor _module in (...):\n    for _name in dir(_module):\n        if not _name.startswith('__'):\n            globals()[_name] = getattr(_module, _name)\n```\nThen `generation.stubs._clean_body` works. Also `generator` re-exports from package via dir loop.\nBut tests patch `generation_stubs.STORE_CONTRACT`; package `__init__` has `STORE_CONTRACT` imported from config? If we copy config names, yes. But prompt module still uses its own imported STORE_CONTRACT; patch package won't affect. We'll update tests to patch `generation_stubs.prompt.STORE_CONTRACT` and import prompt in test.\n\nMaybe simpler: have prompt module import `from . import config` and refer to `config.STORE_CONTRACT`; then patch `config.STORE_CONTRACT` works. We can globally replace `STORE_CONTRACT` in prompt.py? There are many references but manageable with regex `\\bSTORE_CONTRACT\\b` -> `config.STORE_CONTRACT` and add `from . import config`. Then tests patch `generation.stubs.config.STORE_CONTRACT`. Same for checks? `STORE_CONTRACT` maybe used in prompt only? Search stubs.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796129413890,
+            "completed": 1796129430696
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_84222366c58347518f107dca",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && grep -n \"STORE_CONTRACT\" generation/stubs.py | head -30",
+              "timeout": 30000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "29:    STORE_CONTRACT,\n593:        operators = \"`, `\".join(STORE_CONTRACT.criteria_operators)\n777:            f\"{STORE_CONTRACT.text_search}\",\n1368:        lines.append(f\"- `self._store` reads return {STORE_CONTRACT.read_shape}:\")\n1379:        lines.append(f\"- The store {STORE_CONTRACT.date_read}.\")\n1380:        lines.append(f\"  It {STORE_CONTRACT.date_write}. Compare a typed\")\n1385:            lines.append(f\"- {STORE_CONTRACT.mutation}.\")\n1420:        lines.append(f\"- `self._store` reads return {STORE_CONTRACT.read_shape}:\")\n1431:        lines.append(f\"- The store {STORE_CONTRACT.date_read} and\")\n1432:        lines.append(f\"  {STORE_CONTRACT.date_write}. Compare a typed date\")\n1661:            f\"- `self._store` reads return {STORE_CONTRACT.read_shape}:\",\n1675:            f\"  {STORE_CONTRACT.date_read}. It\",\n1676:            f\"  {STORE_CONTRACT.date_write}. Compare a typed date field\",\n1690:                f\"- {STORE_CONTRACT.mutation}.\",\n3056:    supported = set(STORE_CONTRACT.criteria_operators)\n3058:                        STORE_CONTRACT.criteria_operators)\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796129430223,
+            "ran": 1796129430701,
+            "completed": 1796129430721
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "f8fa96786e4ffad626cf7a9eeb69a2d99dd4df8f",
+        "end": "f8fa96786e4ffad626cf7a9eeb69a2d99dd4df8f",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 811513,
+        "output": 78,
+        "reasoning": 1591,
+        "cache": {
+          "read": 2944,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231a81df9001x3GxcUlRwTaCOt",
+      "time": {
+        "created": 1796129431049,
+        "firstToken": 1796129433727,
+        "streamed": 1796129462145,
+        "completed": 1796129462612
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "STORE_CONTRACT used in prompt (593-1690), checks (3056). We'll put `STORE_CONTRACT` in config and modules use `from . import config` + replace references with `config.STORE_CONTRACT`. Then tests patch `generation.stubs.config.STORE_CONTRACT`. Other constants (BODY_IMPORTS etc.) can be imported normally; no patches.\n\nLet's implement splitter with groups. We need be careful with assignment ordering: `STUB_FILES` etc. defined before parser; config module independent. Modules import config.\n\nGroup lists:\n- config: assignments only.\n- parser: functions from `extract_code` through `_add_imports`? Let's list parser names:\n`extract_code`, `_is_stub_echo`, `_looks_like_code`, `_fenced_blocks`, `_continuation_block`, `strip_code_fences`, `find_stub_spans`, `_stub_method`, `_clean_body`, `_answer_continued`, `_last_code_block`, `_split_signature`, `_stub_params`, `_stub_parameter_optional`, `_first_model`, `_direct_model`, `_return_annotation`, `_declared_return`, `_clip_module`, `_module_names`, `_module_bindings`, `_class_names`, `_model_fields`, `_field_map`, `_call_owner`, `_method_returns`, `_target_names`, `_add_imports`.\n- prompt: `stub_prompt`, `_api_reference`, `_honest_api_reference`, `_store_signatures`, `_store_api_lines`, `_class_constants`, `_schema_primary_keys`, `_class_source`, `_exact_api_reference`, `_requirements_line`, `_ordered_assigned_fields`, `_contract_lines`, `_target_contract`.\n- checks: all from `_body_refusal` through `_contract_complaints`, plus `_store_call_complaints`, `_store_operator_complaints`, `_signature_parameters`, `_repo_name`, etc. Basically names from `_body_refusal` to `_contract_complaints` excluding prompt/parser names. We can list explicitly from AST range 1932-4252 minus parser overlap. Easier: `checks` = all top-level funcs with line range 1932-4252, excluding `_spliced_candidate`/`_answered` etc. Actually `_spliced_candidate` at 4288, after. `_add_imports` 4255 parser. `_method_signatures` 4273 parser? Could be parser. `_spliced_candidate` fill. So checks range 1932-4252 includes all checks.\n- hints: 4832-5102.\n- reuse: 262-418 (load_method_repairs, load_previous_generated, reviewed_bodies, `_spliced_reviewed`, reuse_reviewed_bodies). Also `load_method_repairs` uses `METHOD_REPAIRS_NAME`; config.\n- fallbacks: 4409-4829 (`_service_entity`, fill_simple_service_crud, `_dict_record`, fill_simple_service_reads, fill_import_service_bodies, fill_contract_create_bodies).\n- repairs: 5458-5599.\n- fill: `_spliced_candidate` (4288), `_attempt_fields`, `_first_fields`, `_answered`, `_equivalence_prompt`, `_parse_equivalence`, `_archive_previous_dump`, `fill_stubs` (5105-5455).\n- fallback: `fallback_prompt` 34-61, `_clean_error_boundary` 5602-5624.\n- Any remaining: `_service_entity` fallbacks; `_dict_record`; all covered.\n\nLet's script and assert every top-level function/assign assigned. We'll create package `generation/stubs/`, remove `generation/stubs.py`. `generation/stubs/__init__.py` imports all modules and copies names.\n\nFor modules, common header with all imports and config. Use `from . import config` where needed. For prompt/checks, replace `STORE_CONTRACT` with `config.STORE_CONTRACT` via regex. For config, define `STORE_CONTRACT` imported from constants and other stub config assignments.\n\nAuto cross imports: after assigning names, for each module collect refs to other module names; but prompt/checks functions refer to parser helpers. We need imports. Generate `from .parser import name1, name2`. Also checks uses parser `_field_map` etc.; prompt uses parser. Hints uses parser? `_repository_returns` uses `_signature_parameters` (checks) maybe; dependency script will handle.\nFor constants names in stubs config (`STUB_FILES`, `STUB_PROMPT_BUDGET`, `BODY_IMPORTS`), modules import from `.config`.\nFor generation constants, common header includes all; fine.\nFor `STORE_CONTRACT` references, replace with `config.STORE_CONTRACT`; need `from . import config` in modules that use it. We can simply include `from . import config` in all modules.\n\nLet's implement.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796129433729,
+            "completed": 1796129462140
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_81677c895bd442e0a629db7a",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && python3 - <<'PY'\nimport ast, re\nfrom pathlib import Path\nsrc=Path('generation/stubs.py').read_text(); lines=src.splitlines(keepends=True); tree=ast.parse(src)\nfuncs={}; assigns={}\nfor n in tree.body:\n    if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)): funcs[n.name]=(n.lineno,n.end_lineno)\n    elif isinstance(n,(ast.Assign,ast.AnnAssign)):\n        targets=n.targets if isinstance(n,ast.Assign) else [n.target]\n        for t in targets:\n            if isinstance(t,ast.Name): assigns[t.id]=(n.lineno,n.end_lineno)\ngroups={\n'config':['STUB_FILES','STUB_PROMPT_BUDGET','BODY_IMPORTS','_FENCE_LINE','_PYTHON_TAGS','_CODE_LINE','_STATE_VERBS','_OPERATOR_SYNONYMS'],\n'parser':['extract_code','_is_stub_echo','_looks_like_code','_fenced_blocks','_continuation_block','strip_code_fences','find_stub_spans','_stub_method','_clean_body','_answer_continued','_last_code_block','_split_signature','_stub_params','_stub_parameter_optional','_first_model','_direct_model','_return_annotation','_declared_return','_clip_module','_module_names','_module_bindings','_class_names','_model_fields','_field_map','_call_owner','_method_returns','_target_names','_add_imports','_method_signatures'],\n'prompt':['stub_prompt','_api_reference','_honest_api_reference','_store_signatures','_store_api_lines','_class_constants','_schema_primary_keys','_class_source','_exact_api_reference','_requirements_line','_ordered_assigned_fields','_contract_lines','_target_contract'],\n'checks':['_body_refusal','_store_call_complaints','_state_transition_complaints','_body_complaints','_last_name','_target_names_of','_assignment','_date_assignment_complaints','_mapping_items','_field_writes','_mentions_field','_mentions_field_resolved','_resolved_binops','_contract_literal','_target_expression','_rhs_has_literal','_is_expression','_read_call_matches','_read_usage','_call_names','_signature_parameters','_repo_name','_store_operator_complaints','_keyword_parameter','_positional_call','_qualify_error_names','_normalise_repository_returns','_normalise_store_calls','_normalise_create_return_usage','_add_collection_creates','_normalise_repository_keywords','_entity_create_usage_complaints','_keyword_call_complaints','_positional_dict_complaints','_scalar_return_complaints','_repository_call_complaints','_raise_names','_expression','_same_expression','_alias_expression','_same_expression_ignoring_alias','_negated_expression','_guard_expression','_raise_guards','_raise_guard_positions','_assigned_values','_with_assignment','_precondition_match','_guard_satisfies','_raise_when_complaints','_precondition_order_complaints','_call_target_count','_contract_complaints'],\n'hints':['_public_methods','_repository_primary_key','_repository_returns','_model_for_local','_repository_for_model','_lookup_replacement','_first_record_usage','_persistence_hint','_hints_for_complaint','_repair_hints'],\n'reuse':['load_method_repairs','load_previous_generated','reviewed_bodies','_spliced_reviewed','reuse_reviewed_bodies'],\n'fallbacks':['_service_entity','fill_simple_service_crud','_dict_record','fill_simple_service_reads','fill_import_service_bodies','fill_contract_create_bodies'],\n'repairs':['repair_invented_state_guards','repair_related_primary_keys','repair_service_dates','normalize_state_spellings'],\n'fill':['_spliced_candidate','_attempt_fields','_first_fields','_answered','_equivalence_prompt','_parse_equivalence','_archive_previous_dump','fill_stubs'],\n'fallback':['fallback_prompt','_clean_error_boundary'],\n}\nassigned={}\nfor g,names in groups.items():\n    for name in names:\n        if name in funcs or name in assigns: assigned[name]=g\n# assert coverage\nall_names=set(funcs)|set(assigns)\nmissing=all_names-set(assigned)\nif missing: raise SystemExit(f'unassigned: {sorted(missing)}')\n# names defined per group, plus module mapping\nmodule_of=assigned\n# extract source blocks\ndef block(name):\n    a,b=funcs.get(name) or assigns[name]\n    return ''.join(lines[a-1:b])\n# common header\nheader='''\"\"\"Stub subsystem module.\\n\\nSplit by responsibility; the package re-exports the public surface.\\n\"\"\"\\n\\nfrom __future__ import annotations\\n\\nimport ast\\nimport builtins\\nimport datetime\\nimport io\\nimport json\\nimport os\\nimport re\\nimport sys\\nimport textwrap\\nimport tokenize\\n\\nfrom kernel import codegen\\nfrom kernel.consistency.naming import normalize\\nfrom kernel.extraction import runner\\nfrom kernel.extraction.contracts import contract_for\\n\\nfrom ..constants import (\\n    DEFAULT_STUB_CONTEXT, FALLBACK_SEED, FALLBACK_TEMPERATURE,\\n    GENERATED_DIR, HINT_SEED, HINT_TEMPERATURE, METHOD_REPAIRS_NAME,\\n    STORE_CONTRACT,\\n)\\nfrom . import config\\n\\n'''\n# build dir, remove old file\nPath('generation/stubs').mkdir(exist_ok=True)\nPath('generation/stubs.py').unlink()\n# config first\nconfig_names=groups['config']\nconfig_text='''\"\"\"Shared stub constants.\"\"\"\\n\\nfrom ..constants import STORE_CONTRACT\\n\\n''' + '\\n\\n'.join(block(n) for n in config_names) + '\\n'\nPath('generation/stubs/config.py').write_text(config_text)\n# other modules\nfor g,names in groups.items():\n    if g=='config': continue\n    # external function refs\n    refs=set()\n    for name in names:\n        n=next((x for x in tree.body if (isinstance(x,(ast.FunctionDef,ast.AsyncFunctionDef)) and x.name==name) or (isinstance(x,(ast.Assign,ast.AnnAssign)) and any(isinstance(t,ast.Name) and t.id==name for t in (x.targets if isinstance(x,ast.Assign) else [x.target])))),None)\n        if n is None: continue\n        for x in ast.walk(n):\n            if isinstance(x,ast.Name) and isinstance(x.ctx,ast.Load): refs.add(x.id)\n    imports={}\n    for r in sorted(refs):\n        mg=module_of.get(r)\n        if mg and mg!=g: imports.setdefault(mg,[]).append(r)\n    # constants from config\n    config_refs=sorted(set(refs) & set(groups['config']))\n    lines_out=[header]\n    if config_refs:\n        lines_out.append('from .config import ' + ', '.join(config_refs) + '\\n')\n    for mg in sorted(imports):\n        lines_out.append(f'from .{mg} import ' + ', '.join(imports[mg]) + '\\n')\n    lines_out.append('\\n\\n')\n    body='\\n\\n'.join(block(n) for n in names)\n    text=''.join(lines_out)+body+'\\n'\n    # dynamic config.STORE_CONTRACT for patchability\n    text=re.sub(r'(?<![.\\w])STORE_CONTRACT\\b', 'config.STORE_CONTRACT', text)\n    Path(f'generation/stubs/{g}.py').write_text(text)\n# package init\ninit='''\"\"\"LLM stub subsystem: parsing, prompts, checks, hints, reuse and filling.\"\"\"\\n\\nfrom . import checks, config, fallback, fallbacks, fill, hints, parser, prompt, repairs, reuse\\n\\n_ALL_MODULES = (parser, prompt, checks, hints, reuse, fallbacks, repairs, fill, fallback)\\nfor _module in _ALL_MODULES:\\n    for _name in dir(_module):\\n        if not _name.startswith(\"__\"):\\n            globals()[_name] = getattr(_module, _name)\\n\\nSTORE_CONTRACT = config.STORE_CONTRACT\\n'''\nPath('generation/stubs/__init__.py').write_text(init)\nprint('groups', {g:len(n) for g,n in groups.items()}, 'old lines', len(lines))\nPY\npython3 -m py_compile generation/stubs/*.py; echo compile=$?; wc -l generation/stubs/*.py | tail -12",
+              "timeout": 60000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "unassigned: ['_block_chain', '_in_nested_function', '_permits_post_write_raise', '_raised_by_repository', '_raised_name']\n[Errno 2] No such file or directory: 'generation/stubs/*.py'compile=1\nwc: 'generation/stubs/*.py': No such file or directory\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796129445606,
+            "ran": 1796129462143,
+            "completed": 1796129462350
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "f8fa96786e4ffad626cf7a9eeb69a2d99dd4df8f",
+        "end": "f8fa96786e4ffad626cf7a9eeb69a2d99dd4df8f",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 2096,
+        "output": 2087,
+        "reasoning": 1147,
+        "cache": {
+          "read": 814336,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231a899950011iygjd6J7DhBSX",
+      "time": {
+        "created": 1796129462697,
+        "firstToken": 1796129465534,
+        "streamed": 1796129480561,
+        "completed": 1796129481179
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Unassigned helper functions around 1150-1268; assign them to checks. Also script aborted before deleting? It deleted stubs.py? It did `Path('generation/stubs.py').unlink()` after building groups? It unlinked before checking? The script checks missing before unlink, so it exited before unlink. Good. Add names to checks and rerun.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796129465535,
+            "completed": 1796129480556
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_cc48aa8275394f068915d360",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && python3 - <<'PY'\nimport ast, re\nfrom pathlib import Path\nsrc=Path('generation/stubs.py').read_text(); lines=src.splitlines(keepends=True); tree=ast.parse(src)\nfuncs={}; assigns={}\nfor n in tree.body:\n    if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)): funcs[n.name]=(n.lineno,n.end_lineno)\n    elif isinstance(n,(ast.Assign,ast.AnnAssign)):\n        targets=n.targets if isinstance(n,ast.Assign) else [n.target]\n        for t in targets:\n            if isinstance(t,ast.Name): assigns[t.id]=(n.lineno,n.end_lineno)\ngroups={\n'config':['STUB_FILES','STUB_PROMPT_BUDGET','BODY_IMPORTS','_FENCE_LINE','_PYTHON_TAGS','_CODE_LINE','_STATE_VERBS','_OPERATOR_SYNONYMS'],\n'parser':['extract_code','_is_stub_echo','_looks_like_code','_fenced_blocks','_continuation_block','strip_code_fences','find_stub_spans','_stub_method','_clean_body','_answer_continued','_last_code_block','_split_signature','_stub_params','_stub_parameter_optional','_first_model','_direct_model','_return_annotation','_declared_return','_clip_module','_module_names','_module_bindings','_class_names','_model_fields','_field_map','_call_owner','_method_returns','_target_names','_add_imports','_method_signatures'],\n'prompt':['stub_prompt','_api_reference','_honest_api_reference','_store_signatures','_store_api_lines','_class_constants','_schema_primary_keys','_class_source','_exact_api_reference','_requirements_line','_ordered_assigned_fields','_contract_lines','_target_contract'],\n'checks':['_body_refusal','_store_call_complaints','_state_transition_complaints','_body_complaints','_last_name','_target_names_of','_assignment','_date_assignment_complaints','_mapping_items','_field_writes','_mentions_field','_mentions_field_resolved','_resolved_binops','_contract_literal','_target_expression','_rhs_has_literal','_is_expression','_read_call_matches','_read_usage','_call_names','_signature_parameters','_repo_name','_store_operator_complaints','_keyword_parameter','_positional_call','_qualify_error_names','_normalise_repository_returns','_normalise_store_calls','_normalise_create_return_usage','_add_collection_creates','_normalise_repository_keywords','_entity_create_usage_complaints','_keyword_call_complaints','_positional_dict_complaints','_scalar_return_complaints','_repository_call_complaints','_raise_names','_expression','_same_expression','_alias_expression','_same_expression_ignoring_alias','_negated_expression','_guard_expression','_raise_guards','_raise_guard_positions','_assigned_values','_with_assignment','_precondition_match','_guard_satisfies','_raise_when_complaints','_precondition_order_complaints','_call_target_count','_contract_complaints','_raised_by_repository','_permits_post_write_raise','_raised_name','_block_chain','_in_nested_function'],\n'hints':['_public_methods','_repository_primary_key','_repository_returns','_model_for_local','_repository_for_model','_lookup_replacement','_first_record_usage','_persistence_hint','_hints_for_complaint','_repair_hints'],\n'reuse':['load_method_repairs','load_previous_generated','reviewed_bodies','_spliced_reviewed','reuse_reviewed_bodies'],\n'fallbacks':['_service_entity','fill_simple_service_crud','_dict_record','fill_simple_service_reads','fill_import_service_bodies','fill_contract_create_bodies'],\n'repairs':['repair_invented_state_guards','repair_related_primary_keys','repair_service_dates','normalize_state_spellings'],\n'fill':['_spliced_candidate','_attempt_fields','_first_fields','_answered','_equivalence_prompt','_parse_equivalence','_archive_previous_dump','fill_stubs'],\n'fallback':['fallback_prompt','_clean_error_boundary'],\n}\nassigned={}\nfor g,names in groups.items():\n    for name in names:\n        if name in funcs or name in assigns: assigned[name]=g\nall_names=set(funcs)|set(assigns)\nmissing=all_names-set(assigned)\nif missing: raise SystemExit(f'unassigned: {sorted(missing)}')\nmodule_of=assigned\ndef block(name):\n    a,b=funcs.get(name) or assigns[name]\n    return ''.join(lines[a-1:b])\nheader='''\"\"\"Stub subsystem module.\\n\\nSplit by responsibility; the package re-exports the public surface.\\n\"\"\"\\n\\nfrom __future__ import annotations\\n\\nimport ast\\nimport builtins\\nimport datetime\\nimport io\\nimport json\\nimport os\\nimport re\\nimport sys\\nimport textwrap\\nimport tokenize\\n\\nfrom kernel import codegen\\nfrom kernel.consistency.naming import normalize\\nfrom kernel.extraction import runner\\nfrom kernel.extraction.contracts import contract_for\\n\\nfrom ..constants import (\\n    DEFAULT_STUB_CONTEXT, FALLBACK_SEED, FALLBACK_TEMPERATURE,\\n    GENERATED_DIR, HINT_SEED, HINT_TEMPERATURE, METHOD_REPAIRS_NAME,\\n    STORE_CONTRACT,\\n)\\nfrom . import config\\n\\n'''\nPath('generation/stubs').mkdir(exist_ok=True)\nPath('generation/stubs.py').unlink()\nconfig_text='''\"\"\"Shared stub constants.\"\"\"\\n\\nfrom ..constants import STORE_CONTRACT\\n\\n''' + '\\n\\n'.join(block(n) for n in groups['config']) + '\\n'\nPath('generation/stubs/config.py').write_text(config_text)\nfor g,names in groups.items():\n    if g=='config': continue\n    refs=set()\n    for name in names:\n        node=None\n        for x in tree.body:\n            if isinstance(x,(ast.FunctionDef,ast.AsyncFunctionDef)) and x.name==name: node=x; break\n            if isinstance(x,(ast.Assign,ast.AnnAssign)) and any(isinstance(t,ast.Name) and t.id==name for t in (x.targets if isinstance(x,ast.Assign) else [x.target])): node=x; break\n        if node is None: continue\n        for x in ast.walk(node):\n            if isinstance(x,ast.Name) and isinstance(x.ctx,ast.Load): refs.add(x.id)\n    imports={}\n    for r in sorted(refs):\n        mg=module_of.get(r)\n        if mg and mg!=g: imports.setdefault(mg,[]).append(r)\n    config_refs=sorted(set(refs) & set(groups['config']))\n    out=[header]\n    if config_refs: out.append('from .config import ' + ', '.join(config_refs) + '\\n')\n    for mg in sorted(imports): out.append(f'from .{mg} import ' + ', '.join(imports[mg]) + '\\n')\n    out.append('\\n\\n')\n    text=''.join(out)+'\\n\\n'.join(block(n) for n in names)+'\\n'\n    text=re.sub(r'(?<![.\\w])STORE_CONTRACT\\b', 'config.STORE_CONTRACT', text)\n    Path(f'generation/stubs/{g}.py').write_text(text)\ninit='''\"\"\"LLM stub subsystem: parsing, prompts, checks, hints, reuse and filling.\"\"\"\\n\\nfrom . import checks, config, fallback, fallbacks, fill, hints, parser, prompt, repairs, reuse\\n\\n_ALL_MODULES = (parser, prompt, checks, hints, reuse, fallbacks, repairs, fill, fallback)\\nfor _module in _ALL_MODULES:\\n    for _name in dir(_module):\\n        if not _name.startswith(\"__\"):\\n            globals()[_name] = getattr(_module, _name)\\n\\nSTORE_CONTRACT = config.STORE_CONTRACT\\n'''\nPath('generation/stubs/__init__.py').write_text(init)\nprint('groups', {g:len(n) for g,n in groups.items()}, 'old lines', len(lines))\nPY\npython3 -m py_compile generation/stubs/*.py; echo compile=$?; wc -l generation/stubs/*.py | tail -12",
+              "timeout": 60000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "groups {'config': 8, 'parser': 29, 'prompt': 13, 'checks': 58, 'hints': 10, 'reuse': 5, 'fallbacks': 6, 'repairs': 4, 'fill': 8, 'fallback': 2} old lines 5624\n  File \"generation/stubs/checks.py\", line 27\n    config.STORE_CONTRACT,\n          ^\nSyntaxError: invalid syntax\ncompile=1\n    11 generation/stubs/__init__.py\n  2449 generation/stubs/checks.py\n    40 generation/stubs/config.py\n    86 generation/stubs/fallback.py\n   457 generation/stubs/fallbacks.py\n   511 generation/stubs/fill.py\n   306 generation/stubs/hints.py\n   690 generation/stubs/parser.py\n   993 generation/stubs/prompt.py\n   175 generation/stubs/repairs.py\n   193 generation/stubs/reuse.py\n  5911 total\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796129466414,
+            "ran": 1796129480559,
+            "completed": 1796129480837
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "f8fa96786e4ffad626cf7a9eeb69a2d99dd4df8f",
+        "end": "592c97a4c562fce678b61167f94f45ea1d528261",
+        "files": [
+          "generation/stubs.py",
+          "generation/stubs/__init__.py",
+          "generation/stubs/checks.py",
+          "generation/stubs/config.py",
+          "generation/stubs/fallback.py",
+          "generation/stubs/fallbacks.py",
+          "generation/stubs/fill.py",
+          "generation/stubs/hints.py",
+          "generation/stubs/parser.py",
+          "generation/stubs/prompt.py",
+          "generation/stubs/repairs.py",
+          "generation/stubs/reuse.py"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 3369,
+        "output": 2035,
+        "reasoning": 80,
+        "cache": {
+          "read": 816384,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231a8e218001sstHX51Gv4wAcW",
+      "time": {
+        "created": 1796129481257,
+        "firstToken": 1796129483988,
+        "streamed": 1796129486162,
+        "completed": 1796129486793
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Regex replaced STORE_CONTRACT inside the header import list (`STORE_CONTRACT,`) causing syntax error. We need restrict replacement to body, not header. Easiest: after generation, remove `config.` from header line? It is `    config.STORE_CONTRACT,` inside `from ..constants import (`. Replace that exact line with `    STORE_CONTRACT,` in all modules. Use script. Also see other occurrences in import lines. Let's fix.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796129483989,
+            "completed": 1796129486157
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_ae34779f6f5141da82cfeb54",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && python3 - <<'EOF'\nfrom pathlib import Path\nfor p in Path('generation/stubs').glob('*.py'):\n    s=p.read_text().replace('    config.STORE_CONTRACT,\\n','    STORE_CONTRACT,\\n')\n    p.write_text(s)\nEOF\npython3 -m py_compile generation/stubs/*.py; echo compile=$?; python3 -m unittest tests.test_generator -q 2>&1 | tail -20",
+              "timeout": 600000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "compile=0\n  File \"/usr/lib/python3.12/unittest/loader.py\", line 207, in loadTestsFromNames\n    suites = [self.loadTestsFromName(name, module) for name in names]\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/esus/tests/test_generator.py\", line 20, in <module>\n    import generator  # noqa: E402\n    ^^^^^^^^^^^^^^^^\n  File \"/tmp/esus/generator.py\", line 9659, in <module>\n    from generation import stubs as _stub_module  # noqa: E402\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/esus/generation/stubs/__init__.py\", line 3, in <module>\n    from . import checks, config, fallback, fallbacks, fill, hints, parser, prompt, repairs, reuse\n  File \"/tmp/esus/generation/stubs/checks.py\", line 29, in <module>\n    from . import config\n  File \"/tmp/esus/generation/stubs/config.py\", line 16, in <module>\n    _FENCE_LINE = re.compile(r\"^\\s*```([A-Za-z0-9_+.-]*)\\s*$\")\n                  ^^\nNameError: name 're' is not defined. Did you forget to import 're'?\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796129485154,
+            "ran": 1796129486160,
+            "completed": 1796129486453
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "592c97a4c562fce678b61167f94f45ea1d528261",
+        "end": "b467a99f5539ca5dbfd1d07c6889450c2db15c27",
+        "files": [
+          "generation/stubs/checks.py",
+          "generation/stubs/fallback.py",
+          "generation/stubs/fallbacks.py",
+          "generation/stubs/fill.py",
+          "generation/stubs/hints.py",
+          "generation/stubs/parser.py",
+          "generation/stubs/prompt.py",
+          "generation/stubs/repairs.py",
+          "generation/stubs/reuse.py"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 2385,
+        "output": 161,
+        "reasoning": 100,
+        "cache": {
+          "read": 819712,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231a8f803001WtuqFxMeLruF7I",
+      "time": {
+        "created": 1796129486866,
+        "firstToken": 1796129490128,
+        "streamed": 1796129491569,
+        "completed": 1796129493789
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Config module needs imports (`re`). It has assignments `_FENCE_LINE`, `_CODE_LINE` using re. Add `import re` to config. Also maybe other constants need? `BODY_IMPORTS` no. Add.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796129490129,
+            "completed": 1796129491564
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_d840615bfb8042a78e61aa46",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && python3 - <<'EOF'\nfrom pathlib import Path\np=Path('generation/stubs/config.py')\ns=p.read_text().replace('\"\"\"Shared stub constants.\"\"\"\\n\\n','\"\"\"Shared stub constants.\"\"\"\\n\\nimport re\\n\\n')\np.write_text(s)\nEOF\npython3 -m unittest tests.test_generator -q 2>&1 | tail -20",
+              "timeout": 600000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "======================================================================\nFAIL: test_exact_api_facts_come_from_the_contract (tests.test_generator.StoreContractTests.test_exact_api_facts_come_from_the_contract)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/esus/tests/test_generator.py\", line 2963, in test_exact_api_facts_come_from_the_contract\n    self.assertIn(\"already-decoded objects\", text)\nAssertionError: 'already-decoded objects' not found in 'The data the sibling modules hand you:\\n- `self._store` reads return plain records (dicts):\\n  read them with `record.get(\"field\")`; `self.ENTITY`\\n  is this class\\'s table.\\n- models.py, exactly as defined (types, defaults and\\n  imports); read attributes, never `.get(...)`:\\n```python\\nclass Widget:\\n    title: str = None\\n```\\n- The dataclasses annotate dates as `datetime.date`/\\n  `datetime.datetime`; the store\\n  restores declared `date`/`datetime` fields to `datetime.date`/`datetime.datetime` objects on read. It\\n  normalizes `datetime.date`/`datetime.datetime` values to ISO text on write. Compare a typed date field\\n  with `datetime.date.today()` or `datetime.datetime.now()`\\n  directly; store a date/datetime (or its `.isoformat()`)\\n  back. Never `strftime(\"%Y-%m-%d %H:%M:%S\")`:\\n  space-separated text does not match the stored ISO values.\\n- changing a record or dataclass does not save it; call `update`.\\n- A body may use these stdlib modules; a needed import\\n  is added for you: calendar, csv, json, os, re, math, time, io, random, string, collections, itertools, functools, decimal, uuid, datetime, pathlib, sqlite3'\n\n======================================================================\nFAIL: test_stub_prompt_facts_come_from_the_contract (tests.test_generator.StoreContractTests.test_stub_prompt_facts_come_from_the_contract)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/esus/tests/test_generator.py\", line 2979, in test_stub_prompt_facts_come_from_the_contract\n    self.assertIn(\"`eq`, `contains`\", prompt)\nAssertionError: '`eq`, `contains`' not found in 'A Python module was generated mechanically from the architecture\\ndocuments below. Exactly one method could not be derived\\nmechanically and raises NotImplementedError; write its body.\\n\\nRules:\\n- Reply with ONLY the replacement for the raise statement: the\\n  body\\'s lines, indented with 8 spaces. No `def` line, no\\n  docstring, no markdown fences, no explanation.\\n- Call only what the module shows: `self._store` methods used\\n  in sibling bodies, `models.*`, `errors.*`, module helpers.\\n  `_store.select` criteria support only `eq`, `ge`, `le`, `gt`, `lt` —\\n  anything else (substring search, several fields) reads\\n  `self._store.all(self.ENTITY)` and filters in Python.\\n- If the requirements do not determine the behavior, reply with\\n  `raise NotImplementedError(\"...\")` and nothing else.\\n\\nrequirements:\\nrequirements\\n\\nmodule (repositories.py):\\n```python\\nclass WidgetRepository:\\n    pass\\n```\\n\\nMethod-specific rules:\\n- The method is `WidgetRepository.find_widgets`; the emitter refused it with:\\n  test\\n- A search or filter over several fields tests each field\\n  independently: a record matching any one is a hit. Do not\\n  put the fields in one `elif` chain — the later fields then\\n  never run.\\n- A `search` matches text fields by case-insensitive substring\\n  and compares ids/numbers exactly. `select(..., \\'eq\\', ...)`\\n  is an exact test, so read the records and filter text in\\n  Python.\\n- `_store.select` and `_store.get` return plain dictionaries.\\n  If the declared return type is a model (or a list of models),\\n  construct `models.X(**record)`; never read attributes on a\\n  store dictionary.\\n- `_store.select` always takes the entity and a criteria list;\\n  use `self._store.select(self.ENTITY, [])` for every record.\\n- A stored date may already be a `datetime.date`, not a string.\\n  Normalise it with `str(value)[:10]` before slicing or comparing;\\n  use `str(value)[:7]` for a `YYYY-MM` month key.\\n\\nNow write the body of `WidgetRepository.find_widgets`, replacing\\nthe `raise NotImplementedError(...)` statement:\\n```python\\n'\n\n----------------------------------------------------------------------\nRan 217 tests in 1.740s\n\nFAILED (failures=2)\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796129490726,
+            "ran": 1796129491567,
+            "completed": 1796129493493
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "b467a99f5539ca5dbfd1d07c6889450c2db15c27",
+        "end": "fe7f5c71c49eea185d03fe259bf55d1de7286fd4",
+        "files": [
+          "generation/stubs/config.py"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 692,
+        "output": 142,
+        "reasoning": 53,
+        "cache": {
+          "read": 822016,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231a91356001l0ZplZzBb5zL7v",
+      "time": {
+        "created": 1796129493860,
+        "firstToken": 1796129496399,
+        "streamed": 1796129498544,
+        "completed": 1796129500771
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Tests patch `generation_stubs.STORE_CONTRACT` package attr; prompt module uses `config.STORE_CONTRACT`. Need update tests to patch `generation_stubs.config.STORE_CONTRACT`. `fake_contract` use config too. Let's edit test import to `from generation import stubs as generation_stubs` already; use `generation_stubs.config.STORE_CONTRACT`. Update three places.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796129496400,
+            "completed": 1796129498540
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_0d6efe3148ce4b099b544193",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && python3 - <<'EOF'\nfrom pathlib import Path\np=Path('tests/test_generator.py')\ns=p.read_text()\ns=s.replace('generation_stubs.STORE_CONTRACT','generation_stubs.config.STORE_CONTRACT')\ns=s.replace('mock.patch.object(generation_stubs, \"STORE_CONTRACT\"','mock.patch.object(generation_stubs.config, \"STORE_CONTRACT\"')\np.write_text(s)\nEOF\npython3 -m unittest tests.test_generator -q 2>&1 | tail -10",
+              "timeout": 600000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "  {category,product}\n\noptions:\n  -h, --help          show this help message and exit\n  --db DB             SQLite file for record storage (default: shop.db in the\n                      working directory; use :memory: to stay in memory)\n----------------------------------------------------------------------\nRan 217 tests in 1.707s\n\nOK\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796129497377,
+            "ran": 1796129498543,
+            "completed": 1796129500479
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "fe7f5c71c49eea185d03fe259bf55d1de7286fd4",
+        "end": "b916f107a52429a64d55831c104b4950fbd14c6b",
+        "files": [
+          "tests/test_generator.py"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 1359,
+        "output": 177,
+        "reasoning": 89,
+        "cache": {
+          "read": 822656,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231a92ea0001LTkeyw634qtbc3",
+      "time": {
+        "created": 1796129500847,
+        "firstToken": 1796129503040,
+        "streamed": 1796129504133,
+        "completed": 1796129509135
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Run full unit suite.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796129503041,
+            "completed": 1796129504129
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_b44a49935ccb4339ac978936",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && python3 -m unittest discover -s tests -q > /tmp/esus_refactor3_unit.log 2>&1; echo full=$?; grep -E '^(FAIL|ERROR):' /tmp/esus_refactor3_unit.log; tail -4 /tmp/esus_refactor3_unit.log; wc -l generator.py generation/stubs/*.py | tail -12",
+              "timeout": 1800000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "full=1\nERROR: test_a_related_lookup_does_not_reuse_the_current_repository_pk (test_grounding.RelatedPrimaryKeyRepairTests.test_a_related_lookup_does_not_reuse_the_current_repository_pk)\n----------------------------------------------------------------------\nRan 1632 tests in 4.238s\n\nFAILED (errors=1)\n    11 generation/stubs/__init__.py\n  2449 generation/stubs/checks.py\n    42 generation/stubs/config.py\n    86 generation/stubs/fallback.py\n   457 generation/stubs/fallbacks.py\n   511 generation/stubs/fill.py\n   306 generation/stubs/hints.py\n   690 generation/stubs/parser.py\n   993 generation/stubs/prompt.py\n   175 generation/stubs/repairs.py\n   193 generation/stubs/reuse.py\n 15578 total\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796129503139,
+            "ran": 1796129504132,
+            "completed": 1796129508890
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "b916f107a52429a64d55831c104b4950fbd14c6b",
+        "end": "b916f107a52429a64d55831c104b4950fbd14c6b",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 425,
+        "output": 142,
+        "reasoning": 5,
+        "cache": {
+          "read": 823936,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231a94f4900181x86Ylv1QWJDZ",
+      "time": {
+        "created": 1796129509207,
+        "firstToken": 1796129512309,
+        "streamed": 1796129513167,
+        "completed": 1796129513563
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "One error in test_grounding. Inspect.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796129512309,
+            "completed": 1796129513163
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_4d691ef25a27499ca7ce6c72",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && python3 -m unittest tests.test_grounding.RelatedPrimaryKeyRepairTests -q 2>&1 | tail -40; sed -n '1,80p' tests/test_grounding.py | head",
+              "timeout": 300000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "======================================================================\nERROR: test_a_related_lookup_does_not_reuse_the_current_repository_pk (tests.test_grounding.RelatedPrimaryKeyRepairTests.test_a_related_lookup_does_not_reuse_the_current_repository_pk)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/esus/tests/test_grounding.py\", line 182, in test_a_related_lookup_does_not_reuse_the_current_repository_pk\n    result, repaired = generator.repair_related_primary_keys(files, ctx)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/esus/generation/stubs/repairs.py\", line 107, in repair_related_primary_keys\n    text = pattern.sub(replace, text)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/esus/generation/stubs/repairs.py\", line 102, in replace\n    primary = primary_key_of(ctx, entity)\n              ^^^^^^^^^^^^^^\nNameError: name 'primary_key_of' is not defined\n\n----------------------------------------------------------------------\nRan 1 test in 0.005s\n\nFAILED (errors=1)\n\"\"\"Grounding reports extras without mutating the extracted documents.\"\"\"\n\nimport json\nimport sys\nimport tempfile\nimport unittest\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parent.parent))\n\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796129512438,
+            "ran": 1796129513166,
+            "completed": 1796129513317
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "b916f107a52429a64d55831c104b4950fbd14c6b",
+        "end": "b916f107a52429a64d55831c104b4950fbd14c6b",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 383,
+        "output": 107,
+        "reasoning": 11,
+        "cache": {
+          "read": 824320,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231a96094001lMZa82tffNa6aL",
+      "time": {
+        "created": 1796129513634,
+        "firstToken": 1796129515397,
+        "streamed": 1796129516629,
+        "completed": 1796129516938
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Repairs module needs `primary_key_of` import from `..context`. Add. Also check other modules might miss context imports (auto splitter only cross-group from stubs; context not included). Add `from ..context import primary_key_of` to repairs.py. Maybe other modules use `primary_key_of`? Search.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796129515398,
+            "completed": 1796129516625
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_4ded338847a145c2a80d89b4",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && grep -rn \"primary_key_of\\|model_of\\|fields_of\" generation/stubs | grep -v \"def \" | head -20",
+              "timeout": 30000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "grep: generation/stubs/__pycache__/repairs.cpython-312.pyc: binary file matches\ngeneration/stubs/repairs.py:102:        primary = primary_key_of(ctx, entity)\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796129516111,
+            "ran": 1796129516627,
+            "completed": 1796129516648
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "b916f107a52429a64d55831c104b4950fbd14c6b",
+        "end": "b916f107a52429a64d55831c104b4950fbd14c6b",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 548,
+        "output": 89,
+        "reasoning": 66,
+        "cache": {
+          "read": 824576,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231a96dc9001pSFx3IGBy3T37P",
+      "time": {
+        "created": 1796129517017,
+        "firstToken": 1796129519313,
+        "streamed": 1796129520472,
+        "completed": 1796129525530
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Add import.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796129519314,
+            "completed": 1796129520468
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_5c1e18751ddf4b1abbfbde21",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && python3 - <<'EOF'\nfrom pathlib import Path\np=Path('generation/stubs/repairs.py')\ns=p.read_text().replace('from . import config\\n','from ..context import primary_key_of\\nfrom . import config\\n')\np.write_text(s)\nEOF\npython3 -m unittest discover -s tests -q > /tmp/esus_refactor3_unit2.log 2>&1; echo full=$?; grep -E '^(FAIL|ERROR):' /tmp/esus_refactor3_unit2.log; tail -4 /tmp/esus_refactor3_unit2.log",
+              "timeout": 1800000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "full=0\n----------------------------------------------------------------------\nRan 1632 tests in 4.180s\n\nOK\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796129519359,
+            "ran": 1796129520471,
+            "completed": 1796129525224
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "b916f107a52429a64d55831c104b4950fbd14c6b",
+        "end": "b23150b6acf20c7d8ebb3a62b2bc5ea0c01fd53c",
+        "files": [
+          "generation/stubs/repairs.py"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 248,
+        "output": 188,
+        "reasoning": 3,
+        "cache": {
+          "read": 825088,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231a98f600016X9mP2LKPTIkrH",
+      "time": {
+        "created": 1796129525616,
+        "firstToken": 1796129528536,
+        "streamed": 1796129530054,
+        "completed": 1796129530705
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Great. Now full cycle test for Stage 3. But first check `python3 generator.py --help` and maybe quick generation. Then launch full validation cycle. We already have server; run.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796129528537,
+            "completed": 1796129530050
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_95879a8e506940c485696831",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && python3 generator.py --help >/dev/null 2>&1; echo help=$?; python3 -c 'import generator; print(generator.fill_stubs, generator._clean_body, generator.repair_related_primary_keys)' ; curl -s -m 5 http://127.0.0.1:8080/health || echo server-down",
+              "timeout": 30000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "help=0\n<function fill_stubs at 0x77d531fcb880> <function _clean_body at 0x77d532262ac0> <function repair_related_primary_keys at 0x77d531fcbc40>\n{\"status\":\"ok\"}"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796129529109,
+            "ran": 1796129530053,
+            "completed": 1796129530460
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "b23150b6acf20c7d8ebb3a62b2bc5ea0c01fd53c",
+        "end": "b23150b6acf20c7d8ebb3a62b2bc5ea0c01fd53c",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 342,
+        "output": 136,
+        "reasoning": 40,
+        "cache": {
+          "read": 825216,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231a9a38c001qqWACmyZ0NF5NC",
+      "time": {
+        "created": 1796129530779,
+        "firstToken": 1796129532742,
+        "streamed": 1796129534259,
+        "completed": 1796129534658
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Launch full cycle `refactor3-green`.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796129532743,
+            "completed": 1796129534255
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_71f3a106fba74fca8d82d62d",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && RUN=\"refactor3-green-$(date -u +%Y%m%dT%H%M%SZ)\"; echo \"START $RUN $(date -u +%FT%TZ)\" > /tmp/esus_refactor3_cycle.out; setsid nohup bash -c 'bash /tmp/esus_full_cycle.sh \"'$RUN'\" >> /tmp/esus_refactor3_cycle.out 2>&1; echo \"EXIT $?\" >> /tmp/esus_refactor3_cycle.out' > /dev/null 2>&1 < /dev/null & echo $! > /tmp/esus_refactor3_cycle.pid; cat /tmp/esus_refactor3_cycle.pid; cat /tmp/esus_refactor3_cycle.out",
+              "timeout": 30000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "137145\nSTART refactor3-green-20261201T125214Z 2026-12-01T12:52:14Z\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796129532910,
+            "ran": 1796129534258,
+            "completed": 1796129534284
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "b23150b6acf20c7d8ebb3a62b2bc5ea0c01fd53c",
+        "end": "b23150b6acf20c7d8ebb3a62b2bc5ea0c01fd53c",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 333,
+        "output": 224,
+        "reasoning": 9,
+        "cache": {
+          "read": 825472,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231a9b2fc001zwOL0hNFVZivTZ",
+      "time": {
+        "created": 1796129534730,
+        "firstToken": 1796129537768,
+        "streamed": 1796129538425,
+        "completed": 1796129538787
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Start waiter.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796129537769,
+            "completed": 1796129538421
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_4c0c11bd02c3454d92bb6854",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "while kill -0 137145 2>/dev/null; do sleep 30; done; echo '=== refactor3 cycle finished ==='; cat /tmp/esus_refactor3_cycle.out",
+              "background": true,
+              "timeout": 3600000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Command moved to the background (shell ID: sh_231a9c17c0010RN4qW9SktC9Hm).\nPID: 137376\nOutput is streaming to: /root/.local/share/opencode/shell/59dd6dddd4941e0ba87aff5a7a28f13bf14e1a94/sh_231a9c17c0010RN4qW9SktC9Hm.out"
+              },
+              {
+                "type": "text",
+                "text": "You will be notified automatically when the command finishes. The notification will include the command's output. Unless the user explicitly asks otherwise, DO NOT poll for completion, even if you need the final result to continue. Repeatedly sleeping and reading or searching the output file is polling, not useful work. You may read the current output if it lets you do useful work now, but do not repeatedly check it while waiting for the command to finish. Keep working on anything that does not depend on the result. If you have nothing else to do, end your response; you will be resumed automatically when the command finishes."
+              }
+            ],
+            "metadata": {
+              "status": "running",
+              "truncated": false,
+              "shellID": "sh_231a9c17c0010RN4qW9SktC9Hm",
+              "pid": 137376
+            }
+          },
+          "time": {
+            "created": 1796129537770,
+            "ran": 1796129538424,
+            "completed": 1796129538438
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "b23150b6acf20c7d8ebb3a62b2bc5ea0c01fd53c",
+        "end": "60af002ef3e1709bbe6b1511813870f2c44ac2a6",
+        "files": [
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_01/components.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_01/data_models.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_01/errors.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_01/extract.err",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_01/extract.out",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_01/intentions.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_01/interaction_adapters.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_01/invariants.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_01/method_plans.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_01/metrics.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_01/pattern_matches.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_01/persistence_ports.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_01/repair_stage.out",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_01/requirements.txt",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_01/run.log",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_01/service_contracts.json"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 352,
+        "output": 113,
+        "reasoning": 3,
+        "cache": {
+          "read": 825728,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231a9c31e001OHvyyGs0N3J4MP",
+      "time": {
+        "created": 1796129538859,
+        "firstToken": 1796129541312,
+        "streamed": 1796129546018,
+        "completed": 1796129546329
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "We need report Stage 3 in progress. But the user asked \"push all modifications\" earlier; we need commit Stage 3 after green. The full cycle running. We can report current line counts and modules. Wait for result. However, we should also consider committing before cycle? We can wait. Let's answer concise interim.\n\nCurrent stubs split:\n- checks 2449, parser 690, prompt 993, fallbacks 457, fill 511, hints 306, reuse 193, repairs 175, fallback 86, config 42. Generator 9665. Total still 15.5k but modular.\n\nWait, generator.py 9665 includes emitters/repositories/services/cli; next stages. We'll report that.\n\nLet's send.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796129541313,
+            "completed": 1796129546003
+          }
+        },
+        {
+          "type": "text",
+          "text": "Étape 3 faite, test complet en cours.\n\n## Découpage des stubs\n\n```text\ngeneration/stubs/\n├── config.py      : 42\n├── parser.py      : 690\n├── prompt.py      : 993\n├── checks.py      : 2 449\n├── hints.py       : 306\n├── reuse.py       : 193\n├── fallbacks.py   : 457\n├── repairs.py     : 175\n├── fill.py        : 511\n└── fallback.py    : 86\n```\n\nL’ancien `generation/stubs.py` de 5 624 lignes est supprimé et remplacé par ce package. `generator.py` reste à 9 665 lignes pour l’instant.\n\n## Validation\n\n```text\nunit tests : 1 632 green\n```\n\nLe cycle complet des 66 prompts tourne sur la branche :\n\n```text\nrefactor3-green-20261201T125214Z\n```\n\nJe donnerai le résultat, puis je committerai/pousserai cette étape avec le run complet. Ensuite on attaquera `generator.py` lui-même : `repositories`, `services`, `cli`, `surface`, `gate`."
+        }
+      ],
+      "snapshot": {
+        "start": "60af002ef3e1709bbe6b1511813870f2c44ac2a6",
+        "end": "3572be1cfaeb5a6f636106dd6fa4b3b465eb8cdf",
+        "files": [
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_02/components.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_02/data_models.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_02/errors.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_02/extract.err",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_02/extract.out",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_02/intentions.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_02/interaction_adapters.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_02/invariants.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_02/method_plans.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_02/metrics.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_02/pattern_matches.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_02/persistence_ports.json",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_02/repair_stage.out",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_02/requirements.txt",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_02/run.log",
+          "out/validation/runs/refactor3-green-20261201T125214Z/prompt_02/service_contracts.json"
+        ]
+      },
+      "finish": "stop",
+      "rawFinish": "stop",
+      "cost": 0,
+      "tokens": {
+        "input": 445,
+        "output": 277,
+        "reasoning": 159,
+        "cache": {
+          "read": 825984,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_231a9e092001u12129VCtiRkhI",
+      "time": {
+        "created": 1796129546386
+      },
+      "type": "idle",
+      "outcome": "succeeded"
+    },
+    {
+      "id": "msg_231a9c1850031TjPh4Dv85zxth",
+      "metadata": {
+        "source": "shell",
+        "shellID": "sh_231a9c17c0010RN4qW9SktC9Hm",
+        "jobID": "sh_231a9c17c0010RN4qW9SktC9Hm",
+        "state": "completed",
+        "truncated": false,
+        "exit": 0
+      },
+      "time": {
+        "created": 1796131158723
+      },
+      "text": "<background-result kind=\"shell\" id=\"sh_231a9c17c0010RN4qW9SktC9Hm\" state=\"completed\" command=\"while kill -0 137145 2>/dev/null; do sleep 30; done; echo '=== refactor3 cycle finished ==='; cat /tmp/esus_refactor3_cycle.out\">\n=== refactor3 cycle finished ===\nSTART refactor3-green-20261201T125214Z 2026-12-01T12:52:14Z\nEXIT 0\n\n</background-result>",
+      "description": "while kill -0 137145 2>/dev/null; do sleep 30; done; echo '=== refactor3 cycle finished ==='; cat /tmp/esus_refactor3_cycle.out",
+      "type": "synthetic"
+    },
+    {
+      "id": "msg_231c27b10001KsP3Bi3FlofLiF",
+      "time": {
+        "created": 1796131158824,
+        "firstToken": 1796131161030,
+        "streamed": 1796131163474,
+        "completed": 1796131164062
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash",
+        "providerID": "opencode-go",
+        "variant": "max"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Cycle green. Need inspect tsv, commit Stage 3 + run, export session? User earlier asked export/push; now likely expect push. We should commit/push branch. Maybe refresh session export as part of commit? They asked export earlier; we can include updated session. Let's inspect acceptance.",
+          "native": {
+            "reasoningField": "reasoning_content"
+          },
+          "time": {
+            "created": 1796131161032,
+            "completed": 1796131163465
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_3c3a6a0dea864724a812f3bf",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && RUN=refactor3-green-20261201T125214Z && cat /tmp/esus_full_cycle_${RUN}.tsv; python3 - \"$RUN\" <<'EOF'\nimport json,sys\nrun=sys.argv[1]\nd=json.load(open(f'out/validation/runs/{run}/acceptance/summary.json'))\nprint('acceptance',d.get('status'),d.get('counts'),'stubs',d.get('stubs'))\nEOF",
+              "timeout": 30000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "START 2026-12-01T12:52:14Z RUN=refactor3-green-20261201T125214Z\nextract_exit 0\nextract_counts {'successful': 59, 'review': 7, 'failed': 0}\nextract_failed 0 \nsidecar_exit 0\nsidecar_summary {'projects': 66, 'match': 16, 'mismatch': 50, 'pending': 0, 'sidecars_copied': 8, 'root_sidecars_copied': ['unique_policy.json']}\nanswers_exit 0\nanswers 58 62\nrepair_failures 0\nprobe_exit 0\nTOTAL generator blockers: 0\ngeneration_failures 0\naccept_exit 0\naccept_status passed\naccept_counts {'passed': 66}\naccept_stubs 0\nEND 2026-12-01T13:18:57Z RUN=refactor3-green-20261201T125214Z\nacceptance passed {'passed': 66} stubs 0\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796131161752,
+            "ran": 1796131163470,
+            "completed": 1796131163529
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_c55efb15bcc84f299a84e50c",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /tmp/esus && git status --short | head -10; git branch --show-current; git log --oneline -2",
+              "timeout": 30000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": " D generation/stubs.py\n M tests/test_generator.py\n?? generation/stubs/\n?? out/validation/runs/refactor3-green-20261201T125214Z/\nrefactor/modularize-generator\nddd11bed Record the refactor2 green validation run\n27c1fbf6 Extract model, schema and GUI emitters into generation modules\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796131162965,
+            "ran": 1796131163473,
+            "completed": 1796131163820
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "051a689aa704886dfaccd19a99515efa0adb65b4",
+        "end": "051a689aa704886dfaccd19a99515efa0adb65b4",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 624,
+        "output": 235,
+        "reasoning": 62,
+        "cache": {
+          "read": 826368,
           "write": 0
         }
       }
