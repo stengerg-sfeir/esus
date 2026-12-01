@@ -1,0 +1,263 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "bookadd",
+      "input_fields": [
+        {
+          "field_name": "title",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "title",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "author",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "author",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "isbn",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "isbn",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "available_status",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "available_status",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "borrow_status",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "borrow_status",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create_book",
+      "target_service": "BookService"
+    },
+    {
+      "action_name": "bookdelete",
+      "input_fields": [
+        {
+          "field_name": "book_id",
+          "lookup_entity": "Book",
+          "required": true,
+          "target_param": "book_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "delete_book",
+      "target_service": "BookService"
+    },
+    {
+      "action_name": "bookupdate",
+      "input_fields": [
+        {
+          "field_name": "book_id",
+          "lookup_entity": "Book",
+          "required": false,
+          "target_param": "book_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "title",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "title",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "author",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "author",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "isbn",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "isbn",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "available_status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "available_status",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "borrow_status",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "borrow_status",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update_book",
+      "target_service": "BookService"
+    },
+    {
+      "action_name": "borrowrecordadd",
+      "input_fields": [
+        {
+          "field_name": "book_id",
+          "lookup_entity": "Book",
+          "required": true,
+          "target_param": "book_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "member_id",
+          "lookup_entity": "Member",
+          "required": true,
+          "target_param": "member_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "borrow_date",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "borrow_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "return_date",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "return_date",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "create_borrow_record",
+      "target_service": "BorrowRecordService"
+    },
+    {
+      "action_name": "borrowrecorddelete",
+      "input_fields": [
+        {
+          "field_name": "borrow_id",
+          "lookup_entity": "BorrowRecord",
+          "required": true,
+          "target_param": "borrow_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "delete_borrow_record",
+      "target_service": "BorrowRecordService"
+    },
+    {
+      "action_name": "borrowrecordupdate",
+      "input_fields": [
+        {
+          "field_name": "borrow_id",
+          "lookup_entity": "BorrowRecord",
+          "required": false,
+          "target_param": "borrow_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "book_id",
+          "lookup_entity": "Book",
+          "required": false,
+          "target_param": "book_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "member_id",
+          "lookup_entity": "Member",
+          "required": false,
+          "target_param": "member_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "borrow_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "borrow_date",
+          "transform": "ISO_DATE"
+        },
+        {
+          "field_name": "return_date",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "return_date",
+          "transform": "ISO_DATE"
+        }
+      ],
+      "target_method": "update_borrow_record",
+      "target_service": "BorrowRecordService"
+    },
+    {
+      "action_name": "memberadd",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": true,
+          "target_param": "email",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create_member",
+      "target_service": "MemberService"
+    },
+    {
+      "action_name": "memberdelete",
+      "input_fields": [
+        {
+          "field_name": "member_id",
+          "lookup_entity": "Member",
+          "required": true,
+          "target_param": "member_id",
+          "transform": "LOOKUP_ID"
+        }
+      ],
+      "target_method": "delete_member",
+      "target_service": "MemberService"
+    },
+    {
+      "action_name": "memberupdate",
+      "input_fields": [
+        {
+          "field_name": "member_id",
+          "lookup_entity": "Member",
+          "required": false,
+          "target_param": "member_id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "email",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "email",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update_member",
+      "target_service": "MemberService"
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "prompt": "prompt_ood_05_contradictory_warehouse",
+  "results": [
+    {
+      "name": "scenario:oracle:move_to_transit",
+      "status": "passed",
+      "case": "move_to_transit",
+      "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+      "alignment": {
+        "entities": {
+          "parcel": {
+            "status": "aligned",
+            "canonical": "Parcel",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Parcel",
+              "score 15.0"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {
+          "parcel.status": {
+            "status": "aligned",
+            "canonical": "status",
+            "score": 10.0,
+            "evidence": [
+              "Parcel.status exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "aligned",
+          "canonical": "ParcelService.move_to_transit",
+          "score": 10.0,
+          "evidence": [
+            "exact generated method"
+          ],
+          "alternatives": []
+        }
+      },
+      "triage": "passed"
+    },
+    {
+      "name": "scenario:oracle:mark_delivered",
+      "status": "passed",
+      "case": "mark_delivered",
+      "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+      "alignment": {
+        "entities": {
+          "parcel": {
+            "status": "aligned",
+            "canonical": "Parcel",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Parcel",
+              "score 15.0"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {
+          "parcel.status": {
+            "status": "aligned",
+            "canonical": "status",
+            "score": 10.0,
+            "evidence": [
+              "Parcel.status exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "aligned",
+          "canonical": "ParcelService.mark_delivered",
+          "score": 10.0,
+          "evidence": [
+            "exact generated method"
+          ],
+          "alternatives": []
+        }
+      },
+      "triage": "passed"
+    },
+    {
+      "name": "scenario:oracle:list_by_status_received",
+      "status": "passed",
+      "case": "list_by_status_received",
+      "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+      "alignment": {
+        "entities": {
+          "parcel": {
+            "status": "aligned",
+            "canonical": "Parcel",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Parcel",
+              "score 15.0"
+            ],
+            "alternatives": []
+          },
+          "parcel_2": {
+            "status": "alias",
+            "canonical": "Parcel",
+            "score": 11.0,
+            "evidence": [
+              "name/fields match Parcel",
+              "score 11.0"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {},
+        "action": {
+          "status": "alias",
+          "canonical": "ParcelService.list_by_status",
+          "score": 4.0,
+          "evidence": [
+            "highest action-name specificity"
+          ],
+          "alternatives": [
+            "ParcelRepository.read_all"
+          ]
+        }
+      },
+      "triage": "passed"
+    },
+    {
+      "name": "scenario:oracle:list_by_status_in_transit",
+      "status": "passed",
+      "case": "list_by_status_in_transit",
+      "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+      "alignment": {
+        "entities": {
+          "parcel": {
+            "status": "aligned",
+            "canonical": "Parcel",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Parcel",
+              "score 15.0"
+            ],
+            "alternatives": []
+          },
+          "parcel_2": {
+            "status": "alias",
+            "canonical": "Parcel",
+            "score": 11.0,
+            "evidence": [
+              "name/fields match Parcel",
+              "score 11.0"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {},
+        "action": {
+          "status": "alias",
+          "canonical": "ParcelService.list_by_status",
+          "score": 4.0,
+          "evidence": [
+            "highest action-name specificity"
+          ],
+          "alternatives": [
+            "ParcelRepository.read_all"
+          ]
+        }
+      },
+      "triage": "passed"
+    },
+    {
+      "name": "scenario:oracle:list_by_status_delivered",
+      "status": "passed",
+      "case": "list_by_status_delivered",
+      "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+      "alignment": {
+        "entities": {
+          "parcel": {
+            "status": "aligned",
+            "canonical": "Parcel",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Parcel",
+              "score 15.0"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {},
+        "action": {
+          "status": "alias",
+          "canonical": "ParcelService.list_by_status",
+          "score": 4.0,
+          "evidence": [
+            "highest action-name specificity"
+          ],
+          "alternatives": [
+            "ParcelRepository.read_all"
+          ]
+        }
+      },
+      "triage": "passed"
+    }
+  ],
+  "counts": {
+    "passed": 5
+  },
+  "triage_counts": {
+    "passed": 5
+  }
+}

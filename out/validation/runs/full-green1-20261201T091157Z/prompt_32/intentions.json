@@ -1,0 +1,13 @@
+{
+  "intentions": [
+    "Allow transition from confirmed to shipped",
+    "Allow transition from pending to cancelled",
+    "Allow transition from pending to confirmed",
+    "Define order states: pending, confirmed, shipped, cancelled",
+    "Ensure a cancelled order cannot be shipped",
+    "Ensure a shipped order cannot be cancelled",
+    "Implement state transitions with explicit validation rules",
+    "Maintain state immutability and enforce order lifecycle rules",
+    "Prohibit transitions that violate state constraints"
+  ]
+}

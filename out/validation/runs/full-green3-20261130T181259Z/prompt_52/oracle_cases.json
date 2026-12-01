@@ -1,0 +1,94 @@
+{
+  "prompt_sha": null,
+  "cases": [
+    {
+      "id": "borrow_book",
+      "source": "A book can be borrowed by members.",
+      "given": {
+        "book": {
+          "title": "The Great Gatsby",
+          "available": true
+        },
+        "member": {
+          "id": 101,
+          "name": "Alice"
+        }
+      },
+      "when": {
+        "action": "borrow_book",
+        "args": [
+          "book.title",
+          "member.id"
+        ]
+      },
+      "then": {
+        "state": {
+          "book.available": false
+        },
+        "rows": {
+          "Book": 1,
+          "BorrowRecord": 1
+        }
+      },
+      "status": "under_specified",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "book": {
+            "status": "aligned",
+            "canonical": "Book",
+            "score": 13.0,
+            "evidence": [
+              "name/fields match Book",
+              "score 13.0"
+            ],
+            "alternatives": [
+              "Member"
+            ]
+          },
+          "member": {
+            "status": "aligned",
+            "canonical": "Member",
+            "score": 13.0,
+            "evidence": [
+              "name/fields match Member",
+              "score 13.0"
+            ],
+            "alternatives": [
+              "Book"
+            ]
+          }
+        },
+        "fields": {
+          "book.available": {
+            "status": "coverage_gap",
+            "canonical": null,
+            "score": 0.0,
+            "evidence": [
+              "prompt mentions field 'available'",
+              "not declared on Book"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "aligned",
+          "canonical": "BookRepository.borrow_book",
+          "score": 10.0,
+          "evidence": [
+            "exact generated method"
+          ],
+          "alternatives": []
+        }
+      },
+      "triage": "under_specified",
+      "needs_review": false,
+      "execution": {
+        "status": "under_specified",
+        "reason": "expected state field 'book.available' is not declared on Book"
+      }
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "data_models": [
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "name",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "birth_year",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "biography",
+          "nullable": true,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "text",
+          "unique": false
+        }
+      ],
+      "name": "Author"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "title",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "isbn",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "published_year",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "available_copies",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": {
+            "relationship": "one_to_many",
+            "target_entity": "Author",
+            "target_field": "id"
+          },
+          "name": "author_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        }
+      ],
+      "name": "Book"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": {
+            "relationship": "one_to_many",
+            "target_entity": "Book",
+            "target_field": "id"
+          },
+          "name": "book_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": {
+            "relationship": "one_to_many",
+            "target_entity": "Member",
+            "target_field": "id"
+          },
+          "name": "member_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "loan_date",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "date",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "due_date",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "date",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "return_date",
+          "nullable": true,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "date",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "status",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        }
+      ],
+      "name": "Loan"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "name",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "email",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "membership_date",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "date",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "is_active",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "boolean",
+          "unique": false
+        }
+      ],
+      "name": "Member"
+    }
+  ]
+}

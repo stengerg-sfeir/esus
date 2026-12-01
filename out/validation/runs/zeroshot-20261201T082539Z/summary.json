@@ -1,0 +1,342 @@
+{
+  "manifest": {
+    "run_id": "zeroshot-20261201T082539Z",
+    "started_utc": "2026-12-01T08:25:39.831427+00:00",
+    "prompt_roots": [
+      "prompts/zeroshot"
+    ],
+    "prompts": [
+      "prompt_ood_01_gym_booking",
+      "prompt_ood_02_hotel_reservations",
+      "prompt_ood_03_lab_reagents",
+      "prompt_ood_04_art_gallery_gui",
+      "prompt_ood_05_contradictory_warehouse",
+      "prompt_ood_06_boundary_webhook_stream"
+    ],
+    "model": "server",
+    "server_url": "http://127.0.0.1:8080",
+    "timeout_seconds": 1800,
+    "concurrency": 1,
+    "environment": {
+      "ESUS_COMPONENTS_SPLIT": "1",
+      "ESUS_MECHANICAL_SCHEMA": "1",
+      "ESUS_MECHANICAL_SERVICES": "1",
+      "ESUS_MECHANICAL_ADAPTERS": "1"
+    },
+    "finished_utc": "2026-12-01T08:27:41.985880+00:00",
+    "counts": {
+      "successful": 4,
+      "review": 2
+    },
+    "outcome_counts": {
+      "successful": 4,
+      "review": 2,
+      "failed": 0
+    },
+    "total": 6
+  },
+  "results": [
+    {
+      "prompt": "prompt_ood_01_gym_booking",
+      "run_id": "zeroshot-20261201T082539Z",
+      "prompt_file": "prompts/zeroshot/prompt_ood_01_gym_booking.txt",
+      "output_dir": "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_01_gym_booking",
+      "sha256": "66cdf6d0bb03c8334f3ec8a156eee9e234ecf556934bc39891ed9b2be911a37b",
+      "bytes": 313,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 15.177,
+      "tokens": {
+        "calls": 7,
+        "tokens_out": 1922,
+        "tokens_prompt": 3715,
+        "decode_seconds": 12.459
+      },
+      "summary": {
+        "generatable": true,
+        "verdict_note": "post-repair",
+        "blockers": 0,
+        "open_ties": 1,
+        "rules": []
+      },
+      "classification": "successful",
+      "outcome": "successful",
+      "commands": {
+        "extract": [
+          "/usr/local/bin/python3",
+          "/tmp/esus/extract_arch.py",
+          "--model",
+          "server",
+          "--requirements",
+          "prompts/zeroshot/prompt_ood_01_gym_booking.txt",
+          "--output",
+          "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_01_gym_booking",
+          "--no-chat",
+          "--quiet"
+        ],
+        "repair": [
+          "/usr/local/bin/python3",
+          "/tmp/esus/extract_arch.py",
+          "--repair",
+          "--output",
+          "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_01_gym_booking",
+          "--check"
+        ]
+      }
+    },
+    {
+      "prompt": "prompt_ood_02_hotel_reservations",
+      "run_id": "zeroshot-20261201T082539Z",
+      "prompt_file": "prompts/zeroshot/prompt_ood_02_hotel_reservations.txt",
+      "output_dir": "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_02_hotel_reservations",
+      "sha256": "c59bfe34535dc952cddacddef8b0552afcb49da3a3205f501ae756a34e1d4d67",
+      "bytes": 743,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 27.302,
+      "tokens": {
+        "calls": 11,
+        "tokens_out": 3381,
+        "tokens_prompt": 5444,
+        "decode_seconds": 23.23
+      },
+      "summary": {
+        "generatable": true,
+        "verdict_note": "post-repair",
+        "blockers": 0,
+        "open_ties": 2,
+        "rules": []
+      },
+      "classification": "successful",
+      "outcome": "successful",
+      "commands": {
+        "extract": [
+          "/usr/local/bin/python3",
+          "/tmp/esus/extract_arch.py",
+          "--model",
+          "server",
+          "--requirements",
+          "prompts/zeroshot/prompt_ood_02_hotel_reservations.txt",
+          "--output",
+          "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_02_hotel_reservations",
+          "--no-chat",
+          "--quiet"
+        ],
+        "repair": [
+          "/usr/local/bin/python3",
+          "/tmp/esus/extract_arch.py",
+          "--repair",
+          "--output",
+          "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_02_hotel_reservations",
+          "--check"
+        ]
+      }
+    },
+    {
+      "prompt": "prompt_ood_03_lab_reagents",
+      "run_id": "zeroshot-20261201T082539Z",
+      "prompt_file": "prompts/zeroshot/prompt_ood_03_lab_reagents.txt",
+      "output_dir": "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_03_lab_reagents",
+      "sha256": "e0918a8db8b39e568a003e9d16a437a2c7a844b2f7b5ed818999197478240fe5",
+      "bytes": 1164,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 31.746,
+      "tokens": {
+        "calls": 7,
+        "tokens_out": 4167,
+        "tokens_prompt": 5444,
+        "decode_seconds": 27.502
+      },
+      "summary": {
+        "generatable": false,
+        "verdict_note": "post-repair",
+        "blockers": 2,
+        "open_ties": 2,
+        "rules": [
+          {
+            "rule": "open_human_review",
+            "message": "1 unanswered pattern slots; run the attended review before generation"
+          },
+          {
+            "rule": "open_human_review",
+            "message": "2 unanswered method contracts; run the attended review before generation"
+          }
+        ]
+      },
+      "classification": "review",
+      "outcome": "review",
+      "commands": {
+        "extract": [
+          "/usr/local/bin/python3",
+          "/tmp/esus/extract_arch.py",
+          "--model",
+          "server",
+          "--requirements",
+          "prompts/zeroshot/prompt_ood_03_lab_reagents.txt",
+          "--output",
+          "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_03_lab_reagents",
+          "--no-chat",
+          "--quiet"
+        ],
+        "repair": [
+          "/usr/local/bin/python3",
+          "/tmp/esus/extract_arch.py",
+          "--repair",
+          "--output",
+          "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_03_lab_reagents",
+          "--check"
+        ]
+      }
+    },
+    {
+      "prompt": "prompt_ood_04_art_gallery_gui",
+      "run_id": "zeroshot-20261201T082539Z",
+      "prompt_file": "prompts/zeroshot/prompt_ood_04_art_gallery_gui.txt",
+      "output_dir": "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_04_art_gallery_gui",
+      "sha256": "8da628c2018959a4d73782782c29dae05a0d2c99e356d0cc1a37ffac7f50a841",
+      "bytes": 833,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 23.55,
+      "tokens": {
+        "calls": 8,
+        "tokens_out": 3108,
+        "tokens_prompt": 5147,
+        "decode_seconds": 20.218
+      },
+      "summary": {
+        "generatable": false,
+        "verdict_note": "post-repair",
+        "blockers": 1,
+        "open_ties": 2,
+        "rules": [
+          {
+            "rule": "open_human_review",
+            "message": "1 unanswered method contracts; run the attended review before generation"
+          }
+        ]
+      },
+      "classification": "review",
+      "outcome": "review",
+      "commands": {
+        "extract": [
+          "/usr/local/bin/python3",
+          "/tmp/esus/extract_arch.py",
+          "--model",
+          "server",
+          "--requirements",
+          "prompts/zeroshot/prompt_ood_04_art_gallery_gui.txt",
+          "--output",
+          "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_04_art_gallery_gui",
+          "--no-chat",
+          "--quiet"
+        ],
+        "repair": [
+          "/usr/local/bin/python3",
+          "/tmp/esus/extract_arch.py",
+          "--repair",
+          "--output",
+          "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_04_art_gallery_gui",
+          "--check"
+        ]
+      }
+    },
+    {
+      "prompt": "prompt_ood_05_contradictory_warehouse",
+      "run_id": "zeroshot-20261201T082539Z",
+      "prompt_file": "prompts/zeroshot/prompt_ood_05_contradictory_warehouse.txt",
+      "output_dir": "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_05_contradictory_warehouse",
+      "sha256": "0b5d34a37ba5a00e76ed804806a075bd3ebf2eabeeaf1c4fabe1d292512a7b50",
+      "bytes": 593,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 12.646,
+      "tokens": {
+        "calls": 7,
+        "tokens_out": 1609,
+        "tokens_prompt": 3940,
+        "decode_seconds": 10.43
+      },
+      "summary": {
+        "generatable": true,
+        "verdict_note": "post-repair",
+        "blockers": 0,
+        "open_ties": 1,
+        "rules": []
+      },
+      "classification": "successful",
+      "outcome": "successful",
+      "commands": {
+        "extract": [
+          "/usr/local/bin/python3",
+          "/tmp/esus/extract_arch.py",
+          "--model",
+          "server",
+          "--requirements",
+          "prompts/zeroshot/prompt_ood_05_contradictory_warehouse.txt",
+          "--output",
+          "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_05_contradictory_warehouse",
+          "--no-chat",
+          "--quiet"
+        ],
+        "repair": [
+          "/usr/local/bin/python3",
+          "/tmp/esus/extract_arch.py",
+          "--repair",
+          "--output",
+          "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_05_contradictory_warehouse",
+          "--check"
+        ]
+      }
+    },
+    {
+      "prompt": "prompt_ood_06_boundary_webhook_stream",
+      "run_id": "zeroshot-20261201T082539Z",
+      "prompt_file": "prompts/zeroshot/prompt_ood_06_boundary_webhook_stream.txt",
+      "output_dir": "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_06_boundary_webhook_stream",
+      "sha256": "99937cd7b8a7be57ee66419b7f83637a6d1e2d221de40b2bb527eb8e373b9fd7",
+      "bytes": 290,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 8.614,
+      "tokens": {
+        "calls": 6,
+        "tokens_out": 1008,
+        "tokens_prompt": 3024,
+        "decode_seconds": 6.412
+      },
+      "summary": {
+        "generatable": true,
+        "verdict_note": "post-repair",
+        "blockers": 0,
+        "open_ties": 0,
+        "rules": []
+      },
+      "classification": "successful",
+      "outcome": "successful",
+      "commands": {
+        "extract": [
+          "/usr/local/bin/python3",
+          "/tmp/esus/extract_arch.py",
+          "--model",
+          "server",
+          "--requirements",
+          "prompts/zeroshot/prompt_ood_06_boundary_webhook_stream.txt",
+          "--output",
+          "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_06_boundary_webhook_stream",
+          "--no-chat",
+          "--quiet"
+        ],
+        "repair": [
+          "/usr/local/bin/python3",
+          "/tmp/esus/extract_arch.py",
+          "--repair",
+          "--output",
+          "out/validation/runs/zeroshot-20261201T082539Z/prompt_ood_06_boundary_webhook_stream",
+          "--check"
+        ]
+      }
+    }
+  ]
+}

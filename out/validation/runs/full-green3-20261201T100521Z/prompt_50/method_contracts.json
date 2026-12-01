@@ -1,0 +1,48 @@
+{
+  "method_contracts": [
+    {
+      "holder": "EventRegistrationService",
+      "method": "register_for_event",
+      "decided_by": "user",
+      "requirements_sha": "e0dfe9883d39f6dd63958b7c0d4ffcfa09ce4c5776a659dc6cde275ee1cbe788",
+      "effects": [
+        {
+          "target": "event.capacity",
+          "op": "increment",
+          "by": "1",
+          "write": "EventRepository.update"
+        }
+      ],
+      "preconditions": [
+        {
+          "check": "event exists",
+          "error": "EventNotFoundError",
+          "raise_when": "false"
+        },
+        {
+          "check": "user exists",
+          "error": "UserNotFoundError",
+          "raise_when": "false"
+        }
+      ],
+      "bindings": [
+        {
+          "name": "event",
+          "repository": "EventRepository",
+          "method": "read_one",
+          "args": [
+            "event_id"
+          ]
+        },
+        {
+          "name": "user",
+          "repository": "UserRepository",
+          "method": "read_one",
+          "args": [
+            "user_id"
+          ]
+        }
+      ]
+    }
+  ]
+}

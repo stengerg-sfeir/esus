@@ -1,0 +1,32 @@
+[
+  {
+    "label": "LibraryService.renew_membership",
+    "status": "written",
+    "note": "",
+    "answer": "member = self._repos['MemberRepository'].read_one(member_id)\n        if member is None:\n            raise errors.MemberNotFoundError\n        self._repos['MemberRepository'].update(id=member.id, is_active=not member.is_active)",
+    "finish_reason": "stop",
+    "tokens": 50,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.2843468189239502,
+    "decode_seconds": 0.350036,
+    "prompt_tokens": 4633,
+    "cached_tokens": 658,
+    "context": "exact"
+  },
+  {
+    "label": "LibraryService.borrow_book",
+    "status": "written",
+    "note": "",
+    "answer": "book = self._repos['BookRepository'].read_one(book_id)\n        if book is None:\n            raise errors.BookNotFoundError\n        if book.available_copies <= 0:\n            raise errors.InvalidBookCopiesError\n        self._repos['LoanRepository'].create(member_id=member_id, book_id=book_id)\n        self._repos['BookRepository'].update(id=book.id, available_copies=book.available_copies - 1)",
+    "finish_reason": "stop",
+    "tokens": 94,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 0.8100242614746094,
+    "decode_seconds": 0.665538,
+    "prompt_tokens": 4871,
+    "cached_tokens": 3878,
+    "context": "exact"
+  }
+]

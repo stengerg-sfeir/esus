@@ -1,0 +1,368 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Creates a new Book.",
+          "name": "create",
+          "params": [
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "author",
+              "type": "str"
+            },
+            {
+              "name": "availability_status",
+              "type": "bool"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Book"
+        },
+        {
+          "description": "Deletes an existing Book.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "author",
+              "type": "str"
+            },
+            {
+              "name": "availability_status",
+              "type": "bool"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Book; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "author",
+              "type": "str"
+            },
+            {
+              "name": "availability_status",
+              "type": "bool"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Book]"
+        },
+        {
+          "description": "Reads one Book by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Book"
+        },
+        {
+          "description": "Updates an existing Book.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "author",
+              "type": "str"
+            },
+            {
+              "name": "availability_status",
+              "type": "bool"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Book"
+        }
+      ],
+      "service_name": "BookRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Loan.",
+          "name": "create",
+          "params": [
+            {
+              "name": "member_id",
+              "type": "int"
+            },
+            {
+              "name": "book_id",
+              "type": "int"
+            },
+            {
+              "name": "loan_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "return_date",
+              "type": "datetime.date"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Loan"
+        },
+        {
+          "description": "Deletes an existing Loan.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "member_id",
+              "type": "int"
+            },
+            {
+              "name": "book_id",
+              "type": "int"
+            },
+            {
+              "name": "loan_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "return_date",
+              "type": "datetime.date"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Returns all loans associated with a specific book ID, useful for tracking which books are currently borrowed.",
+          "name": "findLoansByBookId",
+          "params": [
+            {
+              "name": "book_id",
+              "type": "int"
+            }
+          ],
+          "return_type": "list[models.Loan]"
+        },
+        {
+          "description": "Returns all loans made by a specific member ID, useful for tracking borrowing history per member.",
+          "name": "findLoansByMemberId",
+          "params": [
+            {
+              "name": "member_id",
+              "type": "int"
+            }
+          ],
+          "return_type": "list[models.Loan]"
+        },
+        {
+          "description": "Lists every Loan; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "member_id",
+              "type": "int"
+            },
+            {
+              "name": "book_id",
+              "type": "int"
+            },
+            {
+              "name": "loan_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "return_date",
+              "type": "datetime.date"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Loan]"
+        },
+        {
+          "description": "Reads one Loan by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Loan"
+        },
+        {
+          "description": "Updates an existing Loan.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "member_id",
+              "type": "int"
+            },
+            {
+              "name": "book_id",
+              "type": "int"
+            },
+            {
+              "name": "loan_date",
+              "type": "datetime.datetime"
+            },
+            {
+              "name": "return_date",
+              "type": "datetime.date"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Loan"
+        }
+      ],
+      "service_name": "LoanRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Member.",
+          "name": "create",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "contact_details",
+              "type": "str"
+            },
+            {
+              "name": "membership_status",
+              "type": "bool"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Member"
+        },
+        {
+          "description": "Deletes an existing Member.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "contact_details",
+              "type": "str"
+            },
+            {
+              "name": "membership_status",
+              "type": "bool"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Returns a member by their name, useful for quick lookup when searching by name.",
+          "name": "findMemberByName",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            }
+          ],
+          "return_type": "models.Member"
+        },
+        {
+          "description": "Lists every Member; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "contact_details",
+              "type": "str"
+            },
+            {
+              "name": "membership_status",
+              "type": "bool"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Member]"
+        },
+        {
+          "description": "Reads one Member by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Member"
+        },
+        {
+          "description": "Updates an existing Member.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "contact_details",
+              "type": "str"
+            },
+            {
+              "name": "membership_status",
+              "type": "bool"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Member"
+        }
+      ],
+      "service_name": "MemberRepository"
+    }
+  ]
+}

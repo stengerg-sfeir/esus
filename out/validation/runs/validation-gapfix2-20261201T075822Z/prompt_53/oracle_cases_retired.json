@@ -1,0 +1,198 @@
+{
+  "counts": {
+    "legacy": 5,
+    "kept": 0,
+    "retired": 5,
+    "confirmed_intents": 0,
+    "merged": 0
+  },
+  "cases": [
+    {
+      "case": {
+        "id": "cancel_order_with_pending_status",
+        "source": "When an order is successfully created, the corresponding stock quantities must be decreased.",
+        "given": {
+          "order": {
+            "status": "pending",
+            "customer_id": 1
+          },
+          "product": {
+            "stock_quantity": 5
+          }
+        },
+        "when": {
+          "action": "cancel_order",
+          "args": [
+            "order.id"
+          ]
+        },
+        "then": {
+          "state": {
+            "order.status": "cancelled",
+            "product.stock_quantity": 7
+          },
+          "rows": {
+            "Order": 1
+          }
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [],
+        "ambiguities": [
+          "The requirements do not specify how stock quantity changes when an order is cancelled. The expected increase from 5 to 7 is not stated or justified in the requirements.",
+          "No requirement describes the behavior of stock quantities upon cancellation, making the change from 5 to 7 unsupported."
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    },
+    {
+      "case": {
+        "id": "create_order_with_insufficient_stock",
+        "source": "A customer must not be able to place an order if any product has insufficient stock.",
+        "given": {
+          "order": {
+            "customer_id": 1
+          },
+          "product": {
+            "stock_quantity": 3
+          }
+        },
+        "when": {
+          "action": "create_order",
+          "args": [
+            "order.customer_id",
+            "product.stock_quantity"
+          ]
+        },
+        "then": {
+          "error": "InsufficientStockError",
+          "state": {},
+          "rows": {}
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [],
+        "ambiguities": [
+          "error class 'InsufficientStockError' is not named in the requirements",
+          "error class 'InsufficientStockError' is not named in the requirements",
+          "error class 'InsufficientStockError' is not named in the requirements"
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    },
+    {
+      "case": {
+        "id": "create_order_with_zero_stock",
+        "source": "A customer must not be able to place an order if any product has insufficient stock.",
+        "given": {
+          "order": {
+            "customer_id": 4
+          },
+          "product": {
+            "stock_quantity": 0
+          }
+        },
+        "when": {
+          "action": "create_order",
+          "args": [
+            "order.customer_id",
+            "product.stock_quantity"
+          ]
+        },
+        "then": {
+          "error": "InsufficientStockError",
+          "state": {},
+          "rows": {}
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [],
+        "ambiguities": [
+          "error class 'InsufficientStockError' is not named in the requirements",
+          "error class 'InsufficientStockError' is not named in the requirements",
+          "error class 'InsufficientStockError' is not named in the requirements"
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    },
+    {
+      "case": {
+        "id": "create_order_with_negative_stock",
+        "source": "A customer must not be able to place an order if any product has insufficient stock.",
+        "given": {
+          "order": {
+            "customer_id": 5
+          },
+          "product": {
+            "stock_quantity": -1
+          }
+        },
+        "when": {
+          "action": "create_order",
+          "args": [
+            "order.customer_id",
+            "product.stock_quantity"
+          ]
+        },
+        "then": {
+          "error": "InsufficientStockError",
+          "state": {},
+          "rows": {}
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [],
+        "ambiguities": [
+          "error class 'InsufficientStockError' is not named in the requirements",
+          "error class 'InsufficientStockError' is not named in the requirements",
+          "error class 'InsufficientStockError' is not named in the requirements"
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    },
+    {
+      "case": {
+        "id": "create_order_with_multiple_products_and_insufficient_stock",
+        "source": "A customer must not be able to place an order if any product has insufficient stock.",
+        "given": {
+          "order": {
+            "customer_id": 7
+          },
+          "product_1": {
+            "stock_quantity": 10
+          },
+          "product_2": {
+            "stock_quantity": 2
+          }
+        },
+        "when": {
+          "action": "create_order",
+          "args": [
+            "order.customer_id",
+            "product_1.stock_quantity",
+            "product_2.stock_quantity"
+          ]
+        },
+        "then": {
+          "error": "InsufficientStockError",
+          "state": {},
+          "rows": {}
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [],
+        "ambiguities": [
+          "error class 'InsufficientStockError' is not named in the requirements",
+          "error class 'InsufficientStockError' is not named in the requirements",
+          "error class 'InsufficientStockError' is not named in the requirements"
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    }
+  ]
+}

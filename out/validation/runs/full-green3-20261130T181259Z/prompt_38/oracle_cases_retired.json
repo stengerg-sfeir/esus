@@ -1,0 +1,118 @@
+{
+  "counts": {
+    "legacy": 3,
+    "kept": 0,
+    "retired": 3,
+    "confirmed_intents": 0,
+    "merged": 0
+  },
+  "cases": [
+    {
+      "case": {
+        "id": "read_foreign_document",
+        "source": "A user can only read, modify or delete their own documents.",
+        "given": {
+          "user": {
+            "username": "alice"
+          },
+          "document": {
+            "id": "doc_2",
+            "title": "Budget",
+            "owner": "bob"
+          }
+        },
+        "when": {
+          "action": "read_document",
+          "args": [
+            "doc_2"
+          ]
+        },
+        "then": {
+          "error": "UnauthorizedAccessError"
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [],
+        "ambiguities": [
+          "error class 'UnauthorizedAccessError' is not named in the requirements",
+          "error class 'UnauthorizedAccessError' is not named in the requirements",
+          "error class 'UnauthorizedAccessError' is not named in the requirements"
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    },
+    {
+      "case": {
+        "id": "modify_foreign_document",
+        "source": "A user can only read, modify or delete their own documents.",
+        "given": {
+          "user": {
+            "username": "alice"
+          },
+          "document": {
+            "id": "doc_2",
+            "title": "Budget",
+            "owner": "bob"
+          }
+        },
+        "when": {
+          "action": "modify_document",
+          "args": [
+            "doc_2",
+            "title",
+            "New Budget"
+          ]
+        },
+        "then": {
+          "error": "UnauthorizedAccessError"
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [],
+        "ambiguities": [
+          "error class 'UnauthorizedAccessError' is not named in the requirements",
+          "error class 'UnauthorizedAccessError' is not named in the requirements",
+          "error class 'UnauthorizedAccessError' is not named in the requirements"
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    },
+    {
+      "case": {
+        "id": "delete_foreign_document",
+        "source": "A user can only read, modify or delete their own documents.",
+        "given": {
+          "user": {
+            "username": "alice"
+          },
+          "document": {
+            "id": "doc_2",
+            "title": "Budget",
+            "owner": "bob"
+          }
+        },
+        "when": {
+          "action": "delete_document",
+          "args": [
+            "doc_2"
+          ]
+        },
+        "then": {
+          "error": "UnauthorizedAccessError"
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [],
+        "ambiguities": [
+          "error class 'UnauthorizedAccessError' is not named in the requirements",
+          "error class 'UnauthorizedAccessError' is not named in the requirements",
+          "error class 'UnauthorizedAccessError' is not named in the requirements"
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    }
+  ]
+}

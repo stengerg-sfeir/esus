@@ -1,0 +1,32 @@
+[
+  {
+    "label": "WineRepository.count_by_country",
+    "status": "written",
+    "note": "",
+    "answer": "8 spaces:\n    criteria = []\n    if country_of_origin is not None:\n        criteria.append(('country_of_origin', 'eq', country_of_origin))\n    found = self._store.select(self.ENTITY, criteria)\n    return len(found)",
+    "finish_reason": "stop",
+    "tokens": 50,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.9692065715789795,
+    "decode_seconds": 0.375096,
+    "prompt_tokens": 6263,
+    "cached_tokens": 92,
+    "context": "exact"
+  },
+  {
+    "label": "StorageLocationRepository.count_by_zone",
+    "status": "written",
+    "note": "",
+    "answer": "8 spaces:\n    criteria = []\n    if zone_name is not None:\n        criteria.append(('zone_name', 'eq', zone_name))\n    found = self._store.select(self.ENTITY, criteria)\n    return len(found)",
+    "finish_reason": "stop",
+    "tokens": 47,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.5555577278137207,
+    "decode_seconds": 0.348343,
+    "prompt_tokens": 6271,
+    "cached_tokens": 2929,
+    "context": "exact"
+  }
+]

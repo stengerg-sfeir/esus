@@ -1,0 +1,491 @@
+{
+  "prompt_sha": null,
+  "cases": [
+    {
+      "id": "receive_parcel",
+      "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+      "given": {
+        "parcel": {
+          "tracking_code": "TRK123",
+          "weight_kg": 2.5,
+          "destination_zone": "North",
+          "status": "received"
+        }
+      },
+      "when": {
+        "action": "receive_parcel",
+        "args": [
+          "TRK123"
+        ]
+      },
+      "then": {
+        "state": {
+          "parcel.status": "received"
+        },
+        "rows": {
+          "Parcel": 1
+        }
+      },
+      "status": "confirmed",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "parcel": {
+            "status": "aligned",
+            "canonical": "Parcel",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Parcel",
+              "score 15.0"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {
+          "parcel.status": {
+            "status": "aligned",
+            "canonical": "status",
+            "score": 10.0,
+            "evidence": [
+              "Parcel.status exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "aligned",
+          "canonical": "ParcelService.receive_parcel",
+          "score": 10.0,
+          "evidence": [
+            "exact generated method"
+          ],
+          "alternatives": []
+        }
+      },
+      "execution": {
+        "status": "failed",
+        "reason": "raised ParcelStatusTransitionError: Parcel with tracking code TRK123 is already received; expected None"
+      },
+      "triage": "under_specified",
+      "needs_review": false
+    },
+    {
+      "id": "move_to_transit",
+      "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+      "given": {
+        "parcel": {
+          "tracking_code": "TRK124",
+          "weight_kg": 1.0,
+          "destination_zone": "South",
+          "status": "received"
+        }
+      },
+      "when": {
+        "action": "move_to_transit",
+        "args": [
+          "TRK124"
+        ]
+      },
+      "then": {
+        "state": {
+          "parcel.status": "in_transit"
+        },
+        "rows": {
+          "Parcel": 1
+        }
+      },
+      "status": "confirmed",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "parcel": {
+            "status": "aligned",
+            "canonical": "Parcel",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Parcel",
+              "score 15.0"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {
+          "parcel.status": {
+            "status": "aligned",
+            "canonical": "status",
+            "score": 10.0,
+            "evidence": [
+              "Parcel.status exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "aligned",
+          "canonical": "ParcelService.move_to_transit",
+          "score": 10.0,
+          "evidence": [
+            "exact generated method"
+          ],
+          "alternatives": []
+        }
+      },
+      "execution": {
+        "status": "passed",
+        "reason": ""
+      },
+      "triage": "passed",
+      "needs_review": false
+    },
+    {
+      "id": "mark_delivered",
+      "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+      "given": {
+        "parcel": {
+          "tracking_code": "TRK125",
+          "weight_kg": 3.0,
+          "destination_zone": "East",
+          "status": "in_transit"
+        }
+      },
+      "when": {
+        "action": "mark_delivered",
+        "args": [
+          "TRK125"
+        ]
+      },
+      "then": {
+        "state": {
+          "parcel.status": "delivered"
+        },
+        "rows": {
+          "Parcel": 1
+        }
+      },
+      "status": "confirmed",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "parcel": {
+            "status": "aligned",
+            "canonical": "Parcel",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Parcel",
+              "score 15.0"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {
+          "parcel.status": {
+            "status": "aligned",
+            "canonical": "status",
+            "score": 10.0,
+            "evidence": [
+              "Parcel.status exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "aligned",
+          "canonical": "ParcelService.mark_delivered",
+          "score": 10.0,
+          "evidence": [
+            "exact generated method"
+          ],
+          "alternatives": []
+        }
+      },
+      "execution": {
+        "status": "passed",
+        "reason": ""
+      },
+      "triage": "passed",
+      "needs_review": false
+    },
+    {
+      "id": "list_by_status_received",
+      "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+      "given": {
+        "parcel": {
+          "tracking_code": "TRK126",
+          "weight_kg": 1.5,
+          "destination_zone": "West",
+          "status": "received"
+        },
+        "parcel_2": {
+          "tracking_code": "TRK127",
+          "weight_kg": 2.0,
+          "destination_zone": "North",
+          "status": "in_transit"
+        }
+      },
+      "when": {
+        "action": "list_parcel",
+        "args": [
+          "received"
+        ]
+      },
+      "then": {
+        "state": {},
+        "rows": {
+          "Parcel": 1
+        }
+      },
+      "status": "confirmed",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "parcel": {
+            "status": "aligned",
+            "canonical": "Parcel",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Parcel",
+              "score 15.0"
+            ],
+            "alternatives": []
+          },
+          "parcel_2": {
+            "status": "alias",
+            "canonical": "Parcel",
+            "score": 11.0,
+            "evidence": [
+              "name/fields match Parcel",
+              "score 11.0"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {},
+        "action": {
+          "status": "alias",
+          "canonical": "ParcelService.list_by_status",
+          "score": 4.0,
+          "evidence": [
+            "highest action-name specificity"
+          ],
+          "alternatives": [
+            "ParcelRepository.read_all"
+          ]
+        }
+      },
+      "execution": {
+        "status": "passed",
+        "reason": ""
+      },
+      "triage": "passed",
+      "needs_review": false
+    },
+    {
+      "id": "list_by_status_in_transit",
+      "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+      "given": {
+        "parcel": {
+          "tracking_code": "TRK126",
+          "weight_kg": 1.5,
+          "destination_zone": "West",
+          "status": "received"
+        },
+        "parcel_2": {
+          "tracking_code": "TRK127",
+          "weight_kg": 2.0,
+          "destination_zone": "North",
+          "status": "in_transit"
+        }
+      },
+      "when": {
+        "action": "list_parcel",
+        "args": [
+          "in_transit"
+        ]
+      },
+      "then": {
+        "state": {},
+        "rows": {
+          "Parcel": 1
+        }
+      },
+      "status": "confirmed",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "parcel": {
+            "status": "aligned",
+            "canonical": "Parcel",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Parcel",
+              "score 15.0"
+            ],
+            "alternatives": []
+          },
+          "parcel_2": {
+            "status": "alias",
+            "canonical": "Parcel",
+            "score": 11.0,
+            "evidence": [
+              "name/fields match Parcel",
+              "score 11.0"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {},
+        "action": {
+          "status": "alias",
+          "canonical": "ParcelService.list_by_status",
+          "score": 4.0,
+          "evidence": [
+            "highest action-name specificity"
+          ],
+          "alternatives": [
+            "ParcelRepository.read_all"
+          ]
+        }
+      },
+      "execution": {
+        "status": "passed",
+        "reason": ""
+      },
+      "triage": "passed",
+      "needs_review": false
+    },
+    {
+      "id": "list_by_status_delivered",
+      "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+      "given": {
+        "parcel": {
+          "tracking_code": "TRK128",
+          "weight_kg": 4.0,
+          "destination_zone": "South",
+          "status": "delivered"
+        }
+      },
+      "when": {
+        "action": "list_parcel",
+        "args": [
+          "delivered"
+        ]
+      },
+      "then": {
+        "state": {},
+        "rows": {
+          "Parcel": 1
+        }
+      },
+      "status": "confirmed",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "parcel": {
+            "status": "aligned",
+            "canonical": "Parcel",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Parcel",
+              "score 15.0"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {},
+        "action": {
+          "status": "alias",
+          "canonical": "ParcelService.list_by_status",
+          "score": 4.0,
+          "evidence": [
+            "highest action-name specificity"
+          ],
+          "alternatives": [
+            "ParcelRepository.read_all"
+          ]
+        }
+      },
+      "execution": {
+        "status": "passed",
+        "reason": ""
+      },
+      "triage": "passed",
+      "needs_review": false
+    },
+    {
+      "id": "invalid_weight",
+      "source": "Weight must be strictly positive; otherwise raise a validation error.",
+      "given": {
+        "parcel": {
+          "tracking_code": "TRK129",
+          "weight_kg": 0,
+          "destination_zone": "Central",
+          "status": "received"
+        }
+      },
+      "when": {
+        "action": "receive_parcel",
+        "args": [
+          "TRK129"
+        ]
+      },
+      "then": {
+        "error": "InvalidWeightError",
+        "rows": {
+          "Parcel": 0
+        }
+      },
+      "status": "assumed",
+      "base_status": "assumed",
+      "assumptions": [],
+      "ambiguities": [
+        "error class 'InvalidWeightError' is not named in the requirements",
+        "error class 'InvalidWeightError' is not named in the requirements",
+        "error class 'InvalidWeightError' is not named in the requirements"
+      ]
+    },
+    {
+      "id": "delivered_to_received",
+      "source": "Delivered parcels cannot transition back to received or in_transit.",
+      "given": {
+        "parcel": {
+          "tracking_code": "TRK130",
+          "weight_kg": 5.0,
+          "destination_zone": "East",
+          "status": "delivered"
+        }
+      },
+      "when": {
+        "action": "move_to_transit",
+        "args": [
+          "TRK130"
+        ]
+      },
+      "then": {
+        "error": "InvalidTransitionError",
+        "rows": {
+          "Parcel": 1
+        }
+      },
+      "status": "assumed",
+      "base_status": "assumed",
+      "assumptions": [],
+      "ambiguities": [
+        "error class 'InvalidTransitionError' is not named in the requirements",
+        "error class 'InvalidTransitionError' is not named in the requirements",
+        "error class 'InvalidTransitionError' is not named in the requirements"
+      ]
+    }
+  ]
+}

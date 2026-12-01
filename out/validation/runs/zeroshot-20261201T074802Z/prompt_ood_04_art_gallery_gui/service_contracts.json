@@ -1,0 +1,638 @@
+{
+  "service_contracts": [
+    {
+      "methods": [
+        {
+          "description": "Creates a new Artwork.",
+          "name": "create",
+          "params": [
+            {
+              "name": "catalog_ref",
+              "type": "str"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "artist_name",
+              "type": "str"
+            },
+            {
+              "name": "acquisition_cost",
+              "type": "int"
+            },
+            {
+              "name": "asking_price",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            },
+            {
+              "name": "room_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Artwork"
+        },
+        {
+          "description": "Creates a new artwork with the specified attributes, validating that asking_price exceeds acquisition_cost and that the artwork is not already sold.",
+          "name": "create_artwork",
+          "params": [
+            {
+              "name": "catalog_ref",
+              "type": "str"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "artist_name",
+              "type": "str"
+            },
+            {
+              "name": "acquisition_cost",
+              "type": "float"
+            },
+            {
+              "name": "asking_price",
+              "type": "float"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            },
+            {
+              "name": "room_id",
+              "type": "int | None"
+            }
+          ],
+          "return_type": "int"
+        },
+        {
+          "description": "Deletes an existing Artwork.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "catalog_ref",
+              "type": "str"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "artist_name",
+              "type": "str"
+            },
+            {
+              "name": "acquisition_cost",
+              "type": "int"
+            },
+            {
+              "name": "asking_price",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            },
+            {
+              "name": "room_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Deletes an artwork record, with no action if the artwork is currently on display or assigned to a room.",
+          "name": "delete_artwork",
+          "params": [
+            {
+              "name": "catalog_ref",
+              "type": "str"
+            }
+          ],
+          "return_type": "bool"
+        },
+        {
+          "description": "Lists every Artwork; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "catalog_ref",
+              "type": "str"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "artist_name",
+              "type": "str"
+            },
+            {
+              "name": "acquisition_cost",
+              "type": "int"
+            },
+            {
+              "name": "asking_price",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            },
+            {
+              "name": "room_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[Artwork]"
+        },
+        {
+          "description": "Returns a list of all artworks with their attributes, including status and room assignment.",
+          "name": "read_all_artworks",
+          "params": [],
+          "return_type": "list[dict]"
+        },
+        {
+          "description": "Retrieves a single artwork by its catalog reference, ensuring the artwork is not sold and can be assigned to a room if needed.",
+          "name": "read_artwork_by_catalog_ref",
+          "params": [
+            {
+              "name": "catalog_ref",
+              "type": "str"
+            }
+          ],
+          "return_type": "dict | None"
+        },
+        {
+          "description": "Reads one Artwork by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Artwork"
+        },
+        {
+          "description": "Updates an existing Artwork.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "catalog_ref",
+              "type": "str"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "artist_name",
+              "type": "str"
+            },
+            {
+              "name": "acquisition_cost",
+              "type": "int"
+            },
+            {
+              "name": "asking_price",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            },
+            {
+              "name": "room_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.Artwork"
+        },
+        {
+          "description": "Updates the status of an artwork (e.g., from in_storage to on_display or sold), enforcing that sold artworks cannot be assigned to a room.",
+          "name": "update_artwork_status",
+          "params": [
+            {
+              "name": "catalog_ref",
+              "type": "str"
+            },
+            {
+              "name": "new_status",
+              "type": "str"
+            }
+          ],
+          "return_type": "bool"
+        }
+      ],
+      "service_name": "ArtworkRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new Artwork.",
+          "mechanical": true,
+          "name": "create_artwork",
+          "params": [
+            {
+              "name": "catalog_ref",
+              "type": "str"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "artist_name",
+              "type": "str"
+            },
+            {
+              "name": "acquisition_cost",
+              "type": "int"
+            },
+            {
+              "name": "asking_price",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            },
+            {
+              "name": "room_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Deletes an existing Artwork.",
+          "mechanical": true,
+          "name": "delete_artwork",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every Artwork.",
+          "mechanical": true,
+          "name": "read_all_artworks",
+          "params": [],
+          "raises": [],
+          "return_type": "list[Artwork]"
+        },
+        {
+          "description": "Reads one Artwork by its key.",
+          "mechanical": true,
+          "name": "read_artwork_by_id",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "Artwork | None"
+        },
+        {
+          "description": "Updates an existing Artwork.",
+          "mechanical": true,
+          "name": "update_artwork",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "catalog_ref",
+              "type": "str"
+            },
+            {
+              "name": "title",
+              "type": "str"
+            },
+            {
+              "name": "artist_name",
+              "type": "str"
+            },
+            {
+              "name": "acquisition_cost",
+              "type": "int"
+            },
+            {
+              "name": "asking_price",
+              "type": "int"
+            },
+            {
+              "name": "status",
+              "type": "str"
+            },
+            {
+              "name": "room_id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Validates that an artwork's asking price exceeds its acquisition cost. If not, raises InvalidArtworkPricingError.",
+          "name": "validate_artwork_pricing",
+          "params": [
+            {
+              "name": "acquisition_cost",
+              "type": "float"
+            },
+            {
+              "name": "asking_price",
+              "type": "float"
+            }
+          ],
+          "raises": [
+            "InvalidArtworkPricingError"
+          ],
+          "return_type": "bool"
+        }
+      ],
+      "service_name": "ArtworkService"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new ExhibitionRoom.",
+          "name": "create",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "floor",
+              "type": "int"
+            },
+            {
+              "name": "max_artworks",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.ExhibitionRoom"
+        },
+        {
+          "description": "Creates a new exhibition room with a unique name, floor, and max_artworks capacity, ensuring no duplicate names exist.",
+          "name": "create_exhibition_room",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "floor",
+              "type": "int"
+            },
+            {
+              "name": "max_artworks",
+              "type": "int"
+            }
+          ],
+          "return_type": "int"
+        },
+        {
+          "description": "Deletes an existing ExhibitionRoom.",
+          "name": "delete",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "floor",
+              "type": "int"
+            },
+            {
+              "name": "max_artworks",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Deletes an exhibition room only if no artworks are currently assigned to it, preventing deletion while artworks are in use.",
+          "name": "delete_exhibition_room",
+          "params": [
+            {
+              "name": "room_id",
+              "type": "int"
+            }
+          ],
+          "return_type": "bool"
+        },
+        {
+          "description": "Lists every ExhibitionRoom; optional fields narrow the result.",
+          "name": "read_all",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "floor",
+              "type": "int"
+            },
+            {
+              "name": "max_artworks",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "list[ExhibitionRoom]"
+        },
+        {
+          "description": "Returns a list of all exhibition rooms with their attributes, including floor and max_artworks.",
+          "name": "read_all_exhibition_rooms",
+          "params": [],
+          "return_type": "list[dict]"
+        },
+        {
+          "description": "Retrieves a specific exhibition room by its ID, including its floor and max_artworks capacity.",
+          "name": "read_exhibition_room_by_id",
+          "params": [
+            {
+              "name": "room_id",
+              "type": "int"
+            }
+          ],
+          "return_type": "dict | None"
+        },
+        {
+          "description": "Reads one ExhibitionRoom by its key.",
+          "name": "read_one",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.ExhibitionRoom"
+        },
+        {
+          "description": "Updates an existing ExhibitionRoom.",
+          "name": "update",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "floor",
+              "type": "int"
+            },
+            {
+              "name": "max_artworks",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "models.ExhibitionRoom"
+        },
+        {
+          "description": "Updates the max_artworks capacity of an exhibition room, ensuring that no room currently has more on-display artworks than its capacity.",
+          "name": "update_exhibition_room_capacity",
+          "params": [
+            {
+              "name": "room_id",
+              "type": "int"
+            },
+            {
+              "name": "new_max_artworks",
+              "type": "int"
+            }
+          ],
+          "return_type": "bool"
+        }
+      ],
+      "service_name": "ExhibitionRoomRepository"
+    },
+    {
+      "methods": [
+        {
+          "description": "Creates a new ExhibitionRoom.",
+          "mechanical": true,
+          "name": "create_exhibition_room",
+          "params": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "floor",
+              "type": "int"
+            },
+            {
+              "name": "max_artworks",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Deletes an existing ExhibitionRoom.",
+          "mechanical": true,
+          "name": "delete_exhibition_room",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        },
+        {
+          "description": "Lists every ExhibitionRoom.",
+          "mechanical": true,
+          "name": "read_all_exhibition_rooms",
+          "params": [],
+          "raises": [],
+          "return_type": "list[ExhibitionRoom]"
+        },
+        {
+          "description": "Reads one ExhibitionRoom by its key.",
+          "mechanical": true,
+          "name": "read_exhibition_room_by_id",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "ExhibitionRoom | None"
+        },
+        {
+          "description": "Updates an existing ExhibitionRoom.",
+          "mechanical": true,
+          "name": "update_exhibition_room",
+          "params": [
+            {
+              "name": "id",
+              "type": "int"
+            },
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "floor",
+              "type": "int"
+            },
+            {
+              "name": "max_artworks",
+              "type": "int"
+            }
+          ],
+          "raises": [],
+          "return_type": "None"
+        }
+      ],
+      "service_name": "ExhibitionRoomService"
+    }
+  ]
+}

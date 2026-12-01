@@ -1,0 +1,151 @@
+{
+  "data_models": [
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "author_id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "name",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "email",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false,
+          "unique_status": "rejected"
+        }
+      ],
+      "name": "Author"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "post_id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "title",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false
+        },
+        {
+          "foreign_key": null,
+          "name": "content",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "text",
+          "unique": false
+        },
+        {
+          "foreign_key": {
+            "relationship": "one_to_many",
+            "target_entity": "Author",
+            "target_field": "author_id"
+          },
+          "name": "author_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "int",
+          "unique": false
+        }
+      ],
+      "name": "Post"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "post_tag_id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "deduced",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": {
+            "relationship": "many_to_one",
+            "target_entity": "Post",
+            "target_field": "post_id"
+          },
+          "name": "post_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "int",
+          "unique": false,
+          "unique_status": "rejected"
+        },
+        {
+          "foreign_key": {
+            "relationship": "one_to_many",
+            "target_entity": "Tag",
+            "target_field": "tag_id"
+          },
+          "name": "tag_id",
+          "nullable": false,
+          "primary_key": false,
+          "status": "deduced",
+          "type": "int",
+          "unique": false
+        }
+      ],
+      "name": "PostTag"
+    },
+    {
+      "fields": [
+        {
+          "foreign_key": null,
+          "name": "tag_id",
+          "nullable": false,
+          "primary_key": true,
+          "status": "explicit",
+          "type": "int",
+          "unique": true,
+          "unique_status": "explicit"
+        },
+        {
+          "foreign_key": null,
+          "name": "name",
+          "nullable": false,
+          "primary_key": false,
+          "status": "explicit",
+          "type": "string",
+          "unique": false,
+          "unique_status": "rejected"
+        }
+      ],
+      "name": "Tag"
+    }
+  ]
+}

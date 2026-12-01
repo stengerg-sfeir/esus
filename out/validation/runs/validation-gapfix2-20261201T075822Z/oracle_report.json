@@ -1,0 +1,3447 @@
+{
+  "root": "/tmp/esus/out/validation/runs/validation-gapfix2-20261201T075822Z",
+  "summary": {
+    "projects": 66,
+    "cases": 62,
+    "counts": {
+      "failed": 6,
+      "passed": 50,
+      "under_specified": 6
+    },
+    "triage_counts": {
+      "under_specified": 12,
+      "passed": 50
+    }
+  },
+  "results": [
+    {
+      "prompt": "prompt_01",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_02",
+      "results": [
+        {
+          "name": "scenario:oracle:add_two_numbers",
+          "status": "failed",
+          "reason": "exit code 1, expected 0; stderr=error: Invalid number: '+'\n",
+          "case": "add_two_numbers",
+          "source": "Create a Python 3.12 CLI calculator. It must support addition, subtraction, multiplication and division of two numbers. Display the result on the command line. Division by zero must produce a clear error message.",
+          "alignment": {
+            "entities": {},
+            "fields": {},
+            "action": null
+          },
+          "triage": "under_specified"
+        },
+        {
+          "name": "scenario:oracle:subtract_two_numbers",
+          "status": "failed",
+          "reason": "exit code 1, expected 0; stderr=error: Invalid number: '-'\n",
+          "case": "subtract_two_numbers",
+          "source": "Create a Python 3.12 CLI calculator. It must support addition, subtraction, multiplication and division of two numbers. Display the result on the command line. Division by zero must produce a clear error message.",
+          "alignment": {
+            "entities": {},
+            "fields": {},
+            "action": null
+          },
+          "triage": "under_specified"
+        },
+        {
+          "name": "scenario:oracle:multiply_two_numbers",
+          "status": "failed",
+          "reason": "exit code 1, expected 0; stderr=error: Invalid number: '*'\n",
+          "case": "multiply_two_numbers",
+          "source": "Create a Python 3.12 CLI calculator. It must support addition, subtraction, multiplication and division of two numbers. Display the result on the command line. Division by zero must produce a clear error message.",
+          "alignment": {
+            "entities": {},
+            "fields": {},
+            "action": null
+          },
+          "triage": "under_specified"
+        },
+        {
+          "name": "scenario:oracle:divide_by_zero",
+          "status": "failed",
+          "reason": "stdout does not contain 'Error: Division by zero': ''",
+          "case": "divide_by_zero",
+          "source": "Create a Python 3.12 CLI calculator. It must support addition, subtraction, multiplication and division of two numbers. Display the result on the command line. Division by zero must produce a clear error message.",
+          "alignment": {
+            "entities": {},
+            "fields": {},
+            "action": null
+          },
+          "triage": "under_specified"
+        },
+        {
+          "name": "scenario:oracle:divide_valid_numbers",
+          "status": "failed",
+          "reason": "exit code 1, expected 0; stderr=error: Invalid number: '/'\n",
+          "case": "divide_valid_numbers",
+          "source": "Create a Python 3.12 CLI calculator. It must support addition, subtraction, multiplication and division of two numbers. Display the result on the command line. Division by zero must produce a clear error message.",
+          "alignment": {
+            "entities": {},
+            "fields": {},
+            "action": null
+          },
+          "triage": "under_specified"
+        }
+      ],
+      "counts": {
+        "failed": 5
+      },
+      "triage_counts": {
+        "under_specified": 5
+      }
+    },
+    {
+      "prompt": "prompt_03",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_04",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_05",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_06",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_07",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_08",
+      "results": [
+        {
+          "name": "scenario:oracle:filter_products_by_category",
+          "status": "passed",
+          "case": "filter_products_by_category",
+          "source": "filter products by category",
+          "alignment": {
+            "entities": {
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              },
+              "product_2": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              },
+              "product_3": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "product.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Product.name exists"
+                ],
+                "alternatives": []
+              },
+              "product.category": {
+                "status": "aligned",
+                "canonical": "category",
+                "score": 10.0,
+                "evidence": [
+                  "Product.category exists"
+                ],
+                "alternatives": []
+              },
+              "product.price": {
+                "status": "aligned",
+                "canonical": "price",
+                "score": 10.0,
+                "evidence": [
+                  "Product.price exists"
+                ],
+                "alternatives": []
+              },
+              "product.quantity": {
+                "status": "aligned",
+                "canonical": "quantity",
+                "score": 10.0,
+                "evidence": [
+                  "Product.quantity exists"
+                ],
+                "alternatives": []
+              },
+              "product_2.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Product.name exists"
+                ],
+                "alternatives": []
+              },
+              "product_2.category": {
+                "status": "aligned",
+                "canonical": "category",
+                "score": 10.0,
+                "evidence": [
+                  "Product.category exists"
+                ],
+                "alternatives": []
+              },
+              "product_2.price": {
+                "status": "aligned",
+                "canonical": "price",
+                "score": 10.0,
+                "evidence": [
+                  "Product.price exists"
+                ],
+                "alternatives": []
+              },
+              "product_2.quantity": {
+                "status": "aligned",
+                "canonical": "quantity",
+                "score": 10.0,
+                "evidence": [
+                  "Product.quantity exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "aligned",
+              "canonical": "ProductRepository.filter_products",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:filter_products_below_threshold",
+          "status": "passed",
+          "case": "filter_products_below_threshold",
+          "source": "display products whose quantity is below a specified threshold",
+          "alignment": {
+            "entities": {
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              },
+              "product_2": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              },
+              "product_3": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "product_2.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Product.name exists"
+                ],
+                "alternatives": []
+              },
+              "product_2.category": {
+                "status": "aligned",
+                "canonical": "category",
+                "score": 10.0,
+                "evidence": [
+                  "Product.category exists"
+                ],
+                "alternatives": []
+              },
+              "product_2.price": {
+                "status": "aligned",
+                "canonical": "price",
+                "score": 10.0,
+                "evidence": [
+                  "Product.price exists"
+                ],
+                "alternatives": []
+              },
+              "product_2.quantity": {
+                "status": "aligned",
+                "canonical": "quantity",
+                "score": 10.0,
+                "evidence": [
+                  "Product.quantity exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "aligned",
+              "canonical": "ProductRepository.filter_products",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:create_product",
+          "status": "passed",
+          "case": "create_product",
+          "source": "Create a Python 3.12 inventory application. Products have a name, category, price and quantity.",
+          "alignment": {
+            "entities": {
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "product.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Product.name exists"
+                ],
+                "alternatives": []
+              },
+              "product.category": {
+                "status": "aligned",
+                "canonical": "category",
+                "score": 10.0,
+                "evidence": [
+                  "Product.category exists"
+                ],
+                "alternatives": []
+              },
+              "product.price": {
+                "status": "aligned",
+                "canonical": "price",
+                "score": 10.0,
+                "evidence": [
+                  "Product.price exists"
+                ],
+                "alternatives": []
+              },
+              "product.quantity": {
+                "status": "aligned",
+                "canonical": "quantity",
+                "score": 10.0,
+                "evidence": [
+                  "Product.quantity exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "ProductRepository.create",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:update_product_quantity",
+          "status": "passed",
+          "case": "update_product_quantity",
+          "source": "Products have a name, category, price and quantity.",
+          "alignment": {
+            "entities": {
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "product.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Product.name exists"
+                ],
+                "alternatives": []
+              },
+              "product.category": {
+                "status": "aligned",
+                "canonical": "category",
+                "score": 10.0,
+                "evidence": [
+                  "Product.category exists"
+                ],
+                "alternatives": []
+              },
+              "product.price": {
+                "status": "aligned",
+                "canonical": "price",
+                "score": 10.0,
+                "evidence": [
+                  "Product.price exists"
+                ],
+                "alternatives": []
+              },
+              "product.quantity": {
+                "status": "aligned",
+                "canonical": "quantity",
+                "score": 10.0,
+                "evidence": [
+                  "Product.quantity exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "ProductRepository.update",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:filter_by_category_and_threshold",
+          "status": "passed",
+          "case": "filter_by_category_and_threshold",
+          "source": "Users must be able to filter products by category and display products whose quantity is below a specified threshold.",
+          "alignment": {
+            "entities": {
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              },
+              "product_2": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              },
+              "product_3": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "product_2.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Product.name exists"
+                ],
+                "alternatives": []
+              },
+              "product_2.category": {
+                "status": "aligned",
+                "canonical": "category",
+                "score": 10.0,
+                "evidence": [
+                  "Product.category exists"
+                ],
+                "alternatives": []
+              },
+              "product_2.price": {
+                "status": "aligned",
+                "canonical": "price",
+                "score": 10.0,
+                "evidence": [
+                  "Product.price exists"
+                ],
+                "alternatives": []
+              },
+              "product_2.quantity": {
+                "status": "aligned",
+                "canonical": "quantity",
+                "score": 10.0,
+                "evidence": [
+                  "Product.quantity exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "aligned",
+              "canonical": "ProductRepository.filter_products",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 5
+      },
+      "triage_counts": {
+        "passed": 5
+      }
+    },
+    {
+      "prompt": "prompt_09",
+      "results": [
+        {
+          "name": "scenario:oracle:create_valid_employee",
+          "status": "passed",
+          "case": "create_valid_employee",
+          "source": "Create a Python 3.12 application for managing employees. An employee has a name, email address, age and salary. The email must be valid, age must be between 18 and 70, and salary must be positive. Provide CRUD operations using SQLite.",
+          "alignment": {
+            "entities": {
+              "employee": {
+                "status": "aligned",
+                "canonical": "Employee",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Employee",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "employee.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Employee.name exists"
+                ],
+                "alternatives": []
+              },
+              "employee.email": {
+                "status": "aligned",
+                "canonical": "email",
+                "score": 10.0,
+                "evidence": [
+                  "Employee.email exists"
+                ],
+                "alternatives": []
+              },
+              "employee.age": {
+                "status": "aligned",
+                "canonical": "age",
+                "score": 10.0,
+                "evidence": [
+                  "Employee.age exists"
+                ],
+                "alternatives": []
+              },
+              "employee.salary": {
+                "status": "aligned",
+                "canonical": "salary",
+                "score": 10.0,
+                "evidence": [
+                  "Employee.salary exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "EmployeeRepository.create",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:delete_employee",
+          "status": "passed",
+          "case": "delete_employee",
+          "source": "Provide CRUD operations using SQLite.",
+          "alignment": {
+            "entities": {
+              "employee": {
+                "status": "aligned",
+                "canonical": "Employee",
+                "score": 14.0,
+                "evidence": [
+                  "name/fields match Employee",
+                  "score 14.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "alias",
+              "canonical": "EmployeeRepository.delete",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:read_employee_by_id",
+          "status": "passed",
+          "case": "read_employee_by_id",
+          "source": "Provide CRUD operations using SQLite.",
+          "alignment": {
+            "entities": {
+              "employee": {
+                "status": "aligned",
+                "canonical": "Employee",
+                "score": 14.0,
+                "evidence": [
+                  "name/fields match Employee",
+                  "score 14.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "employee.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Employee.name exists"
+                ],
+                "alternatives": []
+              },
+              "employee.email": {
+                "status": "aligned",
+                "canonical": "email",
+                "score": 10.0,
+                "evidence": [
+                  "Employee.email exists"
+                ],
+                "alternatives": []
+              },
+              "employee.age": {
+                "status": "aligned",
+                "canonical": "age",
+                "score": 10.0,
+                "evidence": [
+                  "Employee.age exists"
+                ],
+                "alternatives": []
+              },
+              "employee.salary": {
+                "status": "aligned",
+                "canonical": "salary",
+                "score": 10.0,
+                "evidence": [
+                  "Employee.salary exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "ambiguous",
+              "canonical": "EmployeeRepository.read_all",
+              "score": 4.0,
+              "evidence": [
+                "several generated methods have the same action score"
+              ],
+              "alternatives": [
+                "EmployeeRepository.read_all",
+                "EmployeeRepository.read_one"
+              ]
+            }
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 3
+      },
+      "triage_counts": {
+        "passed": 3
+      }
+    },
+    {
+      "prompt": "prompt_10",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_11",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_12",
+      "results": [
+        {
+          "name": "scenario:oracle:create_customer",
+          "status": "passed",
+          "case": "create_customer",
+          "source": "Create a Python 3.12 customer management application. Customers have a name, email and phone number. Email addresses must be unique.",
+          "alignment": {
+            "entities": {
+              "customer": {
+                "status": "aligned",
+                "canonical": "Customer",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Customer",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "customer.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Customer.name exists"
+                ],
+                "alternatives": []
+              },
+              "customer.email": {
+                "status": "aligned",
+                "canonical": "email",
+                "score": 10.0,
+                "evidence": [
+                  "Customer.email exists"
+                ],
+                "alternatives": []
+              },
+              "customer.phone_number": {
+                "status": "aligned",
+                "canonical": "phone_number",
+                "score": 10.0,
+                "evidence": [
+                  "Customer.phone_number exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "CustomerRepository.create",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:update_customer_email",
+          "status": "passed",
+          "case": "update_customer_email",
+          "source": "Customers have a name, email and phone number.",
+          "alignment": {
+            "entities": {
+              "customer": {
+                "status": "aligned",
+                "canonical": "Customer",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Customer",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "customer.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Customer.name exists"
+                ],
+                "alternatives": []
+              },
+              "customer.email": {
+                "status": "aligned",
+                "canonical": "email",
+                "score": 10.0,
+                "evidence": [
+                  "Customer.email exists"
+                ],
+                "alternatives": []
+              },
+              "customer.phone_number": {
+                "status": "aligned",
+                "canonical": "phone_number",
+                "score": 10.0,
+                "evidence": [
+                  "Customer.phone_number exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "CustomerRepository.update",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 2
+      },
+      "triage_counts": {
+        "passed": 2
+      }
+    },
+    {
+      "prompt": "prompt_13",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_14",
+      "results": [
+        {
+          "name": "scenario:oracle:create_project",
+          "status": "passed",
+          "case": "create_project",
+          "source": "Users can create, update, list and delete projects.",
+          "alignment": {
+            "entities": {
+              "project": {
+                "status": "aligned",
+                "canonical": "Project",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Project",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "project.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Project.name exists"
+                ],
+                "alternatives": []
+              },
+              "project.description": {
+                "status": "aligned",
+                "canonical": "description",
+                "score": 10.0,
+                "evidence": [
+                  "Project.description exists"
+                ],
+                "alternatives": []
+              },
+              "project.status": {
+                "status": "aligned",
+                "canonical": "status",
+                "score": 10.0,
+                "evidence": [
+                  "Project.status exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "aligned",
+              "canonical": "ProjectRepository.create_project",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:list_projects_active_only",
+          "status": "passed",
+          "case": "list_projects_active_only",
+          "source": "Users can create, update, list and delete projects.",
+          "alignment": {
+            "entities": {
+              "project_1": {
+                "status": "alias",
+                "canonical": "Project",
+                "score": 13.0,
+                "evidence": [
+                  "name/fields match Project",
+                  "score 13.0"
+                ],
+                "alternatives": []
+              },
+              "project_2": {
+                "status": "alias",
+                "canonical": "Project",
+                "score": 13.0,
+                "evidence": [
+                  "name/fields match Project",
+                  "score 13.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "alias",
+              "canonical": "ProjectRepository.read_all_projects",
+              "score": 4.0,
+              "evidence": [
+                "highest action-name specificity"
+              ],
+              "alternatives": [
+                "ProjectRepository.read_all"
+              ]
+            }
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 2
+      },
+      "triage_counts": {
+        "passed": 2
+      }
+    },
+    {
+      "prompt": "prompt_15",
+      "results": [
+        {
+          "name": "scenario:oracle:list_products_by_name_asc",
+          "status": "passed",
+          "case": "list_products_by_name_asc",
+          "source": "list products sorted by name, price or quantity, in ascending or descending order",
+          "alignment": {
+            "entities": {
+              "product_1": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              },
+              "product_2": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              },
+              "product_3": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "alias",
+              "canonical": "ProductRepository.read_all",
+              "score": 1.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:list_products_by_price_desc",
+          "status": "passed",
+          "case": "list_products_by_price_desc",
+          "source": "list products sorted by name, price or quantity, in ascending or descending order",
+          "alignment": {
+            "entities": {
+              "product_1": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              },
+              "product_2": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              },
+              "product_3": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "alias",
+              "canonical": "ProductRepository.read_all",
+              "score": 1.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:list_products_by_quantity_asc",
+          "status": "passed",
+          "case": "list_products_by_quantity_asc",
+          "source": "list products sorted by name, price or quantity, in ascending or descending order",
+          "alignment": {
+            "entities": {
+              "product_1": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              },
+              "product_2": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              },
+              "product_3": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "alias",
+              "canonical": "ProductRepository.read_all",
+              "score": 1.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:list_products_by_quantity_desc",
+          "status": "passed",
+          "case": "list_products_by_quantity_desc",
+          "source": "list products sorted by name, price or quantity, in ascending or descending order",
+          "alignment": {
+            "entities": {
+              "product_1": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              },
+              "product_2": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              },
+              "product_3": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "alias",
+              "canonical": "ProductRepository.read_all",
+              "score": 1.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:list_all_products",
+          "status": "passed",
+          "case": "list_all_products",
+          "source": "list products sorted by name, price or quantity, in ascending or descending order",
+          "alignment": {
+            "entities": {
+              "product_1": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              },
+              "product_2": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              },
+              "product_3": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "alias",
+              "canonical": "ProductRepository.read_all",
+              "score": 1.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:create_product",
+          "status": "passed",
+          "case": "create_product",
+          "source": "Provide CRUD operations",
+          "alignment": {
+            "entities": {
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 14.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 14.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "product.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Product.name exists"
+                ],
+                "alternatives": []
+              },
+              "product.price": {
+                "status": "aligned",
+                "canonical": "price",
+                "score": 10.0,
+                "evidence": [
+                  "Product.price exists"
+                ],
+                "alternatives": []
+              },
+              "product.quantity": {
+                "status": "aligned",
+                "canonical": "quantity",
+                "score": 10.0,
+                "evidence": [
+                  "Product.quantity exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "ProductRepository.create",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:update_product_price",
+          "status": "passed",
+          "case": "update_product_price",
+          "source": "Provide CRUD operations",
+          "alignment": {
+            "entities": {
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 14.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 14.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "product.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Product.name exists"
+                ],
+                "alternatives": []
+              },
+              "product.price": {
+                "status": "aligned",
+                "canonical": "price",
+                "score": 10.0,
+                "evidence": [
+                  "Product.price exists"
+                ],
+                "alternatives": []
+              },
+              "product.quantity": {
+                "status": "aligned",
+                "canonical": "quantity",
+                "score": 10.0,
+                "evidence": [
+                  "Product.quantity exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "ProductRepository.update",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 7
+      },
+      "triage_counts": {
+        "passed": 7
+      }
+    },
+    {
+      "prompt": "prompt_16",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_17",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_18",
+      "results": [
+        {
+          "name": "scenario:oracle:update_contact_email",
+          "status": "passed",
+          "case": "update_contact_email",
+          "source": "Create a Python 3.12 contact management application using SQLite. Provide normal CRUD operations and commands to export all contacts to CSV and import contacts from CSV. Invalid rows during import must be rejected without corrupting existing data.",
+          "alignment": {
+            "entities": {
+              "contact": {
+                "status": "aligned",
+                "canonical": "Contact",
+                "score": 14.0,
+                "evidence": [
+                  "name/fields match Contact",
+                  "score 14.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "contact.email": {
+                "status": "aligned",
+                "canonical": "email",
+                "score": 10.0,
+                "evidence": [
+                  "Contact.email exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "ContactRepository.update",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:delete_contact",
+          "status": "passed",
+          "case": "delete_contact",
+          "source": "Create a Python 3.12 contact management application using SQLite. Provide normal CRUD operations and commands to export all contacts to CSV and import contacts from CSV. Invalid rows during import must be rejected without corrupting existing data.",
+          "alignment": {
+            "entities": {
+              "contact": {
+                "status": "aligned",
+                "canonical": "Contact",
+                "score": 14.0,
+                "evidence": [
+                  "name/fields match Contact",
+                  "score 14.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "alias",
+              "canonical": "ContactRepository.delete",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 2
+      },
+      "triage_counts": {
+        "passed": 2
+      }
+    },
+    {
+      "prompt": "prompt_19",
+      "results": [
+        {
+          "name": "scenario:oracle:create_task",
+          "status": "passed",
+          "case": "create_task",
+          "source": "Create a Python 3.12 task management application using SQLite. Provide CRUD operations and commands to export all tasks to JSON and import tasks from JSON.",
+          "alignment": {
+            "entities": {
+              "task": {
+                "status": "aligned",
+                "canonical": "Task",
+                "score": 16.333333333333332,
+                "evidence": [
+                  "name/fields match Task",
+                  "score 16.3"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "task.title": {
+                "status": "aligned",
+                "canonical": "title",
+                "score": 10.0,
+                "evidence": [
+                  "Task.title exists"
+                ],
+                "alternatives": []
+              },
+              "task.due_date": {
+                "status": "aligned",
+                "canonical": "due_date",
+                "score": 10.0,
+                "evidence": [
+                  "Task.due_date exists"
+                ],
+                "alternatives": []
+              },
+              "task.status": {
+                "status": "aligned",
+                "canonical": "status",
+                "score": 10.0,
+                "evidence": [
+                  "Task.status exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "TaskRepository.create",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:update_task_due_date",
+          "status": "passed",
+          "case": "update_task_due_date",
+          "source": "Create a Python 3.12 task management application using SQLite. Provide CRUD operations and commands to export all tasks to JSON and import tasks from JSON.",
+          "alignment": {
+            "entities": {
+              "task": {
+                "status": "aligned",
+                "canonical": "Task",
+                "score": 16.333333333333332,
+                "evidence": [
+                  "name/fields match Task",
+                  "score 16.3"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "task.title": {
+                "status": "aligned",
+                "canonical": "title",
+                "score": 10.0,
+                "evidence": [
+                  "Task.title exists"
+                ],
+                "alternatives": []
+              },
+              "task.due_date": {
+                "status": "aligned",
+                "canonical": "due_date",
+                "score": 10.0,
+                "evidence": [
+                  "Task.due_date exists"
+                ],
+                "alternatives": []
+              },
+              "task.status": {
+                "status": "aligned",
+                "canonical": "status",
+                "score": 10.0,
+                "evidence": [
+                  "Task.status exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "TaskRepository.update",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:update_task_status",
+          "status": "passed",
+          "case": "update_task_status",
+          "source": "Create a Python 3.12 task management application using SQLite. Provide CRUD operations and commands to export all tasks to JSON and import tasks from JSON.",
+          "alignment": {
+            "entities": {
+              "task": {
+                "status": "aligned",
+                "canonical": "Task",
+                "score": 16.333333333333332,
+                "evidence": [
+                  "name/fields match Task",
+                  "score 16.3"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "task.title": {
+                "status": "aligned",
+                "canonical": "title",
+                "score": 10.0,
+                "evidence": [
+                  "Task.title exists"
+                ],
+                "alternatives": []
+              },
+              "task.status": {
+                "status": "aligned",
+                "canonical": "status",
+                "score": 10.0,
+                "evidence": [
+                  "Task.status exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "TaskRepository.update",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 3
+      },
+      "triage_counts": {
+        "passed": 3
+      }
+    },
+    {
+      "prompt": "prompt_20",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_21",
+      "results": [
+        {
+          "name": "scenario:oracle:create_order_with_pending_status",
+          "status": "passed",
+          "case": "create_order_with_pending_status",
+          "source": "Create a Python 3.12 order management application",
+          "alignment": {
+            "entities": {
+              "order": {
+                "status": "aligned",
+                "canonical": "Order",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Order",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "Customer"
+                ]
+              }
+            },
+            "fields": {
+              "order.customer_id": {
+                "status": "aligned",
+                "canonical": "customer_id",
+                "score": 10.0,
+                "evidence": [
+                  "Order.customer_id exists"
+                ],
+                "alternatives": []
+              },
+              "order.status": {
+                "status": "aligned",
+                "canonical": "status",
+                "score": 10.0,
+                "evidence": [
+                  "Order.status exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "OrderRepository.create",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:create_customer_with_id",
+          "status": "passed",
+          "case": "create_customer_with_id",
+          "source": "Create a Python 3.12 order management application",
+          "alignment": {
+            "entities": {
+              "customer": {
+                "status": "aligned",
+                "canonical": "Customer",
+                "score": 12.0,
+                "evidence": [
+                  "name/fields match Customer",
+                  "score 12.0"
+                ],
+                "alternatives": [
+                  "Order"
+                ]
+              }
+            },
+            "fields": {
+              "customer.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Customer.name exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "CustomerRepository.create",
+              "score": 4.0,
+              "evidence": [
+                "highest action-name specificity"
+              ],
+              "alternatives": [
+                "OrderRepository.create"
+              ]
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:update_order_status_to_completed",
+          "status": "passed",
+          "case": "update_order_status_to_completed",
+          "source": "Provide CRUD operations for customers and orders",
+          "alignment": {
+            "entities": {
+              "order": {
+                "status": "aligned",
+                "canonical": "Order",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Order",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "Customer"
+                ]
+              }
+            },
+            "fields": {
+              "order.status": {
+                "status": "aligned",
+                "canonical": "status",
+                "score": 10.0,
+                "evidence": [
+                  "Order.status exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "OrderRepository.update",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 3
+      },
+      "triage_counts": {
+        "passed": 3
+      }
+    },
+    {
+      "prompt": "prompt_22",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_23",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_24",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_25",
+      "results": [
+        {
+          "name": "scenario:oracle:create_employee",
+          "status": "passed",
+          "case": "create_employee",
+          "source": "Create a Python 3.12 employee management application. Employees belong to departments.",
+          "alignment": {
+            "entities": {
+              "employee": {
+                "status": "aligned",
+                "canonical": "Employee",
+                "score": 13.0,
+                "evidence": [
+                  "name/fields match Employee",
+                  "score 13.0"
+                ],
+                "alternatives": [
+                  "Department"
+                ]
+              }
+            },
+            "fields": {
+              "employee.department_id": {
+                "status": "aligned",
+                "canonical": "department_id",
+                "score": 10.0,
+                "evidence": [
+                  "Employee.department_id exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "EmployeeRepository.create",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:update_employee_department",
+          "status": "passed",
+          "case": "update_employee_department",
+          "source": "Employees belong to departments. Each department can contain many employees.",
+          "alignment": {
+            "entities": {
+              "employee": {
+                "status": "aligned",
+                "canonical": "Employee",
+                "score": 12.333333333333334,
+                "evidence": [
+                  "name/fields match Employee",
+                  "score 12.3"
+                ],
+                "alternatives": [
+                  "Department"
+                ]
+              }
+            },
+            "fields": {
+              "employee.employee_id": {
+                "status": "aligned",
+                "canonical": "employee_id",
+                "score": 10.0,
+                "evidence": [
+                  "Employee.employee_id exists"
+                ],
+                "alternatives": []
+              },
+              "employee.department_id": {
+                "status": "aligned",
+                "canonical": "department_id",
+                "score": 10.0,
+                "evidence": [
+                  "Employee.department_id exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "EmployeeRepository.update",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:create_department",
+          "status": "passed",
+          "case": "create_department",
+          "source": "Employees belong to departments. Each department can contain many employees.",
+          "alignment": {
+            "entities": {
+              "department": {
+                "status": "aligned",
+                "canonical": "Department",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Department",
+                  "score 11.0"
+                ],
+                "alternatives": [
+                  "Employee"
+                ]
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "alias",
+              "canonical": "DepartmentRepository.create",
+              "score": 4.0,
+              "evidence": [
+                "highest action-name specificity"
+              ],
+              "alternatives": [
+                "EmployeeRepository.create"
+              ]
+            }
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 3
+      },
+      "triage_counts": {
+        "passed": 3
+      }
+    },
+    {
+      "prompt": "prompt_26",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_27",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_28",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_29",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_30",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_31",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_32",
+      "results": [
+        {
+          "name": "scenario:oracle:confirm_pending_order",
+          "status": "passed",
+          "case": "confirm_pending_order",
+          "source": "An order starts in the `pending` state and can become `confirmed`, `shipped` or `cancelled`. A cancelled order cannot be shipped, and a shipped order cannot be cancelled.",
+          "alignment": {
+            "entities": {
+              "order": {
+                "status": "aligned",
+                "canonical": "Order",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Order",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "aligned",
+              "canonical": "OrderService.confirm_order",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:ship_confirmed_order",
+          "status": "passed",
+          "case": "ship_confirmed_order",
+          "source": "An order starts in the `pending` state and can become `confirmed`, `shipped` or `cancelled`. A cancelled order cannot be shipped, and a shipped order cannot be cancelled.",
+          "alignment": {
+            "entities": {
+              "order": {
+                "status": "aligned",
+                "canonical": "Order",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Order",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "aligned",
+              "canonical": "OrderService.ship_order",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:order_status_transition",
+          "status": "passed",
+          "case": "order_status_transition",
+          "source": "An order starts in the `pending` state and can become `confirmed`, `shipped` or `cancelled`. A cancelled order cannot be shipped, and a shipped order cannot be cancelled.",
+          "alignment": {
+            "entities": {
+              "order": {
+                "status": "aligned",
+                "canonical": "Order",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Order",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "aligned",
+              "canonical": "OrderService.confirm_order",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 3
+      },
+      "triage_counts": {
+        "passed": 3
+      }
+    },
+    {
+      "prompt": "prompt_33",
+      "results": [
+        {
+          "name": "scenario:oracle:create_customer_audit",
+          "status": "passed",
+          "case": "create_customer_audit",
+          "source": "Provide CRUD operations for customers. Every creation, update and deletion must also produce an audit record containing the operation, customer ID and timestamp.",
+          "alignment": {
+            "entities": {
+              "customer": {
+                "status": "aligned",
+                "canonical": "Customer",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Customer",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "AuditLog"
+                ]
+              }
+            },
+            "fields": {
+              "customer.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Customer.name exists"
+                ],
+                "alternatives": []
+              },
+              "customer.email": {
+                "status": "aligned",
+                "canonical": "email",
+                "score": 10.0,
+                "evidence": [
+                  "Customer.email exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "CustomerRepository.create",
+              "score": 4.0,
+              "evidence": [
+                "highest action-name specificity"
+              ],
+              "alternatives": [
+                "AuditLogRepository.create"
+              ]
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:update_customer_audit",
+          "status": "passed",
+          "case": "update_customer_audit",
+          "source": "Provide CRUD operations for customers. Every creation, update and deletion must also produce an audit record containing the operation, customer ID and timestamp.",
+          "alignment": {
+            "entities": {
+              "customer": {
+                "status": "aligned",
+                "canonical": "Customer",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Customer",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "AuditLog"
+                ]
+              }
+            },
+            "fields": {
+              "customer.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Customer.name exists"
+                ],
+                "alternatives": []
+              },
+              "customer.email": {
+                "status": "aligned",
+                "canonical": "email",
+                "score": 10.0,
+                "evidence": [
+                  "Customer.email exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "CustomerRepository.update",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:audit_record_contains_operation_and_timestamp",
+          "status": "passed",
+          "case": "audit_record_contains_operation_and_timestamp",
+          "source": "Every creation, update and deletion must also produce an audit record containing the operation, customer ID and timestamp.",
+          "alignment": {
+            "entities": {
+              "customer": {
+                "status": "aligned",
+                "canonical": "Customer",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Customer",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "AuditLog"
+                ]
+              }
+            },
+            "fields": {
+              "customer.name": {
+                "status": "aligned",
+                "canonical": "name",
+                "score": 10.0,
+                "evidence": [
+                  "Customer.name exists"
+                ],
+                "alternatives": []
+              },
+              "customer.email": {
+                "status": "aligned",
+                "canonical": "email",
+                "score": 10.0,
+                "evidence": [
+                  "Customer.email exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "CustomerRepository.update",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 3
+      },
+      "triage_counts": {
+        "passed": 3
+      }
+    },
+    {
+      "prompt": "prompt_34",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_35",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_36",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_37",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_38",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_39",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_40",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_41",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_42",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_43",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_44",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_45",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_46",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_47",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_48",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_49",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_50",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_51",
+      "results": [
+        {
+          "name": "allow_same_sku_different_categories",
+          "status": "under_specified",
+          "reason": "create case supplies no value for required field Product.product_name",
+          "source": "the system must allow multiple products to use the same SKU when they belong to different categories",
+          "alignment": {
+            "entities": {
+              "product_1": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 9.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 9.0"
+                ],
+                "alternatives": [
+                  "Category"
+                ]
+              },
+              "product_2": {
+                "status": "alias",
+                "canonical": "Product",
+                "score": 9.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 9.0"
+                ],
+                "alternatives": [
+                  "Category"
+                ]
+              }
+            },
+            "fields": {
+              "product_1.category_id": {
+                "status": "aligned",
+                "canonical": "category_id",
+                "score": 10.0,
+                "evidence": [
+                  "Product.category_id exists"
+                ],
+                "alternatives": []
+              },
+              "product_2.category_id": {
+                "status": "aligned",
+                "canonical": "category_id",
+                "score": 10.0,
+                "evidence": [
+                  "Product.category_id exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "ProductRepository.create",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "under_specified"
+        }
+      ],
+      "counts": {
+        "under_specified": 1
+      },
+      "triage_counts": {
+        "under_specified": 1
+      }
+    },
+    {
+      "prompt": "prompt_52",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_53",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_54",
+      "results": [
+        {
+          "name": "scenario:oracle:identical_times_valid",
+          "status": "passed",
+          "case": "identical_times_valid",
+          "source": "An appointment must always end after it starts, but the application must also support appointments whose start and end time are identical.",
+          "alignment": {
+            "entities": {
+              "appointment": {
+                "status": "aligned",
+                "canonical": "Appointment",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Appointment",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "appointment.start_time": {
+                "status": "aligned",
+                "canonical": "start_time",
+                "score": 10.0,
+                "evidence": [
+                  "Appointment.start_time exists"
+                ],
+                "alternatives": []
+              },
+              "appointment.end_time": {
+                "status": "aligned",
+                "canonical": "end_time",
+                "score": 10.0,
+                "evidence": [
+                  "Appointment.end_time exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "AppointmentRepository.create",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:start_before_end_valid",
+          "status": "passed",
+          "case": "start_before_end_valid",
+          "source": "An appointment must always end after it starts, but the application must also support appointments whose start and end time are identical.",
+          "alignment": {
+            "entities": {
+              "appointment": {
+                "status": "aligned",
+                "canonical": "Appointment",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Appointment",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "appointment.start_time": {
+                "status": "aligned",
+                "canonical": "start_time",
+                "score": 10.0,
+                "evidence": [
+                  "Appointment.start_time exists"
+                ],
+                "alternatives": []
+              },
+              "appointment.end_time": {
+                "status": "aligned",
+                "canonical": "end_time",
+                "score": 10.0,
+                "evidence": [
+                  "Appointment.end_time exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "AppointmentRepository.create",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:identical_times_with_different_format",
+          "status": "passed",
+          "case": "identical_times_with_different_format",
+          "source": "An appointment must always end after it starts, but the application must also support appointments whose start and end time are identical.",
+          "alignment": {
+            "entities": {
+              "appointment": {
+                "status": "aligned",
+                "canonical": "Appointment",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Appointment",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "appointment.start_time": {
+                "status": "aligned",
+                "canonical": "start_time",
+                "score": 10.0,
+                "evidence": [
+                  "Appointment.start_time exists"
+                ],
+                "alternatives": []
+              },
+              "appointment.end_time": {
+                "status": "aligned",
+                "canonical": "end_time",
+                "score": 10.0,
+                "evidence": [
+                  "Appointment.end_time exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "alias",
+              "canonical": "AppointmentRepository.create",
+              "score": 4.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 3
+      },
+      "triage_counts": {
+        "passed": 3
+      }
+    },
+    {
+      "prompt": "prompt_55",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_56",
+      "results": [
+        {
+          "name": "scenario:oracle:cancel_order_restore_stock",
+          "status": "failed",
+          "reason": "product.stock_quantity is 5, expected 7",
+          "case": "cancel_order_restore_stock",
+          "source": "cancelling an order must restore its product quantities",
+          "alignment": {
+            "entities": {
+              "order": {
+                "status": "aligned",
+                "canonical": "Order",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Order",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "Customer",
+                  "Product"
+                ]
+              },
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "Order"
+                ]
+              }
+            },
+            "fields": {
+              "order.status": {
+                "status": "aligned",
+                "canonical": "status",
+                "score": 10.0,
+                "evidence": [
+                  "Order.status exists"
+                ],
+                "alternatives": []
+              },
+              "product.stock_quantity": {
+                "status": "aligned",
+                "canonical": "stock_quantity",
+                "score": 10.0,
+                "evidence": [
+                  "Product.stock_quantity exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "ambiguous",
+              "canonical": "OrderRepository.cancel_order",
+              "score": 7.0,
+              "evidence": [
+                "several generated methods have the same action score"
+              ],
+              "alternatives": [
+                "OrderRepository.cancel_order",
+                "OrderService.cancel_order"
+              ]
+            }
+          },
+          "triage": "under_specified"
+        },
+        {
+          "name": "scenario:oracle:search_product_by_name",
+          "status": "passed",
+          "case": "search_product_by_name",
+          "source": "products can be searched and filtered",
+          "alignment": {
+            "entities": {
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "Customer"
+                ]
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "ambiguous",
+              "canonical": "ProductRepository.search_products",
+              "score": 7.0,
+              "evidence": [
+                "several generated methods have the same action score"
+              ],
+              "alternatives": [
+                "ProductRepository.search_products",
+                "ProductService.search_products"
+              ]
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "filter_product_by_category",
+          "status": "under_specified",
+          "reason": "case supplies unknown argument 'category'",
+          "source": "products can be searched and filtered",
+          "alignment": {
+            "entities": {
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "ambiguous",
+              "canonical": "ProductRepository.search_products",
+              "score": 4.0,
+              "evidence": [
+                "several generated methods have the same action score"
+              ],
+              "alternatives": [
+                "ProductRepository.search_products",
+                "ProductService.search_products"
+              ]
+            }
+          },
+          "triage": "under_specified"
+        },
+        {
+          "name": "scenario:oracle:cancel_order_with_no_stock_change",
+          "status": "passed",
+          "case": "cancel_order_with_no_stock_change",
+          "source": "cancelling an order must restore its product quantities",
+          "alignment": {
+            "entities": {
+              "order": {
+                "status": "aligned",
+                "canonical": "Order",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Order",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "Customer",
+                  "Product"
+                ]
+              },
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "Order"
+                ]
+              }
+            },
+            "fields": {
+              "order.status": {
+                "status": "aligned",
+                "canonical": "status",
+                "score": 10.0,
+                "evidence": [
+                  "Order.status exists"
+                ],
+                "alternatives": []
+              },
+              "product.stock_quantity": {
+                "status": "aligned",
+                "canonical": "stock_quantity",
+                "score": 10.0,
+                "evidence": [
+                  "Product.stock_quantity exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "ambiguous",
+              "canonical": "OrderRepository.cancel_order",
+              "score": 7.0,
+              "evidence": [
+                "several generated methods have the same action score"
+              ],
+              "alternatives": [
+                "OrderRepository.cancel_order",
+                "OrderService.cancel_order"
+              ]
+            }
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "failed": 1,
+        "passed": 2,
+        "under_specified": 1
+      },
+      "triage_counts": {
+        "under_specified": 2,
+        "passed": 2
+      }
+    },
+    {
+      "prompt": "prompt_57",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_58",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_59",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_60",
+      "results": [
+        {
+          "name": "scenario:oracle:cancel_confirmed_order_reserves_stock",
+          "status": "passed",
+          "case": "cancel_confirmed_order_reserves_stock",
+          "source": "Cancelling a confirmed order releases the reserved stock.",
+          "alignment": {
+            "entities": {
+              "order": {
+                "status": "aligned",
+                "canonical": "Order",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Order",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "OrderItem",
+                  "Customer"
+                ]
+              },
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 14.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 14.0"
+                ],
+                "alternatives": [
+                  "OrderItem",
+                  "Order"
+                ]
+              }
+            },
+            "fields": {
+              "order.status": {
+                "status": "aligned",
+                "canonical": "status",
+                "score": 10.0,
+                "evidence": [
+                  "Order.status exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "aligned",
+              "canonical": "OrderService.cancel_order",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:confirm_order_reserves_stock",
+          "status": "passed",
+          "case": "confirm_order_reserves_stock",
+          "source": "Confirming an order reserves stock.",
+          "alignment": {
+            "entities": {
+              "order": {
+                "status": "aligned",
+                "canonical": "Order",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Order",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "OrderItem",
+                  "Customer"
+                ]
+              },
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 14.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 14.0"
+                ],
+                "alternatives": [
+                  "OrderItem",
+                  "Order"
+                ]
+              }
+            },
+            "fields": {
+              "order.status": {
+                "status": "aligned",
+                "canonical": "status",
+                "score": 10.0,
+                "evidence": [
+                  "Order.status exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "aligned",
+              "canonical": "OrderService.confirm_order",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 2
+      },
+      "triage_counts": {
+        "passed": 2
+      }
+    },
+    {
+      "prompt": "prompt_cli_tool",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_expenses",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_gui",
+      "results": [
+        {
+          "name": "add_wine_with_invalid_pricing",
+          "status": "under_specified",
+          "reason": "create case supplies no value for required field Wine.stock_quantity",
+          "source": "The selling price of a wine bottle must always be strictly greater than its cost price.",
+          "alignment": {
+            "entities": {
+              "wine": {
+                "status": "aligned",
+                "canonical": "Wine",
+                "score": 13.0,
+                "evidence": [
+                  "name/fields match Wine",
+                  "score 13.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "alias",
+              "canonical": "WineRepository.create",
+              "score": 1.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "under_specified"
+        },
+        {
+          "name": "add_wine_with_negative_stock",
+          "status": "under_specified",
+          "reason": "create case supplies no value for required field Wine.storage_location_id",
+          "source": "A wine's stock quantity can never drop below zero.",
+          "alignment": {
+            "entities": {
+              "wine": {
+                "status": "aligned",
+                "canonical": "Wine",
+                "score": 13.285714285714285,
+                "evidence": [
+                  "name/fields match Wine",
+                  "score 13.3"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "alias",
+              "canonical": "WineRepository.create",
+              "score": 1.0,
+              "evidence": [
+                "same operation with a different name"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "under_specified"
+        },
+        {
+          "name": "scenario:oracle:assign_wine_to_over_capacity_location",
+          "status": "passed",
+          "case": "assign_wine_to_over_capacity_location",
+          "source": "The total number of bottles assigned to a specific storage location cannot exceed that location's defined maximum bottle capacity.",
+          "alignment": {
+            "entities": {
+              "location": {
+                "status": "alias",
+                "canonical": "StorageLocation",
+                "score": 8.0,
+                "evidence": [
+                  "name/fields match StorageLocation",
+                  "score 8.0"
+                ],
+                "alternatives": []
+              },
+              "wine": {
+                "status": "aligned",
+                "canonical": "Wine",
+                "score": 12.285714285714285,
+                "evidence": [
+                  "name/fields match Wine",
+                  "score 12.3"
+                ],
+                "alternatives": [
+                  "StorageLocation"
+                ]
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "coverage_gap",
+              "canonical": null,
+              "score": 0.0,
+              "evidence": [
+                "prompt names an operation",
+                "no generated method or holder names it"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:assign_wine_to_location_with_zero_capacity",
+          "status": "passed",
+          "case": "assign_wine_to_location_with_zero_capacity",
+          "source": "The total number of bottles assigned to a specific storage location cannot exceed that location's defined maximum bottle capacity.",
+          "alignment": {
+            "entities": {
+              "location": {
+                "status": "alias",
+                "canonical": "StorageLocation",
+                "score": 8.0,
+                "evidence": [
+                  "name/fields match StorageLocation",
+                  "score 8.0"
+                ],
+                "alternatives": []
+              },
+              "wine": {
+                "status": "aligned",
+                "canonical": "Wine",
+                "score": 12.285714285714285,
+                "evidence": [
+                  "name/fields match Wine",
+                  "score 12.3"
+                ],
+                "alternatives": [
+                  "StorageLocation"
+                ]
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "coverage_gap",
+              "canonical": null,
+              "score": 0.0,
+              "evidence": [
+                "prompt names an operation",
+                "no generated method or holder names it"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "under_specified": 2,
+        "passed": 2
+      },
+      "triage_counts": {
+        "under_specified": 2,
+        "passed": 2
+      }
+    },
+    {
+      "prompt": "prompt_hello_world",
+      "results": [
+        {
+          "name": "scenario:oracle:hello_world_cli",
+          "status": "passed",
+          "case": "hello_world_cli",
+          "source": "Create a simple Python script with a CLI entry point that prints \"Hello, World!\" with type hints.",
+          "alignment": {
+            "entities": {},
+            "fields": {},
+            "action": null
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 1
+      },
+      "triage_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "prompt": "prompt_inventory",
+      "results": [
+        {
+          "name": "scenario:oracle:add_product_with_valid_category",
+          "status": "passed",
+          "case": "add_product_with_valid_category",
+          "source": "product add --sku --name --category --price --stock [--stock]",
+          "alignment": {
+            "entities": {
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "Category"
+                ]
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "aligned",
+              "canonical": "InventoryService.add_product",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:add_product_without_existing_category",
+          "status": "passed",
+          "case": "add_product_without_existing_category",
+          "source": "product add --sku --name --category --price --stock [--stock]",
+          "alignment": {
+            "entities": {
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "Category"
+                ]
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "aligned",
+              "canonical": "InventoryService.add_product",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:delete_product_by_id",
+          "status": "passed",
+          "case": "delete_product_by_id",
+          "source": "product delete --id",
+          "alignment": {
+            "entities": {
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "Category"
+                ]
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "aligned",
+              "canonical": "InventoryService.delete_product",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:restock_product_by_id",
+          "status": "passed",
+          "case": "restock_product_by_id",
+          "source": "product restock --id --qty",
+          "alignment": {
+            "entities": {
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "Category"
+                ]
+              }
+            },
+            "fields": {
+              "product.stock_qty": {
+                "status": "aligned",
+                "canonical": "stock_qty",
+                "score": 10.0,
+                "evidence": [
+                  "Product.stock_qty exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "aligned",
+              "canonical": "InventoryService.restock",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "list_products_by_category_and_low_only",
+          "status": "under_specified",
+          "reason": "under-specified: a read method is not expected to persist 'product.category_id'",
+          "source": "product list [--category] [--low-only]",
+          "alignment": {
+            "entities": {
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 13.666666666666666,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 13.7"
+                ],
+                "alternatives": [
+                  "Category"
+                ]
+              }
+            },
+            "fields": {
+              "product.category_id": {
+                "status": "aligned",
+                "canonical": "category_id",
+                "score": 10.0,
+                "evidence": [
+                  "Product.category_id exists"
+                ],
+                "alternatives": []
+              },
+              "product.stock_qty": {
+                "status": "aligned",
+                "canonical": "stock_qty",
+                "score": 10.0,
+                "evidence": [
+                  "Product.stock_qty exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "aligned",
+              "canonical": "InventoryService.list_products",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "under_specified"
+        },
+        {
+          "name": "low_stock_report_returns_products_below_threshold",
+          "status": "under_specified",
+          "reason": "expected state field 'product.reorder_threshold' is not declared on Product",
+          "source": "product report low-stock",
+          "alignment": {
+            "entities": {
+              "product": {
+                "status": "aligned",
+                "canonical": "Product",
+                "score": 14.0,
+                "evidence": [
+                  "name/fields match Product",
+                  "score 14.0"
+                ],
+                "alternatives": [
+                  "Category"
+                ]
+              }
+            },
+            "fields": {
+              "product.id": {
+                "status": "aligned",
+                "canonical": "id",
+                "score": 10.0,
+                "evidence": [
+                  "Product.id exists"
+                ],
+                "alternatives": []
+              },
+              "product.stock_qty": {
+                "status": "aligned",
+                "canonical": "stock_qty",
+                "score": 10.0,
+                "evidence": [
+                  "Product.stock_qty exists"
+                ],
+                "alternatives": []
+              },
+              "product.reorder_threshold": {
+                "status": "coverage_gap",
+                "canonical": null,
+                "score": 0.0,
+                "evidence": [
+                  "prompt mentions field 'reorder_threshold'",
+                  "not declared on Product"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "aligned",
+              "canonical": "InventoryService.low_stock_report",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "under_specified"
+        }
+      ],
+      "counts": {
+        "passed": 4,
+        "under_specified": 2
+      },
+      "triage_counts": {
+        "passed": 4,
+        "under_specified": 2
+      }
+    },
+    {
+      "prompt": "prompt_library_system",
+      "results": [],
+      "counts": {}
+    }
+  ]
+}

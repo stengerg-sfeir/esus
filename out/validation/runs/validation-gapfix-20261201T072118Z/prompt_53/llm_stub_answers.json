@@ -1,0 +1,17 @@
+[
+  {
+    "label": "ProductRepository.getProductStockByProductId",
+    "status": "written",
+    "note": "",
+    "answer": "record = self._store.get(self.ENTITY, self.PK, product_id, error=errors.ProductNotFoundError)\n        return record.get(\"stock_quantity\")",
+    "finish_reason": "stop",
+    "tokens": 33,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.57552170753479,
+    "decode_seconds": 0.235819,
+    "prompt_tokens": 5479,
+    "cached_tokens": 92,
+    "context": "exact"
+  }
+]

@@ -1,0 +1,172 @@
+{
+  "counts": {
+    "legacy": 3,
+    "kept": 0,
+    "retired": 3,
+    "confirmed_intents": 0,
+    "merged": 0
+  },
+  "cases": [
+    {
+      "case": {
+        "id": "book_full_class",
+        "source": "A member cannot book a class if the class has reached its maximum capacity.",
+        "given": {
+          "class": {
+            "max_capacity": 10,
+            "current_spots": 10
+          },
+          "member": {
+            "subscription_status": "active"
+          }
+        },
+        "when": {
+          "action": "book_class",
+          "args": [
+            "class.id"
+          ]
+        },
+        "then": {
+          "error": "MaxCapacityReachedError",
+          "rows": {}
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [],
+        "ambiguities": [
+          "error class 'MaxCapacityReachedError' is not named in the requirements",
+          "error class 'MaxCapacityReachedError' is not named in the requirements",
+          "error class 'MaxCapacityReachedError' is not named in the requirements"
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    },
+    {
+      "case": {
+        "id": "book_with_active_subscription",
+        "source": "Members with an active subscription can book spots in group workout classes.",
+        "given": {
+          "member": {
+            "subscription_status": "active"
+          },
+          "class": {
+            "max_capacity": 10,
+            "current_spots": 5
+          }
+        },
+        "when": {
+          "action": "book_class",
+          "args": [
+            "class.id"
+          ]
+        },
+        "then": {
+          "state": {
+            "class.current_spots": 6
+          },
+          "rows": {
+            "Booking": 1
+          }
+        },
+        "status": "under_specified",
+        "base_status": "confirmed",
+        "assumptions": [],
+        "ambiguities": [],
+        "alignment": {
+          "entities": {
+            "member": {
+              "status": "aligned",
+              "canonical": "Member",
+              "score": 15.0,
+              "evidence": [
+                "name/fields match Member",
+                "score 15.0"
+              ],
+              "alternatives": [
+                "WorkoutClass"
+              ]
+            },
+            "class": {
+              "status": "alias",
+              "canonical": "WorkoutClass",
+              "score": 9.0,
+              "evidence": [
+                "name/fields match WorkoutClass",
+                "score 9.0"
+              ],
+              "alternatives": [
+                "Member"
+              ]
+            }
+          },
+          "fields": {
+            "class.current_spots": {
+              "status": "coverage_gap",
+              "canonical": null,
+              "score": 0.0,
+              "evidence": [
+                "prompt mentions field 'current_spots'",
+                "not declared on WorkoutClass"
+              ],
+              "alternatives": []
+            }
+          },
+          "action": {
+            "status": "coverage_gap",
+            "canonical": null,
+            "score": 0.0,
+            "evidence": [
+              "prompt names an operation",
+              "no generated method or holder names it"
+            ],
+            "alternatives": []
+          }
+        },
+        "triage": "under_specified",
+        "needs_review": false,
+        "execution": {
+          "status": "under_specified",
+          "reason": "expected state field 'class.current_spots' is not declared on WorkoutClass"
+        }
+      },
+      "status": "under_specified",
+      "reason": "expected state field 'class.current_spots' is not declared on WorkoutClass"
+    },
+    {
+      "case": {
+        "id": "book_with_no_capacity",
+        "source": "A member cannot book a class if the class has reached its maximum capacity or if their subscription is expired.",
+        "given": {
+          "class": {
+            "max_capacity": 5,
+            "current_spots": 5
+          },
+          "member": {
+            "subscription_status": "active"
+          }
+        },
+        "when": {
+          "action": "book_class",
+          "args": [
+            "class.id"
+          ]
+        },
+        "then": {
+          "error": "MaxCapacityReachedError",
+          "rows": {}
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [],
+        "ambiguities": [
+          "error class 'MaxCapacityReachedError' is not named in the requirements",
+          "error class 'MaxCapacityReachedError' is not named in the requirements",
+          "error class 'MaxCapacityReachedError' is not named in the requirements"
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    }
+  ]
+}

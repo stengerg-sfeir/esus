@@ -1,0 +1,160 @@
+{
+  "counts": {
+    "legacy": 6,
+    "kept": 4,
+    "retired": 2,
+    "confirmed_intents": 0,
+    "merged": 4
+  },
+  "cases": [
+    {
+      "case": {
+        "id": "list_products_with_category_filter",
+        "source": "product list [--category] [--low-only]",
+        "given": {
+          "product": {
+            "category_id": 1,
+            "stock_qty": 5
+          }
+        },
+        "when": {
+          "action": "list_products",
+          "args": [
+            "--category=1"
+          ]
+        },
+        "then": {
+          "state": {
+            "product.category_id": 1
+          },
+          "rows": {
+            "Product": 1
+          }
+        },
+        "status": "unbound",
+        "base_status": "confirmed",
+        "assumptions": [],
+        "ambiguities": [],
+        "alignment": {
+          "entities": {
+            "product": {
+              "status": "aligned",
+              "canonical": "Product",
+              "score": 15.0,
+              "evidence": [
+                "name/fields match Product",
+                "score 15.0"
+              ],
+              "alternatives": [
+                "Category"
+              ]
+            }
+          },
+          "fields": {
+            "product.category_id": {
+              "status": "aligned",
+              "canonical": "category_id",
+              "score": 10.0,
+              "evidence": [
+                "Product.category_id exists"
+              ],
+              "alternatives": []
+            }
+          },
+          "action": {
+            "status": "aligned",
+            "canonical": "InventoryService.list_products",
+            "score": 10.0,
+            "evidence": [
+              "exact generated method"
+            ],
+            "alternatives": []
+          }
+        },
+        "triage": "coverage_gap: other",
+        "needs_review": false,
+        "execution": {
+          "status": "unbound",
+          "reason": "CLI flag passed as a service argument"
+        }
+      },
+      "status": "unbound",
+      "reason": "CLI flag passed as a service argument"
+    },
+    {
+      "case": {
+        "id": "list_low_stock_products",
+        "source": "product list [--category] [--low-only]",
+        "given": {
+          "product": {
+            "category_id": 1,
+            "reorder_threshold": 3,
+            "stock_qty": 2
+          }
+        },
+        "when": {
+          "action": "list_products",
+          "args": [
+            "--low-only"
+          ]
+        },
+        "then": {
+          "state": {
+            "product.stock_qty": 2
+          },
+          "rows": {
+            "Product": 1
+          }
+        },
+        "status": "unbound",
+        "base_status": "confirmed",
+        "assumptions": [],
+        "ambiguities": [],
+        "alignment": {
+          "entities": {
+            "product": {
+              "status": "aligned",
+              "canonical": "Product",
+              "score": 13.666666666666666,
+              "evidence": [
+                "name/fields match Product",
+                "score 13.7"
+              ],
+              "alternatives": [
+                "Category"
+              ]
+            }
+          },
+          "fields": {
+            "product.stock_qty": {
+              "status": "aligned",
+              "canonical": "stock_qty",
+              "score": 10.0,
+              "evidence": [
+                "Product.stock_qty exists"
+              ],
+              "alternatives": []
+            }
+          },
+          "action": {
+            "status": "aligned",
+            "canonical": "InventoryService.list_products",
+            "score": 10.0,
+            "evidence": [
+              "exact generated method"
+            ],
+            "alternatives": []
+          }
+        },
+        "triage": "coverage_gap: other",
+        "needs_review": false,
+        "execution": {
+          "status": "unbound",
+          "reason": "CLI flag passed as a service argument"
+        }
+      },
+      "status": "unbound",
+      "reason": "CLI flag passed as a service argument"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_inventory/intentions.json
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_inventory/invariants.json
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_inventory/data_models.json
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_inventory/errors.json
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_inventory/components.json
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_inventory/service_contracts.json
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_inventory/pattern_matches.json
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_inventory/interaction_adapters.json
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_inventory/persistence_ports.json
+
+[ok] step contracts: added the primary key to 1 parameterless lookup(s): ProductRepository.find_low_stock_products(id)
+[!] step adapters: 'productreportlowstock' names Product but no owning service declares it; adapter removed rather than attached to the wrong service
+[!] step adapters: 'productreportvalue' names Product but no owning service declares it; adapter removed rather than attached to the wrong service
+[!] step adapters: 'productrestock' names Product but no owning service declares it; adapter removed rather than attached to the wrong service
+[ok] step adapters: categorydelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: categoryupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: categoryadd.threshold targets an entity but spells no model field — renamed to 'reorder_threshold'
+[ok] step adapters: categoryupdate.threshold targets an entity but spells no model field — renamed to 'reorder_threshold'
+[ok] step adapters: productadd.category targets an entity but spells no model field — renamed to 'category_id'
+[ok] step adapters: productadd.price targets an entity but spells no model field — renamed to 'price_cents'
+[ok] step adapters: productadd.stock targets an entity but spells no model field — renamed to 'stock_qty'
+[ok] step adapters: productlist.category targets an entity but spells no model field — renamed to 'category_id'
+[ok] step adapters: 11 adapter(s) re-derived after surface repairs
+[ok] step adapters: added 3 missing adapter(s) mechanically: product restock, product report low-stock, product report value
+[ok] step adapters: aligned 6 surface flag(s) with their adapter field spelling
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set

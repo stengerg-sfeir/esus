@@ -1,0 +1,11 @@
+{
+  "intentions": [
+    "Allow users to add, view, and manage customer records",
+    "Enable creation, viewing, and cancellation of orders linked to customers",
+    "Ensure that cancelling an order restores the stock quantities of the products in that order",
+    "Guarantee atomic persistence of all data modifications (customers, orders, products) to SQLite",
+    "Maintain data consistency across customer, order, and product relationships",
+    "Provide search and filtering capabilities for products based on attributes",
+    "Support product management including stock quantity tracking"
+  ]
+}

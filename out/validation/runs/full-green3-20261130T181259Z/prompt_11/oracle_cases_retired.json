@@ -1,0 +1,57 @@
+{
+  "counts": {
+    "legacy": 1,
+    "kept": 0,
+    "retired": 1,
+    "confirmed_intents": 0,
+    "merged": 0
+  },
+  "cases": [
+    {
+      "case": {
+        "id": "create_duplicate_isbn",
+        "source": "The ISBN must be unique",
+        "given": {
+          "book_1": {
+            "title": "Book A",
+            "author": "Author A",
+            "isbn": "1234567890",
+            "publication_year": 2000
+          },
+          "book_2": {
+            "title": "Book B",
+            "author": "Author B",
+            "isbn": "1234567890",
+            "publication_year": 2001
+          }
+        },
+        "when": {
+          "action": "create_book",
+          "args": [
+            "Book B",
+            "Author B",
+            "1234567890",
+            "2001"
+          ]
+        },
+        "then": {
+          "state": {},
+          "error": "DuplicateISBNError",
+          "rows": {
+            "Book": 1
+          }
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [],
+        "ambiguities": [
+          "error class 'DuplicateISBNError' is not named in the requirements",
+          "error class 'DuplicateISBNError' is not named in the requirements",
+          "error class 'DuplicateISBNError' is not named in the requirements"
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    }
+  ]
+}

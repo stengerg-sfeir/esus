@@ -1,0 +1,204 @@
+{
+  "prompt_sha": null,
+  "cases": [
+    {
+      "id": "create_project",
+      "source": "Users can create, update, list and delete projects.",
+      "given": {
+        "project": {
+          "name": "New Project",
+          "description": "A sample project for testing",
+          "status": "active"
+        }
+      },
+      "when": {
+        "action": "create_project",
+        "args": [
+          "project.name",
+          "project.description",
+          "project.status"
+        ]
+      },
+      "then": {
+        "state": {
+          "project.name": "New Project",
+          "project.description": "A sample project for testing",
+          "project.status": "active"
+        },
+        "rows": {
+          "Project": 1
+        }
+      },
+      "status": "confirmed",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "project": {
+            "status": "aligned",
+            "canonical": "Project",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Project",
+              "score 15.0"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {
+          "project.name": {
+            "status": "aligned",
+            "canonical": "name",
+            "score": 10.0,
+            "evidence": [
+              "Project.name exists"
+            ],
+            "alternatives": []
+          },
+          "project.description": {
+            "status": "aligned",
+            "canonical": "description",
+            "score": 10.0,
+            "evidence": [
+              "Project.description exists"
+            ],
+            "alternatives": []
+          },
+          "project.status": {
+            "status": "aligned",
+            "canonical": "status",
+            "score": 10.0,
+            "evidence": [
+              "Project.status exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "aligned",
+          "canonical": "ProjectRepository.create_project",
+          "score": 10.0,
+          "evidence": [
+            "exact generated method"
+          ],
+          "alternatives": []
+        }
+      },
+      "execution": {
+        "status": "passed",
+        "reason": ""
+      },
+      "triage": "passed",
+      "needs_review": false
+    },
+    {
+      "id": "list_projects_active_only",
+      "source": "Users can create, update, list and delete projects.",
+      "given": {
+        "project_1": {
+          "name": "Project A",
+          "status": "active"
+        },
+        "project_2": {
+          "name": "Project B",
+          "status": "inactive"
+        }
+      },
+      "when": {
+        "action": "list_projects",
+        "args": []
+      },
+      "then": {
+        "state": {},
+        "rows": {
+          "Project": 2
+        }
+      },
+      "status": "confirmed",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "project_1": {
+            "status": "alias",
+            "canonical": "Project",
+            "score": 13.0,
+            "evidence": [
+              "name/fields match Project",
+              "score 13.0"
+            ],
+            "alternatives": []
+          },
+          "project_2": {
+            "status": "alias",
+            "canonical": "Project",
+            "score": 13.0,
+            "evidence": [
+              "name/fields match Project",
+              "score 13.0"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {},
+        "action": {
+          "status": "alias",
+          "canonical": "ProjectRepository.read_all_projects",
+          "score": 4.0,
+          "evidence": [
+            "highest action-name specificity"
+          ],
+          "alternatives": [
+            "ProjectRepository.read_all"
+          ]
+        }
+      },
+      "execution": {
+        "status": "passed",
+        "reason": ""
+      },
+      "triage": "passed",
+      "needs_review": false
+    },
+    {
+      "id": "create_duplicate_project_name",
+      "source": "Projects have a name, description and status.",
+      "given": {
+        "project_1": {
+          "name": "Project A",
+          "description": "First project"
+        },
+        "project_2": {
+          "name": "Project A",
+          "description": "Second project"
+        }
+      },
+      "when": {
+        "action": "create_project",
+        "args": [
+          "project_2.name",
+          "project_2.description",
+          "active"
+        ]
+      },
+      "then": {
+        "state": {
+          "project_2.name": "Project A",
+          "project_2.description": "Second project",
+          "project_2.status": "active"
+        },
+        "rows": {
+          "Project": 2
+        }
+      },
+      "status": "assumed",
+      "base_status": "assumed",
+      "assumptions": [
+        "The requirements state that unique_policy is false for all fields, so duplicate names are allowed. This is explicitly confirmed by the human decision."
+      ],
+      "ambiguities": []
+    }
+  ]
+}

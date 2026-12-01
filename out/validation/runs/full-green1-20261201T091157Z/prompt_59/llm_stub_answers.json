@@ -1,0 +1,47 @@
+[
+  {
+    "label": "TaxRepository.get_tax_by_name",
+    "status": "written",
+    "note": "",
+    "answer": "found = self._store.select(self.ENTITY, [('name', 'eq', name)])\n        if not found:\n            return {}\n        record = found[0]\n        return {key: record.get(key) for key in ['name', 'rate', 'taxable_type']}",
+    "finish_reason": "stop",
+    "tokens": 58,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.15277099609375,
+    "decode_seconds": 0.38487099999999996,
+    "prompt_tokens": 2657,
+    "cached_tokens": 92,
+    "context": "exact"
+  },
+  {
+    "label": "ProductRepository.get_product_by_name",
+    "status": "written",
+    "note": "",
+    "answer": "found = self._store.select(self.ENTITY, [('name', 'eq', name)])\n        if not found:\n            return {}\n        record = found[0]\n        return {key: record.get(key) for key in ['name', 'description', 'price', 'stock_quantity']}",
+    "finish_reason": "stop",
+    "tokens": 60,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 0.8703820705413818,
+    "decode_seconds": 0.402749,
+    "prompt_tokens": 2990,
+    "cached_tokens": 1237,
+    "context": "exact"
+  },
+  {
+    "label": "OrderRepository.get_order_with_lines_and_customer",
+    "status": "written",
+    "note": "",
+    "answer": "order = self._store.get(self.ENTITY, self.PK, order_id)\n    if order is None:\n        return {}\n    customer = self._store.get(\"Customer\", \"id\", order.get(\"customer_id\"))\n    order_lines = self._store.select(\"OrderLine\", [(\"order_id\", \"eq\", order_id)])\n    product_details = {}\n    for line in order_lines:\n        product_id = line.get(\"product_id\")\n        if product_id is None:\n            continue\n        product = self._store.get(\"Product\", \"id\", product_id)\n        if product is None:\n            continue\n        product_details[product_id] = {\n            \"name\": product.get(\"name\"),\n            \"description\": product.get(\"description\"),\n            \"price\": product.get(\"price\"),\n            \"stock_quantity\": product.get(\"stock_quantity\")\n        }\n    result = {\n        \"order\": {\n            \"id\": order.get(\"id\"),\n            \"customer_id\": order.get(\"customer_id\"),\n            \"order_date\": order.get(\"order_date\"),\n            \"status\": order.get(\"status\"),\n            \"total_amount\": order.get(\"total_amount\")\n        },\n        \"customer\": {\n            \"id\": customer.get(\"id\"),\n            \"name\": customer.get(\"name\"),\n            \"email\": customer.get(\"email\"),\n            \"phone\": customer.get(\"phone\")\n        } if customer else {},\n        \"order_lines\": [\n            {\n                \"product_id\": line.get(\"product_id\"),\n                \"quantity\": line.get(\"quantity\"),\n                \"unit_price\": line.get(\"unit_price\"),\n                \"line_total\": line.get(\"line_total\"),\n                \"product\": product_details.get(line.get(\"product_id\"))\n            }\n            for line in order_lines\n        ]\n    }\n    return result",
+    "finish_reason": "stop",
+    "tokens": 363,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 3.071697235107422,
+    "decode_seconds": 2.481823,
+    "prompt_tokens": 3041,
+    "cached_tokens": 1237,
+    "context": "exact"
+  }
+]

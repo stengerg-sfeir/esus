@@ -1,0 +1,39 @@
+{
+  "requirements_sha": "1b19af0b4667763fa42dcd3fb08091de78e5ce4a89e79b9f56d6d5c094fa865c",
+  "decisions": [
+    {
+      "kind": "classification",
+      "source": "Each tracking_code must uniquely identify a parcel entry, but duplicates are allowed across shipments.",
+      "chosen": "STOCK_SUFFICIENCY_GUARD",
+      "candidates": [
+        "STOCK_SUFFICIENCY_GUARD",
+        "REPO_QUERY"
+      ],
+      "provenance": "decisions.json"
+    },
+    {
+      "kind": "unique_policy",
+      "source": "conventional",
+      "chosen": {
+        "unique": false
+      },
+      "provenance": "unique_policy.json"
+    },
+    {
+      "kind": "unique_policy",
+      "source": "display",
+      "chosen": {
+        "unique": false
+      },
+      "provenance": "unique_policy.json"
+    },
+    {
+      "kind": "unique_policy",
+      "source": "other",
+      "chosen": {
+        "unique": false
+      },
+      "provenance": "unique_policy.json"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "prompt": "prompt_ood_01_gym_booking",
+  "results": [
+    {
+      "name": "book_with_active_subscription",
+      "status": "under_specified",
+      "reason": "expected state field 'class.current_spots' is not declared on WorkoutClass",
+      "source": "Members with an active subscription can book spots in group workout classes.",
+      "alignment": {
+        "entities": {
+          "member": {
+            "status": "aligned",
+            "canonical": "Member",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Member",
+              "score 15.0"
+            ],
+            "alternatives": [
+              "WorkoutClass"
+            ]
+          },
+          "class": {
+            "status": "alias",
+            "canonical": "WorkoutClass",
+            "score": 9.0,
+            "evidence": [
+              "name/fields match WorkoutClass",
+              "score 9.0"
+            ],
+            "alternatives": [
+              "Member"
+            ]
+          }
+        },
+        "fields": {
+          "class.current_spots": {
+            "status": "coverage_gap",
+            "canonical": null,
+            "score": 0.0,
+            "evidence": [
+              "prompt mentions field 'current_spots'",
+              "not declared on WorkoutClass"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "coverage_gap",
+          "canonical": null,
+          "score": 0.0,
+          "evidence": [
+            "prompt names an operation",
+            "no generated method or holder names it"
+          ],
+          "alternatives": []
+        }
+      },
+      "triage": "under_specified"
+    }
+  ],
+  "counts": {
+    "under_specified": 1
+  },
+  "triage_counts": {
+    "under_specified": 1
+  }
+}

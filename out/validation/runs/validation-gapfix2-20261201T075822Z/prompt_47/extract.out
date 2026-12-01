@@ -1,0 +1,36 @@
+steps:
+  intentions: the program's own phrases from the requirements
+  data_models: entities and their fields
+  errors: application error types
+  invariants: rules the program must always hold
+  components: CLI surface and CRUD services
+  service_contracts: service methods with params and raises
+  errors_repair: deterministic error-registry fix (no model call)
+  pattern_matches: pattern classification of invariants and methods
+  interaction_adapters: CLI input to service-method mapping
+  persistence_ports: repository interfaces for the entities
+intentions: 5 phrase(s)
+data_models: 4 entities, 21 field(s)
+errors: 0 error(s)
+invariants: 44 invariant(s)
+components: 4 command(s)
+service_contracts: 4 service(s), 20 method(s)
+errors_repair: 0 error(s), 4 service(s) after repair
+persistence_ports: 4 repositor(y/ies)
+pattern_matches: 33 item(s)
+interaction_adapters: 12 adapter(s)
+[intentions] 61 tokens in 0.8s (76.5 tok/s, 168.9 decode, 70 prompt)
+[data_models] 1261 tokens in 8.2s (154.6 tok/s, 156.4 decode, 560 prompt)
+[errors] 8 tokens in 0.3s (26.4 tok/s, 180.1 decode, 522 prompt)
+[invariants] 175 tokens in 1.2s (149.6 tok/s, 164.4 decode, 314 prompt)
+[components] 2125 tokens in 14.7s (144.6 tok/s, 146.0 decode, 1022 prompt)
+[service_contracts] 10 tokens in 0.4s (25.3 tok/s, 176.8 decode, 532 prompt)
+[persistence_ports] 525 tokens in 3.3s (157.5 tok/s, 163.0 decode, 475 prompt)
+[interaction_adapters] 3584 tokens in 24.3s (147.8 tok/s, 148.8 decode, 838 prompt) TRUNCATED at the 3584-token ceiling
+[interaction_adapters] 4627 tokens in 32.2s (143.7 tok/s, 146.0 decode, 838 prompt)
+[interaction_adapters] 2689 tokens in 18.5s (145.1 tok/s, 150.2 decode, 890 prompt)
+[run] 10 steps, 15065 generated tokens in 103.8s
+==== SUMMARY ====
+review: none — the documents are unreviewed
+blockers: 0, open tie(s): 0
+GENERATABLE: YES (UNREVIEWED) — `generator.py` can run, but no human review ran; the generated code may be incomplete or wrong

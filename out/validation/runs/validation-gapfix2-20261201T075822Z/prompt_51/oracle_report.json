@@ -1,0 +1,75 @@
+{
+  "prompt": "prompt_51",
+  "results": [
+    {
+      "name": "allow_same_sku_different_categories",
+      "status": "under_specified",
+      "reason": "create case supplies no value for required field Product.product_name",
+      "source": "the system must allow multiple products to use the same SKU when they belong to different categories",
+      "alignment": {
+        "entities": {
+          "product_1": {
+            "status": "alias",
+            "canonical": "Product",
+            "score": 9.0,
+            "evidence": [
+              "name/fields match Product",
+              "score 9.0"
+            ],
+            "alternatives": [
+              "Category"
+            ]
+          },
+          "product_2": {
+            "status": "alias",
+            "canonical": "Product",
+            "score": 9.0,
+            "evidence": [
+              "name/fields match Product",
+              "score 9.0"
+            ],
+            "alternatives": [
+              "Category"
+            ]
+          }
+        },
+        "fields": {
+          "product_1.category_id": {
+            "status": "aligned",
+            "canonical": "category_id",
+            "score": 10.0,
+            "evidence": [
+              "Product.category_id exists"
+            ],
+            "alternatives": []
+          },
+          "product_2.category_id": {
+            "status": "aligned",
+            "canonical": "category_id",
+            "score": 10.0,
+            "evidence": [
+              "Product.category_id exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "alias",
+          "canonical": "ProductRepository.create",
+          "score": 4.0,
+          "evidence": [
+            "same operation with a different name"
+          ],
+          "alternatives": []
+        }
+      },
+      "triage": "under_specified"
+    }
+  ],
+  "counts": {
+    "under_specified": 1
+  },
+  "triage_counts": {
+    "under_specified": 1
+  }
+}

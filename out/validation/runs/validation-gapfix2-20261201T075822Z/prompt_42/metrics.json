@@ -1,0 +1,48 @@
+{
+  "prompt": "prompt_42",
+  "run_id": "validation-gapfix2-20261201T075822Z",
+  "prompt_file": "prompts/validation/prompt_42.txt",
+  "output_dir": "out/validation/runs/validation-gapfix2-20261201T075822Z/prompt_42",
+  "sha256": "885062c81d4fbca0458f55e379d0a1d2a5274d9675cc58302052d594b3d6ca9c",
+  "bytes": 157,
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 8.42,
+  "tokens": {
+    "calls": 7,
+    "tokens_out": 1061,
+    "tokens_prompt": 3226,
+    "decode_seconds": 6.915
+  },
+  "summary": {
+    "generatable": true,
+    "verdict_note": "post-repair",
+    "blockers": 0,
+    "open_ties": 0,
+    "rules": []
+  },
+  "classification": "successful",
+  "outcome": "successful",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/validation/prompt_42.txt",
+      "--output",
+      "out/validation/runs/validation-gapfix2-20261201T075822Z/prompt_42",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "/tmp/esus/extract_arch.py",
+      "--repair",
+      "--output",
+      "out/validation/runs/validation-gapfix2-20261201T075822Z/prompt_42",
+      "--check"
+    ]
+  }
+}

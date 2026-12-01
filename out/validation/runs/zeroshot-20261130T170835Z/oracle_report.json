@@ -1,0 +1,658 @@
+{
+  "root": "out/validation/runs/zeroshot-20261130T170835Z",
+  "summary": {
+    "projects": 6,
+    "cases": 13,
+    "counts": {
+      "under_specified": 3,
+      "unbound": 4,
+      "failed": 1,
+      "passed": 5
+    },
+    "triage_counts": {
+      "under_specified": 4,
+      "coverage_gap: missing action": 4,
+      "passed": 5
+    }
+  },
+  "results": [
+    {
+      "prompt": "prompt_ood_01_gym_booking",
+      "results": [
+        {
+          "name": "book_with_active_subscription",
+          "status": "under_specified",
+          "reason": "expected state field 'class.current_spots' is not declared on WorkoutClass",
+          "source": "Members with an active subscription can book spots in group workout classes.",
+          "alignment": {
+            "entities": {
+              "member": {
+                "status": "aligned",
+                "canonical": "Member",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Member",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "WorkoutClass"
+                ]
+              },
+              "class": {
+                "status": "alias",
+                "canonical": "WorkoutClass",
+                "score": 9.0,
+                "evidence": [
+                  "name/fields match WorkoutClass",
+                  "score 9.0"
+                ],
+                "alternatives": [
+                  "Member"
+                ]
+              }
+            },
+            "fields": {
+              "class.current_spots": {
+                "status": "coverage_gap",
+                "canonical": null,
+                "score": 0.0,
+                "evidence": [
+                  "prompt mentions field 'current_spots'",
+                  "not declared on WorkoutClass"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "coverage_gap",
+              "canonical": null,
+              "score": 0.0,
+              "evidence": [
+                "prompt names an operation",
+                "no generated method or holder names it"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "under_specified"
+        }
+      ],
+      "counts": {
+        "under_specified": 1
+      },
+      "triage_counts": {
+        "under_specified": 1
+      }
+    },
+    {
+      "prompt": "prompt_ood_02_hotel_reservations",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_ood_03_lab_reagents",
+      "results": [
+        {
+          "name": "approve_experiment_allocation",
+          "status": "unbound",
+          "reason": "no generated method matches 'approve_experiment_allocation'",
+          "source": "A batch can only be assigned to a StorageUnit whose target_temp_celsius lies between the batch's min_temp_celsius and max_temp_celsius inclusive",
+          "alignment": {
+            "entities": {
+              "allocation": {
+                "status": "alias",
+                "canonical": "ExperimentAllocation",
+                "score": 10.0,
+                "evidence": [
+                  "name/fields match ExperimentAllocation",
+                  "score 10.0"
+                ],
+                "alternatives": [
+                  "ReagentBatch",
+                  "StorageUnit"
+                ]
+              },
+              "batch": {
+                "status": "alias",
+                "canonical": "ReagentBatch",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match ReagentBatch",
+                  "score 11.0"
+                ],
+                "alternatives": [
+                  "StorageUnit"
+                ]
+              },
+              "storage_unit": {
+                "status": "aligned",
+                "canonical": "StorageUnit",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match StorageUnit",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "ReagentBatch"
+                ]
+              }
+            },
+            "fields": {
+              "allocation.status": {
+                "status": "aligned",
+                "canonical": "status",
+                "score": 10.0,
+                "evidence": [
+                  "ExperimentAllocation.status exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "coverage_gap",
+              "canonical": null,
+              "score": 0.0,
+              "evidence": [
+                "prompt names an operation",
+                "no generated method or holder names it"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "coverage_gap: missing action"
+        },
+        {
+          "name": "allocate_vials_exceeds_count",
+          "status": "unbound",
+          "reason": "no generated method matches 'approve_experiment_allocation'",
+          "source": "Allocating vials decreases vial_count on approval and cannot drop vial_count below zero (InsufficientReagentError)",
+          "alignment": {
+            "entities": {
+              "batch": {
+                "status": "alias",
+                "canonical": "ReagentBatch",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match ReagentBatch",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              },
+              "allocation": {
+                "status": "alias",
+                "canonical": "ExperimentAllocation",
+                "score": 10.0,
+                "evidence": [
+                  "name/fields match ExperimentAllocation",
+                  "score 10.0"
+                ],
+                "alternatives": [
+                  "ReagentBatch"
+                ]
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "coverage_gap",
+              "canonical": null,
+              "score": 0.0,
+              "evidence": [
+                "prompt names an operation",
+                "no generated method or holder names it"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "coverage_gap: missing action"
+        },
+        {
+          "name": "temperature_incompatible",
+          "status": "unbound",
+          "reason": "no generated method matches 'assign_reagent_batch_to_storage_unit'",
+          "source": "A batch can only be assigned to a StorageUnit whose target_temp_celsius lies between the batch's min_temp_celsius and max_temp_celsius inclusive (TemperatureIncompatibleError)",
+          "alignment": {
+            "entities": {
+              "batch": {
+                "status": "alias",
+                "canonical": "ReagentBatch",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match ReagentBatch",
+                  "score 11.0"
+                ],
+                "alternatives": [
+                  "StorageUnit"
+                ]
+              },
+              "storage_unit": {
+                "status": "aligned",
+                "canonical": "StorageUnit",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match StorageUnit",
+                  "score 15.0"
+                ],
+                "alternatives": [
+                  "ReagentBatch"
+                ]
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "coverage_gap",
+              "canonical": null,
+              "score": 0.0,
+              "evidence": [
+                "prompt names an operation",
+                "no generated method or holder names it"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "coverage_gap: missing action"
+        },
+        {
+          "name": "invalid_transfer_pricing",
+          "status": "under_specified",
+          "reason": "create case supplies no value for required field ReagentBatch.lot_number",
+          "source": "Internal transfer price must always be strictly greater than unit cost (InvalidTransferPricingError)",
+          "alignment": {
+            "entities": {
+              "batch": {
+                "status": "alias",
+                "canonical": "ReagentBatch",
+                "score": 10.0,
+                "evidence": [
+                  "name/fields match ReagentBatch",
+                  "score 10.0"
+                ],
+                "alternatives": [
+                  "StorageUnit"
+                ]
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "aligned",
+              "canonical": "ReagentBatchService.create_reagent_batch",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "under_specified"
+        },
+        {
+          "name": "storage_capacity_exceeded",
+          "status": "unbound",
+          "reason": "no generated method matches 'assign_reagent_batch_to_storage_unit'",
+          "source": "Total vials across all batches stored in a StorageUnit cannot exceed max_vials (StorageCapacityExceededError)",
+          "alignment": {
+            "entities": {
+              "storage_unit": {
+                "status": "aligned",
+                "canonical": "StorageUnit",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match StorageUnit",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              },
+              "batch_1": {
+                "status": "alias",
+                "canonical": "ReagentBatch",
+                "score": 10.0,
+                "evidence": [
+                  "name/fields match ReagentBatch",
+                  "score 10.0"
+                ],
+                "alternatives": [
+                  "StorageUnit"
+                ]
+              },
+              "batch_2": {
+                "status": "alias",
+                "canonical": "ReagentBatch",
+                "score": 10.0,
+                "evidence": [
+                  "name/fields match ReagentBatch",
+                  "score 10.0"
+                ],
+                "alternatives": [
+                  "StorageUnit"
+                ]
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "coverage_gap",
+              "canonical": null,
+              "score": 0.0,
+              "evidence": [
+                "prompt names an operation",
+                "no generated method or holder names it"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "coverage_gap: missing action"
+        }
+      ],
+      "counts": {
+        "unbound": 4,
+        "under_specified": 1
+      },
+      "triage_counts": {
+        "coverage_gap: missing action": 4,
+        "under_specified": 1
+      }
+    },
+    {
+      "prompt": "prompt_ood_04_art_gallery_gui",
+      "results": [],
+      "counts": {}
+    },
+    {
+      "prompt": "prompt_ood_05_contradictory_warehouse",
+      "results": [
+        {
+          "name": "scenario:oracle:receive_parcel",
+          "status": "failed",
+          "reason": "raised ParcelStatusTransitionError: Parcel with tracking code TRK123 is already received; expected None",
+          "case": "receive_parcel",
+          "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+          "alignment": {
+            "entities": {
+              "parcel": {
+                "status": "aligned",
+                "canonical": "Parcel",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Parcel",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "parcel.status": {
+                "status": "aligned",
+                "canonical": "status",
+                "score": 10.0,
+                "evidence": [
+                  "Parcel.status exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "aligned",
+              "canonical": "ParcelService.receive_parcel",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "under_specified"
+        },
+        {
+          "name": "scenario:oracle:move_to_transit",
+          "status": "passed",
+          "case": "move_to_transit",
+          "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+          "alignment": {
+            "entities": {
+              "parcel": {
+                "status": "aligned",
+                "canonical": "Parcel",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Parcel",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "parcel.status": {
+                "status": "aligned",
+                "canonical": "status",
+                "score": 10.0,
+                "evidence": [
+                  "Parcel.status exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "aligned",
+              "canonical": "ParcelService.move_to_transit",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:mark_delivered",
+          "status": "passed",
+          "case": "mark_delivered",
+          "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+          "alignment": {
+            "entities": {
+              "parcel": {
+                "status": "aligned",
+                "canonical": "Parcel",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Parcel",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {
+              "parcel.status": {
+                "status": "aligned",
+                "canonical": "status",
+                "score": 10.0,
+                "evidence": [
+                  "Parcel.status exists"
+                ],
+                "alternatives": []
+              }
+            },
+            "action": {
+              "status": "aligned",
+              "canonical": "ParcelService.mark_delivered",
+              "score": 10.0,
+              "evidence": [
+                "exact generated method"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:list_by_status_received",
+          "status": "passed",
+          "case": "list_by_status_received",
+          "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+          "alignment": {
+            "entities": {
+              "parcel": {
+                "status": "aligned",
+                "canonical": "Parcel",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Parcel",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              },
+              "parcel_2": {
+                "status": "alias",
+                "canonical": "Parcel",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Parcel",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "alias",
+              "canonical": "ParcelService.list_by_status",
+              "score": 4.0,
+              "evidence": [
+                "highest action-name specificity"
+              ],
+              "alternatives": [
+                "ParcelRepository.read_all"
+              ]
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:list_by_status_in_transit",
+          "status": "passed",
+          "case": "list_by_status_in_transit",
+          "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+          "alignment": {
+            "entities": {
+              "parcel": {
+                "status": "aligned",
+                "canonical": "Parcel",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Parcel",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              },
+              "parcel_2": {
+                "status": "alias",
+                "canonical": "Parcel",
+                "score": 11.0,
+                "evidence": [
+                  "name/fields match Parcel",
+                  "score 11.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "alias",
+              "canonical": "ParcelService.list_by_status",
+              "score": 4.0,
+              "evidence": [
+                "highest action-name specificity"
+              ],
+              "alternatives": [
+                "ParcelRepository.read_all"
+              ]
+            }
+          },
+          "triage": "passed"
+        },
+        {
+          "name": "scenario:oracle:list_by_status_delivered",
+          "status": "passed",
+          "case": "list_by_status_delivered",
+          "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+          "alignment": {
+            "entities": {
+              "parcel": {
+                "status": "aligned",
+                "canonical": "Parcel",
+                "score": 15.0,
+                "evidence": [
+                  "name/fields match Parcel",
+                  "score 15.0"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "alias",
+              "canonical": "ParcelService.list_by_status",
+              "score": 4.0,
+              "evidence": [
+                "highest action-name specificity"
+              ],
+              "alternatives": [
+                "ParcelRepository.read_all"
+              ]
+            }
+          },
+          "triage": "passed"
+        }
+      ],
+      "counts": {
+        "failed": 1,
+        "passed": 5
+      },
+      "triage_counts": {
+        "under_specified": 1,
+        "passed": 5
+      }
+    },
+    {
+      "prompt": "prompt_ood_06_boundary_webhook_stream",
+      "results": [
+        {
+          "name": "audit_log_persistence",
+          "status": "under_specified",
+          "reason": "app-only project: service action is outside the verifier surface",
+          "source": "persists each delivery attempt in an AuditLog table",
+          "alignment": {
+            "entities": {
+              "delivery_attempt": {
+                "status": "coverage_gap",
+                "canonical": null,
+                "score": 3.0,
+                "evidence": [
+                  "prompt mentions 'delivery_attempt'",
+                  "no sufficiently close extracted entity"
+                ],
+                "alternatives": []
+              }
+            },
+            "fields": {},
+            "action": {
+              "status": "invented",
+              "canonical": null,
+              "score": 0.0,
+              "evidence": [
+                "action is not exposed as an operation by the prompt",
+                "no generated method matches"
+              ],
+              "alternatives": []
+            }
+          },
+          "triage": "under_specified"
+        }
+      ],
+      "counts": {
+        "under_specified": 1
+      },
+      "triage_counts": {
+        "under_specified": 1
+      }
+    }
+  ]
+}

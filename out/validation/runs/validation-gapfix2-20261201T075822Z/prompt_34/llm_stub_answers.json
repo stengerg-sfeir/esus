@@ -1,0 +1,30 @@
+[
+  {
+    "label": "OrderService.create_order_with_lines",
+    "status": "written",
+    "note": "repaired: the confirmed contract requires `orderline exists` to raise `OrderLineNotFoundError`, but the body never raises it",
+    "answer": "order_lines = order_data.order_lines if order_data else []\n    if not order_lines:\n        raise ValueError('Order must have at least one line')\n    for line in order_lines:\n        if not line.product_id or not line.quantity or (not line.unit_price):\n            raise ValueError('All order line fields (product_id, quantity, unit_price) are required')\n        if line.quantity <= 0:\n            raise ValueError('Quantity must be positive')\n        if line.unit_price <= 0:\n            raise ValueError('Unit price must be positive')\n        if line.is_valid is not None and (not isinstance(line.is_valid, bool)):\n            raise ValueError('is_valid must be a boolean value')\n        try:\n            self._repos['OrderLineRepository'].read_one(order_line_id=line.order_line_id)\n        except errors.OrderLineNotFoundError:\n            raise errors.OrderLineNotFoundError(f\"Order line with id {line.order_line_id} does not exist\")\n    created_order = self._repos['OrderRepository'].create(status=status or 'pending')\n    for line in order_lines:\n        line_data = {\n            'order_id': created_order.order_id,\n            'product_id': line.product_id,\n            'quantity': line.quantity,\n            'unit_price': line.unit_price,\n            'total_price': line.quantity * line.unit_price,\n            'is_valid': line.is_valid\n        }\n        self._repos['OrderLineRepository'].create(**line_data)\n    return created_order",
+    "first_answer": "order_lines = order_data.order_lines if order_data else []\n    if not order_lines:\n        raise ValueError(\"Order must have at least one line\")\n\n    # Validate each order line\n    for line in order_lines:\n        if not line.product_id or not line.quantity or not line.unit_price:\n            raise ValueError(\"All order line fields (product_id, quantity, unit_price) are required\")\n\n        if line.quantity <= 0:\n            raise ValueError(\"Quantity must be positive\")\n\n        if line.unit_price <= 0:\n            raise ValueError(\"Unit price must be positive\")\n\n        # Check if the line is valid (is_valid is optional, but if provided, must be boolean)\n        if line.is_valid is not None and not isinstance(line.is_valid, bool):\n            raise ValueError(\"is_valid must be a boolean value\")\n\n    # Create the order first\n    created_order = self._repos['OrderRepository'].create(\n        status=status or \"pending\"\n    )\n\n    # Create each order line with the order_id set to the created order's order_id\n    for line in order_lines:\n        line_data = {\n            \"order_id\": created_order.order_id,\n            \"product_id\": line.product_id,\n            \"quantity\": line.quantity,\n            \"unit_price\": line.unit_price,\n            \"total_price\": line.quantity * line.unit_price,\n            \"is_valid\": line.is_valid\n        }\n        self._repos['OrderLineRepository'].create(**line_data)\n\n    return created_order",
+    "complaints": [
+      "the confirmed contract requires `orderline exists` to raise `OrderLineNotFoundError`, but the body never raises it"
+    ],
+    "repairs": 1,
+    "first_finish_reason": "stop",
+    "first_tokens": 305,
+    "first_budget": 3584,
+    "first_truncated": false,
+    "first_seconds": 3.033005475997925,
+    "first_decode_seconds": 2.091633,
+    "first_prompt_tokens": 2943,
+    "first_cached_tokens": 658,
+    "finish_reason": "stop",
+    "tokens": 299,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 2.122004985809326,
+    "decode_seconds": 2.0683670000000003,
+    "prompt_tokens": 3237,
+    "cached_tokens": 2912,
+    "context": "exact"
+  }
+]

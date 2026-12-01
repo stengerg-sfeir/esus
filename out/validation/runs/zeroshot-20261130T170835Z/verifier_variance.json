@@ -1,0 +1,39 @@
+{
+  "new_cases": 19,
+  "previous_cases": 0,
+  "projects": {
+    "prompt_ood_01_gym_booking": {
+      "new": 3,
+      "previous": 0,
+      "delta": 3
+    },
+    "prompt_ood_03_lab_reagents": {
+      "new": 5,
+      "previous": 0,
+      "delta": 5
+    },
+    "prompt_ood_05_contradictory_warehouse": {
+      "new": 8,
+      "previous": 0,
+      "delta": 8
+    },
+    "prompt_ood_06_boundary_webhook_stream": {
+      "new": 3,
+      "previous": 0,
+      "delta": 3
+    }
+  },
+  "case_count_delta": 19,
+  "outcome_counts": {
+    "under_specified": 3,
+    "unbound": 4,
+    "failed": 1,
+    "passed": 5
+  },
+  "triage_counts": {
+    "under_specified": 4,
+    "coverage_gap: missing action": 4,
+    "passed": 5
+  },
+  "behavior_failures": {}
+}

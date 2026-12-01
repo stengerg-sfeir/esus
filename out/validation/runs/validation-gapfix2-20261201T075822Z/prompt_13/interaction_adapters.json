@@ -1,0 +1,145 @@
+{
+  "interaction_adapters": [
+    {
+      "action_name": "productadd",
+      "input_fields": [
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "category",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "category",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "price",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "price",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "stock_quantity",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "stock_quantity",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "sku",
+          "lookup_entity": null,
+          "required": true,
+          "status": "explicit",
+          "target_param": "sku",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "create",
+      "target_service": "ProductRepository"
+    },
+    {
+      "action_name": "productdelete",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Product",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "category",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "category",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "price",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "price",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "stock_quantity",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "stock_quantity",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "delete",
+      "target_service": "ProductRepository"
+    },
+    {
+      "action_name": "productsearch",
+      "input_fields": [
+        {
+          "field_name": "query",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "query",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "productsearch",
+      "target_service": "ProductRepository"
+    },
+    {
+      "action_name": "productupdate",
+      "input_fields": [
+        {
+          "field_name": "id",
+          "lookup_entity": "Product",
+          "required": true,
+          "target_param": "id",
+          "transform": "LOOKUP_ID"
+        },
+        {
+          "field_name": "name",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "name",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "category",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "category",
+          "transform": "DIRECT"
+        },
+        {
+          "field_name": "price",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "price",
+          "transform": "DECIMAL_TO_CENTS"
+        },
+        {
+          "field_name": "stock_quantity",
+          "lookup_entity": null,
+          "required": false,
+          "target_param": "stock_quantity",
+          "transform": "DIRECT"
+        }
+      ],
+      "target_method": "update",
+      "target_service": "ProductRepository"
+    }
+  ]
+}

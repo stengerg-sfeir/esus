@@ -1,0 +1,29 @@
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_44/intentions.json
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_44/invariants.json
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_44/data_models.json
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_44/errors.json
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_44/components.json
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_44/service_contracts.json
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_44/pattern_matches.json
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_44/interaction_adapters.json
+[write] out/validation/runs/full-green1-20261201T091157Z/prompt_44/persistence_ports.json
+
+[ok] step components: aligned 3 option type(s) with the data model: --price -> float (2 models agreeing on float), --price -> float (2 models agreeing on float), --total_price -> float (2 models agreeing on float)
+[ok] step contracts: added the primary key to 3 parameterless lookup(s): SaleRepository.get_stock_level(sale_id), SaleRepository.getStockLevelByProduct(sale_id), SaleRepository.getTotalSalesByProduct(sale_id)
+[ok] step grounding: dropped SaleRepository.getTotalSalesByProduct — return type 'ProductSalesSummary' is not a declared model or prompt type
+[ok] step adapters: create_sale.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: create_sale.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: customerdelete.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productdelete.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: saledelete.sale_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: saledelete.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: saledelete.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: saleupdate.sale_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: saleupdate.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: saleupdate.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: update_customer.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: update_product.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: rebuilt prose-derived surface from 9 adapter(s)
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step adapters: dropped orphan capability method SaleRepository.get_stock_level
+[ok] step persistence: 3 repository interface(s) adopted from service_contracts, so both documents declare one method set

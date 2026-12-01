@@ -1,0 +1,92 @@
+{
+  "invariants": [
+    {
+      "kind": "rule",
+      "text": "A user can only read, modify, or delete a document if the document's owner_user_id matches the user's id."
+    },
+    {
+      "kind": "rule",
+      "text": "A user must authenticate before accessing any document."
+    },
+    {
+      "kind": "rule",
+      "text": "A user's access to a document is restricted to their own documents only."
+    },
+    {
+      "kind": "schema",
+      "text": "Document.content must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Document.content must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Document.created_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Document.created_at must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Document.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Document.owner_user_id must be an integer"
+    },
+    {
+      "kind": "schema",
+      "text": "Document.owner_user_id must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Document.owner_user_id must reference an existing User.id"
+    },
+    {
+      "kind": "schema",
+      "text": "Document.title must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Document.title must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "Only the owner of a document can delete the document."
+    },
+    {
+      "kind": "rule",
+      "text": "Only the owner of a document can modify the document's content."
+    },
+    {
+      "kind": "schema",
+      "text": "User.created_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "User.created_at must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "User.email must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "User.email must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "User.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "User.password_hash must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "User.password_hash must not be null"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "prompt_sha": null,
+  "cases": [
+    {
+      "id": "audit_log_persistence",
+      "source": "persists each delivery attempt in an AuditLog table",
+      "given": {
+        "delivery_attempt": {
+          "status": "success",
+          "url": "https://example.com/endpoint"
+        }
+      },
+      "when": {
+        "action": "log_delivery_attempt",
+        "args": [
+          "delivery_attempt.id"
+        ]
+      },
+      "then": {
+        "rows": {
+          "AuditLog": 1
+        }
+      },
+      "status": "under_specified",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "delivery_attempt": {
+            "status": "coverage_gap",
+            "canonical": null,
+            "score": 3.0,
+            "evidence": [
+              "prompt mentions 'delivery_attempt'",
+              "no sufficiently close extracted entity"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {},
+        "action": {
+          "status": "invented",
+          "canonical": null,
+          "score": 0.0,
+          "evidence": [
+            "action is not exposed as an operation by the prompt",
+            "no generated method matches"
+          ],
+          "alternatives": []
+        }
+      },
+      "triage": "under_specified",
+      "needs_review": false,
+      "execution": {
+        "status": "under_specified",
+        "reason": "app-only project: service action is outside the verifier surface"
+      }
+    },
+    {
+      "id": "hmac_verification_required",
+      "source": "verifies HMAC-SHA256 webhook signatures",
+      "given": {
+        "webhook": {
+          "signature": "invalid-hmac",
+          "payload": "raw-event-data",
+          "secret": "known-secret"
+        }
+      },
+      "when": {
+        "action": "verify_webhook_signature",
+        "args": [
+          "webhook.signature",
+          "webhook.payload",
+          "webhook.secret"
+        ]
+      },
+      "then": {
+        "error": "SignatureVerificationFailed",
+        "rows": {}
+      },
+      "status": "assumed",
+      "base_status": "assumed",
+      "assumptions": [],
+      "ambiguities": [
+        "error class 'SignatureVerificationFailed' is not named in the requirements",
+        "error class 'SignatureVerificationFailed' is not named in the requirements",
+        "error class 'SignatureVerificationFailed' is not named in the requirements",
+        "error class 'SignatureVerificationFailed' is not named in the requirements"
+      ]
+    },
+    {
+      "id": "no_retry_on_signature_failure",
+      "source": "If signature verification fails, reject immediately without retrying.",
+      "given": {
+        "webhook": {
+          "signature": "invalid-hmac",
+          "payload": "raw-event-data",
+          "secret": "known-secret"
+        }
+      },
+      "when": {
+        "action": "process_webhook",
+        "args": [
+          "webhook.payload",
+          "webhook.signature",
+          "webhook.secret"
+        ]
+      },
+      "then": {
+        "error": "SignatureVerificationFailed",
+        "rows": {}
+      },
+      "status": "assumed",
+      "base_status": "assumed",
+      "assumptions": [],
+      "ambiguities": [
+        "error class 'SignatureVerificationFailed' is not named in the requirements",
+        "error class 'SignatureVerificationFailed' is not named in the requirements",
+        "error class 'SignatureVerificationFailed' is not named in the requirements",
+        "error class 'SignatureVerificationFailed' is not named in the requirements"
+      ]
+    }
+  ]
+}

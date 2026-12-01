@@ -1,0 +1,168 @@
+{
+  "counts": {
+    "legacy": 7,
+    "kept": 3,
+    "retired": 4,
+    "confirmed_intents": 0,
+    "merged": 3
+  },
+  "cases": [
+    {
+      "case": {
+        "id": "create_duplicate_customer_assumed",
+        "source": "Provide CRUD operations for customers. Every creation, update and deletion must also produce an audit record containing the operation, customer ID and timestamp.",
+        "given": {
+          "customer": {
+            "name": "Alice Johnson",
+            "email": "alice.j@example.com"
+          }
+        },
+        "when": {
+          "action": "create_customer",
+          "args": [
+            "alice.j@example.com",
+            "Alice Johnson"
+          ]
+        },
+        "then": {
+          "state": {
+            "customer.name": "Alice Johnson",
+            "customer.email": "alice.j@example.com"
+          },
+          "audit": {
+            "operation": "create",
+            "customer_id": 1,
+            "timestamp": "2023-10-01T12:00:00Z"
+          },
+          "rows": {
+            "Customer": 1,
+            "Audit": 1
+          }
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [
+          "The application allows duplicate customer emails, as per unique_policy: false"
+        ],
+        "ambiguities": []
+      },
+      "status": "not_run",
+      "reason": ""
+    },
+    {
+      "case": {
+        "id": "update_nonexistent_customer_ambiguous",
+        "source": "Provide CRUD operations for customers. Every creation, update and deletion must also produce an audit record containing the operation, customer ID and timestamp.",
+        "given": {
+          "customer": {
+            "id": 999,
+            "name": "Nonexistent",
+            "email": "nonexistent@example.com"
+          }
+        },
+        "when": {
+          "action": "update_customer",
+          "args": [
+            "999",
+            "Updated Name",
+            "updated@example.com"
+          ]
+        },
+        "then": {
+          "error": "CustomerNotFoundError",
+          "rows": {
+            "Customer": 0
+          }
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [],
+        "ambiguities": [
+          "The requirements do not specify whether updating a non-existent customer raises an error or silently fails",
+          "error class 'CustomerNotFoundError' is not named in the requirements",
+          "error class 'CustomerNotFoundError' is not named in the requirements",
+          "error class 'CustomerNotFoundError' is not named in the requirements"
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    },
+    {
+      "case": {
+        "id": "delete_nonexistent_customer_ambiguous",
+        "source": "Provide CRUD operations for customers. Every creation, update and deletion must also produce an audit record containing the operation, customer ID and timestamp.",
+        "given": {
+          "customer": {
+            "id": 999,
+            "name": "Nonexistent",
+            "email": "nonexistent@example.com"
+          }
+        },
+        "when": {
+          "action": "delete_customer",
+          "args": [
+            "999"
+          ]
+        },
+        "then": {
+          "error": "CustomerNotFoundError",
+          "rows": {
+            "Customer": 0
+          }
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [],
+        "ambiguities": [
+          "The requirements do not specify whether deleting a non-existent customer raises an error or silently fails",
+          "error class 'CustomerNotFoundError' is not named in the requirements",
+          "error class 'CustomerNotFoundError' is not named in the requirements",
+          "error class 'CustomerNotFoundError' is not named in the requirements"
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    },
+    {
+      "case": {
+        "id": "create_customer_with_missing_field_ambiguous",
+        "source": "Provide CRUD operations for customers. Every creation, update and deletion must also produce an audit record containing the operation, customer ID and timestamp.",
+        "given": {
+          "customer": {
+            "email": "missing@example.com"
+          }
+        },
+        "when": {
+          "action": "create_customer",
+          "args": [
+            "missing@example.com"
+          ]
+        },
+        "then": {
+          "state": {
+            "customer.email": "missing@example.com"
+          },
+          "audit": {
+            "operation": "create",
+            "customer_id": 2,
+            "timestamp": "2023-10-01T12:15:00Z"
+          },
+          "rows": {
+            "Customer": 1,
+            "Audit": 1
+          }
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [
+          "The application defaults missing fields (like name) to empty or null, but this is not specified"
+        ],
+        "ambiguities": [
+          "The requirements do not specify default values for missing customer fields"
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    }
+  ]
+}

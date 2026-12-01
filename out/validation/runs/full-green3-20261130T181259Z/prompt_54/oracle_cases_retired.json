@@ -1,0 +1,44 @@
+{
+  "counts": {
+    "legacy": 4,
+    "kept": 3,
+    "retired": 1,
+    "confirmed_intents": 0,
+    "merged": 3
+  },
+  "cases": [
+    {
+      "case": {
+        "id": "start_after_end_invalid",
+        "source": "An appointment must always end after it starts, but the application must also support appointments whose start and end time are identical.",
+        "given": {
+          "appointment": {
+            "start_time": "15:00",
+            "end_time": "10:00"
+          }
+        },
+        "when": {
+          "action": "create_appointment",
+          "args": [
+            "appointment.start_time",
+            "appointment.end_time"
+          ]
+        },
+        "then": {
+          "error": "InvalidAppointmentTimeError",
+          "state": {}
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [],
+        "ambiguities": [
+          "error class 'InvalidAppointmentTimeError' is not named in the requirements",
+          "error class 'InvalidAppointmentTimeError' is not named in the requirements",
+          "error class 'InvalidAppointmentTimeError' is not named in the requirements"
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    }
+  ]
+}

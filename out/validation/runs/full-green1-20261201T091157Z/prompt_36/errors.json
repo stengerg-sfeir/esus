@@ -1,0 +1,24 @@
+{
+  "errors": [
+    {
+      "base": "RuntimeError",
+      "description": "Raised when an attempt is made to delete a category that still has products assigned to it.",
+      "name": "CategoryCannotBeDeletedError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a requested category is not found in the system.",
+      "name": "CategoryNotFoundError"
+    },
+    {
+      "base": "ValueError",
+      "description": "Raised when a product is created without being assigned to an existing category.",
+      "name": "ProductMustBelongToCategoryError"
+    },
+    {
+      "base": "LookupError",
+      "description": "Raised when a requested product is not found in the system.",
+      "name": "ProductNotFoundError"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+[write] out/validation/runs/validation-gapfix-20261201T072118Z/prompt_42/intentions.json
+[write] out/validation/runs/validation-gapfix-20261201T072118Z/prompt_42/invariants.json
+[write] out/validation/runs/validation-gapfix-20261201T072118Z/prompt_42/data_models.json
+[write] out/validation/runs/validation-gapfix-20261201T072118Z/prompt_42/errors.json
+[write] out/validation/runs/validation-gapfix-20261201T072118Z/prompt_42/components.json
+[write] out/validation/runs/validation-gapfix-20261201T072118Z/prompt_42/service_contracts.json
+[write] out/validation/runs/validation-gapfix-20261201T072118Z/prompt_42/pattern_matches.json
+[write] out/validation/runs/validation-gapfix-20261201T072118Z/prompt_42/interaction_adapters.json
+[write] out/validation/runs/validation-gapfix-20261201T072118Z/prompt_42/persistence_ports.json
+
+[ok] step components: aligned 3 option type(s) with the data model: --amount -> float (Purchase.amount), --amount -> float (Purchase.amount), --amount -> float (Purchase.amount)
+[ok] step grounding: dropped PurchaseRepository.getPurchaseHistoryByCustomerEmail — parameter 'email' names no Purchase field
+[ok] step grounding: dropped PurchaseRepository.getTotalSpentByCustomerEmail — parameter 'email' names no Purchase field
+[ok] step adapters: customerdelete.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: customerupdate.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: purchaseadd.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: purchasedelete.purchase_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: purchasedelete.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: purchaseupdate.purchase_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: purchaseupdate.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: rebuilt prose-derived surface from 6 adapter(s)
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 2 repository interface(s) adopted from service_contracts, so both documents declare one method set

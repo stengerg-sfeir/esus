@@ -1,0 +1,80 @@
+{
+  "scenarios": [
+    {
+      "name": "cli:Parcel add",
+      "when": {
+        "cli_variants": [
+          [
+            "Parcel",
+            "add",
+            "--tracking-code",
+            "cli-value1-5",
+            "--weight-kg",
+            "2",
+            "--destination-zone",
+            "value1",
+            "--status",
+            "value1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Parcel delete",
+      "when": {
+        "cli_variants": [
+          [
+            "Parcel",
+            "delete",
+            "--id",
+            "1"
+          ],
+          [
+            "Parcel",
+            "delete",
+            "--id",
+            "1"
+          ]
+        ]
+      },
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "name": "cli:Parcel update",
+      "when": {
+        "cli_variants": [
+          [
+            "Parcel",
+            "update",
+            "--id",
+            "1",
+            "--tracking-code",
+            "cli-value1-6",
+            "--weight-kg",
+            "2",
+            "--destination-zone",
+            "value1",
+            "--status",
+            "value1"
+          ]
+        ],
+        "seed_overrides": {
+          "Parcel": {
+            "tracking_code": "cli-value1-6",
+            "weight_kg": 2.0,
+            "destination_zone": "value1",
+            "status": "value1"
+          }
+        }
+      },
+      "expect": {
+        "exit": 0
+      }
+    }
+  ]
+}

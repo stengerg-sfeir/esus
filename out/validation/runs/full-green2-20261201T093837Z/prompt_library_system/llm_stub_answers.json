@@ -1,0 +1,17 @@
+[
+  {
+    "label": "LibraryService.renew_membership",
+    "status": "written",
+    "note": "",
+    "answer": "member = self._repos['MemberRepository'].read_one(member_id)\n        if member is None:\n            raise errors.MemberNotFoundError\n        self._repos['MemberRepository'].update(id=member.id, is_active=not member.is_active)",
+    "finish_reason": "stop",
+    "tokens": 50,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 1.2786648273468018,
+    "decode_seconds": 0.35240499999999997,
+    "prompt_tokens": 4702,
+    "cached_tokens": 658,
+    "context": "exact"
+  }
+]

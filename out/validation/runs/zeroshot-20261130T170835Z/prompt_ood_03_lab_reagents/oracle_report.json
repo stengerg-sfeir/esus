@@ -1,0 +1,261 @@
+{
+  "prompt": "prompt_ood_03_lab_reagents",
+  "results": [
+    {
+      "name": "approve_experiment_allocation",
+      "status": "unbound",
+      "reason": "no generated method matches 'approve_experiment_allocation'",
+      "source": "A batch can only be assigned to a StorageUnit whose target_temp_celsius lies between the batch's min_temp_celsius and max_temp_celsius inclusive",
+      "alignment": {
+        "entities": {
+          "allocation": {
+            "status": "alias",
+            "canonical": "ExperimentAllocation",
+            "score": 10.0,
+            "evidence": [
+              "name/fields match ExperimentAllocation",
+              "score 10.0"
+            ],
+            "alternatives": [
+              "ReagentBatch",
+              "StorageUnit"
+            ]
+          },
+          "batch": {
+            "status": "alias",
+            "canonical": "ReagentBatch",
+            "score": 11.0,
+            "evidence": [
+              "name/fields match ReagentBatch",
+              "score 11.0"
+            ],
+            "alternatives": [
+              "StorageUnit"
+            ]
+          },
+          "storage_unit": {
+            "status": "aligned",
+            "canonical": "StorageUnit",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match StorageUnit",
+              "score 15.0"
+            ],
+            "alternatives": [
+              "ReagentBatch"
+            ]
+          }
+        },
+        "fields": {
+          "allocation.status": {
+            "status": "aligned",
+            "canonical": "status",
+            "score": 10.0,
+            "evidence": [
+              "ExperimentAllocation.status exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "coverage_gap",
+          "canonical": null,
+          "score": 0.0,
+          "evidence": [
+            "prompt names an operation",
+            "no generated method or holder names it"
+          ],
+          "alternatives": []
+        }
+      },
+      "triage": "coverage_gap: missing action"
+    },
+    {
+      "name": "allocate_vials_exceeds_count",
+      "status": "unbound",
+      "reason": "no generated method matches 'approve_experiment_allocation'",
+      "source": "Allocating vials decreases vial_count on approval and cannot drop vial_count below zero (InsufficientReagentError)",
+      "alignment": {
+        "entities": {
+          "batch": {
+            "status": "alias",
+            "canonical": "ReagentBatch",
+            "score": 11.0,
+            "evidence": [
+              "name/fields match ReagentBatch",
+              "score 11.0"
+            ],
+            "alternatives": []
+          },
+          "allocation": {
+            "status": "alias",
+            "canonical": "ExperimentAllocation",
+            "score": 10.0,
+            "evidence": [
+              "name/fields match ExperimentAllocation",
+              "score 10.0"
+            ],
+            "alternatives": [
+              "ReagentBatch"
+            ]
+          }
+        },
+        "fields": {},
+        "action": {
+          "status": "coverage_gap",
+          "canonical": null,
+          "score": 0.0,
+          "evidence": [
+            "prompt names an operation",
+            "no generated method or holder names it"
+          ],
+          "alternatives": []
+        }
+      },
+      "triage": "coverage_gap: missing action"
+    },
+    {
+      "name": "temperature_incompatible",
+      "status": "unbound",
+      "reason": "no generated method matches 'assign_reagent_batch_to_storage_unit'",
+      "source": "A batch can only be assigned to a StorageUnit whose target_temp_celsius lies between the batch's min_temp_celsius and max_temp_celsius inclusive (TemperatureIncompatibleError)",
+      "alignment": {
+        "entities": {
+          "batch": {
+            "status": "alias",
+            "canonical": "ReagentBatch",
+            "score": 11.0,
+            "evidence": [
+              "name/fields match ReagentBatch",
+              "score 11.0"
+            ],
+            "alternatives": [
+              "StorageUnit"
+            ]
+          },
+          "storage_unit": {
+            "status": "aligned",
+            "canonical": "StorageUnit",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match StorageUnit",
+              "score 15.0"
+            ],
+            "alternatives": [
+              "ReagentBatch"
+            ]
+          }
+        },
+        "fields": {},
+        "action": {
+          "status": "coverage_gap",
+          "canonical": null,
+          "score": 0.0,
+          "evidence": [
+            "prompt names an operation",
+            "no generated method or holder names it"
+          ],
+          "alternatives": []
+        }
+      },
+      "triage": "coverage_gap: missing action"
+    },
+    {
+      "name": "invalid_transfer_pricing",
+      "status": "under_specified",
+      "reason": "create case supplies no value for required field ReagentBatch.lot_number",
+      "source": "Internal transfer price must always be strictly greater than unit cost (InvalidTransferPricingError)",
+      "alignment": {
+        "entities": {
+          "batch": {
+            "status": "alias",
+            "canonical": "ReagentBatch",
+            "score": 10.0,
+            "evidence": [
+              "name/fields match ReagentBatch",
+              "score 10.0"
+            ],
+            "alternatives": [
+              "StorageUnit"
+            ]
+          }
+        },
+        "fields": {},
+        "action": {
+          "status": "aligned",
+          "canonical": "ReagentBatchService.create_reagent_batch",
+          "score": 10.0,
+          "evidence": [
+            "exact generated method"
+          ],
+          "alternatives": []
+        }
+      },
+      "triage": "under_specified"
+    },
+    {
+      "name": "storage_capacity_exceeded",
+      "status": "unbound",
+      "reason": "no generated method matches 'assign_reagent_batch_to_storage_unit'",
+      "source": "Total vials across all batches stored in a StorageUnit cannot exceed max_vials (StorageCapacityExceededError)",
+      "alignment": {
+        "entities": {
+          "storage_unit": {
+            "status": "aligned",
+            "canonical": "StorageUnit",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match StorageUnit",
+              "score 15.0"
+            ],
+            "alternatives": []
+          },
+          "batch_1": {
+            "status": "alias",
+            "canonical": "ReagentBatch",
+            "score": 10.0,
+            "evidence": [
+              "name/fields match ReagentBatch",
+              "score 10.0"
+            ],
+            "alternatives": [
+              "StorageUnit"
+            ]
+          },
+          "batch_2": {
+            "status": "alias",
+            "canonical": "ReagentBatch",
+            "score": 10.0,
+            "evidence": [
+              "name/fields match ReagentBatch",
+              "score 10.0"
+            ],
+            "alternatives": [
+              "StorageUnit"
+            ]
+          }
+        },
+        "fields": {},
+        "action": {
+          "status": "coverage_gap",
+          "canonical": null,
+          "score": 0.0,
+          "evidence": [
+            "prompt names an operation",
+            "no generated method or holder names it"
+          ],
+          "alternatives": []
+        }
+      },
+      "triage": "coverage_gap: missing action"
+    }
+  ],
+  "counts": {
+    "unbound": 4,
+    "under_specified": 1
+  },
+  "triage_counts": {
+    "coverage_gap: missing action": 4,
+    "under_specified": 1
+  }
+}

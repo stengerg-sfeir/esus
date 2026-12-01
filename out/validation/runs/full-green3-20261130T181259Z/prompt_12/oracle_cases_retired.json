@@ -1,0 +1,133 @@
+{
+  "counts": {
+    "legacy": 3,
+    "kept": 0,
+    "retired": 3,
+    "confirmed_intents": 0,
+    "merged": 0
+  },
+  "cases": [
+    {
+      "case": {
+        "id": "create_customer",
+        "source": "Create a Python 3.12 customer management application. Customers have a name, email and phone number. Email addresses must be unique.",
+        "given": {
+          "customer": {
+            "name": "Alice Johnson",
+            "email": "alice.johnson@example.com",
+            "phone": "555-1234"
+          }
+        },
+        "when": {
+          "action": "create_customer",
+          "args": [
+            "alice.johnson@example.com",
+            "Alice Johnson",
+            "555-1234"
+          ]
+        },
+        "then": {
+          "state": {
+            "customer.name": "Alice Johnson",
+            "customer.email": "alice.johnson@example.com",
+            "customer.phone": "555-1234"
+          },
+          "rows": {
+            "Customer": 1
+          }
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [
+          "The action 'create_customer' is assumed to exist and be publicly available as per CRUD operations."
+        ],
+        "ambiguities": []
+      },
+      "status": "not_run",
+      "reason": ""
+    },
+    {
+      "case": {
+        "id": "create_duplicate_email",
+        "source": "Email addresses must be unique.",
+        "given": {
+          "customer": {
+            "name": "Bob Smith",
+            "email": "bob.smith@example.com",
+            "phone": "555-5678"
+          }
+        },
+        "when": {
+          "action": "create_customer",
+          "args": [
+            "bob.smith@example.com",
+            "Bob Smith",
+            "555-5678"
+          ]
+        },
+        "then": {
+          "state": {
+            "customer.name": "Bob Smith",
+            "customer.email": "bob.smith@example.com",
+            "customer.phone": "555-5678"
+          },
+          "error": "DuplicateEmailError",
+          "rows": {
+            "Customer": 0
+          }
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [
+          "The application enforces email uniqueness and raises a 'DuplicateEmailError' on creation."
+        ],
+        "ambiguities": [
+          "error class 'DuplicateEmailError' is not named in the requirements",
+          "error class 'DuplicateEmailError' is not named in the requirements",
+          "error class 'DuplicateEmailError' is not named in the requirements"
+        ]
+      },
+      "status": "not_run",
+      "reason": ""
+    },
+    {
+      "case": {
+        "id": "update_customer_email",
+        "source": "Customers have a name, email and phone number. Email addresses must be unique.",
+        "given": {
+          "customer": {
+            "name": "Eve Davis",
+            "email": "eve.davis@old.com",
+            "phone": "555-7890"
+          }
+        },
+        "when": {
+          "action": "update_customer",
+          "args": [
+            "eve.davis@old.com",
+            "eve.davis@new.com",
+            "555-7890"
+          ]
+        },
+        "then": {
+          "state": {
+            "customer.name": "Eve Davis",
+            "customer.email": "eve.davis@new.com",
+            "customer.phone": "555-7890"
+          },
+          "rows": {
+            "Customer": 1
+          }
+        },
+        "status": "assumed",
+        "base_status": "assumed",
+        "assumptions": [
+          "The update action modifies only the email field and maintains uniqueness."
+        ],
+        "ambiguities": []
+      },
+      "status": "not_run",
+      "reason": ""
+    }
+  ]
+}

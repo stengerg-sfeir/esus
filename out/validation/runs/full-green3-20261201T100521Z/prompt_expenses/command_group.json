@@ -1,0 +1,112 @@
+{
+  "command_group": {
+    "options": [
+      {
+        "default": null,
+        "name": "--help",
+        "required": false,
+        "short": "-h",
+        "type": "bool"
+      },
+      {
+        "default": null,
+        "name": "--version",
+        "required": false,
+        "short": "-v",
+        "type": "bool"
+      }
+    ],
+    "subcommands": [
+      {
+        "name": "list",
+        "options": [
+          {
+            "default": null,
+            "name": "--category",
+            "required": false,
+            "short": "-c",
+            "type": "int"
+          },
+          {
+            "default": null,
+            "name": "--month",
+            "required": false,
+            "short": "-m",
+            "type": "str"
+          }
+        ]
+      },
+      {
+        "name": "add",
+        "options": [
+          {
+            "default": null,
+            "name": "--category-id",
+            "required": true,
+            "short": "-c",
+            "type": "int"
+          },
+          {
+            "default": null,
+            "name": "--month",
+            "required": true,
+            "short": "-m",
+            "type": "str"
+          },
+          {
+            "default": null,
+            "name": "--amount",
+            "required": true,
+            "short": "-a",
+            "type": "int"
+          }
+        ]
+      },
+      {
+        "name": "update",
+        "options": [
+          {
+            "default": null,
+            "name": "--category-id",
+            "required": true,
+            "short": "-c",
+            "type": "int"
+          },
+          {
+            "default": null,
+            "name": "--month",
+            "required": true,
+            "short": "-m",
+            "type": "str"
+          },
+          {
+            "default": null,
+            "name": "--amount",
+            "required": false,
+            "short": "-a",
+            "type": "int"
+          }
+        ]
+      },
+      {
+        "name": "delete",
+        "options": [
+          {
+            "default": null,
+            "name": "--category-id",
+            "required": true,
+            "short": "-c",
+            "type": "int"
+          },
+          {
+            "default": null,
+            "name": "--month",
+            "required": false,
+            "short": "-m",
+            "type": "str"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "invariants": [
+    {
+      "kind": "schema",
+      "text": "Customer.created_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.created_at must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.email must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.email must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.first_name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.first_name must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.last_name must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.last_name must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.phone must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.updated_at must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "Customer.updated_at must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "CustomerExternalData.error_message must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "CustomerExternalData.external_data_id must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "CustomerExternalData.external_data_id must not be null"
+    },
+    {
+      "kind": "rule",
+      "text": "CustomerExternalData.external_data_id must uniquely identify a customer's external data entry."
+    },
+    {
+      "kind": "schema",
+      "text": "CustomerExternalData.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "CustomerExternalData.is_fresh must be a boolean"
+    },
+    {
+      "kind": "rule",
+      "text": "CustomerExternalData.is_fresh must be set to false if the external service call fails or times out."
+    },
+    {
+      "kind": "schema",
+      "text": "CustomerExternalData.is_fresh must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "CustomerExternalData.last_fetched must be a datetime"
+    },
+    {
+      "kind": "schema",
+      "text": "CustomerExternalData.last_fetched must not be null"
+    },
+    {
+      "kind": "schema",
+      "text": "ExternalServiceResponse.additional_info must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "ExternalServiceResponse.address must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "ExternalServiceResponse.city must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "ExternalServiceResponse.country must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "ExternalServiceResponse.id must be an auto-incremented integer primary key with default value None"
+    },
+    {
+      "kind": "schema",
+      "text": "ExternalServiceResponse.postal_code must be a string"
+    },
+    {
+      "kind": "schema",
+      "text": "ExternalServiceResponse.state must be a string"
+    },
+    {
+      "kind": "rule",
+      "text": "If a customer has no corresponding entry in CustomerExternalData, the application must assume the external data is not available or not yet retrieved."
+    },
+    {
+      "kind": "rule",
+      "text": "If an error occurs during retrieval from the external service, the error_message field in CustomerExternalData must be populated with the error details."
+    },
+    {
+      "kind": "rule",
+      "text": "If the external service is unavailable, the application must continue to operate and not crash."
+    },
+    {
+      "kind": "rule",
+      "text": "The application must ensure that only one external service request is active at a time for a given customer."
+    },
+    {
+      "kind": "rule",
+      "text": "The application must not attempt to retrieve customer data from the external service more than once per request unless explicitly re-triggered."
+    },
+    {
+      "kind": "rule",
+      "text": "The last_fetched timestamp in CustomerExternalData must be updated whenever a new external service response is retrieved."
+    },
+    {
+      "kind": "rule",
+      "text": "When a successful external service response is received, CustomerExternalData.is_fresh must be set to true."
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "prompt": "prompt_library_system",
+  "results": [
+    {
+      "name": "scenario:oracle:return_book_with_overdue_status",
+      "status": "passed",
+      "case": "return_book_with_overdue_status",
+      "source": "library return --loan-id",
+      "alignment": {
+        "entities": {
+          "loan": {
+            "status": "aligned",
+            "canonical": "Loan",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Loan",
+              "score 15.0"
+            ],
+            "alternatives": [
+              "Author",
+              "Book",
+              "Member"
+            ]
+          },
+          "book": {
+            "status": "aligned",
+            "canonical": "Book",
+            "score": 14.0,
+            "evidence": [
+              "name/fields match Book",
+              "score 14.0"
+            ],
+            "alternatives": [
+              "Loan",
+              "Author",
+              "Member"
+            ]
+          }
+        },
+        "fields": {
+          "book.available_copies": {
+            "status": "aligned",
+            "canonical": "available_copies",
+            "score": 10.0,
+            "evidence": [
+              "Book.available_copies exists"
+            ],
+            "alternatives": []
+          },
+          "loan.return_date": {
+            "status": "aligned",
+            "canonical": "return_date",
+            "score": 10.0,
+            "evidence": [
+              "Loan.return_date exists"
+            ],
+            "alternatives": []
+          },
+          "loan.status": {
+            "status": "aligned",
+            "canonical": "status",
+            "score": 10.0,
+            "evidence": [
+              "Loan.status exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "aligned",
+          "canonical": "LibraryService.return_book",
+          "score": 10.0,
+          "evidence": [
+            "exact generated method"
+          ],
+          "alternatives": []
+        }
+      },
+      "triage": "passed"
+    },
+    {
+      "name": "scenario:oracle:renew_membership_status_toggle",
+      "status": "passed",
+      "case": "renew_membership_status_toggle",
+      "source": "library member history --member-id",
+      "alignment": {
+        "entities": {
+          "member": {
+            "status": "aligned",
+            "canonical": "Member",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Member",
+              "score 15.0"
+            ],
+            "alternatives": [
+              "Author",
+              "Book",
+              "Loan"
+            ]
+          }
+        },
+        "fields": {
+          "member.is_active": {
+            "status": "aligned",
+            "canonical": "is_active",
+            "score": 10.0,
+            "evidence": [
+              "Member.is_active exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "aligned",
+          "canonical": "LibraryService.renew_membership",
+          "score": 10.0,
+          "evidence": [
+            "exact generated method"
+          ],
+          "alternatives": []
+        }
+      },
+      "triage": "passed"
+    }
+  ],
+  "counts": {
+    "passed": 2
+  },
+  "triage_counts": {
+    "passed": 2
+  }
+}
