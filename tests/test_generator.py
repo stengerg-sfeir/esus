@@ -18,6 +18,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import generator  # noqa: E402
+from generation import cli as generation_cli  # noqa: E402
+from generation import render as generation_render  # noqa: E402
 from generation import stubs as generation_stubs  # noqa: E402
 from kernel import codegen  # noqa: E402
 
@@ -2713,7 +2715,7 @@ class StubFillTests(unittest.TestCase):
         from unittest import mock
         with tempfile.TemporaryDirectory() as directory:
             out = write_out(Path(directory) / "shop", fixture())
-            with mock.patch.object(generator, "fill_stubs",
+            with mock.patch.object(generation_cli, "fill_stubs",
                                    return_value=[]) as fill, \
                     io.StringIO() as buffer, redirect_stdout(buffer):
                 self.assertEqual(
@@ -3000,7 +3002,7 @@ class StoreContractTests(unittest.TestCase):
             template.write_text("FAKE STORE\n", encoding="utf-8")
             fake = replace(generator.STORE_CONTRACT,
                            template=str(template))
-            with mock.patch.object(generator, "STORE_CONTRACT", fake):
+            with mock.patch.object(generation_render, "STORE_CONTRACT", fake):
                 files = generator.render_program(ctx, stats)
         self.assertEqual(files["store.py"], "FAKE STORE\n")
 

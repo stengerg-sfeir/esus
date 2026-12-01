@@ -6,7 +6,7 @@ from kernel import codegen, tie_rules
 from kernel.consistency.naming import normalize
 
 from generation.constants import SLOT_PATTERNS
-from generation.context import _match_entry, fields_of
+from generation.context import _field_enum, _match_entry, fields_of, model_of
 from generation.emitters.shared import _is_date_type
 
 
@@ -215,4 +215,34 @@ SLOT_REQUIREMENTS = {
 
 SERVICE_BUDGET_SLOTS = ("create_method", "aggregate_method", "budget_method",
                         "amount_field", "date_field", "limit_field", "error")
+
+
+
+def _criterion_values(ctx, entity, field_name):
+    """Literal candidates for an equality criterion on a model field, or [].
+
+    Boolean fields read True/False; a string field must carry a documented
+    value set — a status word with no vocabulary would be invented, not
+    read. Fields of any other type offer nothing.
+    """
+    model = model_of(ctx, entity)
+    if model is None or not isinstance(field_name, str) or not field_name:
+        return []
+    for field in model.get("fields") or []:
+        if not isinstance(field, dict):
+            continue
+        if normalize(field.get("name") or "") != normalize(field_name):
+            continue
+        ftype = str(field.get("type") or "").strip().lower()
+        if ftype in ("boolean", "bool"):
+            return ["True", "False"]
+        if ftype in ("str", "string", "text"):
+            # Invariants write both `must be one of ['a', 'b']` and the
+            # bracket-less `must be one of 'a', 'b'`; the review needs the
+            # value set either way.  The bracket-only reader missed the
+            # library's `Loan.status` vocabulary and left `find_active_loans`
+            # unasked.
+            return _field_vocabulary(ctx, entity, field.get("name") or field_name)
+        return []
+    return []
 
