@@ -1,0 +1,31 @@
+[write] out/validation/runs/refactor5-green-20261201T135608Z/prompt_47/intentions.json
+[write] out/validation/runs/refactor5-green-20261201T135608Z/prompt_47/invariants.json
+[write] out/validation/runs/refactor5-green-20261201T135608Z/prompt_47/data_models.json
+[write] out/validation/runs/refactor5-green-20261201T135608Z/prompt_47/errors.json
+[write] out/validation/runs/refactor5-green-20261201T135608Z/prompt_47/components.json
+[write] out/validation/runs/refactor5-green-20261201T135608Z/prompt_47/service_contracts.json
+[write] out/validation/runs/refactor5-green-20261201T135608Z/prompt_47/pattern_matches.json
+[write] out/validation/runs/refactor5-green-20261201T135608Z/prompt_47/interaction_adapters.json
+[write] out/validation/runs/refactor5-green-20261201T135608Z/prompt_47/persistence_ports.json
+
+[ok] step contracts: retyped 2 id parameter(s) to int
+[ok] step adapters: create_task.project_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: delete_project.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: delete_task.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: delete_task.project_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: delete_team_member.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: remove_task_assignment.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: remove_task_assignment.task_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: remove_task_assignment.member_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: taskassignmentadd.task_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: taskassignmentadd.member_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: taskassignmentupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: taskassignmentupdate.task_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: taskassignmentupdate.member_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: update_project.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: update_task.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: update_task.project_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: update_team_member.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: rebuilt prose-derived surface from 12 adapter(s)
+[ok] step persistence: 4 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 4 repository interface(s) adopted from service_contracts, so both documents declare one method set

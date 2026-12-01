@@ -1,0 +1,14 @@
+{
+  "decisions": [
+    {
+      "text": "Each product can appear in multiple orders through different order items.",
+      "chosen_pattern_id": "AGGREGATE_BY_FK_AND_DATE",
+      "candidates": [
+        "AGGREGATE_BY_FK_AND_DATE",
+        "FILTER_BY_FIELD"
+      ],
+      "decided_by": "user",
+      "requirements_sha": "a02cd43e5df5054eb6ce522f491c9528517301f46413d4ec15996f2a1c8d8e4a"
+    }
+  ]
+}

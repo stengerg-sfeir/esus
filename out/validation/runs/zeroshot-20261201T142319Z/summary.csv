@@ -1,0 +1,7 @@
+prompt,classification,outcome,exit_code,timed_out,seconds,calls,tokens_out,tokens_prompt,blockers,open_ties,rules,output_dir
+prompt_ood_01_gym_booking,successful,successful,0,False,15.143,7,1922,3715,0,1,,out/validation/runs/zeroshot-20261201T142319Z/prompt_ood_01_gym_booking
+prompt_ood_02_hotel_reservations,successful,successful,0,False,27.144,11,3381,5444,0,2,,out/validation/runs/zeroshot-20261201T142319Z/prompt_ood_02_hotel_reservations
+prompt_ood_03_lab_reagents,review,review,0,False,31.865,7,4167,5444,2,2,"open_human_review,open_human_review",out/validation/runs/zeroshot-20261201T142319Z/prompt_ood_03_lab_reagents
+prompt_ood_04_art_gallery_gui,review,review,0,False,23.675,8,3108,5147,1,2,open_human_review,out/validation/runs/zeroshot-20261201T142319Z/prompt_ood_04_art_gallery_gui
+prompt_ood_05_contradictory_warehouse,successful,successful,0,False,12.762,7,1609,3940,0,1,,out/validation/runs/zeroshot-20261201T142319Z/prompt_ood_05_contradictory_warehouse
+prompt_ood_06_boundary_webhook_stream,successful,successful,0,False,8.751,6,1008,3024,0,0,,out/validation/runs/zeroshot-20261201T142319Z/prompt_ood_06_boundary_webhook_stream
