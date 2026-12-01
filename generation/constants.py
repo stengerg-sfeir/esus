@@ -20,3 +20,14 @@ from typing import Any, Dict, List, Literal, Optional
 """
 
 GUI_BACKENDS = ("pyimgui",)
+
+
+SLOT_PATTERNS = frozenset({"AGGREGATE_BY_FK", "AGGREGATE_BY_FK_AND_DATE",
+                            "THRESHOLD_SCAN", "BUDGET_OVERFLOW_GUARD",
+                            "FILTER_CRITERION"})
+
+
+GUARD_PATTERNS = frozenset({"BUDGET_OVERFLOW_GUARD", "QUOTA_CAPACITY_GUARD",
+                            "STOCK_SUFFICIENCY_GUARD", "PRICE_MARGIN_GUARD",
+                            "STATE_TRANSITION_GUARD"})
+

@@ -2,6 +2,8 @@
 
 import re
 
+from kernel import codegen
+
 from kernel.consistency.naming import normalize
 
 from generation.context import fields_of
@@ -106,3 +108,18 @@ def _unique_groups(ctx, entity):
                     continue
                 add(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", clause))
     return groups
+
+
+def _unique_error(ctx, entity):
+    wanted = normalize(entity)
+    for error in ctx["errors"]:
+        name = error.get("name")
+        if not isinstance(name, str):
+            continue
+        flat = normalize(name)
+        if wanted and wanted in flat and (
+                "alreadyexists" in flat or flat.endswith("existserror")
+                or "duplicate" in flat):
+            return f"errors.{codegen.sanitize(name)}"
+    return "ValueError"
+
