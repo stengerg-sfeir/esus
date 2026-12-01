@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import generator  # noqa: E402
+from generation.emitters import services as generator_services  # noqa: E402
 from kernel.store_contract import DEFAULT_STORE  # noqa: E402
 
 
@@ -70,7 +71,7 @@ class StoreOperatorTests(unittest.TestCase):
 
     def test_the_services_twin_implements_the_strict_operators(self):
         text = "\n".join(
-            line for line in Path(generator.__file__).read_text().splitlines()
+            line for line in Path(generator_services.__file__).read_text().splitlines()
             if "return actual is not None and actual" in line)
         self.assertIn("actual < expected", text)
         self.assertIn("actual > expected", text)
