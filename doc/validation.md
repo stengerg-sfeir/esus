@@ -387,7 +387,7 @@ runner's parser, classifier, and extraction environment are covered by
 The first full run (`kaggle-20261113-121941`, label `direct`) produced
 **28 direct / 22 review / 10 not generatable** in **6,448.1 s**, with
 **212,199** output and **255,764** prompt tokens. Triage of the 10 blocked
-prompts is in `doc/validation-triage.md`.
+prompts is in `doc/archive/validation-triage.md`.
 
 Generic repairs were then added and the full suite was rerun as
 `kaggle-20261113-170925` with the `successful` label:

@@ -45,7 +45,7 @@ Open work that is known, measured where possible, and not yet done. Each entry s
 
 ## 7. Speed (body prompt reordering implemented)
 
-**Partly addressed.** A complete library run takes about 17 minutes: extraction is decode-bound (about 10 min) and generation was prompt-bound (about 7.5 min, now about 5 min with the reordered prompt). The measurements, the ideas ranked by expected gain, and what not to do are in [`doc/speed.md`](speed.md).
+**Partly addressed.** A complete library run takes about 17 minutes: extraction is decode-bound (about 10 min) and generation was prompt-bound (about 7.5 min, now about 5 min with the reordered prompt). The measurements, the ideas ranked by expected gain, and what not to do are in [`doc/speed.md`](../speed.md).
 
 The body prompt now puts the shared rules, references, API, requirements and module text before the method-specific block. On the expenses prompt a regeneration fell from about 4 minutes to about 2 minutes, and the next body reuses about 3.6k of its 3.8k prompt tokens. `scripts/start_llama_server.sh` leaves `--cache-ram` unset (llama-server's default applies). Speculative decoding with the Qwen3-0.6B draft was measured and is slower on this 16 GB M1 Pro (extraction 409.5 s vs 397.5 s; body generation 156.8 s vs 125.9 s), so it is opt-in with `SPEC=1`. Every body answer now records its wall, prompt, cached-prompt and decode time in `llm_stub_answers.json`.
 

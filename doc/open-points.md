@@ -658,7 +658,7 @@ field synonyms when the extracted model uses the other spelling.
 
 ## Related documents
 
-- Audit findings: `doc/esus_findings_consolides.md` (audit snapshot; line
+- Audit findings: `doc/archive/esus_findings_consolides.md` (audit snapshot; line
   references may not match the current code)
 - [Validation](validation.md)
 - [Checks, coverage, and gaps](checks-coverage-and-gaps.md)

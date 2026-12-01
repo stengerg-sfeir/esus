@@ -49,7 +49,7 @@ ESUS is an experimental research prototype. The stored v8 benchmark (2026-11-19)
 
 The acceptance and unit-test figures are the stored v8 replay; the verifier figure is from the 2026-11-24 backlog.
 
-The latest macOS chain (2026-11-26) is a separate run and stopped at the acceptance gate; see [`docs/final.md`](docs/final.md). The active backlog and the current limitations are in [`doc/open-points.md`](doc/open-points.md) and [`doc/checks-coverage-and-gaps.md`](doc/checks-coverage-and-gaps.md).
+The macOS chain report (2026-11-26) is historical; see [`doc/archive/final.md`](doc/archive/final.md). The active backlog and the current limitations are in [`doc/open-points.md`](doc/open-points.md) and [`doc/checks-coverage-and-gaps.md`](doc/checks-coverage-and-gaps.md).
 
 A clean acceptance run is not a proof of semantic correctness. The benchmark is curated, acceptance is extraction-relative, and the verifier currently shares a model family with the extractor. The docs are explicit about what each layer does and does not establish.
 
@@ -177,13 +177,13 @@ Current:
 - [Validation of the 66-prompt suite](doc/validation.md) — methodology and the v8 baseline.
 - [Performance notes](doc/speed.md) — measured timings and speed levers (2026-11-19 snapshot).
 - [Verifier kernel plan](doc/verifier-kernel-plan.md) — prompt-derived verifier design and trial results.
-- [Latest macOS chain report](docs/final.md) — the 2026-11-26 run report.
 
 Historical, not current guidance:
 
-- `doc/archive/` — superseded behavioral review, library fix plan, and old open points.
-- [Validation triage](doc/validation-triage.md) — the 2026-11-13 triage of 10 non-generatable prompts, with its 2026-11-14 resolution.
-- [Consolidated audit findings](doc/esus_findings_consolides.md) — a French audit snapshot of an older archive; line references may not match the current code.
+- `doc/archive/` — [archive index](doc/archive/README.md); superseded run reports, audits, triage notes, behavioral review, library fix plan, and old open points.
+- [macOS chain report](doc/archive/final.md) — the 2026-11-26 run report.
+- [Validation triage](doc/archive/validation-triage.md) — the 2026-11-13 triage of 10 non-generatable prompts, with its 2026-11-14 resolution.
+- [Consolidated audit findings](doc/archive/esus_findings_consolides.md) — a French audit snapshot of an older archive; line references may not match the current code.
 
 ## Project history
 
