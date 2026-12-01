@@ -1,0 +1,50 @@
+{
+  "prompt": "prompt_02",
+  "run_id": "main-final-20261201T172049Z",
+  "prompt_file": "prompts/validation/prompt_02.txt",
+  "output_dir": "out/validation/runs/main-final-20261201T172049Z/prompt_02",
+  "sha256": "7593f725ca2d76659c91aac31e81c1c38865d523ef182d2935fb81bfe5f3d0ab",
+  "bytes": 213,
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 2.997,
+  "tokens": {
+    "calls": 5,
+    "tokens_out": 320,
+    "tokens_prompt": 2265,
+    "decode_seconds": 2.109
+  },
+  "summary": {
+    "generatable": true,
+    "verdict_note": "post-repair",
+    "blockers": 0,
+    "open_ties": 0,
+    "rules": []
+  },
+  "classification": "successful",
+  "outcome": "successful",
+  "commands": {
+    "extract": [
+      "/usr/local/bin/python3",
+      "-m",
+      "pipeline.extract_arch",
+      "--model",
+      "server",
+      "--requirements",
+      "prompts/validation/prompt_02.txt",
+      "--output",
+      "out/validation/runs/main-final-20261201T172049Z/prompt_02",
+      "--no-chat",
+      "--quiet"
+    ],
+    "repair": [
+      "/usr/local/bin/python3",
+      "-m",
+      "pipeline.extract_arch",
+      "--repair",
+      "--output",
+      "out/validation/runs/main-final-20261201T172049Z/prompt_02",
+      "--check"
+    ]
+  }
+}

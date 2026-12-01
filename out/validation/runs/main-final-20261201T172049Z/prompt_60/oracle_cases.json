@@ -1,0 +1,319 @@
+{
+  "prompt_sha": null,
+  "cases": [
+    {
+      "id": "cancel_pending_order",
+      "source": "Cancelling a confirmed order releases the reserved stock.",
+      "given": {
+        "order": {
+          "status": "pending",
+          "customer_id": 1
+        },
+        "product": {
+          "stock_quantity": 5
+        }
+      },
+      "when": {
+        "action": "cancel_order",
+        "args": [
+          "order.id"
+        ]
+      },
+      "then": {
+        "state": {
+          "order.status": "cancelled"
+        },
+        "rows": {
+          "Order": 1
+        }
+      },
+      "status": "assumed",
+      "base_status": "assumed",
+      "assumptions": [
+        "Cancelling a confirmed order releases stock, but the order status is pending, not confirmed — this contradicts the requirement that only confirmed orders can be cancelled."
+      ],
+      "ambiguities": [
+        "The requirement states that cancelling a confirmed order releases stock, but does not specify what happens when cancelling a pending order. This creates ambiguity about whether pending orders can be cancelled or not."
+      ]
+    },
+    {
+      "id": "cancel_confirmed_order_reserves_stock",
+      "source": "Cancelling a confirmed order releases the reserved stock.",
+      "given": {
+        "order": {
+          "status": "confirmed",
+          "customer_id": 2
+        },
+        "product": {
+          "stock_quantity": 10
+        }
+      },
+      "when": {
+        "action": "cancel_order",
+        "args": [
+          "order.id"
+        ]
+      },
+      "then": {
+        "state": {
+          "order.status": "cancelled"
+        },
+        "rows": {
+          "Order": 1
+        }
+      },
+      "status": "confirmed",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "order": {
+            "status": "aligned",
+            "canonical": "Order",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Order",
+              "score 15.0"
+            ],
+            "alternatives": [
+              "OrderItem",
+              "Customer"
+            ]
+          },
+          "product": {
+            "status": "aligned",
+            "canonical": "Product",
+            "score": 14.0,
+            "evidence": [
+              "name/fields match Product",
+              "score 14.0"
+            ],
+            "alternatives": [
+              "OrderItem",
+              "Order"
+            ]
+          }
+        },
+        "fields": {
+          "order.status": {
+            "status": "aligned",
+            "canonical": "status",
+            "score": 10.0,
+            "evidence": [
+              "Order.status exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "aligned",
+          "canonical": "OrderService.cancel_order",
+          "score": 10.0,
+          "evidence": [
+            "exact generated method"
+          ],
+          "alternatives": []
+        }
+      },
+      "execution": {
+        "status": "passed",
+        "reason": ""
+      },
+      "triage": "passed",
+      "needs_review": false
+    },
+    {
+      "id": "confirm_order_reserves_stock",
+      "source": "Confirming an order reserves stock.",
+      "given": {
+        "order": {
+          "status": "pending",
+          "customer_id": 4
+        },
+        "product": {
+          "stock_quantity": 15
+        }
+      },
+      "when": {
+        "action": "confirm_order",
+        "args": [
+          "order.id"
+        ]
+      },
+      "then": {
+        "state": {
+          "order.status": "confirmed"
+        },
+        "rows": {
+          "Order": 1
+        }
+      },
+      "status": "confirmed",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "order": {
+            "status": "aligned",
+            "canonical": "Order",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Order",
+              "score 15.0"
+            ],
+            "alternatives": [
+              "OrderItem",
+              "Customer"
+            ]
+          },
+          "product": {
+            "status": "aligned",
+            "canonical": "Product",
+            "score": 14.0,
+            "evidence": [
+              "name/fields match Product",
+              "score 14.0"
+            ],
+            "alternatives": [
+              "OrderItem",
+              "Order"
+            ]
+          }
+        },
+        "fields": {
+          "order.status": {
+            "status": "aligned",
+            "canonical": "status",
+            "score": 10.0,
+            "evidence": [
+              "Order.status exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "aligned",
+          "canonical": "OrderService.confirm_order",
+          "score": 10.0,
+          "evidence": [
+            "exact generated method"
+          ],
+          "alternatives": []
+        }
+      },
+      "execution": {
+        "status": "passed",
+        "reason": ""
+      },
+      "triage": "passed",
+      "needs_review": false
+    },
+    {
+      "id": "confirm_order_decreases_stock",
+      "source": "Confirming an order reserves stock.",
+      "given": {
+        "order": {
+          "status": "pending",
+          "customer_id": 5
+        },
+        "product": {
+          "stock_quantity": 20
+        }
+      },
+      "when": {
+        "action": "confirm_order",
+        "args": [
+          "order.id"
+        ]
+      },
+      "then": {
+        "state": {
+          "order.status": "confirmed",
+          "product.stock_quantity": 15
+        },
+        "rows": {
+          "Order": 1
+        }
+      },
+      "status": "assumed",
+      "base_status": "assumed",
+      "assumptions": [
+        "The requirement states that confirming an order reserves stock, but does not specify how much stock is reserved or whether it is deducted from the original quantity. The exact reduction is not defined."
+      ],
+      "ambiguities": [
+        "It is not clear whether the stock quantity is reduced by the order quantity or if the reservation is a separate logic. The expected stock change is not explicitly defined."
+      ]
+    },
+    {
+      "id": "create_invoice_on_confirmation",
+      "source": "An invoice is created when an order is confirmed.",
+      "given": {
+        "order": {
+          "status": "pending",
+          "customer_id": 6
+        }
+      },
+      "when": {
+        "action": "confirm_order",
+        "args": [
+          "order.id"
+        ]
+      },
+      "then": {
+        "state": {
+          "order.status": "confirmed"
+        },
+        "rows": {
+          "Invoice": 1
+        }
+      },
+      "status": "assumed",
+      "base_status": "assumed",
+      "assumptions": [
+        "The requirement states that an invoice is created when an order is confirmed, but does not specify whether the invoice is created immediately or asynchronously, nor does it define the invoice structure or fields."
+      ],
+      "ambiguities": [
+        "It is not clear whether the invoice creation is a side effect of confirmation or a separate action. The expected row count and structure are not defined."
+      ]
+    },
+    {
+      "id": "admin_manage_product_category",
+      "source": "Administrators should be able to manage products and categories.",
+      "given": {
+        "product": {
+          "name": "Laptop",
+          "category": "Electronics",
+          "stock_quantity": 10
+        }
+      },
+      "when": {
+        "action": "add_product",
+        "args": [
+          "Laptop",
+          "Electronics",
+          10
+        ]
+      },
+      "then": {
+        "state": {
+          "product.name": "Laptop",
+          "product.category": "Electronics",
+          "product.stock_quantity": 10
+        },
+        "rows": {
+          "Product": 1
+        }
+      },
+      "status": "assumed",
+      "base_status": "assumed",
+      "assumptions": [
+        "The requirement does not specify whether the product category must exist or whether it is created automatically. The behavior of category management is not defined."
+      ],
+      "ambiguities": [
+        "It is unclear whether the admin can create a new category or only modify existing ones. The requirement does not define the scope of product and category management."
+      ]
+    }
+  ]
+}

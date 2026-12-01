@@ -1,0 +1,305 @@
+START main-final-20261201T172049Z 2026-12-01T17:48:06Z
+regenerate verifier cases: /usr/local/bin/python3 /tmp/esus/scripts/build_oracle_cases.py out/validation/runs/main-final-20261201T172049Z --model server
+prompt_01: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_01/oracle_cases.json
+prompt_02: 5 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_02/oracle_cases.json
+prompt_03: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_03/oracle_cases.json
+prompt_03: 4 rejected case(s)
+  - case 1 (add_task): given must be a non-empty alias mapping
+  - case 2 (list_tasks): source is not a prompt span
+  - case 3 (mark_completed): source is not a prompt span
+  - case 4 (delete_task): source is not a prompt span
+prompt_04: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_04/oracle_cases.json
+prompt_04: 5 rejected case(s)
+  - case 1 (add_task): given must be a non-empty alias mapping
+  - case 2 (list_tasks): given must be a non-empty alias mapping
+  - case 3 (complete_task): then.state.task is nested; expected a scalar
+  - case 4 (delete_task): then.state.tasks is nested; expected a scalar
+  - case 5 (add_duplicate_task): then.state.tasks is nested; expected a scalar
+prompt_05: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_05/oracle_cases.json
+prompt_06: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_06/oracle_cases.json
+prompt_07: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_07/oracle_cases.json
+prompt_08: 5 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_08/oracle_cases.json
+prompt_08: 3 rejected case(s)
+  - case 1 (cancel_order): source is not a prompt span
+  - case 6 (display_all_products): given must be a non-empty alias mapping
+  - case 8 (delete_product): delete case must assert rows, not state of a deleted row
+prompt_09: 6 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_09/oracle_cases.json
+prompt_09: 2 rejected case(s)
+  - case 5 (update_salary_to_negative): source is not a prompt span
+  - case 6 (update_salary_to_valid): source is not a prompt span
+prompt_10: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_10/oracle_cases.json
+prompt_10: 8 rejected case(s)
+  - case 1 (create_note_unique_fails): source is not a prompt span
+  - case 2 (create_note_with_duplicate_allowed): source is not a prompt span
+  - case 3 (list_all_notes): given must be a non-empty alias mapping
+  - case 4 (update_note_content): given.note_id is not an entity named in the requirements
+  - case 5 (delete_note): given.note_id is not an entity named in the requirements
+  - case 6 (create_note_with_existing_title): source is not a prompt span
+  - case 7 (create_note_with_no_content): given.note_title is not an entity named in the requirements
+  - case 8 (list_notes_with_filter): given.note_title is not an entity named in the requirements
+prompt_11: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_11/oracle_cases.json
+prompt_12: 3 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_12/oracle_cases.json
+prompt_12: 5 rejected case(s)
+  - case 1 (cancel_order): source is not a prompt span
+  - case 4 (search_by_name): then.state.search_result is nested; expected a scalar
+  - case 5 (filter_by_email_domain): source is not a prompt span
+  - case 7 (delete_customer): delete case must assert rows, not state of a deleted row
+  - case 8 (list_all_customers): given must be a non-empty alias mapping
+prompt_13: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_13/oracle_cases.json
+prompt_14: 4 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_14/oracle_cases.json
+prompt_14: 2 rejected case(s)
+  - case 4 (delete_project_soft): delete case must assert rows, not state of a deleted row
+  - case 5 (list_projects_after_soft_delete): delete case must assert rows, not state of a deleted row
+prompt_15: 7 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_15/oracle_cases.json
+prompt_15: 1 rejected case(s)
+  - case 1 (cancel_order): source is not a prompt span
+prompt_16: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_16/oracle_cases.json
+prompt_17: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_17/oracle_cases.json
+prompt_18: 2 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_18/oracle_cases.json
+prompt_18: 6 rejected case(s)
+  - case 1 (create_contact): create case expects contact.phone = '553-1234' but supplies '555-1234'
+  - case 4 (export_contacts_to_csv): given.contacts must be a non-empty field mapping
+  - case 5 (import_contacts_from_csv): given.import_file is not an entity named in the requirements
+  - case 6 (import_invalid_address): given.import_file is not an entity named in the requirements
+  - case 7 (import_duplicate_contact): given.import_file is not an entity named in the requirements
+  - case 8 (import_missing_required_field): given.import_file is not an entity named in the requirements
+prompt_19: 3 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_19/oracle_cases.json
+prompt_19: 5 rejected case(s)
+  - case 1 (cancel_order): source is not a prompt span
+  - case 5 (delete_task): delete case must assert rows, not state of a deleted row
+  - case 6 (export_tasks_to_json): given must be a non-empty alias mapping
+  - case 7 (import_tasks_from_json): given.import_file is not an entity named in the requirements
+  - case 8 (import_invalid_due_date): given.import_file is not an entity named in the requirements
+prompt_20: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_20/oracle_cases.json
+prompt_21: 5 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_21/oracle_cases.json
+prompt_21: 3 rejected case(s)
+  - case 1 (cancel_order_pending_with_stock_update): source is not a prompt span
+  - case 6 (delete_order_by_id): delete case must assert rows, not state of a deleted row
+  - case 7 (list_all_orders): given must be a non-empty alias mapping
+prompt_22: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_22/oracle_cases.json
+prompt_23: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_23/oracle_cases.json
+prompt_24: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_24/oracle_cases.json
+prompt_25: 3 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_25/oracle_cases.json
+prompt_25: 5 rejected case(s)
+  - case 1 (cancel_order): source is not a prompt span
+  - case 2 (list_employees_by_department): given.employees must be a non-empty field mapping
+  - case 5 (delete_employee): delete case must assert rows, not state of a deleted row
+  - case 6 (list_all_employees): given.employees must be a non-empty field mapping
+  - case 8 (list_employees_by_nonexistent_department): then.state.employees is nested; expected a scalar
+prompt_26: 1 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_26/oracle_cases.json
+prompt_26: 5 rejected case(s)
+  - case 1 (cancel_order): source is not a prompt span
+  - case 2 (check_book_availability): given.book_2.loan_status is a placeholder 'none'
+  - case 4 (close_loan): then.state.book.loan_status is a placeholder 'none'
+  - case 5 (list_all_books): source is not a prompt span
+  - case 6 (list_all_loans): source is not a prompt span
+prompt_27: 3 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_27/oracle_cases.json
+prompt_27: 5 rejected case(s)
+  - case 1 (cancel_order): source is not a prompt span
+  - case 3 (create_reservation_no_overlap): then.state.reservation_2 is nested; expected a scalar
+  - case 4 (create_reservation_different_room): then.state.reservation_2 is nested; expected a scalar
+  - case 5 (create_reservation_same_time_no_overlap): then.state.reservation_2 is nested; expected a scalar
+  - case 7 (create_reservation_with_no_existing): source is not a prompt span
+prompt_28: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_28/oracle_cases.json
+prompt_29: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_29/oracle_cases.json
+prompt_30: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_30/oracle_cases.json
+prompt_31: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_31/oracle_cases.json
+prompt_32: 4 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_32/oracle_cases.json
+prompt_32: 4 rejected case(s)
+  - case 1 (cancel_pending_order): given.product is not an entity named in the requirements
+  - case 2 (cancel_confirmed_order): given.product is not an entity named in the requirements
+  - case 3 (cancel_shipped_order): given.product is not an entity named in the requirements
+  - case 7 (read_all_orders): source is not a prompt span
+prompt_33: 7 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_33/oracle_cases.json
+prompt_33: 1 rejected case(s)
+  - case 3 (delete_customer_audit): delete case must assert rows, not state of a deleted row
+prompt_34: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_34/oracle_cases.json
+prompt_35: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_35/oracle_cases.json
+prompt_36: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_36/oracle_cases.json
+prompt_37: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_37/oracle_cases.json
+prompt_37: 1 rejected case(s)
+  - case 1 (cancel_order): source is not a prompt span
+prompt_38: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_38/oracle_cases.json
+prompt_39: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_39/oracle_cases.json
+prompt_40: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_40/oracle_cases.json
+prompt_41: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_41/oracle_cases.json
+prompt_42: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_42/oracle_cases.json
+prompt_43: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_43/oracle_cases.json
+prompt_44: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_44/oracle_cases.json
+prompt_45: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_45/oracle_cases.json
+prompt_46: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_46/oracle_cases.json
+prompt_47: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_47/oracle_cases.json
+prompt_48: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_48/oracle_cases.json
+prompt_49: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_49/oracle_cases.json
+prompt_50: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_50/oracle_cases.json
+prompt_51: 1 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_51/oracle_cases.json
+prompt_52: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_52/oracle_cases.json
+prompt_53: 5 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_53/oracle_cases.json
+prompt_53: 3 rejected case(s)
+  - case 3 (create_order_with_sufficient_stock): create case expects product.stock_quantity = 7 but supplies 10
+  - case 4 (create_order_with_multiple_products): create case expects product_1.stock_quantity = 7 but supplies 10
+  - case 7 (create_order_with_stock_exactly_met): create case expects product.stock_quantity = 0 but supplies 5
+prompt_54: 4 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_54/oracle_cases.json
+prompt_55: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_55/oracle_cases.json
+prompt_56: 4 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_56/oracle_cases.json
+prompt_56: 4 rejected case(s)
+  - case 2 (read_all_customers): source is not a prompt span
+  - case 3 (read_all_orders): source is not a prompt span
+  - case 4 (read_all_products): source is not a prompt span
+  - case 7 (create_order_with_product): create case expects product.stock_quantity = 9 but supplies 10
+prompt_57: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_57/oracle_cases.json
+prompt_58: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_58/oracle_cases.json
+prompt_59: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_59/oracle_cases.json
+prompt_60: 6 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_60/oracle_cases.json
+prompt_60: 2 rejected case(s)
+  - case 3 (search_orders_by_customer): given.customer_id is not an entity named in the requirements
+  - case 8 (search_invoices_by_customer): given.customer_id is not an entity named in the requirements
+prompt_cli_tool: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_cli_tool/oracle_cases.json
+prompt_cli_tool: 8 rejected case(s)
+  - case 1 (read_csv_header_dynamically): given must be a non-empty alias mapping
+  - case 2 (handle_missing_input_file): given must be a non-empty alias mapping
+  - case 3 (handle_malformed_csv): given must be a non-empty alias mapping
+  - case 4 (output_to_stdout): given must be a non-empty alias mapping
+  - case 5 (dynamic_column_names_from_header): given.input.csv is not an entity named in the requirements
+  - case 6 (empty_csv_file): given.input.csv is not an entity named in the requirements
+  - case 7 (multiple_rows_with_dynamic_headers): given.input.csv is not an entity named in the requirements
+  - case 8 (output_file_path_specified): given.input.csv is not an entity named in the requirements
+prompt_expenses: 0 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_expenses/oracle_cases.json
+prompt_expenses: 8 rejected case(s)
+  - case 1 (add_expense_with_valid_category): given.amount must be a non-empty field mapping
+  - case 2 (add_expense_with_recurring_flag): given.amount must be a non-empty field mapping
+  - case 3 (add_expense_with_nonexistent_category): given.amount must be a non-empty field mapping
+  - case 4 (list_expenses_with_date_range): given.from_date must be a non-empty field mapping
+  - case 5 (list_expenses_with_category_filter): given.category must be a non-empty field mapping
+  - case 6 (get_monthly_report_for_valid_month): given.month must be a non-empty field mapping
+  - case 7 (get_yearly_summary_for_valid_year): given.year must be a non-empty field mapping
+  - case 8 (detect_recurring_expenses): given must be a non-empty alias mapping
+prompt_gui: 5 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_gui/oracle_cases.json
+prompt_gui: 3 rejected case(s)
+  - case 1 (cancel_order): source is not a prompt span
+  - case 6 (remove_storage_location_with_wines): delete case must assert rows, not state of a deleted row
+  - case 7 (update_wine_stock_below_zero): update case supplies no new value
+prompt_hello_world: 1 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_hello_world/oracle_cases.json
+prompt_inventory: 6 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_inventory/oracle_cases.json
+prompt_inventory: 2 rejected case(s)
+  - case 3 (update_product_with_valid_id): source is not a prompt span
+  - case 8 (stock_value_by_category_returns_aggregated_value): expected state references unseeded alias 'category_id'
+prompt_library_system: 3 case(s) -> out/validation/runs/main-final-20261201T172049Z/prompt_library_system/oracle_cases.json
+prompt_library_system: 5 rejected case(s)
+  - case 1 (borrow_book_with_available_copy): then.state.loan is nested; expected a scalar
+  - case 3 (return_already_returned_loan): expected state references unseeded alias 'book'
+  - case 4 (search_books_by_title_and_author): then.state.book is nested; expected a scalar
+  - case 6 (list_books_by_author_id): then.state.book is nested; expected a scalar
+  - case 7 (list_books_available_only): source is not a prompt span
+total: 93 oracle case(s)
+execute regenerated cases: /usr/local/bin/python3 /tmp/esus/scripts/run_oracle.py out/validation/runs/main-final-20261201T172049Z --output out/validation/runs/main-final-20261201T172049Z/oracle_report.json
+{
+  "projects": 66,
+  "cases": 63,
+  "counts": {
+    "failed": 6,
+    "passed": 51,
+    "under_specified": 6
+  },
+  "triage_counts": {
+    "under_specified": 12,
+    "passed": 51
+  }
+}
+{
+  "verifier": {
+    "cases": 63,
+    "counts": {
+      "failed": 6,
+      "passed": 51,
+      "under_specified": 6
+    },
+    "triage_counts": {
+      "under_specified": 12,
+      "passed": 51
+    },
+    "behavior_failures": {}
+  },
+  "variance": {
+    "case_count_delta": 93,
+    "projects_with_case_count_change": 23
+  }
+}
+regenerated cases have verifier/case gaps but no behavior failures; continuing with the passed case subset
+prompt_01: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_02: 0 legacy + 0 intent -> 0 merged, 5 retired
+prompt_03: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_04: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_05: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_06: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_07: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_08: 5 legacy + 0 intent -> 5 merged, 0 retired
+prompt_09: 3 legacy + 0 intent -> 3 merged, 3 retired
+prompt_10: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_11: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_12: 2 legacy + 0 intent -> 2 merged, 1 retired
+prompt_13: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_14: 3 legacy + 0 intent -> 3 merged, 1 retired
+prompt_15: 7 legacy + 0 intent -> 7 merged, 0 retired
+prompt_16: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_17: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_18: 2 legacy + 0 intent -> 2 merged, 0 retired
+prompt_19: 3 legacy + 0 intent -> 3 merged, 0 retired
+prompt_20: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_21: 3 legacy + 0 intent -> 3 merged, 2 retired
+prompt_22: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_23: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_24: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_25: 3 legacy + 0 intent -> 3 merged, 0 retired
+prompt_26: 0 legacy + 0 intent -> 0 merged, 1 retired
+prompt_27: 0 legacy + 0 intent -> 0 merged, 3 retired
+prompt_28: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_29: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_30: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_31: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_32: 3 legacy + 0 intent -> 3 merged, 1 retired
+prompt_33: 3 legacy + 0 intent -> 3 merged, 4 retired
+prompt_34: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_35: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_36: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_37: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_38: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_39: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_40: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_41: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_42: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_43: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_44: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_45: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_46: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_47: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_48: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_49: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_50: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_51: 0 legacy + 0 intent -> 0 merged, 1 retired
+prompt_52: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_53: 0 legacy + 0 intent -> 0 merged, 5 retired
+prompt_54: 3 legacy + 0 intent -> 3 merged, 1 retired
+prompt_55: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_56: 2 legacy + 0 intent -> 2 merged, 2 retired
+prompt_57: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_58: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_59: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_60: 2 legacy + 0 intent -> 2 merged, 4 retired
+prompt_cli_tool: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_expenses: 0 legacy + 0 intent -> 0 merged, 0 retired
+prompt_gui: 2 legacy + 0 intent -> 2 merged, 3 retired
+prompt_hello_world: 1 legacy + 0 intent -> 1 merged, 0 retired
+prompt_inventory: 4 legacy + 0 intent -> 4 merged, 2 retired
+prompt_library_system: 0 legacy + 0 intent -> 0 merged, 3 retired
+{
+  "projects": 66,
+  "cases": 50,
+  "counts": {
+    "passed": 50
+  },
+  "triage_counts": {
+    "passed": 50
+  }
+}
+EXIT 0

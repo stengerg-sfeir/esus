@@ -1,0 +1,221 @@
+{
+  "prompt": "prompt_56",
+  "results": [
+    {
+      "name": "scenario:oracle:cancel_order_restore_stock",
+      "status": "failed",
+      "reason": "product.stock_quantity is 5, expected 7",
+      "case": "cancel_order_restore_stock",
+      "source": "cancelling an order must restore its product quantities",
+      "alignment": {
+        "entities": {
+          "order": {
+            "status": "aligned",
+            "canonical": "Order",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Order",
+              "score 15.0"
+            ],
+            "alternatives": [
+              "Customer",
+              "Product"
+            ]
+          },
+          "product": {
+            "status": "aligned",
+            "canonical": "Product",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Product",
+              "score 15.0"
+            ],
+            "alternatives": [
+              "Order"
+            ]
+          }
+        },
+        "fields": {
+          "order.status": {
+            "status": "aligned",
+            "canonical": "status",
+            "score": 10.0,
+            "evidence": [
+              "Order.status exists"
+            ],
+            "alternatives": []
+          },
+          "product.stock_quantity": {
+            "status": "aligned",
+            "canonical": "stock_quantity",
+            "score": 10.0,
+            "evidence": [
+              "Product.stock_quantity exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "ambiguous",
+          "canonical": "OrderRepository.cancel_order",
+          "score": 7.0,
+          "evidence": [
+            "several generated methods have the same action score"
+          ],
+          "alternatives": [
+            "OrderRepository.cancel_order",
+            "OrderService.cancel_order"
+          ]
+        }
+      },
+      "triage": "under_specified"
+    },
+    {
+      "name": "scenario:oracle:search_product_by_name",
+      "status": "passed",
+      "case": "search_product_by_name",
+      "source": "products can be searched and filtered",
+      "alignment": {
+        "entities": {
+          "product": {
+            "status": "aligned",
+            "canonical": "Product",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Product",
+              "score 15.0"
+            ],
+            "alternatives": [
+              "Customer"
+            ]
+          }
+        },
+        "fields": {},
+        "action": {
+          "status": "ambiguous",
+          "canonical": "ProductRepository.search_products",
+          "score": 7.0,
+          "evidence": [
+            "several generated methods have the same action score"
+          ],
+          "alternatives": [
+            "ProductRepository.search_products",
+            "ProductService.search_products"
+          ]
+        }
+      },
+      "triage": "passed"
+    },
+    {
+      "name": "filter_product_by_category",
+      "status": "under_specified",
+      "reason": "case supplies unknown argument 'category'",
+      "source": "products can be searched and filtered",
+      "alignment": {
+        "entities": {
+          "product": {
+            "status": "aligned",
+            "canonical": "Product",
+            "score": 11.0,
+            "evidence": [
+              "name/fields match Product",
+              "score 11.0"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {},
+        "action": {
+          "status": "ambiguous",
+          "canonical": "ProductRepository.search_products",
+          "score": 4.0,
+          "evidence": [
+            "several generated methods have the same action score"
+          ],
+          "alternatives": [
+            "ProductRepository.search_products",
+            "ProductService.search_products"
+          ]
+        }
+      },
+      "triage": "under_specified"
+    },
+    {
+      "name": "scenario:oracle:cancel_order_with_no_stock_change",
+      "status": "passed",
+      "case": "cancel_order_with_no_stock_change",
+      "source": "cancelling an order must restore its product quantities",
+      "alignment": {
+        "entities": {
+          "order": {
+            "status": "aligned",
+            "canonical": "Order",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Order",
+              "score 15.0"
+            ],
+            "alternatives": [
+              "Customer",
+              "Product"
+            ]
+          },
+          "product": {
+            "status": "aligned",
+            "canonical": "Product",
+            "score": 15.0,
+            "evidence": [
+              "name/fields match Product",
+              "score 15.0"
+            ],
+            "alternatives": [
+              "Order"
+            ]
+          }
+        },
+        "fields": {
+          "order.status": {
+            "status": "aligned",
+            "canonical": "status",
+            "score": 10.0,
+            "evidence": [
+              "Order.status exists"
+            ],
+            "alternatives": []
+          },
+          "product.stock_quantity": {
+            "status": "aligned",
+            "canonical": "stock_quantity",
+            "score": 10.0,
+            "evidence": [
+              "Product.stock_quantity exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "ambiguous",
+          "canonical": "OrderRepository.cancel_order",
+          "score": 7.0,
+          "evidence": [
+            "several generated methods have the same action score"
+          ],
+          "alternatives": [
+            "OrderRepository.cancel_order",
+            "OrderService.cancel_order"
+          ]
+        }
+      },
+      "triage": "passed"
+    }
+  ],
+  "counts": {
+    "failed": 1,
+    "passed": 2,
+    "under_specified": 1
+  },
+  "triage_counts": {
+    "under_specified": 2,
+    "passed": 2
+  }
+}

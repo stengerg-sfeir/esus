@@ -1,0 +1,135 @@
+{
+  "prompt_sha": null,
+  "cases": [
+    {
+      "id": "update_contact_email",
+      "source": "Create a Python 3.12 contact management application using SQLite. Provide normal CRUD operations and commands to export all contacts to CSV and import contacts from CSV. Invalid rows during import must be rejected without corrupting existing data.",
+      "given": {
+        "contact": {
+          "name": "Alice Johnson",
+          "email": "alice.j@example.com",
+          "phone": "555-1234",
+          "address": "123 Main St"
+        }
+      },
+      "when": {
+        "action": "update_contact",
+        "args": [
+          {
+            "ref": "contact.id"
+          },
+          "alice.new@example.com"
+        ]
+      },
+      "then": {
+        "state": {
+          "contact.email": "alice.new@example.com"
+        },
+        "rows": {
+          "Contact": 1
+        }
+      },
+      "status": "confirmed",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "contact": {
+            "status": "aligned",
+            "canonical": "Contact",
+            "score": 14.0,
+            "evidence": [
+              "name/fields match Contact",
+              "score 14.0"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {
+          "contact.email": {
+            "status": "aligned",
+            "canonical": "email",
+            "score": 10.0,
+            "evidence": [
+              "Contact.email exists"
+            ],
+            "alternatives": []
+          }
+        },
+        "action": {
+          "status": "alias",
+          "canonical": "ContactRepository.update",
+          "score": 4.0,
+          "evidence": [
+            "same operation with a different name"
+          ],
+          "alternatives": []
+        }
+      },
+      "execution": {
+        "status": "passed",
+        "reason": ""
+      },
+      "triage": "passed",
+      "needs_review": false
+    },
+    {
+      "id": "delete_contact",
+      "source": "Create a Python 3.12 contact management application using SQLite. Provide normal CRUD operations and commands to export all contacts to CSV and import contacts from CSV. Invalid rows during import must be rejected without corrupting existing data.",
+      "given": {
+        "contact": {
+          "name": "Bob Smith",
+          "email": "bob.s@example.com",
+          "phone": "555-5678",
+          "address": "456 Oak Ave"
+        }
+      },
+      "when": {
+        "action": "delete_contact",
+        "args": [
+          "bob.s@example.com"
+        ]
+      },
+      "then": {
+        "rows": {
+          "Contact": 0
+        }
+      },
+      "status": "confirmed",
+      "base_status": "confirmed",
+      "assumptions": [],
+      "ambiguities": [],
+      "alignment": {
+        "entities": {
+          "contact": {
+            "status": "aligned",
+            "canonical": "Contact",
+            "score": 14.0,
+            "evidence": [
+              "name/fields match Contact",
+              "score 14.0"
+            ],
+            "alternatives": []
+          }
+        },
+        "fields": {},
+        "action": {
+          "status": "alias",
+          "canonical": "ContactRepository.delete",
+          "score": 4.0,
+          "evidence": [
+            "same operation with a different name"
+          ],
+          "alternatives": []
+        }
+      },
+      "execution": {
+        "status": "passed",
+        "reason": ""
+      },
+      "triage": "passed",
+      "needs_review": false
+    }
+  ]
+}
