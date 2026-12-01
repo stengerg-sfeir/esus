@@ -1,0 +1,29 @@
+[write] out/validation/runs/refactor4-green-20261201T132825Z/prompt_28/intentions.json
+[write] out/validation/runs/refactor4-green-20261201T132825Z/prompt_28/invariants.json
+[write] out/validation/runs/refactor4-green-20261201T132825Z/prompt_28/data_models.json
+[write] out/validation/runs/refactor4-green-20261201T132825Z/prompt_28/errors.json
+[write] out/validation/runs/refactor4-green-20261201T132825Z/prompt_28/components.json
+[write] out/validation/runs/refactor4-green-20261201T132825Z/prompt_28/service_contracts.json
+[write] out/validation/runs/refactor4-green-20261201T132825Z/prompt_28/pattern_matches.json
+[write] out/validation/runs/refactor4-green-20261201T132825Z/prompt_28/interaction_adapters.json
+[write] out/validation/runs/refactor4-green-20261201T132825Z/prompt_28/persistence_ports.json
+
+[ok] step components: aligned 7 option type(s) with the data model: --price -> float (Product.price), --price -> float (Product.price), --price -> float (Product.price), --total_amount -> float (Invoice.total_amount), --line_total -> float (InvoiceLine.line_total), --line_total -> float (InvoiceLine.line_total), --line_total -> float (InvoiceLine.line_total)
+[ok] step contracts: added the primary key to 1 parameterless lookup(s): ProductRepository.get_product_with_price_and_name(id)
+[ok] step grounding: dropped InvoiceRepository.get_invoice_with_lines_and_product_details — return type 'InvoiceWithProductDetails' is not a declared model or prompt type
+[ok] step adapters: customerdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: customerupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoiceadd.customer_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoicelineadd.invoice_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoicelineadd.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoicelinedelete.line_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoicelinedelete.invoice_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoicelinedelete.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoicelineupdate.line_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoicelineupdate.invoice_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: invoicelineupdate.product_id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productdelete.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: productupdate.id targets an integer key — changed DIRECT to LOOKUP_ID
+[ok] step adapters: rebuilt prose-derived surface from 12 adapter(s)
+[ok] step persistence: 4 repository interface(s) adopted from service_contracts, so both documents declare one method set
+[ok] step persistence: 4 repository interface(s) adopted from service_contracts, so both documents declare one method set

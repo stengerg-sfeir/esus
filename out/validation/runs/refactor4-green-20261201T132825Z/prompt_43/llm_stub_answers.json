@@ -1,0 +1,27 @@
+[
+  {
+    "label": "UserRepository.countActiveUsers",
+    "status": "written",
+    "note": "used the final block of a deliberating answer",
+    "answer": "8 spaces indent required:\n```python\nactive_users = 0\nfor user in self._store.select(self.ENTITY, []):\n    record = user\n    if record.get(\"created_at\") is not None:\n        # Check if created_at is in the past (active users are those created in the past)\n        # Normalize to string and compare\n        created_date_str = str(record.get(\"created_at\"))[:10]\n        today = datetime.datetime.now().strftime(\"%Y-%m-%d\")\n        if created_date_str <= today:\n            active_users += 1\nreturn active_users\n```",
+    "first_answer": "8 spaces indent required:\n```python\nactive_users = 0\nfor user in self._store.select(self.ENTITY, []):\n    record = user\n    if record.get(\"created_at\") is not None:\n        # Check if created_at is in the past (active users are those created in the past)\n        # Normalize to string and compare\n        created_date_str = str(record.get(\"created_at\"))[:10]\n        today = datetime.datetime.now().strftime(\"%Y-%m-%d\")\n        if created_date_str <= today:\n            active_users += 1\nreturn active_users\n```",
+    "used_final_block": true,
+    "first_finish_reason": "stop",
+    "first_tokens": 124,
+    "first_budget": 3584,
+    "first_truncated": false,
+    "first_seconds": 2.030409812927246,
+    "first_decode_seconds": 0.9078229999999999,
+    "first_prompt_tokens": 5419,
+    "first_cached_tokens": 92,
+    "finish_reason": "stop",
+    "tokens": 124,
+    "budget": 3584,
+    "truncated": false,
+    "seconds": 2.030409812927246,
+    "decode_seconds": 0.9078229999999999,
+    "prompt_tokens": 5419,
+    "cached_tokens": 92,
+    "context": "exact"
+  }
+]
