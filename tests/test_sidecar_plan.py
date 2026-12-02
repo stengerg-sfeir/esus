@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from kernel.extraction.decisions import requirements_sha  # noqa: E402
 from scripts.plan_review_sidecars import signatures, valid_sidecar  # noqa: E402
 
 
@@ -47,6 +48,11 @@ class ArchitectureFingerprintTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             project = self.write_project(directory, "int")
             signature = signatures(project)
+            self.assertEqual(
+                signature["requirements_sha256"],
+                requirements_sha((project / "requirements.txt").read_text(
+                    encoding="utf-8")),
+            )
             sidecar = project / "method_repairs.json"
             sidecar.write_text(json.dumps({
                 "repairs": [],
