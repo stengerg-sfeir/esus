@@ -2,6 +2,7 @@
 
 import unittest
 
+from generation.stubs.fill import _spliced_candidate
 from generation.stubs.reuse import reuse_reviewed_bodies
 
 
@@ -24,6 +25,20 @@ class ReviewedBodyReuseTests(unittest.TestCase):
             "        raise NotImplementedError(\n"
             "            \"not implemented\")\n"
         )}
+
+    def test_generated_body_tag_contains_both_provenance_hashes(self):
+        candidate = _spliced_candidate(
+            "class BookRepository:\\n"
+            "    def get_book(self, book_id: int) -> Book:\\n"
+            "        \"\"\"Fetch book [stub]\"\"\"\\n"
+            "        raise NotImplementedError()\\n",
+            2, 3, {"docstring": '        """Fetch book [stub]"""'},
+            ["return self._store.get('Book', book_id)"], "qwen3",
+            {"requirements_sha": "a" * 64, "architecture_sha256": "b" * 64},
+        )
+        self.assertIn("requirements_sha=" + "a" * 64, candidate)
+        self.assertIn("architecture_sha256=" + "b" * 64, candidate)
+        compile(candidate, "repositories.py", "exec")
 
     def test_reuses_when_signature_and_description_match(self):
         files = self.fresh()
