@@ -120,7 +120,8 @@ def main(argv=None):
         print("contract fallback: " + ", ".join(contract_fallbacks))
     repair_invented_state_guards(files, ctx)
     aggregate_decisions = load_aggregate_decisions(
-        args.out_dir, requirements_sha(ctx.get("requirements") or ""))
+        args.out_dir, requirements_sha(ctx.get("requirements") or ""),
+        ctx.get("architecture_sha256"))
     files, applied_aggregates = apply_aggregate_decisions(
         files, aggregate_decisions)
     if applied_aggregates:
