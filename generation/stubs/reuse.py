@@ -186,7 +186,7 @@ def reuse_reviewed_bodies(files, previous):
             fresh_doc = info.get("docstring") or ""
             old_doc = cached.get("docstring") or ""
             strip_tag = lambda value: re.sub(
-                r"\\s*\\[llm-written by [^\\]]*\\]", "", value).strip()
+                r"\s*\[[^\]]*\]", "", value).strip()
             if (info.get("def") != cached.get("signature")
                     or strip_tag(fresh_doc) != strip_tag(old_doc)):
                 rows.append((label, "kept",
