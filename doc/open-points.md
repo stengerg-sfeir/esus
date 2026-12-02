@@ -65,8 +65,7 @@ one:
 
 1. **Correlated blind spots** — extractor and verifier share weights and priors.
 2. **Acceptance is extraction-relative** — wrong extraction can still be green.
-3. **Prompt ambiguity** — 15 clauses cannot produce a confirmed test without a
-   product decision.
+3. **Prompt ambiguity** — 35 clauses remain under-specified in the latest trace and need a product decision before they can become confirmed tests.
 4. **Incomplete semantic coverage** — 35 clauses remain under-specified and 1 is partial in the latest trace.
 5. **No held-out/adversarial suite** — the 66 prompts are curated.
 6. **No mutation study** — detection of injected defects is not measured.
