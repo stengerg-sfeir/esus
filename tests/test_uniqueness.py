@@ -136,6 +136,7 @@ class DecisionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "requirements.txt"
             path.write_text("A contact has an email.\n", encoding="utf-8")
+            write_provenance_docs(directory)
             requirements = path.read_text(encoding="utf-8")
             sha = uniqueness.requirements_sha(requirements)
             uniqueness.save_decisions(directory, [{
@@ -270,6 +271,9 @@ class AcceptancePolicyTests(unittest.TestCase):
 class SidecarTests(unittest.TestCase):
     def test_decisions_round_trip(self):
         with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "requirements.txt").write_text(
+                "A contact has an email.", encoding="utf-8")
+            write_provenance_docs(directory)
             uniqueness.save_decisions(directory, [{"entity": "C",
                                                    "field": "email",
                                                    "unique": True}])
