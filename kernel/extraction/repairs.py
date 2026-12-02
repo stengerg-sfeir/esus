@@ -39,6 +39,8 @@ from kernel.consistency import checks_adapters, checks_errors, checks_models
 from kernel.consistency import checks_surface as surface_checks
 from kernel.consistency.methods import PLACEHOLDER_VALUES, param_names
 from kernel.consistency.naming import normalize
+from kernel.extraction.provenance import current_provenance, provenance_matches, stamp_payload
+
 from kernel.codegen import (
     bind_field, is_entity_type, is_mapping_type, option_dest,
     pagination_params,
@@ -6605,6 +6607,8 @@ def load_flag_decisions(output_dir):
             payload = json.load(handle)
     except (OSError, ValueError):
         return []
+    if not provenance_matches(payload, current_provenance(output_dir)):
+        return []
     records = payload.get("decisions") if isinstance(payload, dict) else payload
     return [record for record in records or [] if isinstance(record, dict)]
 
@@ -6612,7 +6616,8 @@ def load_flag_decisions(output_dir):
 def save_flag_decisions(output_dir, records):
     """Persist the ambiguous-flag review answers."""
     path = Path(output_dir) / FLAG_DECISIONS_NAME
-    path.write_text(json.dumps({"decisions": records}, indent=2,
+    payload = stamp_payload(output_dir, {"decisions": records})
+    path.write_text(json.dumps(payload, indent=2,
                                ensure_ascii=False) + "\n", encoding="utf-8")
     return path
 
