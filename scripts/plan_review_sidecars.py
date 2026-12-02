@@ -92,8 +92,33 @@ def signatures(project):
          str(adapter.get("target_service") or ""),
          str(adapter.get("target_method") or ""))
         for adapter in adapters or [] if isinstance(adapter, dict))
+    # Sidecar reuse must be tied to the complete extracted architecture,
+    # not only entity/method names. Field types, method parameters, invariants,
+    # adapter mappings, and pattern evidence can all change the meaning of a
+    # previously reviewed decision while those names remain identical.
+    document_keys = {
+        "intentions": "intentions",
+        "invariants": "invariants",
+        "data_models": "data_models",
+        "components": "components",
+        "service_contracts": "service_contracts",
+        "interaction_adapters": "interaction_adapters",
+        "persistence_ports": "persistence_ports",
+        "pattern_matches": "pattern_matches",
+        "errors": "errors",
+    }
+    architecture = {
+        key: load(project / f"{key}.json", payload_key)
+        for key, payload_key in document_keys.items()
+    }
+    canonical = json.dumps(
+        architecture, sort_keys=True, ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    architecture_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
     return {
         "requirements_sha256": requirement_hash,
+        "architecture_sha256": architecture_hash,
         "commands": commands(components),
         "models": names(models, "name"),
         "services": sorted(service_signatures.items()),
