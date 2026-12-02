@@ -11,6 +11,20 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from kernel.extraction import uniqueness  # noqa: E402
+
+
+def write_provenance_docs(directory):
+    documents = {
+        "intentions": [], "invariants": [],
+        "data_models": [{"name": "Contact", "fields": []}],
+        "components": {}, "service_contracts": [],
+        "interaction_adapters": [],
+        "persistence_ports": {"repositories": []},
+        "pattern_matches": [], "errors": [],
+    }
+    for name, value in documents.items():
+        (Path(directory) / f"{name}.json").write_text(
+            json.dumps({name: value}), encoding="utf-8")
 import pipeline.generator as generator  # noqa: E402
 
 
