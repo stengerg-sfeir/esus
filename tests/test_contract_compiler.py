@@ -128,6 +128,52 @@ class ClosedCompilerTests(unittest.TestCase):
         self.assertIsNone(program)
         self.assertIn("unresolvable", reason)
 
+    def test_order_rejects_duplicate_and_missing_steps(self):
+        contract = dict(BORROW)
+        contract["order"] = ["LoanRepository.create", "LoanRepository.create"]
+        program, reason = contract_compiler.compile_contract(contract, METHOD, CTX)
+        self.assertIsNone(program)
+        self.assertIn("duplicate", reason)
+
+    def test_effect_write_must_belong_to_bound_entity(self):
+        ctx = dict(CTX)
+        ctx["models"] = [dict(model) for model in CTX["models"]]
+        ctx["models"][1] = {
+            "name": "Member",
+            "fields": [field("id", primary=True), field("available_copies")],
+        }
+        ctx["repositories"] = [dict(repo) for repo in CTX["repositories"]]
+        member_repo = dict(ctx["repositories"][1])
+        member_repo["methods"] = [
+            {"name": "read_one", "params": [{"name": "id"}]},
+            {"name": "update", "params": [{"name": "id"}, {"name": "available_copies"}]},
+        ]
+        ctx["repositories"][1] = member_repo
+        contract = dict(BORROW)
+        contract["effects"] = [{
+            "target": "book.available_copies", "op": "decrement", "by": "1",
+            "write": "MemberRepository.update",
+        }]
+        program, reason = contract_compiler.compile_contract(contract, METHOD, ctx)
+        self.assertIsNone(program)
+        self.assertIn("does not belong to entity Book", reason)
+
+    def test_existence_check_error_must_match_read_error(self):
+        contract = dict(BORROW)
+        contract["preconditions"] = [dict(item) for item in BORROW["preconditions"]]
+        contract["preconditions"][0]["error"] = "MemberNotFoundError"
+        program, reason = contract_compiler.compile_contract(contract, METHOD, CTX)
+        self.assertIsNone(program)
+        self.assertIn("must match its read error", reason)
+
+    def test_datetime_offset_uses_datetime_expression(self):
+        expression = contract_compiler._value_expr(
+            "today+2d", "datetime", set(), {}, CTX)
+        self.assertEqual(
+            expression,
+            "datetime.datetime.now() + datetime.timedelta(days=2)",
+        )
+
     def test_a_return_contract_compiles_with_related_book_read(self):
         method = {"name": "return_book", "params": [{"name": "loan_id", "type": "int"}],
                   "return_type": "None"}
