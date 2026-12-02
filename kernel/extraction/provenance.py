@@ -11,7 +11,11 @@ import hashlib
 import json
 from pathlib import Path
 
-from kernel.extraction.decisions import requirements_sha
+
+def _requirements_sha(text):
+    if not isinstance(text, str):
+        return None
+    return hashlib.sha256(text.strip().encode("utf-8")).hexdigest()
 
 DOCUMENT_KEYS = {
     "intentions": "intentions",
@@ -39,7 +43,7 @@ def current_provenance(output_dir):
             payload = json.loads(
                 (root / f"{filename}.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            return {"requirements_sha": requirements_sha(requirements),
+            return {"requirements_sha": _requirements_sha(requirements),
                     "architecture_sha256": None}
         if not isinstance(payload, dict) or key not in payload:
             return {"requirements_sha": requirements_sha(requirements),
