@@ -158,8 +158,8 @@ def reuse_reviewed_bodies(files, previous, current_provenance=None):
     """Re-splice reviewed LLM bodies into the freshly emitted stubs.
 
     Returns `[(label, status, note)]`: `reused` only when the method
-    signature, reviewed description, requirements hash and complete
-    architecture hash match. Legacy bodies without both provenance stamps
+    signature, reviewed description, requirements hash, complete
+    architecture hash and reviewed-contract hash match. Legacy bodies without both provenance stamps
     remain stubs. This is a preservation step, not generation: it never
     invents a body and never changes one that the current emitter made
     mechanical.
@@ -195,13 +195,17 @@ def reuse_reviewed_bodies(files, previous, current_provenance=None):
                 r"(?:^|; )requirements_sha=([0-9a-f]{64})(?:; |$)", stamp)
             architecture_match = re.search(
                 r"(?:^|; )architecture_sha256=([0-9a-f]{64})(?:; |$)", stamp)
+            review_match = re.search(
+                r"(?:^|; )review_sha256=([0-9a-f]{64})(?:; |$)", stamp)
             current = current_provenance or {}
             provenance_ok = bool(
-                requirements_match and architecture_match
+                requirements_match and architecture_match and review_match
                 and current.get("requirements_sha")
                 and current.get("architecture_sha256")
+                and current.get("review_sha256")
                 and requirements_match.group(1) == current["requirements_sha"]
-                and architecture_match.group(1) == current["architecture_sha256"])
+                and architecture_match.group(1) == current["architecture_sha256"]
+                and review_match.group(1) == current["review_sha256"])
             if (info.get("def") != cached.get("signature")
                     or strip_tag(fresh_doc) != strip_tag(old_doc)
                     or not provenance_ok):
