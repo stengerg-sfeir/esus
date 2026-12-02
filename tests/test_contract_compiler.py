@@ -145,7 +145,7 @@ class ClosedCompilerTests(unittest.TestCase):
         ctx["repositories"] = [dict(repo) for repo in CTX["repositories"]]
         member_repo = dict(ctx["repositories"][1])
         member_repo["methods"] = [
-            {"name": "read_one", "params": [{"name": "id"}]},
+            {"name": "read_one", "params": [{"name": "id"}], "return_type": "Member"},
             {"name": "update", "params": [{"name": "id"}, {"name": "available_copies"}]},
         ]
         ctx["repositories"][1] = member_repo
