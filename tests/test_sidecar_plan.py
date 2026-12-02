@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from scripts.plan_review_sidecars import signatures  # noqa: E402
+from scripts.plan_review_sidecars import signatures, valid_sidecar  # noqa: E402
 
 
 class ArchitectureFingerprintTests(unittest.TestCase):
@@ -42,6 +42,29 @@ class ArchitectureFingerprintTests(unittest.TestCase):
             (project / f"{name}.json").write_text(
                 json.dumps({name: body}), encoding="utf-8")
         return project
+
+    def test_only_sidecars_with_matching_complete_provenance_are_reusable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = self.write_project(directory, "int")
+            signature = signatures(project)
+            sidecar = project / "method_repairs.json"
+            sidecar.write_text(json.dumps({
+                "repairs": [],
+                "requirements_sha": signature["requirements_sha256"],
+                "architecture_sha256": signature["architecture_sha256"],
+            }), encoding="utf-8")
+            self.assertTrue(valid_sidecar(sidecar, signature))
+            sidecar.write_text(json.dumps({
+                "repairs": [],
+                "requirements_sha": signature["requirements_sha256"],
+            }), encoding="utf-8")
+            self.assertFalse(valid_sidecar(sidecar, signature))
+            sidecar.write_text(json.dumps({
+                "repairs": [],
+                "requirements_sha": "stale",
+                "architecture_sha256": signature["architecture_sha256"],
+            }), encoding="utf-8")
+            self.assertFalse(valid_sidecar(sidecar, signature))
 
     def test_field_type_change_changes_architecture_fingerprint(self):
         with tempfile.TemporaryDirectory() as directory:
