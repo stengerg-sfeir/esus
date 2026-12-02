@@ -72,7 +72,9 @@ def main(argv=None):
         return 1
 
     ctx = load_context(args.out_dir)
-    repairs_by_method = load_method_repairs(args.out_dir)
+    repairs_by_method = load_method_repairs(
+        args.out_dir, requirements_sha(ctx.get("requirements") or ""),
+        ctx.get("architecture_sha256"))
     if is_degenerate(ctx):
         if not args.model:
             print("degenerate architecture (no models, services or commands) — "
