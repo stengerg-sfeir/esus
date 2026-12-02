@@ -75,7 +75,7 @@ one:
 
 To strengthen the claim: use a different model family for the verifier, blind
 to extraction and generated code; add mutation testing and a held-out prompt
-set; compare independent extractors; and record explicit decisions for the 15
+set; compare independent extractors; and record explicit decisions for the 35
 under-specified clauses.
 
 ## P0 — correctness and trust
@@ -247,8 +247,7 @@ The checker no longer needs a hand-written fixture for a plain state effect:
   or report a coverage gap.
 - `not_applicable` is no longer used for ordinary state effects. The latest acceptance summary is passed for all 66 projects, with 0 generated stubs.
 
-**Regression tests:** `tests/test_runtime_state_scenarios.py`. The full suite
-is **1,249 passed**.
+**Regression tests:** `tests/test_runtime_state_scenarios.py`. The latest validation artefacts do not report a unit-test total.
 
 ### 8b. ✅ Checked-in CLI scenarios match the effective surface (done 2026-11-19)
 
@@ -258,7 +257,7 @@ preserved. In the latest run, acceptance reports **66/66 projects passed** and
 **0 generated stubs**. A project with a stub is reported as `incomplete`, not passed.
 
 This does not make the missing surface requirements disappear: the separate
-latest requirement trace reports **328 clauses: 292 mapped/tested, 35 under-specified and 1 partial**. Those blockers are the next repair targets;
+latest requirement trace reports **328 clauses: 292 mapped/tested, 35 under-specified and 1 partial**. The under-specified and partial clauses remain coverage gaps;
 a green harness is not treated as semantic proof.
 
 ### 9. ✅ Attended-review queue is explicit (done 2026-11-19)
@@ -381,11 +380,9 @@ repair → retry path (`AdapterRetryTests`).
 
 Current extraction classification is **59 successful / 7 review / 0 failed**. The latest run artefacts do not publish an aggregate performance breakdown, so historical token and timing figures are not repeated here.
 
-Adapter call changes were mixed: prompt_01 1→0, prompt_45 1→0, prompt_29
-2→1, but prompt_27 0→1 and prompt_28 0→1. The pre-model retry saved only one
-call net. The common remaining declines are "no CLI leaves", same-entity
-ambiguous create/read_all methods, a leaf verb with no matching method, and a
-flag that maps to no parameter.
+The common remaining declines are "no CLI leaves", same-entity ambiguous
+create/read_all methods, a leaf verb with no matching method, and a flag that
+maps to no parameter.
 
 **Closed 2026-12-01.** The retry path is implemented and covered by tests;
 further measurement is no longer a backlog item. The retry does not change
