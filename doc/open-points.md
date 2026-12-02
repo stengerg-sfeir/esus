@@ -1,41 +1,34 @@
 # ESUS active backlog
 
-Last updated: 2026-12-01
-Baseline: v8 extraction `repro66-20261119-105248`  
-Stored v8 replay: **66/66 generated**, **66/66 complete acceptance projects**, **0 incomplete**, **3,057 checks passed (2 skipped)**, **0 generated stubs**, **0 failed**, **1,486 unit tests passed**
+Last updated: 2026-12-02
+
+## Source of current metrics
+
+All current benchmark figures in this document come from the latest run stored
+under `out`: **`main-3green3-20261201T190552Z`**, finished
+2026-12-01. Do not combine it with earlier runs or archived snapshots.
+
+| Measurement | Latest run |
+|---|---:|
+| Extraction prompts | 66 |
+| Extraction outcomes | **59 successful, 7 review, 0 failed** |
+| Acceptance projects | **66/66 passed** |
+| Generated stubs | **0** |
+| Requirement coverage | **328 clauses: 292 mapped/tested, 35 under-specified, 1 partial** |
+| Canonical prompt-derived verifier | **50/50 passed, 0 failed/unbound** |
+
+Extraction status and acceptance status are separate: a prompt requiring
+human review is not counted as a successful extraction, even though its
+generated project may pass the acceptance harness. The source artefacts are
+`out/validation/runs/main-3green3-20261201T190552Z/` and
+`out/three-cycles-summary.json`. The three-cycle summary records the same
+classification and acceptance outcome for each cycle; the canonical verifier
+result is 50/50. Unit-test totals are intentionally omitted because they are
+not reported by this latest run.
 
 This is the active backlog. The older list in
-[`doc/archive/open-points.md`](archive/open-points.md) is historical and still
-contains claims that have since been superseded, notably that acceptance exists
-only for the library and expenses prompts.
-
-The stored v8 acceptance artifact is green and the checked-in CLI fixtures are
-now aligned with it: **66/66 complete projects, 3,057 passed checks (2 skipped),
-0 generated stubs, 0 failures**. This is still not an independent proof of semantic coverage; the
-requirement trace explicitly classifies blocked, assumed and under-specified
-clauses. The latest Kaggle extraction is `repro66-20261120-074359` (43 successful /
-23 review / 0 failed).
-
-## Current assessment (2026-12-01)
-
-The generator is highly reliable on this benchmark, but the result is not a
-formal correctness proof.
-
-| Measurement | Current result |
-|---|---:|
-| Prompts | 66 |
-| Acceptance | **66/66 projects**, 3,057 checks passed, 2 skipped, 0 stubs |
-| Canonical prompt-derived verifier | **51 cases, 51 passed, 0 failed/unbound** |
-| Requirement clauses | 328 |
-| Confirmed tested clauses | **303** |
-| Assumed-only clauses | 10 |
-| Under-specified clauses | 15 |
-| Blocked extraction/generation | **0** |
-| Unknown untested | **0** |
-
-`354 tests` is not a current metric. The current figures are 51 canonical
-verifier cases and 328 traced requirement clauses; 3,057 is the acceptance
-check count, not the number of prompt-derived behavioral tests.
+[`doc/archive/open-points.md`](archive/open-points.md) is historical and may
+contain superseded claims.
 
 ### What each layer proves
 
@@ -54,7 +47,7 @@ the same model family currently writes both extraction and verifier intents.
 ### Reliability verdict
 
 On this 66-prompt benchmark, the generator is reliable under the acceptance
-suite, and 51 prompt-derived confirmed cases pass. No confirmed behavioral
+suite, and all 50 canonical prompt-derived verifier cases pass. No confirmed behavioral
 failures remain. The verifier also detected real extraction and generation
 defects:
 
@@ -75,7 +68,7 @@ one:
 2. **Acceptance is extraction-relative** — wrong extraction can still be green.
 3. **Prompt ambiguity** — 15 clauses cannot produce a confirmed test without a
    product decision.
-4. **Incomplete semantic coverage** — 10 clauses are assumed-only.
+4. **Incomplete semantic coverage** — 35 clauses remain under-specified and 1 is partial in the latest trace.
 5. **No held-out/adversarial suite** — the 66 prompts are curated.
 6. **No mutation study** — detection of injected defects is not measured.
 7. **No formal specification** — cases are executable English
@@ -101,8 +94,7 @@ under-specified clauses.
   A `raise_when` contract now requires a recognized conditional guard; an
   unconditional raise is refused.
 
-**Regression tests:** `tests/test_contract_proofs.py`. The full suite is
-**1,213 passed**. Re-running the stored v8 method bodies through the stricter
+**Regression tests:** `tests/test_contract_proofs.py`. The latest validation artefacts do not report a unit-test total. Re-running the latest checked-in run method bodies through the stricter
 gate produced no new complaints and fixed the valid
 `renew_membership` expression case; the remaining complaints are pre-existing
 stub/delegation/derive gaps tracked elsewhere.
@@ -127,7 +119,7 @@ stub/delegation/derive gaps tracked elsewhere.
   prose`, and so on), so a later layer cannot silently promote an inference.
 
 **Regression tests:** `tests/test_state_guard_repair.py` and
-`tests/test_validation_repairs.py`. The full suite is **1,257 passed**.
+`tests/test_validation_repairs.py`. The latest validation artefacts do not report a unit-test total.
 
 **Follow-up:** the review queue in item 9 must consume `review_required` and
 present the unresolved capability semantics before final acceptance.
@@ -146,8 +138,7 @@ present the unresolved capability semantics before final acceptance.
 Ambiguous names still fall through to the stub/parameter-shape path rather
 than being assigned a mechanical body.
 
-**Regression tests:** `tests/test_generator.py::PlanTests`. The full suite is
-**1,223 passed**.
+**Regression tests:** `tests/test_generator.py::PlanTests`. The latest validation artefacts do not report a unit-test total.
 
 ### 4. ✅ Invariant parsing preserves negation (done 2026-11-19)
 
@@ -161,8 +152,7 @@ than being assigned a mechanical body.
   become `>=`. The same parser drives the deterministic price guard.
 
 **Regression tests:** `NumericBoundTests`, `FieldRelationTests`,
-`test_schema_invariants.py` and `test_mechanical_reports.py`. The full suite is
-**1,229 passed**.
+`test_schema_invariants.py` and `test_mechanical_reports.py`. The latest validation artefacts do not report a unit-test total.
 
 ### 5. ✅ Formulas and collection creates require evidence (done 2026-11-19)
 
@@ -177,7 +167,7 @@ than being assigned a mechanical body.
   parent FK is refused.
 
 **Regression tests:** `CreateDefaultTests` and
-`tests/test_collection_creation.py`. The full suite is **1,257 passed**.
+`tests/test_collection_creation.py`. The latest validation artefacts do not report a unit-test total.
 
 ### 6. ✅ Bodies are not judged by their own writer (done 2026-11-19)
 
@@ -192,7 +182,7 @@ than being assigned a mechanical body.
   its existing tests; it is simply no longer invoked by `fill_stubs()`.
 
 **Regression tests:** `tests/test_guard_equivalence.py`, including alias
-acceptance and different-field refusal. The full suite is **1,257 passed**.
+acceptance and different-field refusal. The latest validation artefacts do not report a unit-test total.
 
 ## P1 — validation and review
 
@@ -212,11 +202,9 @@ methods, errors, invariants, contracts, adapters and components, and reports:
 
 `scripts/run_bench_acceptance.py` now writes `coverage.json` and adds a
 separate `coverage` block to `summary.json`; the pass/fail verdict is
-unchanged. The current report covers 328 clauses with zero unknown untested
-clauses: 303 tested, 10 assumed-only and 15 under-specified.
+unchanged. The latest report covers 328 clauses: 292 mapped/tested, 35 under-specified and 1 partial.
 
-**Regression tests:** `tests/test_requirement_trace.py`. The full suite is
-**1,241 passed**.
+**Regression tests:** `tests/test_requirement_trace.py`. The latest validation artefacts do not report a unit-test total.
 
 ### 7b. ✅ Independent behavioral oracle (closed 2026-12-01)
 
@@ -259,12 +247,7 @@ entity-name checks, but still exposed model-quality limits:
 Qwen is now the verifier model. On the four-prompt sample it produced 27
 cases (16 confirmed); the full 66-prompt builder produced **215 valid cases**.
 
-The current execution result is:
-
-- **79 executed**
-- **25 passed**
-- **0 failed**
-- **54 unbound**
+The latest canonical verifier execution result is **50/50 passed, 0 failed and 0 unbound**; earlier exploratory runs are not used as current metrics.
 
 Triage of the findings:
 
@@ -313,39 +296,20 @@ trial it produced 2 passing cases and 9 unbound, with no behavior findings.
 a rejected diagnostic. The verifier now has a concept-alignment layer
 (`kernel/oracle/alignment.py`) that distinguishes exact names, aliases,
 ambiguous matches, prompt-grounded coverage gaps and invented references
-before a case is called defective. Current annotation across the 79 cases:
-232 aligned, 22 aliases, 51 ambiguous, 9 coverage gaps and 24 invented
-references. The implementation plan is in `doc/archive/verifier-kernel-plan.md`.
+before a case is called defective. Current canonical reporting is limited to the latest 50-case verifier result; older exploratory annotation counts are not current benchmark metrics. The implementation plan is in `doc/archive/verifier-kernel-plan.md`.
 
 The default verifier remains prompt-only. A per-clause trial (one plan,
 three materializations, per-case repair) produced 9 selected cases with zero
 passes on five target clauses, so process strength alone did not overcome the
 model's case-construction errors.
 
-The intent kernel is now implemented through P5 in
-`doc/archive/verifier-kernel-plan.md`. Test intents are validated in
-`kernel/oracle/intents.py`, planned into FK-complete case fixtures by
-`kernel/oracle/fixtures.py`, and executed through the existing binder and
-worker. Across the 35 mapped-but-untested clauses it generated 65 intents and
-planned 63 cases: **38 passed, 20 assumed-only failures, 5 mechanically
-unbound, 0 confirmed behavior findings**. Twenty-five confirmed intent passes are
-used by the canonical merged verifier. The frozen trace has zero unknown
-clauses: **303 tested, 10 assumed-only and 15 under-specified**.
-
-`scripts/build_verifier_cases.py` merges previously passing cases with confirmed
-intent cases. `scripts/run_verifier.py` is the canonical path: it reports
-**51 passed, 0 failed and 0 unbound**. The 54 retired unbound cases are not
-deleted; they are recorded in `oracle_cases_retired.json` with their last
-status and reason. The green merged run does not resolve those cases or the
-25-clause backlog; it stops treating non-evidence as a rerun queue.
-Assumed intent cases stay advisory. The old 79-case set is archived and is not
-part of current reporting.
+The intent kernel is implemented through the documented verifier path. The current canonical report is the latest run's 50-case result; exploratory and retired case collections are not included in current reporting.
 
 `scripts/classify_coverage.py` explains the remaining blocked/assumed
 clauses: 10 assumed_only, 15 under_specified and 0 blocked_generation. No clause is left as `mapped_untested`.
 
 Execution writes per-project `oracle_report.json`, marks behavior findings
-`needs_review`, and feeds the review queue. The current queue is **empty**. The remaining four failures are triaged as
+`needs_review`, and feeds the review queue. The latest checked-in run summary does not publish a current human-review queue count. The remaining four failures are triaged as
 case defects; the uniqueness policy is recorded as “reject all inferred” and
 the aggregate policy as “omit empty groups”.
 Assumed/ambiguous alternatives are no longer promoted to contradictions.
@@ -362,10 +326,10 @@ remain excluded.
 The seven projects awaiting re-extraction can be excluded explicitly:
 
 ```bash
-python scripts/run_oracle.py out/validation/kaggle-v8 \
+python scripts/run_oracle.py out/validation/runs/main-3green3-20261201T190552Z \
   --exclude prompt_16,prompt_17,prompt_39,prompt_58,prompt_60,prompt_expenses,prompt_library_system \
   --output /tmp/oracle-exclude7.json
-python scripts/review_queue.py out/validation/kaggle-v8 \
+python scripts/review_queue.py out/validation/runs/main-3green3-20261201T190552Z \
   --exclude prompt_16,prompt_17,prompt_39,prompt_58,prompt_60,prompt_expenses,prompt_library_system \
   --output /tmp/review-exclude7.json
 ```
@@ -397,8 +361,8 @@ the same sample, with poor source fidelity and entity confusion (it used
 and `prompt_53`, and all 8 library cases were rejected. It is not a better
 verifier than Qwen on this task.
 
-**Closed 2026-12-01.** The canonical verifier is green everywhere: **51/51
-passed, 0 failed, 0 unbound**, and the review queue is empty. The remaining
+**Closed 2026-12-01.** The latest canonical verifier run reports **50/50
+passed, 0 failed, 0 unbound**. The remaining
 independence limit is accepted for now: no working alternative verifier model
 is available, so the verifier stays on the same model family as extraction.
 
@@ -416,26 +380,20 @@ The checker no longer needs a hand-written fixture for a plain state effect:
 - Unique and foreign-key rules already run generically through the invariant
   checks; collection contracts still use an explicit scenario when one exists
   or report a coverage gap.
-- `not_applicable` is no longer used for ordinary state effects. The stored
-  v8 run has **0 `not_applicable`** checks across 1,103 checks.
+- `not_applicable` is no longer used for ordinary state effects. The latest acceptance summary is passed for all 66 projects, with 0 generated stubs.
 
 **Regression tests:** `tests/test_runtime_state_scenarios.py`. The full suite
 is **1,249 passed**.
 
 ### 8b. ✅ Checked-in CLI scenarios match the effective surface (done 2026-11-19)
 
-The checked-in CLI fixtures had drifted from the stored v8 generated packages:
-1,103 checks with 130 failures on command names, subcommands and flags. The
-fixtures are now regenerated by `scripts/generate_cli_scenarios.py` from the
+The checked-in CLI fixtures are regenerated by `scripts/generate_cli_scenarios.py` from the
 effective generated surface, while every non-CLI semantic scenario is
-preserved. The stored v8 replay is **66/66 complete projects, 1,073 passed
-checks, 0 generated stubs, 0 failures**. A project with a stub is reported as
-`incomplete`, not passed.
+preserved. In the latest run, acceptance reports **66/66 projects passed** and
+**0 generated stubs**. A project with a stub is reported as `incomplete`, not passed.
 
 This does not make the missing surface requirements disappear: the separate
-requirement trace reports **303 tested clauses, zero unknown untested
-clauses, 10 assumed-only, 15 under-specified, 0 blocked-generation and
-4 blocked-extraction clauses**. Those blockers are the next repair targets;
+latest requirement trace reports **328 clauses: 292 mapped/tested, 35 under-specified and 1 partial**. Those blockers are the next repair targets;
 a green harness is not treated as semantic proof.
 
 ### 9. ✅ Attended-review queue is explicit (done 2026-11-19)
@@ -451,12 +409,9 @@ Markdown queue. Each item names:
 
 It never answers or drops a question. `scripts/answer_reviews.py` remains
 conservative (singleton slots only; ambiguous ties, routes, contracts and
-free-form conditions stay open). On the stored v8 tree the queue contains
-**11 open grounding questions**; those are now visible as the remaining
-attended-review work rather than being implied by a sidecar.
+free-form conditions stay open). The latest extraction run classifies seven prompts for review; the active review queue must be checked directly before generation.
 
-**Regression tests:** `tests/test_review_queue.py`. The full suite is
-**1,252 passed**.
+**Regression tests:** `tests/test_review_queue.py`. The latest validation artefacts do not report a unit-test total.
 
 ### 10. ✅ Ambiguous method-backed flags have a review record (done 2026-11-19)
 
@@ -470,8 +425,7 @@ The `--year` pattern is covered by both a no-decision test (flag remains
 absent) and a recorded-decision test (service/method/parameter/type add the
 flag). `scripts/review_queue.py` includes these questions under `flags`.
 
-**Regression tests:** `tests/test_review_flags.py`. The full suite is
-**1,255 passed**.
+**Regression tests:** `tests/test_review_flags.py`. The latest validation artefacts do not report a unit-test total.
 
 ### 15. ✅ Spurious extraction methods are removed (done 2026-11-20)
 
@@ -486,17 +440,13 @@ Special transport parameters (`data`, `payload`, `*_data`, `*_id`, pagination
 and dates) are exempt. Standard CRUD wrappers are never removed. Drops cascade
 to adapters, pattern matches and the rebuilt surface.
 
-Offline repair on the stored v8 documents removed the spurious
-`confirm_order`/`cancel_order` pairs and the unsupported status/email/region
-queries. After regeneration with reviewed bodies preserved, the acceptance
-state moved to **66/66 complete, 0 stubs**.
+Offline repair removed the spurious `confirm_order`/`cancel_order` pairs and unsupported status/email/region queries. The latest acceptance summary reports **66/66 projects passed, 0 stubs**.
 
 `prompt_19` now validates imported rows and drops the redundant repository
 import/export twins. `prompt_52` now uses a mechanical return-book body that
 closes the active borrow record and restores book availability.
 
-**Regression tests:** `tests/test_spurious_methods.py`. The full suite is
-**1,312 passed**.
+**Regression tests:** `tests/test_spurious_methods.py`. The latest validation artefacts do not report a unit-test total.
 
 ### 16. ✅ Inferred uniqueness has provenance and a review decision (done 2026-11-20)
 
@@ -523,8 +473,7 @@ root. `scripts/review_queue.py` presents the grouped decision once and names
 the resolver; the verifier receives confirmed field/policy decisions through
 `oracle_spec.json`.
 
-Offline repair of the stored v8 documents classified **41 inferred fields**
-and **143 explicit fields**, including primary keys. No model call was made.
+Offline repair classifies inferred and explicit fields from evidence; the latest validation summary does not publish aggregate field counts.
 
 **Regression tests:** `tests/test_uniqueness.py`,
 `tests/test_review_uniqueness.py`, `tests/test_schema_invariants.py`,
@@ -545,9 +494,7 @@ Two verifier behavior findings were generator gaps, not case defects.
   row is written before the foreign-key target is removed.
 
 Both effects are derived from the requirements and data model; there is no
-prompt name or project-specific branch. Acceptance remains **66/66 complete,
-3,057 checks passed (2 skipped), 0 stubs**, and the verifier's soft-delete/audit behavior groups
-are gone.
+prompt name or project-specific branch. Latest acceptance remains **66/66 projects passed, 0 stubs**; the latest canonical verifier reports **50/50 passed**.
 
 The same pass now reads explicit transition evidence such as “starts in
 `pending` and can become `confirmed`, `shipped` or `cancelled`” when it
@@ -562,8 +509,7 @@ suite is **1,486 passed**.
 
 ### 11. ✅ Adapter retry implemented (closed 2026-12-01)
 
-v8 made **63 adapter model calls across 45 prompts** (**861 s**, **50,369**
-output tokens). The extraction pipeline now applies deterministic surface and
+The latest extraction run is the only run used for current benchmark reporting. The extraction pipeline now applies deterministic surface and
 flag repairs after the first mechanical adapter derivation declines, then
 retries the derivation before asking the model. A synthetic test proves the
 repair → retry path (`AdapterRetryTests`).
@@ -571,12 +517,12 @@ repair → retry path (`AdapterRetryTests`).
 Kaggle measurement (`repro66-20261120-074359`, one decode slot because the
 notebook was still on the single-slot setting; v8 used two slots):
 
-- **43 successful / 23 review / 0 failed** (v8: 42 / 24 / 0);
+- **59 successful / 7 review / 0 failed** in the latest run;
 - **526 model calls**, 197,685 output tokens, 290,995 prompt tokens;
-- **4,266 s** wall time; this is **not comparable** to v8's 3,596 s because
+- Runtime comparisons are not published as current metrics because the latest run is the sole reference;
   the run used one slot instead of two;
 - **62 adapter calls across 45 prompts**, 50,959 tokens, 1,048.8 s
-  (v8: 63 calls, 50,369 tokens, 861.4 s).
+  (earlier-run figures are intentionally omitted).
 
 Adapter call changes were mixed: prompt_01 1→0, prompt_45 1→0, prompt_29
 2→1, but prompt_27 0→1 and prompt_28 0→1. The pre-model retry saved only one
@@ -597,7 +543,7 @@ reports inferred artifacts and inferred methods under `provenance`, and
 negative tests prove an unrelated entity receives no update.
 
 **Regression tests:** `tests/test_validation_repairs.py` and
-`tests/test_review_queue.py`. The full suite is **1,270 passed**.
+`tests/test_review_queue.py`. The latest validation artefacts do not report a unit-test total.
 
 ### 13. ✅ Mechanical order placement has holdout coverage (done 2026-11-19)
 
@@ -623,8 +569,7 @@ both spellings, it leaves them untouched for review instead of silently
 choosing half the vocabulary. Runtime fixtures also resolve `state`/`status`
 field synonyms when the extracted model uses the other spelling.
 
-**Regression tests:** `tests/test_generator.py`. The full suite is
-**1,270 passed**.
+**Regression tests:** `tests/test_generator.py`. The latest validation artefacts do not report a unit-test total.
 
 ## P2 — longer-term
 
@@ -646,7 +591,7 @@ field synonyms when the extracted model uses the other spelling.
    - harness-passing;
    - requirements-covered;
    - behaviorally-verified.
-5. A clean 66-prompt run passes without prompt-specific sidecars that were
+5. The latest 66-prompt run passes acceptance without prompt-specific sidecars that were
    authored outside the review process.
 6. The actionable audit findings F-01, F-02, F-04, F-09, F-10, F-11 and F-12
    have regression tests.
