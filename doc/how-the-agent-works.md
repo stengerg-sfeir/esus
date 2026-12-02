@@ -234,16 +234,9 @@ the extraction classification (**59 successful, 7 requiring review, 0 failed**).
 See `out/validation/runs/main-3green3-20261201T190552Z/acceptance/summary.json`
 for the acceptance detail.
 
-The older prompt-specific suites remain available:
-
-```bash
-python3 tests/e2e_library_acceptance.py out/my-app
-python3 tests/e2e_expenses_acceptance.py out/my-app
-```
-
-They run the generated CLI in fresh processes against a temporary SQLite
-database and check the behavior those prompts define. A passing run still
-covers only the paths it exercises.
+The generic harness above is the acceptance path; the older prompt-specific
+suites have been removed. A passing run still covers only the paths its
+scenarios exercise.
 
 ## A practical review of the design
 
@@ -267,5 +260,4 @@ For a Sfeir.dev article, a concise way to describe the approach is: **use the mo
 - `kernel/codegen_store_template.py` and `kernel/store_contract.py` define the store every generated program uses and what a body may assume about it.
 - `scripts/run_bench_acceptance.py` runs the generic acceptance harness over all generated projects.
 - `tests/runtime/worker.py` implements the per-project runtime checks; `tests/runtime/scenarios/` holds the CLI and semantic fixtures.
-- `tests/e2e_library_acceptance.py` runs the generated library program against a real database.
 - `doc/open-points.md` lists the known open work.

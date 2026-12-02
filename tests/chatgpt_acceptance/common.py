@@ -2,8 +2,8 @@
 
 The suites in this directory are deliberately independent of the generated
 projects' own tests.  They drive the public CLI or service surface and use
-fresh SQLite files, in the same style as ``tests/e2e_*_acceptance.py`` for the
-ESUS outputs.
+fresh SQLite files, in the same style as the generic ESUS acceptance harness
+(``scripts/run_bench_acceptance.py``).
 
 Run one suite with the interpreter under test::
 
