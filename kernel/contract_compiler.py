@@ -151,9 +151,15 @@ def _value_expr(value, field_type, params, bindings, ctx):
         return text
     if text in PRIMITIVE_TRUE_FALSE:
         return text
-    if (text.startswith("'") and text.endswith("'")) \
-            or (text.startswith('"') and text.endswith('"')):
-        return text
+    if ((text.startswith("'") and text.endswith("'"))
+            or (text.startswith('"') and text.endswith('"'))):
+        try:
+            parsed = ast.literal_eval(text)
+        except (SyntaxError, ValueError):
+            return None
+        if isinstance(parsed, (str, int, float, bool, type(None))):
+            return repr(parsed)
+        return None
     return None
 
 
