@@ -157,10 +157,12 @@ def _spliced_reviewed(text, start, end, info, cached):
 def reuse_reviewed_bodies(files, previous, current_provenance=None):
     """Re-splice reviewed LLM bodies into the freshly emitted stubs.
 
-    Returns `[(label, status, note)]`: `reused` for a matching body, `kept`
-    when a cached body no longer compiles against the new module. This is a
-    preservation step, not generation: it never invents a body and never
-    changes one that the current emitter made mechanical.
+    Returns `[(label, status, note)]`: `reused` only when the method
+    signature, reviewed description, requirements hash and complete
+    architecture hash match. Legacy bodies without both provenance stamps
+    remain stubs. This is a preservation step, not generation: it never
+    invents a body and never changes one that the current emitter made
+    mechanical.
     """
     cache = reviewed_bodies(previous)
     if not cache:
