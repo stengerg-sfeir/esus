@@ -155,7 +155,7 @@ The unit suite uses `unittest`:
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-See [`doc/archive/validation.md`](doc/archive/validation.md) for the historical methodology, classification rules, and the v8 baseline.
+See [`doc/archive/validation.md`](doc/archive/validation.md) for the historical methodology and classification rules.
 
 ## Repository layout
 
@@ -189,7 +189,7 @@ Historical, not current guidance:
 - `doc/archive/` — [archive index](doc/archive/README.md); superseded run reports, audits, triage notes, behavioral review, library fix plan, and old open points.
 - [macOS chain report](doc/archive/final.md) — the 2026-11-26 run report.
 - [Verifier kernel plan](doc/archive/verifier-kernel-plan.md) — completed P0-P5 design and trial results.
-- [Validation methodology](doc/archive/validation.md) — historical methodology and v8 baseline.
+- [Validation methodology](doc/archive/validation.md) — historical methodology and classification rules.
 - [Performance notes](doc/archive/speed.md) — historical timings and speed levers (2026-11-19 snapshot).
 - [Extraction candidate resolution](doc/archive/extraction-candidate-resolution-review.md) — historical resolver review.
 - [Extraction determinism](doc/archive/extraction-determinism-and-canonicalization.md) — historical reproducibility and canonicalization study.
