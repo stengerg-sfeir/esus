@@ -36,6 +36,9 @@ SIDECARS = (
     "unique_decisions.json",
     "flag_decisions.json",
     "aggregate_decisions.json",
+    "method_programs.json",
+    "method_plans.json",
+    "method_repairs.json",
 )
 
 
@@ -107,15 +110,22 @@ def signatures(project):
         "pattern_matches": "pattern_matches",
         "errors": "errors",
     }
-    architecture = {
-        key: load(project / f"{key}.json", payload_key)
-        for key, payload_key in document_keys.items()
-    }
-    canonical = json.dumps(
-        architecture, sort_keys=True, ensure_ascii=False,
-        separators=(",", ":"),
-    )
-    architecture_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    architecture = {}
+    architecture_complete = True
+    for key, payload_key in document_keys.items():
+        document_path = project / f"{key}.json"
+        value = load(document_path, payload_key)
+        if not document_path.is_file() or value is None:
+            architecture_complete = False
+        architecture[key] = value
+    architecture_hash = None
+    if architecture_complete:
+        canonical = json.dumps(
+            architecture, sort_keys=True, ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        architecture_hash = hashlib.sha256(
+            canonical.encode("utf-8")).hexdigest()
     return {
         "requirements_sha256": requirement_hash,
         "architecture_sha256": architecture_hash,
@@ -160,6 +170,9 @@ def main(argv=None):
             changes = {}
             pending += 1
         elif (fresh_sig["requirements_sha256"] is not None
+              and fresh_sig["architecture_sha256"] is not None
+              and ref_sig["requirements_sha256"] is not None
+              and ref_sig["architecture_sha256"] is not None
               and fresh_sig["requirements_sha256"] == ref_sig["requirements_sha256"]
               and not diff(fresh_sig, ref_sig)):
             status = "match"
@@ -187,12 +200,9 @@ def main(argv=None):
                 copied += len(sidecars)
         projects.append(record)
 
+    # Root-scoped uniqueness policies span multiple prompt architectures.
+    # A per-project match cannot prove that the policy is safe for the whole run.
     root_sidecars = []
-    if args.copy:
-        root_policy = reference / "unique_policy.json"
-        if root_policy.is_file():
-            shutil.copy2(root_policy, run / "unique_policy.json")
-            root_sidecars.append("unique_policy.json")
 
     plan = {
         "run": run.name,
