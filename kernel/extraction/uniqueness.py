@@ -316,7 +316,8 @@ def apply_decisions(models, records, log=None, requirements_text=None):
     """
     if not isinstance(models, list):
         return models
-    current = requirements_sha(requirements_text) if requirements_text else None
+    current = (requirements_sha(requirements_text)
+               if isinstance(requirements_text, str) else None)
     applied = 0
     for record in records or []:
         if not isinstance(record, dict):
@@ -324,8 +325,7 @@ def apply_decisions(models, records, log=None, requirements_text=None):
         if not isinstance(record.get("unique"), bool):
             continue
         stamped = record.get("requirements_sha")
-        if (current is not None and isinstance(stamped, str)
-                and stamped != current):
+        if current is None or stamped != current:
             if log is not None:
                 log.write(
                     "[!] step data_models: uniqueness decision for "
