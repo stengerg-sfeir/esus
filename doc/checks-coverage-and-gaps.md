@@ -93,7 +93,7 @@ python scripts/requirement_trace.py out/validation/runs/main-3green3-20261201T19
 or let the acceptance runner produce it:
 
 ```text
-python scripts/run_bench_acceptance.py out/validation/kaggle-v8
+python scripts/run_bench_acceptance.py out/validation/runs/main-3green3-20261201T190552Z
 ```
 
 The report separates four statuses:
