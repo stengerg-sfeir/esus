@@ -28,7 +28,7 @@ DECIDED = "decided"
 DECIDED_BY_USER = "user"
 
 
-def load_decisions(output_dir):
+def load_decisions(output_dir, expected_architecture_sha=None):
     """The recorded decisions, or [] when there are none or the file is unusable."""
     try:
         payload = json.loads((Path(output_dir) / DECISIONS_NAME).read_text(encoding="utf-8"))
@@ -37,6 +37,9 @@ def load_decisions(output_dir):
     if not isinstance(payload, dict):
         return []
     if not provenance_matches(payload, current_provenance(output_dir)):
+        return []
+    if (expected_architecture_sha is not None
+            and payload.get("architecture_sha256") != expected_architecture_sha):
         return []
     records = payload.get(DECISIONS_KEY)
     return [item for item in records] if isinstance(records, list) else []
