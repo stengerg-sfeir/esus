@@ -141,7 +141,9 @@ def _value_expr(value, field_type, params, bindings, ctx):
     if match:
         if normalize(field_type) not in DATE_TYPES:
             return None
-        return (f"datetime.date.today() + datetime.timedelta(days={int(match.group(1))})")
+        base = ("datetime.datetime.now()" if normalize(field_type) in
+                ("datetime", "timestamp") else "datetime.date.today()")
+        return (f"{base} + datetime.timedelta(days={int(match.group(1))})")
     reference = _validate_ref(text, params, bindings, ctx)
     if reference:
         return reference
@@ -222,6 +224,16 @@ def _binding_steps(contract, method, ctx, params):
         entity = repo.get("entity")
         if not entity or _model(ctx, entity) is None:
             return None, f"binding {name} names no model entity"
+        # A scalar binding must be a primary-key lookup returning one instance
+        # of the repository's own entity. Collection/custom queries are not
+        # safe substitutes for this closed contract.
+        if len(target_params) != 1 or normalize(target_params[0]) != normalize(_pk(ctx, entity)):
+            return None, f"binding {name} must read {entity} by its primary key"
+        return_type = normalize(target.get("return_type") or "")
+        if return_type and return_type != normalize(entity):
+            return None, f"binding {name} method does not return one {entity}"
+        if len(rendered) != 1:
+            return None, f"binding {name} must supply exactly one primary-key argument"
         error = raw.get("error")
         error_expr = _error_expr(ctx, error) if error else None
         if error and error_expr is None:
@@ -251,8 +263,16 @@ def _check_steps(contract, bindings, params, ctx):
             return None, f"precondition names unregistered error {error!r}"
         exists = re.fullmatch(r"([A-Za-z_]\w*)\s+exists", check.strip())
         if exists:
-            if exists.group(1) not in bindings:
-                return None, f"existence check names unbound {exists.group(1)}"
+            binding_name = exists.group(1)
+            if binding_name not in bindings:
+                return None, f"existence check names unbound {binding_name}"
+            binding = bindings[binding_name]
+            if raw.get("raise_when") != "false":
+                return None, f"existence check for {binding_name} must raise when false"
+            if not error or error != binding.get("error"):
+                return None, f"existence check for {binding_name} must match its read error"
+            # The read step already carries this not-found error. Reject a
+            # second, divergent interpretation instead of silently dropping it.
             continue
         if not _validate_condition(check, params, bindings):
             return None, f"unsupported precondition {check!r}"
@@ -342,6 +362,8 @@ def _effect_groups(contract, ctx, params, bindings):
         repo, target_method = _repo_method(ctx, repo_name, method_name)
         if repo is None or target_method is None:
             return None, f"unknown update call {write}"
+        if normalize(repo.get("entity") or "") != normalize(entity):
+            return None, f"update {write} does not belong to entity {entity}"
         target_params = {p.get("name") for p in target_method.get("params") or []
                          if isinstance(p, dict) and p.get("name")}
         if field_name not in target_params:
@@ -429,8 +451,10 @@ def compile_contract(contract, method, ctx):
         unknown = [step for step in effective_order if step not in write_names]
         if unknown:
             return None, f"order names unknown step(s): {', '.join(unknown)}"
-        if len(effective_order) != len(write_names):
-            return None, "order does not list every write exactly once"
+        if len(effective_order) != len(set(effective_order)):
+            return None, "order contains duplicate steps"
+        if set(effective_order) != set(write_names):
+            return None, "order must list every write exactly once"
         ordered = []
         for step in effective_order:
             ordered.extend(write_names[step])
