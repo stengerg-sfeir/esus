@@ -35,19 +35,18 @@ Generated programs use SQLite through the standard library. CLI programs use `cl
 
 ## Status
 
-ESUS is an experimental research prototype. The stored v8 benchmark (2026-11-19) is green:
+ESUS is an experimental research prototype. Current figures below come only from the latest checked-in validation run in `out`: `main-3green3-20261201T190552Z` (2026-12-01).
 
-| Measure | Result |
+| Measure | Latest run |
 |---|---:|
-| Prompts | 66 |
-| Generated | 66/66 |
-| Complete acceptance projects | 66/66 |
-| Acceptance checks | 3,057 passed, 2 skipped, 0 failed |
+| Extraction prompts | 66 |
+| Extraction outcomes | 59 successful, 7 require review, 0 failed |
+| Acceptance projects | 66/66 passed |
 | Generated stubs | 0 |
-| Unit tests | 1,486 passed |
-| Canonical prompt-derived verifier | 51/51 passed, 0 failed/unbound |
+| Requirement coverage | 328 clauses: 292 mapped/tested, 35 under-specified, 1 partial |
+| Canonical prompt-derived verifier | 50/50 passed, 0 failed/unbound |
 
-The acceptance and unit-test figures are the stored v8 replay; the verifier figure is from the 2026-11-24 backlog.
+The extraction and acceptance figures are separate stages: an extraction marked `review` is not counted as a successful extraction, even though its generated project can still pass the acceptance harness. The source of truth is `out/validation/runs/main-3green3-20261201T190552Z/` and `out/three-cycles-summary.json`. No unit-test total is published here because the latest run artefacts do not report one.
 
 The macOS chain report (2026-11-26) is historical; see [`doc/archive/final.md`](doc/archive/final.md). The active backlog and the current limitations are in [`doc/open-points.md`](doc/open-points.md) and [`doc/checks-coverage-and-gaps.md`](doc/checks-coverage-and-gaps.md).
 
@@ -156,7 +155,7 @@ The unit suite uses `unittest`:
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-See [`doc/archive/validation.md`](doc/archive/validation.md) for the historical methodology, classification rules, and the v8 baseline.
+See [`doc/archive/validation.md`](doc/archive/validation.md) for the historical methodology and classification rules.
 
 ## Repository layout
 
@@ -190,7 +189,7 @@ Historical, not current guidance:
 - `doc/archive/` — [archive index](doc/archive/README.md); superseded run reports, audits, triage notes, behavioral review, library fix plan, and old open points.
 - [macOS chain report](doc/archive/final.md) — the 2026-11-26 run report.
 - [Verifier kernel plan](doc/archive/verifier-kernel-plan.md) — completed P0-P5 design and trial results.
-- [Validation methodology](doc/archive/validation.md) — historical methodology and v8 baseline.
+- [Validation methodology](doc/archive/validation.md) — historical methodology and classification rules.
 - [Performance notes](doc/archive/speed.md) — historical timings and speed levers (2026-11-19 snapshot).
 - [Extraction candidate resolution](doc/archive/extraction-candidate-resolution-review.md) — historical resolver review.
 - [Extraction determinism](doc/archive/extraction-determinism-and-canonicalization.md) — historical reproducibility and canonicalization study.
