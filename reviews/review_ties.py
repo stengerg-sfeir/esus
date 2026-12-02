@@ -147,7 +147,9 @@ def run_review(output_dir, input_fn=input, out_fn=print):
     save_decisions(output_dir, decisions)
     with open(matches_path, encoding="utf-8") as handle:
         payload = json.load(handle)
-    payload["pattern_matches"] = apply_decisions(payload.get("pattern_matches"), decisions)
+    payload["pattern_matches"] = apply_decisions(
+        payload.get("pattern_matches"), decisions,
+        requirements_text=load_requirements(output_dir))
     with open(matches_path, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2, ensure_ascii=False)
         handle.write("\n")
