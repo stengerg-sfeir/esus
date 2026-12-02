@@ -90,12 +90,22 @@ def main(argv=None):
     previous = (load_previous_generated(args.out_dir)
                 if args.reuse_reviewed_bodies else {})
     files = render_program(ctx, stats)
+    def keyed_records(mapping):
+        return [
+            [holder, method, record]
+            for (holder, method), record in sorted((mapping or {}).items())
+        ]
+
     review_context = {
         "contracts": ctx.get("contracts") or [],
-        "method_repairs": [
-            [holder, method, record]
-            for (holder, method), record in sorted(repairs_by_method.items())
-        ],
+        "method_repairs": keyed_records(repairs_by_method),
+        "method_plans": keyed_records(ctx.get("method_plans")),
+        "method_programs": keyed_records(ctx.get("programs")),
+        "method_slots": keyed_records(ctx.get("slots")),
+        "surface_routes": ctx.get("routes") or [],
+        "services": ctx.get("services") or [],
+        "repositories": ctx.get("repositories") or [],
+        "adapters": ctx.get("adapters") or [],
     }
     review_sha = hashlib.sha256(json.dumps(
         review_context, sort_keys=True, ensure_ascii=False,
