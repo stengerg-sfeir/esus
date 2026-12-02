@@ -485,6 +485,111 @@ def _reader_error(entity, errors):
     )
 
 
+_STATE_ACTION_VERBS = (
+    "borrow", "return", "checkout", "checkin", "confirm", "cancel", "ship",
+    "complete", "activate", "deactivate", "archive", "restore", "publish",
+    "unpublish", "suspend", "approve", "reject", "close", "open",
+)
+
+
+def _not_found_error(entity, errors):
+    """The registered not-found error for `entity`, or None."""
+    wanted = {
+        normalize(f"{entity}NotFoundError"),
+        normalize(f"{entity}NotFoundException"),
+        normalize(f"Missing{entity}Error"),
+    }
+    return next(
+        (item.get("name") for item in errors or []
+         if isinstance(item, dict) and item.get("name")
+         and normalize(item["name"]) in wanted),
+        None,
+    )
+
+
+def _not_found_suffix(errors):
+    """Follow the registry's existing Error/Exception spelling."""
+    exception_count = sum(
+        1 for item in errors or []
+        if isinstance(item, dict)
+        and str(item.get("name") or "").endswith("Exception"))
+    error_count = sum(
+        1 for item in errors or []
+        if isinstance(item, dict)
+        and str(item.get("name") or "").endswith("Error"))
+    return "NotFoundException" if exception_count > error_count else "NotFoundError"
+
+
+def repair_state_action_not_found(errors, services, data_models, log=None):
+    """Declare the entity not-found error a state action needs.
+
+    `borrow_book(book_id, member_id)` reads a Book and a Member before changing
+    state. When the registry has no not-found error for one of those entities,
+    a model-written body cannot name the failure and the gate refuses it. The
+    key parameters and the state verb are structured evidence; the name follows
+    the registry's existing suffix. No requirements text is read.
+    """
+    if not isinstance(services, list):
+        return errors, services
+    if not isinstance(errors, list):
+        errors = []
+    model_names = {
+        normalize(model.get("name")): model.get("name")
+        for model in data_models or []
+        if isinstance(model, dict) and model.get("name")
+    }
+    suffix = _not_found_suffix(errors)
+    added = []
+    for service in services:
+        if not isinstance(service, dict):
+            continue
+        holder = service.get("service_name") or service.get("component")
+        for method in service.get("methods") or []:
+            if not isinstance(method, dict):
+                continue
+            name = str(method.get("name") or "")
+            normalized = normalize(name)
+            if not any(normalized.startswith(verb) for verb in _STATE_ACTION_VERBS):
+                continue
+            entities = []
+            for param in method.get("params") or []:
+                if not isinstance(param, dict):
+                    continue
+                param_name = str(param.get("name") or "")
+                if not param_name.endswith("_id") or param_name == "id":
+                    continue
+                entity = model_names.get(normalize(param_name[:-3]))
+                if entity and entity not in entities:
+                    entities.append(entity)
+            if not entities:
+                continue
+            raises = method.get("raises")
+            if not isinstance(raises, list):
+                raises = []
+                method["raises"] = raises
+            raised = {str(item).strip().lower() for item in raises
+                      if isinstance(item, str)}
+            for entity in entities:
+                error = _not_found_error(entity, errors)
+                if error is None:
+                    error = f"{entity}{suffix}"
+                    errors.append({
+                        "name": error,
+                        "base": "LookupError",
+                        "description": (
+                            f"Raised when the requested {entity} does not exist."),
+                    })
+                if error.lower() not in raised:
+                    raises.append(error)
+                    raised.add(error.lower())
+                    added.append(f"{holder}.{name} -> {error}")
+    if added and log is not None:
+        log.write(
+            f"[ok] step errors: added {len(added)} not-found raise(s) to "
+            f"state action(s): {', '.join(added[:8])}")
+    return errors, services
+
+
 def repair_reader_not_found_raises(services, data_models, errors, log=None):
     """Declare the entity's not-found error on a non-null key reader.
 

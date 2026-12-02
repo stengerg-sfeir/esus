@@ -242,6 +242,28 @@ def _binding_steps(contract, method, ctx, params):
         if len(rendered) != 1:
             return None, f"binding {name} must supply exactly one primary-key argument"
         error = raw.get("error")
+        if not error:
+            # Legacy reviewed contracts carry the not-found error in the
+            # existence precondition, not in the binding. Derive it only when
+            # that precondition names one and the read method declares exactly
+            # that same error: two sources must agree. This keeps the
+            # mechanical path without adding an error a binding never asked
+            # for; anything ambiguous stays unresolved and fails closed.
+            expected = next(
+                (item.get("error")
+                 for item in contract.get("preconditions") or []
+                 if isinstance(item, dict)
+                 and item.get("check") == f"{name} exists"
+                 and isinstance(item.get("error"), str)
+                 and item.get("error")),
+                None,
+            )
+            declared = sorted({
+                item.strip() for item in target.get("raises") or []
+                if isinstance(item, str) and item.strip()
+            })
+            if expected and declared == [expected]:
+                error = expected
         error_expr = _error_expr(ctx, error) if error else None
         if error and error_expr is None:
             return None, f"binding {name} names unregistered error {error!r}"

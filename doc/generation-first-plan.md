@@ -1,6 +1,9 @@
 # Generation-first plan: fewer LLM calls, same coverage
 
-Status: proposed, 2026-12-02.
+Status: paused, 2026-12-02. Extraction mechanization is now the active
+priority; this plan resumes once extraction is green. See
+[`extraction-mechanization-plan.md`](extraction-mechanization-plan.md).
+
 Scope: the generation stage first. Extraction-stage changes are explicitly
 deferred until generation is stable and measured.
 
@@ -88,6 +91,10 @@ without increasing real `NotImplementedError` stubs or acceptance failures.
 6. **Stubs are metrics, not failures.** A generation run fails on exit code,
    crash, missing output or compile error. Stubs are counted separately and
    must not increase silently.
+7. **Review load is a budget.** When structured evidence does not settle an
+   ambiguity, ask the model first; queue a human review only if the model
+   cannot produce a safe answer. Do not move model ambiguity into the review
+   queue by default.
 
 ## Baseline
 
@@ -239,9 +246,28 @@ attempt can now be complete instead of the 0.35 retry), so it is a behavior
 change on both backends and requires a fresh A/B. No prompt/attention text is
 read.
 
+Body asks need their own guard, because a method body is a few hundred tokens,
+not a document:
+
+- use a dedicated `BODY_MAX_NEW_TOKENS` (1,024) for body asks and never retry
+  a truncated body with the whole remaining context; a truncated body keeps
+  its visible stub;
+- send `repeat_penalty=1.1` and `repeat_last_n=256` on chat body calls. This
+  targets the single-token phenomenon seen on `prompt_59`; it is a mitigation,
+  not a proof, and must be A/B-tested because it can change valid bodies;
+- record the body budget, truncation and discarded tokens per method.
+
+Evidence: `prompt_59`'s `ReportService.generate_order_status_report` emitted
+9,317 repetitions of `8` and was kept as a stub. The reconstructed prompt
+returns a valid body at 256 and 1,024 tokens with and without
+`repeat_penalty=1.1`; the exact failing prompt is not reproducible from the
+post-run module, so the guard must combine cap, penalty and detection rather
+than rely on any one of them.
+
 Tests: a synthetic large document gets a budget above 3,584; a small document
 keeps the default; a context-bound estimate never exceeds the available
-window; truncation retry still works when the estimate is wrong.
+window; truncation retry still works when the estimate is wrong; a body ask
+uses 1,024 and is not retried with the full context.
 
 Exit: truncation retries and discarded tokens fall; no new stubs; acceptance
 not worse.
@@ -263,15 +289,29 @@ Plan:
 - keep a whole-document retry only for structural defects (unusable JSON,
   missing document, no local evidence);
 - preserve `_settle_retry` and its `prefer_richer` guard; log kept/discarded;
-- if a local repair cannot be proven, emit a review question instead of a
-  model call.
+- if a local repair cannot be proven, ask the model with a targeted ask; if
+  the model cannot produce a safe answer, queue the review. A review question
+  is the fallback, not the default.
+
+Degenerate answers also need a guard, because a loop can consume the whole
+budget without producing code:
+
+- detect a repeated single character, token or line in the body answer
+  (post-hoc first);
+- mark the method `kept` with a `degenerate repetition` reason, never splice
+  the answer, and count its tokens as discarded;
+- do not retry a degenerate answer with a larger budget;
+- streamed early abort is the next layer: `ServerModel` currently sends
+  `stream: false`, so it only sees the full JSON. Enabling SSE and aborting
+  after the detector fires is a follow-up, not a prerequisite for correctness.
 
 Tests: one unreachable adapter field with a fragment retry keeps the first and
 records a discarded retry; a targeted repair adds the field without a second
-model call; an irreducible ambiguity goes to review, not to the model.
+model call; an irreducible ambiguity goes to review, not to the model; a
+`888…` body is kept as a stub, not spliced; a valid body is not flagged.
 
 Exit: retry calls and discarded tokens fall; the kept document still passes
-the probe; no new stubs.
+the probe; no new stubs; no degenerate answer reaches generated code.
 
 ### G4 — Mechanical adapter derivation from structured evidence
 
@@ -295,8 +335,8 @@ Deterministic resolution order, for example:
 2. CRUD role + return shape + parameter compatibility;
 3. route/subcommand context and option names;
 4. exact entity ownership;
-5. if several candidates remain equally supported, emit a review question
-   with the candidates instead of a model call.
+5. if several candidates remain equally supported, ask the model for the
+   remaining mapping; queue the candidates for review only if the model fails.
 
 Do not read the requirements text, prompt, attention or prose with regex.
 If a command has no method match, keep the existing review/repair path; do not

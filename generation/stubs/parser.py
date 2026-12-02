@@ -28,8 +28,8 @@ from ..constants import (
 )
 from . import config
 
-from .config import BODY_IMPORTS, _CODE_LINE, _FENCE_LINE, _PYTHON_TAGS
-from .config import BODY_IMPORTS, _CODE_LINE, _FENCE_LINE, _PYTHON_TAGS
+from .config import BODY_FROM_IMPORTS, BODY_IMPORTS, _CODE_LINE, _FENCE_LINE, _PYTHON_TAGS
+from .config import BODY_FROM_IMPORTS, BODY_IMPORTS, _CODE_LINE, _FENCE_LINE, _PYTHON_TAGS
 
 
 def extract_code(text, keep_indent=False, open_fence=False):
@@ -671,6 +671,21 @@ def _add_imports(text, body_text):
         lines.insert(anchor + 1, f"import {module}")
         text = "\n".join(lines) + ("\n" if text.endswith("\n") else "")
         added.append(module)
+    for name, module in BODY_FROM_IMPORTS.items():
+        if not re.search(rf"\b{re.escape(name)}\b", body_text):
+            continue
+        if re.search(
+                rf"^from\s+{re.escape(module)}\s+import\s+[^\n]*\b{re.escape(name)}\b",
+                text, re.M):
+            continue
+        if re.search(rf"^(?:class|def)\s+{re.escape(name)}\b", text, re.M):
+            continue
+        lines = text.splitlines()
+        anchor = max((index for index, line in enumerate(lines)
+                      if re.match(r"^(?:import|from) \w", line)), default=0)
+        lines.insert(anchor + 1, f"from {module} import {name}")
+        text = "\n".join(lines) + ("\n" if text.endswith("\n") else "")
+        added.append(f"{module}.{name}")
     return text, added
 
 

@@ -330,8 +330,42 @@ def facade_rules(paths=False, subcommands=None):
     )
 
 
-def service_contracts():
-    """Step E: business service method signatures."""
+def service_plan():
+    """The small pre-contract plan: custom service names and their evidence."""
+    return grammar(
+        [
+            rule("root", json_object([("service_plan", "service-plan-list")])),
+            rule("service-plan-list", json_list("service-plan-entry", 0, 8)),
+            rule(
+                "service-plan-entry",
+                json_object([
+                    ("service_name", "custom-service-name"),
+                    ("evidence", "string"),
+                ]),
+            ),
+            rule(
+                "custom-service-name",
+                r'"\"" [a-zA-Z_] [a-zA-Z0-9_]* "Service" "\""',
+            ),
+        ]
+    )
+
+
+def service_contracts(service_names=None):
+    """Step E: business service method signatures.
+
+    With a service plan, the request's `service_name` is a closed choice. The
+    plan is derived from the data models, the CRUD surface, the command leaves
+    and any existing adapter/persistence interface; a helper service the model
+    invents has no token sequence that spells it. Without a plan the historical
+    open name rule is kept, and the caller logs the degraded path.
+    """
+    names = tuple(name for name in (service_names or ()) if name)
+    name_rule = "service-name"
+    extra = []
+    if names:
+        name_rule = "planned-service-name"
+        extra.append(rule(name_rule, string_choice(names)))
     return grammar(
         [
             rule("root", json_object([("service_contracts", "contract-list")])),
@@ -341,8 +375,9 @@ def service_contracts():
             rule("contract-list", json_list("contract", 0, MAX_SERVICES)),
             rule(
                 "contract",
-                json_object([("service_name", "service-name"), ("methods", "method-list")]),
+                json_object([("service_name", name_rule), ("methods", "method-list")]),
             ),
+            *extra,
             rule("raises-list", json_list("error-name", 0, MAX_RAISES)),
             *method_rules([("raises", "raises-list")]),
         ]

@@ -424,7 +424,10 @@ field synonyms when the extracted model uses the other spelling.
 
 **Regression tests:** `tests/test_generator.py`. The latest validation artefacts do not report a unit-test total.
 
-### 18. Generation-first LLM reduction (open, plan 2026-12-02)
+### 18. Generation-first LLM reduction (paused 2026-12-02; plan)
+
+**Paused while item 19 runs.** The extraction surface will change, so any
+generation result from the interrupted run is not a baseline.
 
 Generation is now the first optimization target: it can remove LLM calls
 without weakening extraction coverage, and it exposed a branch-side
@@ -445,6 +448,31 @@ and G5 semantic comparison. No grep over prompts or attention: new rules
 consume extracted documents only. Each workstream is a separate commit with a
 same-documents A/B and acceptance; the milestone target is 0 generation
 failures and no increase in real stubs.
+
+### 19. Extraction mechanization (active, plan 2026-12-02)
+
+Extraction is the active phase; the generation plan is paused until the
+extraction surface is green. The reviewed Metal tree is 66/66 generatable,
+but two cases show avoidable model decisions:
+
+- `prompt_19`: `TaskExceptionService.handle_database_transaction_failure` is an
+  orphan `NO_MATCH` method with no entity, repository, command or pattern; it
+  became a stub. More importantly, the prompt spends 8,124 tokens, 80 % of them
+  in `service_contracts`: the model emits 9 services against 2 in the
+  reference (3,584-token truncation plus 2,903-token retry). E1b targets that
+  service-set over-generation.
+- `prompt_52`: `BorrowingService.borrow_book` is a service LLM body with an
+  invented `BookNotFoundError`, while the reference uses a mechanical
+  repository state update and registers `BookNotFoundException` /
+  `MemberNotFoundException`.
+
+The plan is [`extraction-mechanization-plan.md`](extraction-mechanization-plan.md).
+Its rule is: **structured evidence first, then a targeted model ask, then human
+review only if the model cannot decide**. New review items are a budget, not a
+default. E0 inventories the gaps, E1 handles orphan methods, E2 mechanizes
+state transitions, E3 completes the error registry, E4 extends mechanical
+plans, and E5 gates the full 66-prompt extraction before generation resumes.
+No grep over prompts or attention: rules consume extracted documents only.
 
 ## P2 — longer-term
 
@@ -477,6 +505,7 @@ failures and no increase in real stubs.
   references may not match the current code)
 - [Validation (archived)](archive/validation.md)
 - [Generation-first plan](generation-first-plan.md)
+- [Extraction mechanization plan](extraction-mechanization-plan.md)
 - [Checks, coverage, and gaps](checks-coverage-and-gaps.md)
 - [Speed (archived)](archive/speed.md)
 - [How the agent works](how-the-agent-works.md)

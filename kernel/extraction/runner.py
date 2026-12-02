@@ -181,6 +181,9 @@ class StepResult:
         self.decode_seconds = decode_seconds
         self.prompt_tokens = prompt_tokens
         self.cached_tokens = cached_tokens
+        # Set by the pipeline when this attempt is the document that survives
+        # a retry. Metrics use it to separate kept tokens from discarded ones.
+        self.selected = False
 
     @property
     def truncated(self):
@@ -268,7 +271,8 @@ def generate(llm, prompt, grammar_text, label, temperature=0.0, max_new_tokens=N
                           max_new_tokens, seed)
 
 
-def generate_free(llm, prompt, label, temperature=0.0, max_new_tokens=None, seed=None):
+def generate_free(llm, prompt, label, temperature=0.0, max_new_tokens=None,
+                  seed=None, **kwargs):
     """Generate free text (no grammar mask), returning a `StepResult`.
 
     The one unmasked call in the project: the generator's degenerate fallback,
@@ -282,10 +286,11 @@ def generate_free(llm, prompt, label, temperature=0.0, max_new_tokens=None, seed
     provide one.
     """
     return _generate_impl(llm, prompt, None, label, temperature,
-                          max_new_tokens, seed)
+                          max_new_tokens, seed, **kwargs)
 
 
-def generate_chat(llm, prompt, label, temperature=0.0, max_new_tokens=None, seed=None):
+def generate_chat(llm, prompt, label, temperature=0.0, max_new_tokens=None,
+                  seed=None, **kwargs):
     """Generate free text through the model's chat template, returning a `StepResult`.
 
     Raw completion is right for the document steps: a grammar mask makes the
@@ -304,7 +309,7 @@ def generate_chat(llm, prompt, label, temperature=0.0, max_new_tokens=None, seed
     lets the caller choose between the two framings per model.
     """
     return _generate_impl(llm, prompt, None, label, temperature,
-                          max_new_tokens, seed, chat=True)
+                          max_new_tokens, seed, chat=True, **kwargs)
 
 
 def has_chat_template(llm):
@@ -325,7 +330,7 @@ def has_chat_template(llm):
 
 
 def _generate_impl(llm, prompt, grammar, label, temperature, max_new_tokens,
-                   seed, chat=False):
+                   seed, chat=False, repeat_penalty=None, repeat_last_n=None):
     """One non-streaming call (see `generate` for why), timed and counted."""
     llm.reset()
 
@@ -337,6 +342,12 @@ def _generate_impl(llm, prompt, grammar, label, temperature, max_new_tokens,
             raise ValueError("a chat call cannot carry a GBNF mask")
         call = dict(messages=[{"role": "user", "content": prompt}],
                     max_tokens=budget, temperature=temperature)
+        # Repetition penalties are opt-in: the body filler applies one only to
+        # its targeted retry after a degenerate answer, never to normal code.
+        if repeat_penalty is not None:
+            call["repeat_penalty"] = repeat_penalty
+        if repeat_last_n is not None:
+            call["repeat_last_n"] = repeat_last_n
         if seed is not None:
             call["seed"] = seed
         response = llm.create_chat_completion(**call)
@@ -344,6 +355,10 @@ def _generate_impl(llm, prompt, grammar, label, temperature, max_new_tokens,
         text = (choice.get("message") or {}).get("content") or ""
     else:
         call = dict(prompt=prompt, max_tokens=budget, temperature=temperature)
+        if repeat_penalty is not None:
+            call["repeat_penalty"] = repeat_penalty
+        if repeat_last_n is not None:
+            call["repeat_last_n"] = repeat_last_n
         if grammar is not None:
             call["grammar"] = grammar
         if seed is not None:

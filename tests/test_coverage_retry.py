@@ -117,6 +117,9 @@ class ComponentsRetryTests(unittest.TestCase):
         self.assertIn("add", {s["name"] for s in body["facade"]["invocation"]["commands"][0]["subcommands"]})
         self.assertIn("retrying once", log.joined())
         self.assertIn("expense add", prompts_seen[1], "the retry names the miss")
+        self.assertFalse(pipe.results[0].selected,
+                         "the first attempt lost the selection")
+        self.assertTrue(pipe.results[1].selected)
 
     def test_the_retry_carries_the_exact_command_lines(self):
         """The summary names the miss; only the exact lines give the flags."""
@@ -162,6 +165,10 @@ class ComponentsRetryTests(unittest.TestCase):
         self.assertEqual(len(prompts_seen), 2)
         self.assertIsNotNone(body, "an incomplete document beats a missing one")
         self.assertIn("probe will report", log.joined())
+        self.assertTrue(pipe.results[0].selected,
+                        "the tie keeps the first attempt")
+        self.assertFalse(pipe.results[1].selected,
+                         "the discarded retry must not count as kept")
 
 
 class ContractsRetryTests(unittest.TestCase):

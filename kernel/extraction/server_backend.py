@@ -214,6 +214,11 @@ class ServerModel:
             payload["id_slot"] = 0
         if seed is not None:
             payload["seed"] = int(seed)
+        for key in ("repeat_penalty", "repeat_last_n",
+                    "frequency_penalty", "presence_penalty"):
+            value = kwargs.get(key)
+            if value is not None:
+                payload[key] = value
         response = self._post("/v1/chat/completions", payload)
         self.last_timings = response.get("timings") or {}
         choice = (response.get("choices") or [{}])[0]

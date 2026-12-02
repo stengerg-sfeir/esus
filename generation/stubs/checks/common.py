@@ -40,6 +40,26 @@ def _last_name(value):
     return str(value).rsplit(".", 1)[-1]
 
 
+def _is_degenerate_answer(text):
+    """True when a body answer collapsed into a short repetition.
+
+    A looping model can fill the whole budget with one token, token sequence or
+    line. Such an answer is never a body; keeping the stub is safer than
+    splicing it. The thresholds are deliberately high so normal code is not
+    flagged.
+    """
+    if not isinstance(text, str) or not text.strip():
+        return False
+    tail = text[-512:]
+    if len(tail) >= 128 and len(set(tail)) == 1:
+        return True
+    tokens = re.findall(r"\S+", tail)
+    if len(tokens) >= 24 and len(set(tokens[-24:])) == 1:
+        return True
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return len(lines) >= 12 and len(set(lines[-12:])) == 1
+
+
 def _target_names_of(target):
     """Field names a store target writes: an attribute or a string subscript."""
     if isinstance(target, (ast.Tuple, ast.List)):

@@ -536,6 +536,69 @@ def service_block(vocabulary):
     return f"{NAMES_HEADING}\nServices:\n{vocabulary.service_block()}"
 
 
+def service_plan(entities, commands, intentions):
+    """A small plan call before the full contracts document.
+
+    It sees only the structured names and the distilled intentions. The point
+    is to choose a compact domain-service set; the contracts call then spends
+    its tokens on methods for that set, not on inventing helper services.
+    """
+    lines = [
+        "Choose the custom domain services for this Python application.",
+        "The repositories and plain CRUD services are generated mechanically: "
+        "do not list them.",
+        "",
+        "Entities:",
+        *(f"- {name}" for name in entities or ()),
+        "",
+        "Command surface:",
+        *(f"- {leaf}" for leaf in commands or ()),
+        "",
+        "Intentions:",
+        *(f"{index}. {text}" for index, text in enumerate(intentions or (), 1)),
+        "",
+        "Rules:",
+        "- List only custom services that own a real business capability named "
+        "by a command or by an intention.",
+        "- Do not list validation, error-handling, transaction, status, state, "
+        "configuration or logging helper services.",
+        "- Do not list an EntityService or EntityRepository; those are derived "
+        "from the entities/commands.",
+        "- A non-CRUD business action in an intention still needs a service "
+        "even when the command surface only shows CRUD: borrow/return books "
+        "needs a BorrowingService, registration needs an EventRegistrationService, "
+        "stock restock/report needs an InventoryService, notifications need a "
+        "NotificationService, and search needs a SearchService.",
+        "- One service per capability; an empty list is valid only when no "
+        "intention names such a capability.",
+        "- For every service, copy the command or intention phrase that "
+        "justifies it into 'evidence'.",
+        "",
+        'Output strictly in English as JSON: {"service_plan": ['
+        '{"service_name": "...Service", "evidence": "..."}]}.',
+    ]
+    return "\n".join(lines)
+
+
+def service_plan_block(names):
+    """The closed service set for step E, when one was derived.
+
+    The grammar closes `service_name` to the same names. The prompt repeats
+    them because a model that only sees alternatives in the grammar still
+    benefits from the role/context line, and because a resumed open-grammar run
+    must show that its service set was not closed.
+    """
+    names = [name for name in (names or ()) if name]
+    if not names:
+        return ""
+    lines = [
+        "Allowed service names (use exactly these names, once each, and no "
+        "other service):"
+    ]
+    lines.extend(f"- {name}" for name in names)
+    return "\n".join(lines)
+
+
 def combined_block(vocabulary):
     """Entities and services, for a step that needs both (step G)."""
     sections = []

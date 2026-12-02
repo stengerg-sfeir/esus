@@ -29,6 +29,7 @@ the server's context size and native grammar sampler are used.
 """
 
 import argparse
+import json
 import os
 import shutil
 import sys
@@ -256,6 +257,46 @@ def print_quiet_results(log, out_fn=print):
     for line in log.lines:
         if STEP_RESULT.match(line) or RUN_TOTALS.match(line):
             out_fn(line)
+
+
+def write_extraction_metrics(output_dir, results):
+    """Keep per-attempt selection beside the documents.
+
+    The run log remains the human record; this sidecar is the machine-readable
+    one. A retry that was generated and then rejected still consumed tokens,
+    so the totals separate the attempt that survived from the ones discarded
+    by `_settle_retry` or by the truncation loop.
+    """
+    calls = [{
+        "label": result.label,
+        "tokens": int(result.tokens or 0),
+        "selected": bool(getattr(result, "selected", False)),
+        "truncated": bool(result.truncated),
+        "budget": result.budget,
+        "seconds": round(float(result.seconds or 0.0), 3),
+        "prompt_tokens": result.prompt_tokens,
+    } for result in results]
+    kept = [call for call in calls if call["selected"]]
+    discarded = [call for call in calls if not call["selected"]]
+    payload = {
+        "calls": calls,
+        "totals": {
+            "calls": len(calls),
+            "calls_kept": len(kept),
+            "calls_discarded": len(discarded),
+            "tokens_out": sum(call["tokens"] for call in calls),
+            "tokens_out_kept": sum(call["tokens"] for call in kept),
+            "tokens_out_retry": sum(call["tokens"] for call in discarded),
+            "tokens_out_discarded": sum(call["tokens"] for call in discarded),
+            "tokens_prompt": sum(call["prompt_tokens"] or 0 for call in calls),
+            "seconds": round(sum(call["seconds"] for call in calls), 3),
+        },
+    }
+    path = Path(output_dir) / "extraction_metrics.json"
+    path.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8")
+    return path
 
 
 def chat_flow(output_dir, out_fn=print, tie_runner=None, alias_runner=None,
@@ -889,6 +930,15 @@ def run(args):
     # The requirements accompany the documents so the checker can later compare
     # the recorded surface against what was actually asked for.
     log.write(f"[write] {writer.write_requirements(output_dir, requirements)}")
+
+    metrics_results = list(pipeline.results)
+    if triage_result is not None:
+        # The triage decision was used; count it as kept so totals match the
+        # [run] line, which already includes it.
+        triage_result.selected = True
+        metrics_results.insert(0, triage_result)
+    metrics_path = write_extraction_metrics(output_dir, metrics_results)
+    log.write(f"[metrics] {metrics_path}")
 
     tokens = sum(result.tokens for result in pipeline.results)
     seconds = sum(result.seconds for result in pipeline.results)

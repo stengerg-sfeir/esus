@@ -156,6 +156,18 @@ class ServerBackendTests(unittest.TestCase):
         self.assertTrue(payload["cache_prompt"])
         self.assertEqual(payload["id_slot"], 0)
 
+    def test_chat_completion_forwards_a_targeted_repeat_penalty(self):
+        model = ServerModel(url=self.url)
+        runner.generate_chat(
+            model, "write a body", "body", temperature=0.0,
+            max_new_tokens=20, seed=3,
+            repeat_penalty=1.1, repeat_last_n=256,
+        )
+        path, payload = _Handler.requests[-1]
+        self.assertEqual(path, "/v1/chat/completions")
+        self.assertEqual(payload["repeat_penalty"], 1.1)
+        self.assertEqual(payload["repeat_last_n"], 256)
+
     def test_classifier_uses_server_top_logprobs(self):
         model = ServerModel(url=self.url)
         best, confidence, probabilities = softmax_classify(

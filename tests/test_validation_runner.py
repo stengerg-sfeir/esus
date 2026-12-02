@@ -1,6 +1,7 @@
 """The validation runner's parsing and classification, pinned."""
 
 import importlib.util
+import json
 import sys
 import tempfile
 import unittest
@@ -114,6 +115,30 @@ class TokenTests(unittest.TestCase):
         self.assertEqual(parsed["tokens_out"], 150)
         self.assertEqual(parsed["tokens_prompt"], 500)
         self.assertEqual(parsed["decode_seconds"], 10.0)
+
+
+class ExtractionMetricsTests(unittest.TestCase):
+    def test_kept_and_discarded_totals_are_loaded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "extraction_metrics.json").write_text(json.dumps({
+                "calls": [],
+                "totals": {
+                    "calls": 2,
+                    "calls_kept": 1,
+                    "tokens_out": 15,
+                    "tokens_out_kept": 7,
+                    "tokens_out_retry": 8,
+                    "tokens_out_discarded": 8,
+                },
+            }))
+            totals = runner.load_extraction_metrics(root)
+            self.assertEqual(totals["tokens_out_kept"], 7)
+            self.assertEqual(totals["tokens_out_discarded"], 8)
+
+    def test_missing_sidecar_stays_unmeasured(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIsNone(runner.load_extraction_metrics(Path(tmp)))
 
 
 if __name__ == "__main__":

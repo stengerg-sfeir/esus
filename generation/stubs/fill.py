@@ -29,7 +29,7 @@ from ..constants import (
 from . import config
 
 from .config import STUB_FILES
-from .checks import _add_collection_creates, _body_complaints, _body_refusal, _normalise_create_return_usage, _normalise_repository_keywords, _normalise_repository_returns, _normalise_store_calls, _qualify_error_names
+from .checks import _add_collection_creates, _body_complaints, _body_refusal, _is_degenerate_answer, _normalise_create_return_usage, _normalise_repository_keywords, _normalise_repository_returns, _normalise_store_calls, _qualify_error_names
 from .config import STUB_FILES
 from .hints import _repair_hints
 from .parser import _add_imports, _answer_continued, _class_names, _clean_body, _last_code_block, _method_signatures, _module_names, _stub_method, find_stub_spans
@@ -85,30 +85,29 @@ def _first_fields(result):
             for key, value in _attempt_fields(result).items()}
 
 
+DEGENERATE_RETRY_PENALTY = 1.1
+DEGENERATE_RETRY_LAST_N = 256
+
+
 def _answered(framing, llm, prompt, label, temperature=FALLBACK_TEMPERATURE,
-              seed=FALLBACK_SEED):
-    """One generation, retried once with the whole room when it was truncated.
+              seed=FALLBACK_SEED, max_new_tokens=config.BODY_MAX_NEW_TOKENS,
+              repeat_penalty=None, repeat_last_n=None):
+    """One body generation with a small fixed budget.
 
-    The first attempt stops at `MAX_NEW_TOKENS`; an answer that hit that
-    ceiling is not one, and the retry is what tells a model that needed
-    more room from one that will never stop. Qwen3-4B-Instruct-2507 under
-    raw completion filled 3584 tokens and was still mid-reasoning, then
-    filled the whole 5905-token room the same way; through its chat
-    template the same ask stopped at 220. A reply that is still truncated
-    after the retry is kept as `truncated` and never spliced.
-
-    `temperature` and `seed` default to the deterministic repair settings;
-    the hint ask raises them to break an exact repetition.
+    A body is not a document: 1,024 tokens is already generous. A truncated
+    body is not retried with the whole context; the stub stays visible, so a
+    looping model cannot turn one bad ask into thousands of discarded tokens.
+    `temperature` and `seed` default to the deterministic settings; the hint
+    ask raises the temperature to break an exact repetition. Repetition
+    penalties are passed only by the targeted degenerate retry.
     """
-    result = framing(llm, prompt, label, temperature=temperature,
-                     seed=seed)
-    if result.truncated:
-        room = runner.available_tokens(llm, prompt)
-        if room > (result.budget or 0):
-            result = framing(llm, prompt, f"{label}:retry",
-                             temperature=temperature, seed=seed,
-                             max_new_tokens=room)
-    return result
+    extra = {}
+    if repeat_penalty is not None:
+        extra["repeat_penalty"] = repeat_penalty
+    if repeat_last_n is not None:
+        extra["repeat_last_n"] = repeat_last_n
+    return framing(llm, prompt, label, temperature=temperature,
+                   seed=seed, max_new_tokens=max_new_tokens, **extra)
 
 
 def _equivalence_prompt(precondition, body_text):
@@ -339,11 +338,33 @@ def fill_stubs(files, model_path, requirements, out=print, dump_path=None,
                 context=context, contract=target_contract)
             try:
                 result = _answered(framing, llm, prompt, f"stub:{label}")
+                if _is_degenerate_answer(result.text):
+                    # One targeted retry: a repetition penalty only where the
+                    # detector fired, never on ordinary code.
+                    retry = _answered(
+                        framing, llm, prompt,
+                        f"stub:{label}:degenerate-retry",
+                        seed=FALLBACK_SEED + 1,
+                        repeat_penalty=DEGENERATE_RETRY_PENALTY,
+                        repeat_last_n=DEGENERATE_RETRY_LAST_N,
+                    )
+                    if not _is_degenerate_answer(retry.text):
+                        result = retry
             except Exception as error:  # one failed call keeps one stub
                 note = f"the model failed ({error})"
                 rows.append((label, "kept", note))
                 dumped.append({"label": label, "status": "kept",
                                "note": note, "answer": None})
+                continue
+            if _is_degenerate_answer(result.text):
+                # The model filled the budget with one token or line. Keeping
+                # the stub is the only safe outcome; a longer retry would just
+                # give the loop more room.
+                note = "the answer degenerated into a repetition"
+                rows.append((label, "kept", note))
+                dumped.append({"label": label, "status": "kept", "note": note,
+                               "answer": result.text,
+                               **_attempt_fields(result)})
                 continue
             if result.truncated:
                 # A cut-off answer was judged as complete before this check

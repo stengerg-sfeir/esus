@@ -156,6 +156,21 @@ def parse_tokens(text: str) -> dict:
     }
 
 
+def load_extraction_metrics(output_dir: Path) -> dict | None:
+    """Kept/retry token totals written by `pipeline.extract_arch`.
+
+    Older runs do not have the sidecar; returning None keeps their summary
+    readable rather than inventing a zero for data that was never measured.
+    """
+    try:
+        payload = json.loads(
+            (output_dir / "extraction_metrics.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    totals = payload.get("totals") if isinstance(payload, dict) else None
+    return totals if isinstance(totals, dict) else None
+
+
 def classify(summary: dict | None, exit_code: int, timed_out: bool) -> str:
     if timed_out or exit_code != 0 and summary is None:
         return "not_generatable"
@@ -266,6 +281,13 @@ def run_one(prompt: Path, output_dir: Path, *, run_id: str,
     tokens = parse_tokens(log_text)
     if not tokens["calls"]:
         tokens = parse_tokens(stdout)
+    extraction_totals = load_extraction_metrics(output_dir)
+    if extraction_totals:
+        for key in ("calls_kept", "tokens_out_kept",
+                    "tokens_out_retry", "tokens_out_discarded"):
+            value = extraction_totals.get(key)
+            if isinstance(value, int):
+                tokens[key] = value
     classification = classify(summary, exit_code, timed_out)
     return {
         "prompt": prompt.stem,
@@ -295,8 +317,9 @@ def write_summary(run_dir: Path, records: list[dict], manifest: dict) -> None:
     )
     fields = [
         "prompt", "classification", "outcome", "exit_code", "timed_out",
-        "seconds", "calls", "tokens_out", "tokens_prompt", "blockers",
-        "open_ties", "rules", "output_dir",
+        "seconds", "calls", "calls_kept", "tokens_out", "tokens_out_kept",
+        "tokens_out_retry", "tokens_out_discarded", "tokens_prompt",
+        "blockers", "open_ties", "rules", "output_dir",
     ]
     with (run_dir / "summary.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
@@ -313,7 +336,11 @@ def write_summary(run_dir: Path, records: list[dict], manifest: dict) -> None:
                 "timed_out": record["timed_out"],
                 "seconds": record["seconds"],
                 "calls": tokens.get("calls", 0),
+                "calls_kept": tokens.get("calls_kept", ""),
                 "tokens_out": tokens.get("tokens_out", 0),
+                "tokens_out_kept": tokens.get("tokens_out_kept", ""),
+                "tokens_out_retry": tokens.get("tokens_out_retry", ""),
+                "tokens_out_discarded": tokens.get("tokens_out_discarded", ""),
                 "tokens_prompt": tokens.get("tokens_prompt", 0),
                 "blockers": summary.get("blockers", ""),
                 "open_ties": summary.get("open_ties", ""),

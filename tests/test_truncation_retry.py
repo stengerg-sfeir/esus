@@ -101,12 +101,22 @@ class TruncatedStepIsRetried(unittest.TestCase):
         self.assertEqual(len(calls), 2, "a truncated document must be retried")
         self.assertEqual(body, [1, 2, 3], "the retry's document is the one kept")
         self.assertIn("retrying once", self.log.joined())
+        self.assertFalse(self.pipeline.results[0].selected,
+                         "the truncated first attempt is not the kept one")
+        self.assertTrue(self.pipeline.results[1].selected)
 
     def test_an_untruncated_document_is_not_retried(self):
         calls = self.stub(result('{"widgets": [1, 2]}'))
         body = self.pipeline._generate("widgets", "prompt", "grammar")
         self.assertEqual(len(calls), 1)
         self.assertEqual(body, [1, 2])
+        self.assertTrue(self.pipeline.results[0].selected)
+
+    def test_a_step_can_raise_its_first_budget(self):
+        calls = self.stub(result('{"widgets": [1, 2]}'))
+        self.pipeline._generate(
+            "widgets", "prompt", "grammar", first_budget=8192)
+        self.assertEqual(calls[0][1], 8192)
 
     def test_unparseable_output_is_retried_as_before(self):
         calls = self.stub(result("not json"), result('{"widgets": [7]}'))
@@ -114,6 +124,8 @@ class TruncatedStepIsRetried(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual(body, [7])
         self.assertIn("unusable JSON", self.log.joined())
+        self.assertFalse(self.pipeline.results[0].selected)
+        self.assertTrue(self.pipeline.results[1].selected)
 
     def test_a_still_truncated_retry_is_kept_and_declared(self):
         """Better an incomplete document than a missing one — but stated, not silent."""
@@ -125,6 +137,8 @@ class TruncatedStepIsRetried(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual(body, [1, 2])
         self.assertIn("still truncated after the retry", self.log.joined())
+        self.assertFalse(self.pipeline.results[0].selected)
+        self.assertTrue(self.pipeline.results[1].selected)
 
     def test_a_recovered_retry_is_not_declared_truncated(self):
         """The final message must reflect the last attempt, not the first."""
@@ -140,6 +154,7 @@ class TruncatedStepIsRetried(unittest.TestCase):
         body = self.pipeline._generate("widgets", "prompt", "grammar")
         self.assertIsNone(body)
         self.assertIn("dependent steps degrade", self.log.joined())
+        self.assertFalse(any(item.selected for item in self.pipeline.results))
 
 
 class TheRetryRaisesTheCeiling(unittest.TestCase):

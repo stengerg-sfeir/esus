@@ -36,6 +36,7 @@ from kernel.extraction import (
     runner,
     schema_invariants,
     service_contracts,
+    service_plan,
     surface_completion,
     uniqueness,
     vocabulary,
@@ -55,6 +56,7 @@ SEED = 20261012
 # cannot differ cannot heal; the first attempt stays reproducible, the retry
 # explores once, and the probe judges the result either way.
 RETRY_TEMPERATURE = 0.35
+
 
 # Document keys, which are also the top-level JSON keys the checker reads.
 INTENTIONS = "intentions"
@@ -157,6 +159,10 @@ class Pipeline:
         self.log = log
         self.documents = {}
         self.results = []
+        # Per-step attempt history. The last two entries are the first and
+        # retry attempt when a coverage retry runs; `_mark_retry_selection`
+        # uses them to flag the attempt whose body was kept.
+        self._last_results = {}
         # Parallel extraction is opt-in and only safe for the HTTP backend:
         # one `llama_cpp.Llama` context is not a thread-safe object. A server
         # with one slot still accepts concurrent requests, but queues them;
@@ -273,7 +279,8 @@ class Pipeline:
         together([PATTERN_MATCHES, INTERACTION_ADAPTERS])
 
     def _generate(self, key, prompt, grammar_text, temperature=TEMPERATURE,
-                  retry_temperature=RETRY_TEMPERATURE, store=True):
+                  retry_temperature=RETRY_TEMPERATURE, store=True,
+                  first_budget=None):
         """Validate the grammar, generate, and store the document under `key`.
 
         One unusable document used to cost the whole run: library's missing
@@ -290,13 +297,15 @@ class Pipeline:
         # first-attempt ceiling of `MAX_NEW_TOKENS`.
         retry_budget = None
         for attempt, attempt_temperature in enumerate((temperature, retry_temperature)):
+            attempt_budget = first_budget if attempt == 0 else retry_budget
             result = runner.generate(
                 self.llm, prompt, grammar_text, key,
                 temperature=attempt_temperature,
-                max_new_tokens=retry_budget,
+                max_new_tokens=attempt_budget,
                 seed=SEED,
             )
             self.results.append(result)
+            self._last_results.setdefault(key, []).append(result)
             self.log.write(result.describe())
 
             body = _parse_document(result.text, key, self.log)
@@ -307,6 +316,7 @@ class Pipeline:
             # complete one downstream. Only an untruncated, parseable document ends
             # the loop.
             if body is not None and not result.truncated:
+                result.selected = True
                 break
             if attempt == 0:
                 if result.truncated:
@@ -338,6 +348,10 @@ class Pipeline:
         if body is None:
             self.log.write(f"[!] step {key} produced unusable JSON — dependent steps degrade")
             return None
+        # A still-truncated retry is the document that survives: mark it so
+        # the metrics do not count the final body as discarded. A failed
+        # retry left `body` as None and selected nothing.
+        result.selected = True
 
         # A repeated name cannot be prevented by the grammar (distinctness over
         # free text is not a regular property) and must not be prevented by a
@@ -350,6 +364,31 @@ class Pipeline:
         if store:
             self.documents[key] = body
         return body
+
+    def _mark_retry_selection(self, key, first_body, kept,
+                              first_result=None, retry_result=None):
+        """Flag which attempt is the document that survives.
+
+        `_generate` marks each usable attempt selected. A coverage retry then
+        compares the first and retry bodies and may keep the first (a richer
+        adapter document, a tie, or an unusable retry). The call site passes
+        the result of the first `_generate` and of the retry, so an internal
+        truncation retry inside either one is not mistaken for the pair.
+        """
+        if first_result is None or retry_result is None:
+            results = self._last_results.get(key) or []
+            if len(results) < 2:
+                if results and kept is first_body:
+                    results[-1].selected = True
+                return
+            first_result = first_result or results[-2]
+            retry_result = retry_result or results[-1]
+        if kept is first_body:
+            first_result.selected = True
+            retry_result.selected = False
+        else:
+            first_result.selected = False
+            retry_result.selected = True
 
     def _entities(self):
         return vocabulary.entities_from(self.documents.get(DATA_MODELS))
@@ -596,6 +635,7 @@ class Pipeline:
                 f"name — retrying once"
             )
             first = body
+            first_result = (self._last_results.get(COMPONENTS) or [None])[-1]
             retry = self._generate(
                 COMPONENTS,
                 prompts.components(
@@ -632,10 +672,13 @@ class Pipeline:
                                 + _missing_flags(retry, requirements))
             else:
                 retry_misses = list(missing)
+            retry_result = (self._last_results.get(COMPONENTS) or [None])[-1]
             body, _ = _settle_retry(
                 COMPONENTS, first, missing, retry, retry_misses,
                 self.log, unit="surface item(s)",
             )
+            self._mark_retry_selection(COMPONENTS, first, body,
+                                       first_result, retry_result)
             # _generate stores every attempt: point the document back at the
             # kept one, or a degrading retry silently replaces good content.
             self.documents[COMPONENTS] = body
@@ -672,20 +715,75 @@ class Pipeline:
             crud_operations=vocabulary.crud_requirements(self.documents.get(COMPONENTS)),
             errors=self.documents.get(ERRORS) or (),
         )
+        # The service set is a fact about the command surface and the stored
+        # entities, not a judgement the open name grammar should leave to the
+        # model. Deriving it first is what stops `prompt_19` from spending
+        # 6.4k tokens on seven helper services with no command or adapter.
+        plan = service_plan.derive(
+            self.documents.get(DATA_MODELS),
+            self.documents.get(COMPONENTS),
+            adapters=self.documents.get(INTERACTION_ADAPTERS),
+            persistence_ports=self.documents.get(PERSISTENCE_PORTS),
+            log=self.log,
+        )
+        # The mechanical skeleton knows the repositories and the command-owned
+        # services. The small plan call adds only custom domain services that
+        # the intentions justify (BorrowingService, LibraryService, ...), before
+        # the full contracts document exists. Its output is data, not a body.
+        if plan is not None:
+            planned = self._generate(
+                "service_plan",
+                prompts.service_plan(
+                    [entity.name for entity in entities],
+                    service_plan.command_leaves(self.documents.get(COMPONENTS)),
+                    self.documents.get(INTENTIONS) or (),
+                ),
+                grammar_open.service_plan(),
+                store=False,
+            )
+            if planned is not None:
+                proposed = [
+                    item.get("service_name") for item in planned
+                    if isinstance(item, dict) and item.get("service_name")
+                ]
+                self.log.write(
+                    f"[ok] service plan: model proposed {len(proposed)} "
+                    f"service(s): {', '.join(proposed) if proposed else 'none'}"
+                )
+                plan = service_plan.apply_model_plan(
+                    plan, planned, [entity.name for entity in entities],
+                    log=self.log,
+                )
+        service_names = plan.names if plan is not None else ()
+        plan_block = prompts.service_plan_block(service_names)
+        if service_names:
+            self.log.write(
+                f"[ok] step contracts: service plan closed to "
+                f"{len(service_names)} name(s): {', '.join(service_names)}"
+            )
+        else:
+            self.log.write(
+                "[!] step contracts: service plan could not be closed — using "
+                "the open service-name grammar"
+            )
         # E owns the repositories it declares, so it must be told which
         # operations each entity needs — otherwise it writes "standard CRUD"
         # from an adjective rather than from the list, and every delete is lost.
         # The completion below adds any repository E omits; service contracts
         # are still the authoritative list for the later adapter step.
         block = prompts.requirements_block(vocab)
-        grammar = grammar_open.service_contracts()
+        if plan_block:
+            block = f"{block}\n\n{plan_block}" if block else plan_block
+        custom_names = prompts.requirements_block(vocab, operations=False)
+        if plan_block:
+            custom_names = (
+                f"{custom_names}\n\n{plan_block}" if custom_names else plan_block
+            )
+        grammar = grammar_open.service_contracts(service_names)
         if MECHANICAL_SERVICES:
             body = self._generate(
                 SERVICE_CONTRACTS,
-                prompts.service_contracts_custom(
-                    requirements,
-                    prompts.requirements_block(vocab, operations=False),
-                ),
+                prompts.service_contracts_custom(requirements, custom_names),
                 grammar,
             )
             body = service_contracts.complete(
@@ -791,11 +889,11 @@ class Pipeline:
                 f"retrying once"
             )
             first = self.documents.get(SERVICE_CONTRACTS)
+            first_result = (self._last_results.get(SERVICE_CONTRACTS) or [None])[-1]
             retry = self._generate(
                 SERVICE_CONTRACTS,
                 prompts.service_contracts_custom(
-                    _with_miss_note(requirements, missing),
-                    prompts.requirements_block(vocab, operations=False))
+                    _with_miss_note(requirements, missing), custom_names)
                 if MECHANICAL_SERVICES else
                 prompts.service_contracts(
                     _with_miss_note(requirements, missing), block),
@@ -830,10 +928,13 @@ class Pipeline:
                 )
             else:
                 retry_misses = list(missing)
+            retry_result = (self._last_results.get(SERVICE_CONTRACTS) or [None])[-1]
             body, _ = _settle_retry(
                 SERVICE_CONTRACTS, first, missing, retry, retry_misses,
                 self.log, unit="required operation(s)",
             )
+            self._mark_retry_selection(SERVICE_CONTRACTS, first, body,
+                                       first_result, retry_result)
             self.documents[SERVICE_CONTRACTS] = body
         self.documents[SERVICE_CONTRACTS] = (
             repairs.repair_generic_type_spellings(
@@ -883,6 +984,11 @@ class Pipeline:
         errors, services = repairs.repair_unknown_raises(
             errors, services, getattr(self, "requirements", ""), self.log
         )
+        # A state action taking an entity key needs the matching not-found
+        # error; the key parameter and the verb are the evidence. This runs
+        # before the unraised-error pass so the new raise keeps the class.
+        errors, services = repairs.repair_state_action_not_found(
+            errors, services, self.documents.get(DATA_MODELS), self.log)
         # A declared error that no method raises is dead code. The registry keeps
         # one when a method raises it, when the requirements name it, or when a
         # distinctive word of its name is grounded in the requirements; otherwise
@@ -1038,6 +1144,7 @@ class Pipeline:
                 f"retrying once"
             )
             first = self.documents.get(INTERACTION_ADAPTERS)
+            first_result = (self._last_results.get(INTERACTION_ADAPTERS) or [None])[-1]
             retry = self._generate(
                 INTERACTION_ADAPTERS,
                 prompts.adapters(_with_miss_note(requirements, unknown), block),
@@ -1049,10 +1156,13 @@ class Pipeline:
                                 + _uncovered_cli_fields(self.documents))
             else:
                 retry, retry_misses = None, list(unknown)
+            retry_result = (self._last_results.get(INTERACTION_ADAPTERS) or [None])[-1]
             kept, _ = _settle_retry(
                 INTERACTION_ADAPTERS, first, unknown, retry, retry_misses,
                 self.log, unit="unreachable field(s)", prefer_richer=True,
             )
+            self._mark_retry_selection(INTERACTION_ADAPTERS, first, kept,
+                                       first_result, retry_result)
             # _generate stores every attempt: point the document back at the
             # kept one, or a degrading retry silently replaces good content.
             self.documents[INTERACTION_ADAPTERS] = kept

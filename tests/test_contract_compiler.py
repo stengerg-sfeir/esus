@@ -1,5 +1,6 @@
 """Closed-contract compilation: scalar graphs compile, open graphs refuse."""
 
+import copy
 import sys
 import unittest
 from pathlib import Path
@@ -163,6 +164,52 @@ class ClosedCompilerTests(unittest.TestCase):
         contract["preconditions"] = [dict(item) for item in BORROW["preconditions"]]
         contract["preconditions"][0]["error"] = "MemberNotFoundError"
         program, reason = contract_compiler.compile_contract(contract, METHOD, CTX)
+        self.assertIsNone(program)
+        self.assertIn("must match its read error", reason)
+
+    def _ctx_with_single_read_errors(self):
+        ctx = copy.deepcopy(CTX)
+        for repo in ctx["repositories"]:
+            for method in repo["methods"]:
+                if method["name"] == "read_one":
+                    method["raises"] = [f"{repo['entity']}NotFoundError"]
+        return ctx
+
+    def test_a_legacy_binding_derives_its_single_read_error(self):
+        """The reviewed contract predates `binding.error`; the read method proves it."""
+        contract = copy.deepcopy(BORROW)
+        for binding in contract["bindings"]:
+            binding.pop("error", None)
+        program, reason = contract_compiler.compile_contract(
+            contract, METHOD, self._ctx_with_single_read_errors())
+        self.assertIsNotNone(program, reason)
+        self.assertEqual(reason, "closed scalar contract")
+        text = "\n".join(generator._program_body(CTX, program))
+        self.assertIn(
+            "book = self._repos['BookRepository'].read_one(book_id)", text)
+
+    def test_an_ambiguous_read_error_stays_refused(self):
+        ctx = self._ctx_with_single_read_errors()
+        for repo in ctx["repositories"]:
+            for method in repo["methods"]:
+                if method["name"] == "read_one":
+                    method["raises"] = [
+                        f"{repo['entity']}NotFoundError", "OtherError"]
+        contract = copy.deepcopy(BORROW)
+        for binding in contract["bindings"]:
+            binding.pop("error", None)
+        program, reason = contract_compiler.compile_contract(
+            contract, METHOD, ctx)
+        self.assertIsNone(program)
+        self.assertIn("must match its read error", reason)
+
+    def test_a_divergent_precondition_still_refuses_a_derived_error(self):
+        contract = copy.deepcopy(BORROW)
+        for binding in contract["bindings"]:
+            binding.pop("error", None)
+        contract["preconditions"][0]["error"] = "MemberNotFoundError"
+        program, reason = contract_compiler.compile_contract(
+            contract, METHOD, self._ctx_with_single_read_errors())
         self.assertIsNone(program)
         self.assertIn("must match its read error", reason)
 

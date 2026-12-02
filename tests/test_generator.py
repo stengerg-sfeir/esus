@@ -2257,9 +2257,9 @@ class StubFillTests(unittest.TestCase):
         raw.assert_not_called()
 
     def test_a_truncated_answer_is_retried_then_kept_not_spliced(self):
-        """A cut-off body compiles and can still be wrong. The first attempt
-        stops at `MAX_NEW_TOKENS`; the retry gets the room the prompt left,
-        and an answer truncated even then never lands."""
+        """A cut-off body compiles and can still be wrong. The body budget is
+        deliberately small now; a truncated body keeps the stub instead of
+        asking the model for the whole remaining context."""
         from unittest import mock
         files, _stats = self.rendered()
 
@@ -2277,9 +2277,9 @@ class StubFillTests(unittest.TestCase):
                              seconds=1.0, budget=budget,
                              finish_reason="length", truncated=True)
 
-        replies = [cut(3584), cut(8128),
+        replies = [cut(1024),
                    mock.Mock(text="return 0", tokens=3, seconds=0.1,
-                             budget=8128, finish_reason="stop",
+                             budget=1024, finish_reason="stop",
                              truncated=False)]
         with mock.patch.object(generator.runner, "load_model",
                                return_value=Model()), \
@@ -2289,14 +2289,13 @@ class StubFillTests(unittest.TestCase):
                                         out=lambda _line: None)
         self.assertEqual(rows, [
             ("WidgetRepository.export_widgets", "kept",
-             "the answer was cut off at the 8128-token ceiling"),
+             "the answer was cut off at the 1024-token ceiling"),
             ("WidgetService.custom_total", "written", ""),
         ])
         labels = [call.args[2] for call in chat.call_args_list]
         self.assertEqual(labels, ["stub:WidgetRepository.export_widgets",
-                                  "stub:WidgetRepository.export_widgets:retry",
                                   "stub:WidgetService.custom_total"])
-        self.assertEqual(chat.call_args_list[1].kwargs["max_new_tokens"], 8128)
+        self.assertEqual(chat.call_args_list[0].kwargs["max_new_tokens"], 1024)
         self.assertIn("raise NotImplementedError(", files["repositories.py"])
         self.assertNotIn("[llm-written", files["repositories.py"])
 
