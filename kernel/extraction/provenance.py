@@ -76,6 +76,9 @@ def current_provenance(output_dir):
         if not isinstance(payload, dict) or key not in payload:
             return {"requirements_sha": _requirements_sha(requirements),
                     "architecture_sha256": None}
+        if payload[key] is None:
+            return {"requirements_sha": _requirements_sha(requirements),
+                    "architecture_sha256": None}
         documents[key] = payload[key]
     return {
         "requirements_sha": _requirements_sha(requirements),
