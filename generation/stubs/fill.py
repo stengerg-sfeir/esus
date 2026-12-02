@@ -45,10 +45,12 @@ def _spliced_candidate(text, start, end, info, body, model_name, provenance=None
         stamp = ""
         if (isinstance(provenance, dict)
                 and provenance.get("requirements_sha")
-                and provenance.get("architecture_sha256")):
+                and provenance.get("architecture_sha256")
+                and provenance.get("review_sha256")):
             stamp = (
                 f"; requirements_sha={provenance['requirements_sha']}"
-                f"; architecture_sha256={provenance['architecture_sha256']}")
+                f"; architecture_sha256={provenance['architecture_sha256']}"
+                f"; review_sha256={provenance['review_sha256']}")
         replacement.append(re.sub(
             r"\[[^\]]*\]\s*(\"\"\")$",
             lambda match: f"[llm-written by {model_name} — review{stamp}]"
