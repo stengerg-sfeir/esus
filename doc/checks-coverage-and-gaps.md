@@ -4,7 +4,7 @@ This guide complements [How the ESUS agent works](how-the-agent-works.md). It ex
 
 ## The short answer
 
-It is not accurate to say that ESUS checks only whether its files are well formed. Some checks compare parts of the extracted design with the original requirements, others check whether related design documents agree, and the generator checks every body the model writes against the confirmed method contract. The generic runtime harness also runs every generated project against a real database; the stored v8 artifact has **66/66 complete projects**, 3,057 passed checks (2 skipped) and **0 generated stubs**. State effects and invalid preconditions are now derived from confirmed contracts rather than prompt-specific fixtures. A separate requirement trace reports clauses that are mapped to design evidence, mapped but untested, only partially matched, or unmapped.
+It is not accurate to say that ESUS checks only whether its files are well formed. Some checks compare parts of the extracted design with the original requirements, others check whether related design documents agree, and the generator checks every body the model writes against the confirmed method contract. The generic runtime harness also runs every generated project against a real database. In the latest checked-in run (`main-3green3-20261201T190552Z`), **66/66 projects passed** with **0 generated stubs**; extraction classified **59 prompts successful, 7 for review and 0 failed**. The requirement trace in that run covers **328 clauses: 292 mapped/tested, 35 under-specified and 1 partial**. State effects and invalid preconditions are derived from confirmed contracts rather than prompt-specific fixtures.
 
 Those checks cover specific cases. A clean result means **the checks ESUS knows how to make found no blocking problem**. It does not prove that ESUS captured every requirement or that the generated program behaves as the user intended.
 
@@ -71,7 +71,7 @@ These checks are structural. They do not prove that a body behaves correctly, wh
 | Agreement between design documents | They can catch selected contradictions and disconnected parts. |
 | Explicit CLI examples | They can catch some missing commands and flags when the examples use the formats they recognize. |
 | Free-form business requirements | They are not checked comprehensively against the extracted design. |
-| Generated behavior | The readiness probe does not run the generated program. `scripts/run_bench_acceptance.py` does: one fresh interpreter per project, CLI parsing, schema/store round-trips, CRUD, constraints, contract effects and data-driven CLI/semantic scenarios. Stored v8: 66/66 complete projects, 0 incomplete due to generated stubs, 3,057 passed checks (2 skipped), 0 failures. |
+| Generated behavior | The readiness probe does not run the generated program. `scripts/run_bench_acceptance.py` does: one fresh interpreter per project, CLI parsing, schema/store round-trips, CRUD, constraints, contract effects and data-driven CLI/semantic scenarios. Latest run (`main-3green3-20261201T190552Z`): 66/66 acceptance projects passed, 0 generated stubs. |
 | Model-written bodies | Checked against the confirmed contract and the store's API; behavior is only verified on the paths an acceptance test runs. |
 
 ## Example: a uniqueness rule
@@ -87,7 +87,7 @@ But those checks do not prove that the generated program rejects a second produc
 Run:
 
 ```text
-python scripts/requirement_trace.py out/validation/kaggle-v8
+python scripts/requirement_trace.py out/validation/runs/main-3green3-20261201T190552Z
 ```
 
 or let the acceptance runner produce it:
@@ -135,7 +135,7 @@ requirements.txt
 - **Meaning-preserving requirement coverage.** `scripts/requirement_trace.py` now produces a clause-by-clause trace, but its matching is lexical. It makes omissions and untested mappings visible; it does not prove that a mapped artifact preserves the sentence's meaning.
 - **Broad checks of meaning.** Intentions and most free-text rules can be checked for basic content and duplicates, but the checker cannot judge their complete meaning. It may miss implied behavior, edge cases, or a rule described in different words.
 - **A guarantee from internal agreement.** The model can leave a requirement out of several documents in a consistent way. Those documents may agree with each other while still missing the user's intent.
-- **Behavior tests for each request.** Readiness checks inspect the extracted design. The generic acceptance harness runs all 66 generated projects and includes CLI and contract-derived semantic scenarios. State effects and invalid preconditions are derived from the confirmed contracts; collection scenarios remain explicit. A passing run still covers only the paths it exercises, not every statement, error and edge case in the model-written bodies. The checked-in CLI fixtures are regenerated from the effective generated surface; the separate requirement trace reports the clauses that remain unmapped or untested.
+- **Behavior tests for each request.** Readiness checks inspect the extracted design. The generic acceptance harness runs all 66 generated projects in the latest run and includes CLI and contract-derived semantic scenarios. State effects and invalid preconditions are derived from the confirmed contracts; collection scenarios remain explicit. A passing run still covers only the paths it exercises, not every statement, error and edge case in the model-written bodies. The checked-in CLI fixtures are regenerated from the effective generated surface; the separate requirement trace reports the clauses that remain unmapped or untested.
 - **Requirements the checks do not look at.** For the library prompt these are the instruction to use type hints throughout (the fixed store and CLI templates do not provide them) and the quality of the architecture's separation of concerns. Error messages are not asserted unless a prompt names them.
 
 The known open work is listed in [Open points](open-points.md).
