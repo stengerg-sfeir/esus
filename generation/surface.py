@@ -415,6 +415,8 @@ def load_context(output_dir):
         with open(os.path.join(output_dir, METHOD_SLOTS_NAME),
                   encoding="utf-8") as handle:
             payload = json.load(handle)
+        if not isinstance(payload, dict):
+            payload = {}
         records = payload.get(METHOD_SLOTS_KEY)
         if not provenance_matches(payload, provenance):
             dropped += len(records) if isinstance(records, list) else 0
@@ -435,6 +437,8 @@ def load_context(output_dir):
         with open(os.path.join(output_dir, SURFACE_DECISIONS_NAME),
                   encoding="utf-8") as handle:
             payload = json.load(handle)
+        if not isinstance(payload, dict):
+            payload = {}
         records = payload.get(SURFACE_DECISIONS_KEY)
         if not provenance_matches(payload, provenance):
             dropped_routes += len(records) if isinstance(records, list) else 0
@@ -459,6 +463,8 @@ def load_context(output_dir):
         with open(os.path.join(output_dir, METHOD_PROGRAMS_NAME),
                   encoding="utf-8") as handle:
             payload = json.load(handle)
+        if not isinstance(payload, dict):
+            payload = {}
         stamped = payload.get("requirements_sha")
         if provenance_matches(payload, provenance) and stamped == current:
             for record in payload.get(METHOD_PROGRAMS_KEY) or []:
