@@ -229,9 +229,10 @@ def _binding_steps(contract, method, ctx, params):
         # safe substitutes for this closed contract.
         if len(target_params) != 1 or normalize(target_params[0]) != normalize(_pk(ctx, entity)):
             return None, f"binding {name} must read {entity} by its primary key"
-        return_type = normalize(target.get("return_type") or "")
-        if return_type and return_type != normalize(entity):
-            return None, f"binding {name} method does not return one {entity}"
+        raw_return_type = str(target.get("return_type") or "").strip()
+        match_return = re.fullmatch(r"(?:models\\.)?([A-Za-z_]\\w*)", raw_return_type)
+        if not match_return or normalize(match_return.group(1)) != normalize(entity):
+            return None, f"binding {name} method must explicitly return one {entity}"
         if len(rendered) != 1:
             return None, f"binding {name} must supply exactly one primary-key argument"
         error = raw.get("error")
@@ -331,6 +332,14 @@ def _create_steps(contract, ctx, params, bindings):
             if expression is None:
                 return None, f"create {class_name}.{field_name} has unresolvable value {raw_value!r}"
             rendered[field_name] = expression
+        missing_params = [
+            p.get("name") for p in target.get("params") or []
+            if isinstance(p, dict) and p.get("name") not in rendered
+            and "default" not in p
+        ]
+        if missing_params:
+            return None, (f"create call {call} has unsupplied required parameter(s): "
+                          f"{', '.join(missing_params)}")
         steps.append({"op": "create", "repo": repo_name, "method": method_name,
                       "fields": rendered})
     return steps, None
