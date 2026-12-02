@@ -33,18 +33,18 @@ CTX = {
     ],
     "repositories": [
         {"entity": "Book", "interface_name": "BookRepository", "methods": [
-            {"name": "read_one", "params": [{"name": "id"}]},
+            {"name": "read_one", "params": [{"name": "id"}], "return_type": "Book"},
             {"name": "update", "params": [{"name": "id"},
                                           {"name": "available_copies"}]}]},
         {"entity": "Member", "interface_name": "MemberRepository", "methods": [
-            {"name": "read_one", "params": [{"name": "id"}]}]},
+            {"name": "read_one", "params": [{"name": "id"}], "return_type": "Member"}]},
         {"entity": "Loan", "interface_name": "LoanRepository", "methods": [
-            {"name": "read_one", "params": [{"name": "id"}]},
+            {"name": "read_one", "params": [{"name": "id"}], "return_type": "Loan"},
             {"name": "create", "params": [{"name": "book_id"},
                                           {"name": "member_id"},
                                           {"name": "loan_date"},
                                           {"name": "due_date"},
-                                          {"name": "return_date"},
+                                          {"name": "return_date", "default": None},
                                           {"name": "status"}]},
             {"name": "update", "params": [{"name": "id"},
                                           {"name": "return_date"},
