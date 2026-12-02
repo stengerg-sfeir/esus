@@ -105,6 +105,22 @@ class CompleteTests(unittest.TestCase):
         self.assertEqual(method["params"], [{"name": "order_id", "type": "int"}])
         self.assertEqual(method["return_type"], "list[OrderItem]")
 
+    def test_repository_key_parameters_follow_the_primary_key_type(self):
+        models = [{
+            "name": "Token",
+            "fields": [
+                {"name": "token_id", "type": "string", "primary_key": True},
+                {"name": "value", "type": "string"},
+            ],
+        }]
+        services = repository_contracts.complete(
+            [], models, [requirement("Token")], [],
+        )
+        methods = {method["name"]: method for method in services[0]["methods"]}
+        for name in ("read_one", "update", "delete"):
+            self.assertEqual(methods[name]["params"][0],
+                             {"name": "token_id", "type": "str"})
+
     def test_a_generic_parent_id_does_not_invent_a_child_query(self):
         models = [{
             "name": "Expense",
