@@ -51,7 +51,7 @@ from kernel.consistency.loader import load_documents, load_requirements  # noqa:
 from kernel.consistency.naming import normalize  # noqa: E402
 from kernel.consistency.report import Report  # noqa: E402
 from kernel.extraction.decisions import requirements_sha  # noqa: E402
-from kernel.extraction.provenance import stamp_payload  # noqa: E402
+from kernel.extraction.provenance import current_provenance, provenance_matches, stamp_payload  # noqa: E402
 
 SURFACE_DECISIONS_NAME = generator.SURFACE_DECISIONS_NAME
 SURFACE_DECISIONS_KEY = generator.SURFACE_DECISIONS_KEY
@@ -75,6 +75,8 @@ def load_surface_decisions(output_dir):
     except (OSError, ValueError):
         return []
     if not isinstance(payload, dict):
+        return []
+    if not provenance_matches(payload, current_provenance(output_dir)):
         return []
     records = payload.get(SURFACE_DECISIONS_KEY)
     return [item for item in records] if isinstance(records, list) else []
