@@ -247,17 +247,17 @@ class PromptChangeTests(unittest.TestCase):
         self.assertEqual(patched[0]["decision"], "undecided")
         self.assertTrue(any("predates a prompt change" in line for line in log.lines))
 
-    def test_a_legacy_record_without_a_stamp_keeps_applying(self):
+    def test_a_legacy_record_without_a_stamp_is_rejected(self):
         legacy = {"text": "t", "chosen_pattern_id": "P"}
         patched = decisions.apply_decisions(
             [dict(self.match())], [legacy], Log(),
             requirements_text="anything at all")
-        self.assertEqual(patched[0]["pattern_id"], "P")
+        self.assertEqual(patched[0]["pattern_id"], "Q")
 
     def test_without_requirements_text_nothing_is_judged(self):
         patched = decisions.apply_decisions(
             [dict(self.match())], [dict(self.RECORD)], Log())
-        self.assertEqual(patched[0]["pattern_id"], "P")
+        self.assertEqual(patched[0]["pattern_id"], "Q")
 
     def test_whitespace_does_not_invalidate(self):
         patched = decisions.apply_decisions(
@@ -274,6 +274,15 @@ class PromptChangeTests(unittest.TestCase):
                 json.dumps({"pattern_matches": [entry]}), encoding="utf-8")
             Path(directory, "requirements.txt").write_text(
                 "the prompt", encoding="utf-8")
+            documents = {
+                "intentions": [], "invariants": [], "data_models": [],
+                "components": {}, "service_contracts": [],
+                "interaction_adapters": [],
+                "persistence_ports": {"repositories": []}, "errors": [],
+            }
+            for name, value in documents.items():
+                Path(directory, f"{name}.json").write_text(
+                    json.dumps({name: value}), encoding="utf-8")
             run_review(directory, input_fn=lambda _: "1", out_fn=lambda _: None)
             saved = decisions.load_decisions(directory)
             self.assertEqual(len(saved), 1)
