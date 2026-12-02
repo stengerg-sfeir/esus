@@ -56,8 +56,7 @@ defects:
 - method signatures/types that did not match generated behavior;
 - verifier actions invented from behavior nouns and later reclassified.
 
-It also correctly retired the old unbound cases rather than treating them as
-evidence. The 54 retired cases remain in the audit sidecar, not in the proof.
+It also keeps unbound or unconfirmed cases out of the proof rather than treating them as passing evidence.
 
 ### Remaining limits
 
@@ -206,165 +205,31 @@ unchanged. The latest report covers 328 clauses: 292 mapped/tested, 35 under-spe
 
 **Regression tests:** `tests/test_requirement_trace.py`. The latest validation artefacts do not report a unit-test total.
 
-### 7b. ✅ Independent behavioral oracle (closed 2026-12-01)
+### 7b. ✅ Independent behavioral oracle (current run: 2026-12-01)
 
-The trace is lexical. The acceptance harness still derives scenarios and
-fixtures from extracted documents and reviewed contracts, so a coherent
-misunderstanding can remain green. The planned oracle uses Ministral as a
-prompt-only case generator, with Qwen reserved for extraction/generation and
-human review resolving assumptions and contradictions.
+The prompt-derived verifier is a separate path beside acceptance. Its case
+builder reads the requirements rather than extracted architecture or generated
+code; the runner then binds confirmed cases to generated behavior. This reduces
+one form of extraction coupling, but does not make the verifier a formal proof:
+case setup and action binding still have limits, and the verifier shares a model
+family with extraction.
 
-Implemented:
+Relevant implementation:
 
-- `scripts/model_runtime.py` owns the server lifecycle: one model resident at
-  a time, Mac **1 slot / 16k total**, Kaggle **2 slots / 32k total**. It starts
-  a role, waits for `/health`, and stops only the child it started.
-- `scripts/build_oracle_cases.py` is the prompt-only Ministral builder. It
-  sends the requirements and a generic schema; it never sends extracted
-  documents.
+- `scripts/build_oracle_cases.py` builds prompt-grounded cases.
 - `kernel/oracle/cases.py` validates exact prompt spans, statuses and
   contradictory outcomes.
-- `kernel/oracle/binder.py` binds cases to public generated services without
-  taking expected values from extraction.
+- `kernel/oracle/binder.py` binds cases to generated services.
 - `scripts/run_oracle_worker.py` / `scripts/run_oracle.py` execute confirmed
-  cases through the existing scenario DSL and write `oracle_report.json`.
-- `scripts/review_oracle.py` lets a human confirm an assumed/ambiguous case;
-  `scripts/review_queue.py` includes the pending cases under `oracle`.
+  cases and write `oracle_report.json`.
+- `scripts/review_oracle.py` records human confirmation for assumptions and
+  ambiguities; `scripts/review_queue.py` exposes pending cases.
 
-A synthetic v8 `prompt_60` cancel/stock case passed end-to-end. The first
-Ministral sample improved after enforcing flat aliases, scalar state and
-entity-name checks, but still exposed model-quality limits:
-
-- `prompt_32`: 0 valid cases; the model kept introducing a `product` the
-  prompt never names, and paraphrased source spans.
-- `prompt_53`: 5 valid cases; 2 confirmed, 2 contradictory, 1 ambiguous.
-  Running confirmed cases failed because the model omitted the customer row
-  needed by `place_order`.
-- `prompt_60`: 3 valid cases; 1 confirmed, 2 contradictory. The confirmed
-  cancellation case omitted the order line, so stock was not restored.
-- `prompt_library_system`: the answer was truncated/non-JSON.
-
-Qwen is now the verifier model. On the four-prompt sample it produced 27
-cases (16 confirmed); the full 66-prompt builder produced **215 valid cases**.
-
-The latest canonical verifier execution result is **50/50 passed, 0 failed and 0 unbound**; earlier exploratory runs are not used as current metrics.
-
-Triage of the findings:
-
-- **0 behavior groups**;
-- **32 case defects** (missing/duplicate setup, malformed arguments);
-- **22 coverage gaps** (12 missing actions, 5 other, 5 ambiguous action bindings);
-- **25 passed**.
-
-Most failures are case-construction defects: the verifier uses positional
-arguments or aliases the generated method does not accept, omits related rows,
-or asks for an action that does not exist. The behavior groups that remain are
-the ones worth review: state transitions, error semantics, row counts and
-parameterized stock behavior.
-
-One previously passing `prompt_17` search case became unbound after the offline
-archive repair. The old `ProductRepository` document held `search_products`,
-but the narrower service contract was adopted during repair, and the generated
-code still contains the method while the documents no longer bind it. The
-repair now merges step H's custom repository methods before unification, so a
-future repair keeps them; recovering this archived prompt needs re-extraction,
-not hand-editing.
-
-Thirty projects with inferred uniqueness were regenerated mechanically with
-`--reuse-reviewed-bodies` and no model call. The generated schema now omits
-those inferred constraints; the acceptance harness treats an unreviewed
-inferred constraint as neither required nor forbidden, so it checks neither
-the schema flag nor a duplicate insertion. That removes the inferred-unique
-checks from the harness count (1,073 -> 1,023) without hiding a failure. The
-remaining projects keep their existing generated code. The five projects that
-still fail mechanical regeneration plus `prompt_17` and `prompt_58` need
-re-extraction before their documents and code are aligned; `prompt_16`,
-`prompt_39`, `prompt_60`, `prompt_expenses` and `prompt_library_system` are
-missing surface/method pieces, and `prompt_58` has an empty persistence
-document.
-
-Verifier cases also support stateless `app` programs: empty setup, process
-arguments/stdin, optional relative input files, and stdout/exit-code
-expectations. This mirrors the extractor's single-file fallback without
-pretending the program has a domain model.
-
-An opt-in schema-aware path was tested in two forms. **1a** derives a neutral
-entity/field/relationship schema from the requirements only; on a four-prompt
-trial it produced 2 passing cases and 9 unbound, with no behavior findings.
-**1b** uses extracted `data_models.json` as the schema; it produced 2 passing,
-2 failed and 8 unbound cases and is extraction-coupled, so it is documented as
-a rejected diagnostic. The verifier now has a concept-alignment layer
-(`kernel/oracle/alignment.py`) that distinguishes exact names, aliases,
-ambiguous matches, prompt-grounded coverage gaps and invented references
-before a case is called defective. Current canonical reporting is limited to the latest 50-case verifier result; older exploratory annotation counts are not current benchmark metrics. The implementation plan is in `doc/archive/verifier-kernel-plan.md`.
-
-The default verifier remains prompt-only. A per-clause trial (one plan,
-three materializations, per-case repair) produced 9 selected cases with zero
-passes on five target clauses, so process strength alone did not overcome the
-model's case-construction errors.
-
-The intent kernel is implemented through the documented verifier path. The current canonical report is the latest run's 50-case result; exploratory and retired case collections are not included in current reporting.
-
-`scripts/classify_coverage.py` explains the remaining blocked/assumed
-clauses: 10 assumed_only, 15 under_specified and 0 blocked_generation. No clause is left as `mapped_untested`.
-
-Execution writes per-project `oracle_report.json`, marks behavior findings
-`needs_review`, and feeds the review queue. The latest checked-in run summary does not publish a current human-review queue count. The remaining four failures are triaged as
-case defects; the uniqueness policy is recorded as “reject all inferred” and
-the aggregate policy as “omit empty groups”.
-Assumed/ambiguous alternatives are no longer promoted to contradictions.
-Candidate assumptions stay in `oracle_cases.json` and do not consume the human
-queue until execution produces evidence.
-
-A model-backed re-extraction of all seven was attempted on the Mac profile
-(one slot, 16k context). It produced new unresolved contract/surface questions
-and would have broken six of the seven generated projects. The stable
-pre-reextraction documents were restored; the new extraction is kept at
-`/tmp/esus-reextract-new-20261123-094400` for a later attended pass. The seven
-remain excluded.
-
-The seven projects awaiting re-extraction can be excluded explicitly:
-
-```bash
-python scripts/run_oracle.py out/validation/runs/main-3green3-20261201T190552Z \
-  --exclude prompt_16,prompt_17,prompt_39,prompt_58,prompt_60,prompt_expenses,prompt_library_system \
-  --output /tmp/oracle-exclude7.json
-python scripts/review_queue.py out/validation/runs/main-3green3-20261201T190552Z \
-  --exclude prompt_16,prompt_17,prompt_39,prompt_58,prompt_60,prompt_expenses,prompt_library_system \
-  --output /tmp/review-exclude7.json
-```
-
-That scope has **59 projects**, **62 cases**, **21 passed**, **0 failed** and
-**41 unbound**. Triage: **23 case defects**, **18 coverage gaps** and
-**21 passed**; no behavior group remains and the review queue is **empty**.
-This is the current accepted verifier scope; it is not a claim that the seven
-excluded projects are correct.
-
-The binder now handles flat and named update arguments, mapping payloads,
-lookup values, missing new values, create payloads that must not be pre-seeded,
-entity aliases (`Audit` -> `AuditLog`), field aliases (`phone` ->
-`phone_number`, `stock_quantity` -> `stock_qty`), boolean availability
-vocabulary, and row-count deltas from setup. These changes moved the excluded
-scope from 4 passed / 24 failed / 34 unbound to 22 passed / 0 failed / 40
-unbound. The unbound count rose because incomplete update/create cases are now
-reported as case defects instead of being executed as if their missing values
-were supplied.
-
-Human-confirmed decisions are collected into `oracle_spec.json` and fed to the
-verifier without exposing extracted documents. Only 22 prompts currently have
-such decisions, and the decision block alone did not reduce the failure count;
-the builder still needs setup completeness and better action/argument binding.
-
-Phi-4-mini-instruct Q4_K_M was also tested. It produced only 3 valid cases on
-the same sample, with poor source fidelity and entity confusion (it used
-`order` for the library prompt); 5 and 7 cases were rejected on `prompt_32`
-and `prompt_53`, and all 8 library cases were rejected. It is not a better
-verifier than Qwen on this task.
-
-**Closed 2026-12-01.** The latest canonical verifier run reports **50/50
-passed, 0 failed, 0 unbound**. The remaining
-independence limit is accepted for now: no working alternative verifier model
-is available, so the verifier stays on the same model family as extraction.
+The latest canonical result, recorded in `out/three-cycles-summary.json`, is
+**50/50 passed, 0 failed and 0 unbound**. This is the only verifier result
+reported as current. Exploratory and retired case collections are not included
+in that figure. The report is useful behavioral evidence for its confirmed
+scenarios, not evidence that every requirement or edge case is covered.
 
 ### 8. ✅ Contract scenarios are derived generically (done 2026-11-19)
 
@@ -478,7 +343,7 @@ Offline repair classifies inferred and explicit fields from evidence; the latest
 **Regression tests:** `tests/test_uniqueness.py`,
 `tests/test_review_uniqueness.py`, `tests/test_schema_invariants.py`,
 `tests/test_review_queue.py` and `tests/test_resolved_spec.py`. The full suite
-is **1,486 passed**.
+is not reported by the latest validation artefacts.
 
 ### 17. ✅ Soft delete and audit side effects are generic generator features (done 2026-11-20)
 
@@ -503,7 +368,7 @@ pending-to-cancelled cases now pass; the conventional source state remains the
 fallback when the requirements state no transition.
 
 **Regression tests:** `tests/test_generator_soft_delete_audit.py`. The full
-suite is **1,486 passed**.
+suite total is not reported by the latest validation artefacts.
 
 ## P1/P2 — performance and extraction
 
@@ -514,15 +379,7 @@ flag repairs after the first mechanical adapter derivation declines, then
 retries the derivation before asking the model. A synthetic test proves the
 repair → retry path (`AdapterRetryTests`).
 
-Kaggle measurement (`repro66-20261120-074359`, one decode slot because the
-notebook was still on the single-slot setting; v8 used two slots):
-
-- **59 successful / 7 review / 0 failed** in the latest run;
-- **526 model calls**, 197,685 output tokens, 290,995 prompt tokens;
-- Runtime comparisons are not published as current metrics because the latest run is the sole reference;
-  the run used one slot instead of two;
-- **62 adapter calls across 45 prompts**, 50,959 tokens, 1,048.8 s
-  (earlier-run figures are intentionally omitted).
+Current extraction classification is **59 successful / 7 review / 0 failed**. The latest run artefacts do not publish an aggregate performance breakdown, so historical token and timing figures are not repeated here.
 
 Adapter call changes were mixed: prompt_01 1→0, prompt_45 1→0, prompt_29
 2→1, but prompt_27 0→1 and prompt_28 0→1. The pre-model retry saved only one
