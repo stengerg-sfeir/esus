@@ -27,7 +27,7 @@ class ReviewedBodyReuseTests(unittest.TestCase):
             "            \"not implemented\")\n"
         )}
 
-    def test_generated_body_tag_contains_both_provenance_hashes(self):
+    def test_generated_body_tag_contains_all_provenance_hashes(self):
         candidate = _spliced_candidate(
             "class BookRepository:\n"
             "    def get_book(self, book_id: int) -> Book:\n"
