@@ -987,7 +987,6 @@ def run_review(output_dir, input_fn=input, out_fn=print):
             record["requirements_sha"] = context["prompt_sha"]
         records.append(record)
         answered += 1
-    save_surface_decisions(output_dir, records)
     path = os.path.join(output_dir, "components.json")
     try:
         with open(path, encoding="utf-8") as handle:
@@ -1000,6 +999,7 @@ def run_review(output_dir, input_fn=input, out_fn=print):
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2, ensure_ascii=False)
         handle.write("\n")
+    save_surface_decisions(output_dir, records)
     if actionable != len(questions):
         out_fn(f"answered {answered} of {actionable} review question(s); "
                f"{len(questions) - actionable} upstream gap(s) remain visible")
