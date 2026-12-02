@@ -39,6 +39,14 @@ ERROR_NAME_SUFFIXES = ("error", "exception")
 READ_VERBS = ("read", "get", "find", "fetch", "load", "lookup")
 KEY_MARKERS = ("byid", "byemail", "byname", "bysku", "byisbn", "bycode", "bykey", "bynumber")
 
+# A collection query lists what matches; an empty result is a legitimate answer,
+# not a missing record. A method whose name looks like a key lookup but returns
+# a collection is therefore not the place a not-found error belongs.
+COLLECTION_RETURN = re.compile(
+    r"^\s*(?:list|set|tuple|dict|Iterable|Sequence|Collection|Mapping)\b",
+    re.IGNORECASE,
+)
+
 # The built-ins an application error may derive from. Closed by the grammar, so a
 # value outside this set means the document was hand-edited or produced by an
 # older build rather than by the model.
@@ -259,7 +267,8 @@ def check_unreachable_not_found(errors, services, error_names, report):
                 for target in method.get("raises") or []
                 if isinstance(target, str)
             )
-            if _is_key_reader(name) and not _nullable_return(method):
+            if _is_key_reader(name) and not _nullable_return(method) \
+                    and not _returns_collection(method):
                 readers.append(name)
 
     for name in error_names:
@@ -307,6 +316,11 @@ def _nullable_return(method):
     return bool(re.search(r"\b(?:None|null|Optional)\b",
                           str(method.get("return_type") or ""),
                           re.IGNORECASE))
+
+
+def _returns_collection(method):
+    """True when a reader answers with a list-like value, not one record."""
+    return bool(COLLECTION_RETURN.match(str(method.get("return_type") or "")))
 
 
 def _is_key_reader(method_name):

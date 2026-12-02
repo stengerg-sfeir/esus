@@ -225,6 +225,24 @@ class UnreachableErrorTests(unittest.TestCase):
         check_unreachable_not_found([{"name": "MissingProductError"}], services, ("MissingProductError",), report)
         self.assertEqual(rules(report), [])
 
+    def test_a_collection_query_is_not_a_missing_record_reader(self):
+        """`find_by_name_and_category` filters; an empty list is a valid answer."""
+        report = Report("t")
+        services = [
+            {
+                "service_name": "ProductService",
+                "methods": [{
+                    "name": "find_by_name_and_category",
+                    "return_type": "list[Product]",
+                    "raises": [],
+                }],
+            }
+        ]
+        check_unreachable_not_found(
+            [{"name": "CategoryNotFoundError"}], services,
+            ("CategoryNotFoundError",), report)
+        self.assertEqual(rules(report), [])
+
     def test_a_nullable_reader_expresses_absence_as_none(self):
         report = Report("t")
         services = [{
