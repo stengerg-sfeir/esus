@@ -44,6 +44,17 @@ class ProvenanceTests(unittest.TestCase):
             models_path.write_text(json.dumps(models), encoding="utf-8")
             self.assertFalse(provenance_matches(payload, current_provenance(root)))
 
+    def test_legitimately_absent_optional_documents_still_have_provenance(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.make_project(directory)
+            (root / "interaction_adapters.json").unlink()
+            (root / "persistence_ports.json").unlink()
+            current = current_provenance(root)
+            self.assertTrue(current["requirements_sha"])
+            self.assertTrue(current["architecture_sha256"])
+            payload = stamp_payload(root, {"decisions": []})
+            self.assertTrue(provenance_matches(payload, current))
+
     def test_missing_architecture_document_fails_closed(self):
         with tempfile.TemporaryDirectory() as directory:
             root = self.make_project(directory)
