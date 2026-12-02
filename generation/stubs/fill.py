@@ -36,15 +36,22 @@ from .parser import _add_imports, _answer_continued, _class_names, _clean_body, 
 from .prompt import _api_reference, _exact_api_reference, _honest_api_reference, _requirements_line, _target_contract, stub_prompt
 
 
-def _spliced_candidate(text, start, end, info, body, model_name):
+def _spliced_candidate(text, start, end, info, body, model_name, provenance=None):
     """The module with the stub's raise replaced by `body`, tag rewritten."""
     lines = text.splitlines()
     replacement = []
     docstring = info.get("docstring")
     if docstring:
+        stamp = ""
+        if (isinstance(provenance, dict)
+                and provenance.get("requirements_sha")
+                and provenance.get("architecture_sha256")):
+            stamp = (
+                f"; requirements_sha={provenance['requirements_sha']}"
+                f"; architecture_sha256={provenance['architecture_sha256']}")
         replacement.append(re.sub(
             r"\[[^\]]*\]\s*(\"\"\")$",
-            lambda match: f"[llm-written by {model_name} — review]"
+            lambda match: f"[llm-written by {model_name} — review{stamp}]"
             f"{match.group(1)}", docstring))
     replacement.extend("        " + line if line.strip() else ""
                        for line in body)
@@ -158,7 +165,8 @@ def _archive_previous_dump(dump_path):
 
 
 def fill_stubs(files, model_path, requirements, out=print, dump_path=None,
-               context=DEFAULT_STUB_CONTEXT, contracts=None, repairs_by_method=None):
+               context=DEFAULT_STUB_CONTEXT, contracts=None, repairs_by_method=None,
+               provenance=None):
     """Ask the model for the bodies the mechanical emitter refused.
 
     Best-effort by design: the mechanical set is already final and honest,
@@ -306,8 +314,8 @@ def fill_stubs(files, model_path, requirements, out=print, dump_path=None,
                            "only the final body")
                 if problems:
                     return None, problems, body
-                candidate = _spliced_candidate(text, start, end, info, body,
-                                               model_name)
+                candidate = _spliced_candidate(
+                    text, start, end, info, body, model_name, provenance)
                 try:
                     compile(candidate, filename, "exec")
                 except SyntaxError as error:
