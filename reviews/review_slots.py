@@ -33,7 +33,7 @@ from kernel import codegen  # noqa: E402
 from kernel.consistency.loader import load_requirements  # noqa: E402
 from kernel.consistency.naming import normalize  # noqa: E402
 from kernel.extraction.decisions import requirements_sha
-from kernel.extraction.provenance import stamp_payload  # noqa: E402
+from kernel.extraction.provenance import current_provenance, provenance_matches, stamp_payload  # noqa: E402
 
 AGGREGATE_FUNCS = ("SUM", "COUNT", "AVG", "MIN", "MAX")
 OPERATORS = ("<", "<=", ">", ">=", "=")
@@ -55,6 +55,8 @@ def load_method_slots(output_dir):
     except (OSError, ValueError):
         return []
     if not isinstance(payload, dict):
+        return []
+    if not provenance_matches(payload, current_provenance(output_dir)):
         return []
     records = payload.get(generator.METHOD_SLOTS_KEY)
     return [item for item in records] if isinstance(records, list) else []
