@@ -124,6 +124,7 @@ def _merge_decision(path, payload):
             existing[key] = [json.loads(item) for item in existing[key]]
         else:
             existing[key] = value
+    existing = stamp_payload(os.path.dirname(path), existing)
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(json.dumps(existing, indent=2, ensure_ascii=False) + "\n")
 
