@@ -66,8 +66,7 @@ def load_method_contracts(output_dir, requirements_text=None):
         if record is None:
             continue
         stamped = record.get("requirements_sha")
-        if (current is not None and isinstance(stamped, str)
-                and stamped != current):
+        if current is not None and stamped != current:
             dropped += 1
             continue
         records.append(record)
