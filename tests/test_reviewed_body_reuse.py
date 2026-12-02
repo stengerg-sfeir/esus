@@ -10,7 +10,8 @@ class ReviewedBodyReuseTests(unittest.TestCase):
         return {"repositories.py": (
             "class BookRepository:\n"
             "    def get_book(self, book_id: int) -> Book:\n"
-            "        \"\"\"Fetch book [llm-written by qwen3]\"\"\"\n"
+            "        \"\"\"Fetch book [llm-written by qwen3; requirements_sha="
+            + "a" * 64 + "; architecture_sha256=" + "b" * 64 + "]\"\"\"\n"
             "        return self._store.get('Book', book_id)\n"
         )}
 
@@ -26,19 +27,52 @@ class ReviewedBodyReuseTests(unittest.TestCase):
 
     def test_reuses_when_signature_and_description_match(self):
         files = self.fresh()
-        rows = reuse_reviewed_bodies(files, self.previous())
+        rows = reuse_reviewed_bodies(files, self.previous(), {
+            "requirements_sha": "a" * 64,
+            "architecture_sha256": "b" * 64,
+        })
         self.assertTrue(any(status == "reused" for _, status, _ in rows))
         self.assertIn("return self._store.get", files["repositories.py"])
 
     def test_keeps_stub_when_signature_changes(self):
         files = self.fresh(signature="def get_book(self, book_id: str) -> Book:")
-        rows = reuse_reviewed_bodies(files, self.previous())
+        rows = reuse_reviewed_bodies(files, self.previous(), {
+            "requirements_sha": "a" * 64,
+            "architecture_sha256": "b" * 64,
+        })
+        self.assertTrue(any(status == "kept" for _, status, _ in rows))
+        self.assertIn("raise NotImplementedError", files["repositories.py"])
+
+    def test_keeps_stub_when_provenance_changes(self):
+        files = self.fresh()
+        rows = reuse_reviewed_bodies(files, self.previous(), {
+            "requirements_sha": "c" * 64,
+            "architecture_sha256": "b" * 64,
+        })
+        self.assertTrue(any(status == "kept" for _, status, _ in rows))
+        self.assertIn("raise NotImplementedError", files["repositories.py"])
+
+    def test_keeps_legacy_unstamped_body(self):
+        previous = {"repositories.py": (
+            "class BookRepository:\\n"
+            "    def get_book(self, book_id: int) -> Book:\\n"
+            "        \"\"\"Fetch book [llm-written by qwen3]\"\"\"\\n"
+            "        return self._store.get('Book', book_id)\\n"
+        )}
+        files = self.fresh()
+        rows = reuse_reviewed_bodies(files, previous, {
+            "requirements_sha": "a" * 64,
+            "architecture_sha256": "b" * 64,
+        })
         self.assertTrue(any(status == "kept" for _, status, _ in rows))
         self.assertIn("raise NotImplementedError", files["repositories.py"])
 
     def test_keeps_stub_when_contract_description_changes(self):
         files = self.fresh(description="Fetch only active book")
-        rows = reuse_reviewed_bodies(files, self.previous())
+        rows = reuse_reviewed_bodies(files, self.previous(), {
+            "requirements_sha": "a" * 64,
+            "architecture_sha256": "b" * 64,
+        })
         self.assertTrue(any(status == "kept" for _, status, _ in rows))
         self.assertIn("raise NotImplementedError", files["repositories.py"])
 
