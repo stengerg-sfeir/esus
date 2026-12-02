@@ -78,7 +78,9 @@ def signatures(project):
     adapters = load(project / "interaction_adapters.json", "interaction_adapters")
     requirements = project / "requirements.txt"
     requirement_hash = (
-        hashlib.sha256(requirements.read_bytes()).hexdigest()
+        hashlib.sha256(
+            requirements.read_text(encoding="utf-8").strip().encode("utf-8")
+        ).hexdigest()
         if requirements.is_file() else None)
     service_signatures = {}
     for service in services or []:
