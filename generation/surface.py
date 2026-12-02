@@ -468,7 +468,7 @@ def load_context(output_dir):
                   encoding="utf-8") as handle:
             payload = json.load(handle)
         stamped = payload.get("requirements_sha")
-        if current is None or not isinstance(stamped, str) or stamped == current:
+        if current is not None and stamped == current:
             for record in payload.get(METHOD_PLANS_KEY) or []:
                 if not isinstance(record, dict):
                     continue
