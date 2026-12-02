@@ -20,6 +20,7 @@ from kernel import codegen
 from kernel.consistency.naming import normalize
 from kernel.extraction import runner
 from kernel.extraction.contracts import contract_for
+from kernel.extraction.provenance import provenance_matches
 
 from ..constants import (
     DEFAULT_STUB_CONTEXT, FALLBACK_SEED, FALLBACK_TEMPERATURE,
@@ -29,17 +30,20 @@ from ..constants import (
 from . import config
 
 from .config import STUB_FILES
-from .config import STUB_FILES
 from .parser import _add_imports, _stub_method, find_stub_spans
 
 
-def load_method_repairs(output_dir):
-    """Complaints for reviewed LLM body repairs, keyed by holder/method."""
+def load_method_repairs(output_dir, current_sha=None, current_architecture_sha=None):
+    """Load repairs only when their prompt and architecture stamps match."""
     try:
         with open(os.path.join(output_dir, METHOD_REPAIRS_NAME),
                   encoding="utf-8") as handle:
             payload = json.load(handle)
     except (OSError, ValueError):
+        return {}
+    current = {"requirements_sha": current_sha,
+               "architecture_sha256": current_architecture_sha}
+    if not provenance_matches(payload, current):
         return {}
     records = payload.get("repairs") if isinstance(payload, dict) else None
     repairs = {}
@@ -108,7 +112,11 @@ def reviewed_bodies(files):
             while body and not body[-1].strip():
                 body.pop()
             if docstring and "llm-written by" in docstring:
-                found[(filename, cls, method)] = (docstring, body)
+                found[(filename, cls, method)] = {
+                    "docstring": docstring,
+                    "body": body,
+                    "signature": lines[index].strip(),
+                }
             index = max(cursor, index + 1)
     return found
 
@@ -122,7 +130,7 @@ def _spliced_reviewed(text, start, end, info, cached):
     to set `True`) must reach the reused method, so the fresh stub's
     docstring wins and only the `[llm-written ...]` tag is carried over.
     """
-    docstring, body = cached
+    docstring, body = cached["docstring"], cached["body"]
     fresh = info.get("docstring")
     if fresh:
         indent = fresh[:len(fresh) - len(fresh.lstrip())]
@@ -175,8 +183,17 @@ def reuse_reviewed_bodies(files, previous):
             cached = cache.get((filename, info["cls"], _stub_method(info)))
             if cached is None:
                 continue
+            fresh_doc = info.get("docstring") or ""
+            old_doc = cached.get("docstring") or ""
+            strip_tag = lambda value: re.sub(
+                r"\\s*\\[llm-written by [^\\]]*\\]", "", value).strip()
+            if (info.get("def") != cached.get("signature")
+                    or strip_tag(fresh_doc) != strip_tag(old_doc)):
+                rows.append((label, "kept",
+                             "the method signature or reviewed contract description changed"))
+                continue
             candidate = _spliced_reviewed(text, _start, _end, info, cached)
-            candidate, added = _add_imports(candidate, "\n".join(cached[1]))
+            candidate, added = _add_imports(candidate, "\n".join(cached["body"]))
             try:
                 compile(candidate, filename, "exec")
             except SyntaxError as error:
