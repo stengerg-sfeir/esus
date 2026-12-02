@@ -32,7 +32,8 @@ import pipeline.generator as generator  # noqa: E402
 from kernel import codegen  # noqa: E402
 from kernel.consistency.loader import load_requirements  # noqa: E402
 from kernel.consistency.naming import normalize  # noqa: E402
-from kernel.extraction.decisions import requirements_sha  # noqa: E402
+from kernel.extraction.decisions import requirements_sha
+from kernel.extraction.provenance import stamp_payload  # noqa: E402
 
 AGGREGATE_FUNCS = ("SUM", "COUNT", "AVG", "MIN", "MAX")
 OPERATORS = ("<", "<=", ">", ">=", "=")
@@ -62,9 +63,9 @@ def load_method_slots(output_dir):
 def save_method_slots(output_dir, records):
     """Write the slot records beside the documents."""
     path = os.path.join(output_dir, generator.METHOD_SLOTS_NAME)
+    payload = stamp_payload(output_dir, {generator.METHOD_SLOTS_KEY: records})
     with open(path, "w", encoding="utf-8") as handle:
-        handle.write(json.dumps({generator.METHOD_SLOTS_KEY: records},
-                                indent=2, ensure_ascii=False) + "\n")
+        handle.write(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
     return path
 
 
