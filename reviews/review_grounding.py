@@ -33,6 +33,8 @@ def _read(path, default):
 
 def _effective_services(out_dir, services):
     decisions = _read(os.path.join(out_dir, "grounding_decisions.json"), {})
+    if not provenance_matches(decisions, current_provenance(out_dir)):
+        decisions = {}
     drop_services = {grounding._flat(name) for name in
                      decisions.get("drop_services") or []}
     drop_methods = {(grounding._flat(item.get("holder") or ""),
@@ -71,6 +73,8 @@ def _build_report(out_dir):
     effective, decisions = _effective_services(out_dir, services)
     report = grounding.report(requirements, intentions, effective)
     aggregates = _read(os.path.join(out_dir, "aggregate_decisions.json"), {})
+    if not provenance_matches(aggregates, current_provenance(out_dir)):
+        aggregates = {}
     aggregate_keys = {
         (grounding._flat(item.get("holder") or ""),
          grounding._flat(item.get("method") or ""))
