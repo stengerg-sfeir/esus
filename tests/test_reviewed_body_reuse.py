@@ -12,7 +12,8 @@ class ReviewedBodyReuseTests(unittest.TestCase):
             "class BookRepository:\n"
             "    def get_book(self, book_id: int) -> Book:\n"
             "        \"\"\"Fetch book [llm-written by qwen3; requirements_sha="
-            + "a" * 64 + "; architecture_sha256=" + "b" * 64 + "]\"\"\"\n"
+            + "a" * 64 + "; architecture_sha256=" + "b" * 64
+            + "; review_sha256=" + "c" * 64 + "]\"\"\"\n"
             "        return self._store.get('Book', book_id)\n"
         )}
 
@@ -34,7 +35,8 @@ class ReviewedBodyReuseTests(unittest.TestCase):
             "        raise NotImplementedError()\n",
             2, 3, {"docstring": '        """Fetch book [stub]"""'},
             ["return self._store.get('Book', book_id)"], "qwen3",
-            {"requirements_sha": "a" * 64, "architecture_sha256": "b" * 64},
+            {"requirements_sha": "a" * 64, "architecture_sha256": "b" * 64,
+             "review_sha256": "c" * 64},
         )
         self.assertIn("requirements_sha=" + "a" * 64, candidate)
         self.assertIn("architecture_sha256=" + "b" * 64, candidate)
@@ -45,6 +47,7 @@ class ReviewedBodyReuseTests(unittest.TestCase):
         rows = reuse_reviewed_bodies(files, self.previous(), {
             "requirements_sha": "a" * 64,
             "architecture_sha256": "b" * 64,
+            "review_sha256": "c" * 64,
         })
         self.assertTrue(any(status == "reused" for _, status, _ in rows))
         self.assertIn("return self._store.get", files["repositories.py"])
@@ -54,6 +57,7 @@ class ReviewedBodyReuseTests(unittest.TestCase):
         rows = reuse_reviewed_bodies(files, self.previous(), {
             "requirements_sha": "a" * 64,
             "architecture_sha256": "b" * 64,
+            "review_sha256": "c" * 64,
         })
         self.assertTrue(any(status == "kept" for _, status, _ in rows))
         self.assertIn("raise NotImplementedError", files["repositories.py"])
@@ -63,6 +67,17 @@ class ReviewedBodyReuseTests(unittest.TestCase):
         rows = reuse_reviewed_bodies(files, self.previous(), {
             "requirements_sha": "c" * 64,
             "architecture_sha256": "b" * 64,
+            "review_sha256": "c" * 64,
+        })
+        self.assertTrue(any(status == "kept" for _, status, _ in rows))
+        self.assertIn("raise NotImplementedError", files["repositories.py"])
+
+    def test_keeps_stub_when_reviewed_contract_changes(self):
+        files = self.fresh()
+        rows = reuse_reviewed_bodies(files, self.previous(), {
+            "requirements_sha": "a" * 64,
+            "architecture_sha256": "b" * 64,
+            "review_sha256": "d" * 64,
         })
         self.assertTrue(any(status == "kept" for _, status, _ in rows))
         self.assertIn("raise NotImplementedError", files["repositories.py"])
@@ -78,6 +93,7 @@ class ReviewedBodyReuseTests(unittest.TestCase):
         rows = reuse_reviewed_bodies(files, previous, {
             "requirements_sha": "a" * 64,
             "architecture_sha256": "b" * 64,
+            "review_sha256": "c" * 64,
         })
         self.assertTrue(any(status == "kept" for _, status, _ in rows))
         self.assertIn("raise NotImplementedError", files["repositories.py"])
@@ -87,6 +103,7 @@ class ReviewedBodyReuseTests(unittest.TestCase):
         rows = reuse_reviewed_bodies(files, self.previous(), {
             "requirements_sha": "a" * 64,
             "architecture_sha256": "b" * 64,
+            "review_sha256": "c" * 64,
         })
         self.assertTrue(any(status == "kept" for _, status, _ in rows))
         self.assertIn("raise NotImplementedError", files["repositories.py"])
