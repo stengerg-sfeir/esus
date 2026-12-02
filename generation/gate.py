@@ -28,9 +28,9 @@ def gate(output_dir):
             if finding.rule == "unknown_model_field" and any(
                     f"'{action}'" in finding.message for action in retargeted):
                 return False
-            if (finding.rule == "open_human_review"
-                    and "field mapping" in finding.message):
-                return False
+            # Keep human-review findings fail-closed. A retargeted adapter
+            # does not prove that every field-mapping decision is obsolete;
+            # suppressing by message substring can hide an unrelated action.
             return True
         blockers = [finding for finding in blockers if still_applies(finding)]
     if blockers:
