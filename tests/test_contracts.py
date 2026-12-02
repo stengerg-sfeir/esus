@@ -13,6 +13,7 @@ import pipeline.generator as generator  # noqa: E402
 import reviews.review_contracts as review_contracts  # noqa: E402
 from kernel.extraction import contracts  # noqa: E402
 from kernel.extraction.decisions import requirements_sha  # noqa: E402
+from kernel.extraction.provenance import stamp_payload  # noqa: E402
 
 
 class ContractStorageTests(unittest.TestCase):
@@ -37,6 +38,19 @@ class ContractStorageTests(unittest.TestCase):
                  "effects": [{"target": "stock.stock_qty",
                               "op": "decrement"}]},
             ]}
+            documents = {
+                "intentions": [], "invariants": [],
+                "data_models": [{"name": "Stock", "fields": [
+                    {"name": "id", "type": "int", "primary_key": True}]}],
+                "components": {}, "service_contracts": [],
+                "interaction_adapters": [],
+                "persistence_ports": {"repositories": []},
+                "pattern_matches": [], "errors": [],
+            }
+            for name, value in documents.items():
+                (Path(directory) / f"{name}.json").write_text(
+                    json.dumps({name: value}), encoding="utf-8")
+            payload = stamp_payload(directory, payload)
             (Path(directory) / contracts.METHOD_CONTRACTS_NAME).write_text(
                 json.dumps(payload), encoding="utf-8")
             records, dropped = contracts.load_method_contracts(
