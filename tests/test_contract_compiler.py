@@ -166,6 +166,16 @@ class ClosedCompilerTests(unittest.TestCase):
         self.assertIsNone(program)
         self.assertIn("must match its read error", reason)
 
+    def test_quoted_values_are_parsed_as_literals_not_executable_python(self):
+        self.assertEqual(
+            contract_compiler._value_expr("'active'", "string", set(), {}, CTX),
+            "'active'",
+        )
+        payload = "' + __import__('os').system('echo compromised') + '"
+        self.assertIsNone(
+            contract_compiler._value_expr(payload, "string", set(), {}, CTX)
+        )
+
     def test_datetime_offset_uses_datetime_expression(self):
         expression = contract_compiler._value_expr(
             "today+2d", "datetime", set(), {}, CTX)
