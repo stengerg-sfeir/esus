@@ -20,6 +20,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from kernel.extraction.provenance import current_provenance, provenance_matches, stamp_payload
+
 DECISIONS_NAME = "decisions.json"
 DECISIONS_KEY = "decisions"
 DECIDED = "decided"
@@ -34,6 +36,8 @@ def load_decisions(output_dir):
         return []
     if not isinstance(payload, dict):
         return []
+    if not provenance_matches(payload, current_provenance(output_dir)):
+        return []
     records = payload.get(DECISIONS_KEY)
     return [item for item in records] if isinstance(records, list) else []
 
@@ -41,8 +45,9 @@ def load_decisions(output_dir):
 def save_decisions(output_dir, decisions):
     """Write the decision records beside the documents."""
     path = Path(output_dir) / DECISIONS_NAME
+    payload = stamp_payload(output_dir, {DECISIONS_KEY: decisions})
     path.write_text(
-        json.dumps({DECISIONS_KEY: decisions}, indent=2, ensure_ascii=False) + "\n",
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
     return path
