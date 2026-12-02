@@ -44,6 +44,7 @@ from kernel.extraction import runner, triage, uniqueness, writer
 from kernel.extraction.aliases import apply_aliases, apply_model_fields, load_aliases
 from kernel.extraction.server_backend import ServerError
 from kernel.extraction.decisions import apply_decisions, load_decisions
+from kernel.extraction.provenance import architecture_sha_from_documents
 from kernel.extraction.contracts import load_method_contracts, save_method_contracts
 from reviews.review_surface import apply_surface_decisions, load_surface_decisions
 
@@ -831,7 +832,8 @@ def run(args):
 
     # A human decision outranks a coin flip: re-apply the recorded answers to
     # near-tied classifications, so one review settles each tie permanently.
-    recorded = load_decisions(output_dir)
+    recorded = load_decisions(
+        output_dir, architecture_sha_from_documents(documents))
     if recorded and isinstance(documents.get(pipeline_module.PATTERN_MATCHES), list):
         documents[pipeline_module.PATTERN_MATCHES] = apply_decisions(
             documents[pipeline_module.PATTERN_MATCHES], recorded, log,
