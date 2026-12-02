@@ -17,6 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import reviews.review_surface as review_surface  # noqa: E402
+from generation.surface import load_aggregate_decisions, load_grounding_decisions  # noqa: E402
 from reviews.review_surface import (  # noqa: E402
     apply_surface_decisions,
     collect_duplicates,
@@ -62,6 +63,32 @@ class Log:
 
     def write(self, text):
         self.lines.append(text)
+
+
+class SidecarProvenanceTests(unittest.TestCase):
+    def test_unstamped_grounding_decisions_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "grounding_decisions.json").write_text(
+                json.dumps({"drop_services": ["BookService"]}),
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                load_grounding_decisions(directory, "current-requirements-sha"),
+                {},
+            )
+
+    def test_unstamped_aggregate_decisions_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "aggregate_decisions.json").write_text(
+                json.dumps({"decisions": [{"holder": "BookRepository",
+                                           "method": "count_by_status",
+                                           "include_empty_groups": True}]}),
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                load_aggregate_decisions(directory, "current-requirements-sha"),
+                [],
+            )
 
 
 class CollectTests(unittest.TestCase):
