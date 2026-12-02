@@ -40,6 +40,7 @@ class ReviewedBodyReuseTests(unittest.TestCase):
         )
         self.assertIn("requirements_sha=" + "a" * 64, candidate)
         self.assertIn("architecture_sha256=" + "b" * 64, candidate)
+        self.assertIn("review_sha256=" + "c" * 64, candidate)
         compile(candidate, "repositories.py", "exec")
 
     def test_reuses_when_signature_and_description_match(self):
