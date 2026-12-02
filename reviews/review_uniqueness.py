@@ -236,7 +236,6 @@ def run_review(output_dir, input_fn=input, out_fn=print):
                     )
                 ]
                 records.append(record)
-    uniqueness.save_decisions(output_dir, records)
     uniqueness.apply_decisions(
         models, records, requirements_text=requirements)
     uniqueness.apply_policies(
@@ -258,6 +257,7 @@ def run_review(output_dir, input_fn=input, out_fn=print):
             invariants_path.write_text(
                 json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
                 encoding="utf-8")
+    uniqueness.save_decisions(output_dir, records)
     out_fn(f"answered {answered} of {asked} group(s); decisions in "
            f"{uniqueness.DECISIONS_NAME}")
     return asked, answered
