@@ -27,6 +27,7 @@ from pathlib import Path
 
 from kernel.consistency.naming import normalize
 from kernel.extraction.decisions import requirements_sha
+from kernel.extraction.provenance import current_provenance, provenance_matches, stamp_payload
 
 DECISIONS_NAME = "unique_decisions.json"
 DECISIONS_KEY = "decisions"
@@ -218,6 +219,8 @@ def load_decisions(output_dir):
         return []
     if not isinstance(payload, dict):
         return []
+    if not provenance_matches(payload, current_provenance(output_dir)):
+        return []
     records = payload.get(DECISIONS_KEY)
     return [record for record in records or [] if isinstance(record, dict)]
 
@@ -225,9 +228,9 @@ def load_decisions(output_dir):
 def save_decisions(output_dir, records):
     """Write the uniqueness decisions beside the documents."""
     path = Path(output_dir) / DECISIONS_NAME
+    payload = stamp_payload(output_dir, {DECISIONS_KEY: records})
     path.write_text(
-        json.dumps({DECISIONS_KEY: records}, indent=2,
-                   ensure_ascii=False) + "\n",
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8")
     return path
 
