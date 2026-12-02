@@ -5075,10 +5075,21 @@ class SchemaAndClickTests(unittest.TestCase):
 
 
 class ReviewedBodyReuseTests(unittest.TestCase):
+    PROVENANCE = {
+        "requirements_sha": "a" * 64,
+        "architecture_sha256": "b" * 64,
+        "review_sha256": "c" * 64,
+    }
+    TAG = (
+        "llm-written by Qwen; requirements_sha=" + "a" * 64
+        + "; architecture_sha256=" + "b" * 64
+        + "; review_sha256=" + "c" * 64
+    )
+
     def test_reviewed_body_is_kept_when_mechanical_code_changes(self):
-        previous = {"services.py": '''class S:
+        previous = {"services.py": f'''class S:
     def find(self, query: str = None):
-        """Search. [llm-written by Qwen — review]"""
+        """Search. [{self.TAG}]"""
         return self._repos['R'].find(query)
 ''', "repositories.py": ""}
         fresh = {"services.py": '''class S:
@@ -5087,20 +5098,21 @@ class ReviewedBodyReuseTests(unittest.TestCase):
         raise NotImplementedError(
             "search across fields")
 ''', "repositories.py": ""}
-        rows = generator.reuse_reviewed_bodies(fresh, previous)
+        rows = generator.reuse_reviewed_bodies(
+            fresh, previous, self.PROVENANCE)
         self.assertEqual(rows, [("S.find", "reused",
                                  "reviewed body preserved")])
-        self.assertIn("[llm-written by Qwen — review]", fresh["services.py"])
+        self.assertIn("[llm-written by Qwen", fresh["services.py"])
+        self.assertIn("requirements_sha=", fresh["services.py"])
         self.assertIn("return self._repos['R'].find(query)", fresh["services.py"])
         self.assertNotIn("NotImplementedError", fresh["services.py"])
         compile(fresh["services.py"], "services.py", "exec")
 
-    def test_a_corrected_description_replaces_the_reviewed_docstring(self):
-        """The body is reviewed; the docstring is generated. A contract
-        correction after the review must reach the reused method."""
-        previous = {"services.py": '''class S:
+    def test_a_corrected_description_keeps_the_stub(self):
+        """A changed reviewed description invalidates the cached body."""
+        previous = {"services.py": f'''class S:
     def renew(self, member_id: int = None):
-        """Renews by toggling. [llm-written by Qwen — review]"""
+        """Renews by toggling. [{self.TAG}]"""
         member = self._repos['R'].read_one(member_id)
         return member
 ''', "repositories.py": ""}
@@ -5110,12 +5122,13 @@ class ReviewedBodyReuseTests(unittest.TestCase):
         raise NotImplementedError(
             "renew: pattern STANDARD_CRUD")
 ''', "repositories.py": ""}
-        rows = generator.reuse_reviewed_bodies(fresh, previous)
-        self.assertEqual(rows, [("S.renew", "reused",
-                                 "reviewed body preserved")])
-        self.assertIn(
-            '"""Renews by setting active. '
-            '[llm-written by Qwen — review]"""', fresh["services.py"])
+        rows = generator.reuse_reviewed_bodies(
+            fresh, previous, self.PROVENANCE)
+        self.assertEqual(rows, [("S.renew", "kept",
+                                 "the method signature, reviewed description, "
+                                 "or extraction provenance changed or is missing")])
+        self.assertIn("Renews by setting active.", fresh["services.py"])
+        self.assertIn("NotImplementedError", fresh["services.py"])
         self.assertNotIn("toggling", fresh["services.py"])
         compile(fresh["services.py"], "services.py", "exec")
 

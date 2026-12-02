@@ -50,9 +50,22 @@ FILTER_TIE = {
 
 
 class ApplyDecisionsTests(unittest.TestCase):
+    REQUIREMENTS = "copies must not exceed"
+
+    def records(self, chosen):
+        return [{
+            "text": "copies must not exceed",
+            "chosen_pattern_id": chosen,
+            "requirements_sha": decisions.requirements_sha(self.REQUIREMENTS),
+        }]
+
+    def apply(self, matches, records):
+        return decisions.apply_decisions(
+            matches, records, requirements_text=self.REQUIREMENTS)
+
     def test_a_recorded_answer_patches_its_exact_text(self):
-        records = [{"text": "copies must not exceed", "chosen_pattern_id": "QUOTA_CAPACITY_GUARD"}]
-        patched = decisions.apply_decisions([dict(GUARD_TIE)], records)
+        patched = self.apply(
+            [dict(GUARD_TIE)], self.records("QUOTA_CAPACITY_GUARD"))
         self.assertEqual(patched[0]["pattern_id"], "QUOTA_CAPACITY_GUARD")
         self.assertEqual(patched[0]["decision"], "decided")
         self.assertEqual(patched[0]["decided_by"], "user")
@@ -66,16 +79,16 @@ class ApplyDecisionsTests(unittest.TestCase):
         pattern cannot decide anything once a human has. Leaving QUOTA as its
         own runner-up is the exact `invalid_value` the checker reports.
         """
-        records = [{"text": "copies must not exceed", "chosen_pattern_id": "QUOTA_CAPACITY_GUARD"}]
-        patched = decisions.apply_decisions([dict(GUARD_TIE)], records)
+        patched = self.apply(
+            [dict(GUARD_TIE)], self.records("QUOTA_CAPACITY_GUARD"))
         self.assertEqual(patched[0]["runner_up_pattern_id"], "BUDGET_OVERFLOW_GUARD")
         self.assertEqual(patched[0]["runner_up_confidence"], 0.376)
         self.assertIsNone(patched[0]["margin"])
         self.assertIsNone(patched[0]["undecided_stage"])
 
     def test_keeping_the_recorded_winner_leaves_the_verdict_alone(self):
-        records = [{"text": "copies must not exceed", "chosen_pattern_id": "BUDGET_OVERFLOW_GUARD"}]
-        patched = decisions.apply_decisions([dict(GUARD_TIE)], records)
+        patched = self.apply(
+            [dict(GUARD_TIE)], self.records("BUDGET_OVERFLOW_GUARD"))
         self.assertEqual(patched[0]["pattern_id"], "BUDGET_OVERFLOW_GUARD")
         self.assertEqual(patched[0]["runner_up_pattern_id"], "QUOTA_CAPACITY_GUARD")
         self.assertEqual(patched[0]["margin"], 0.0023)
@@ -83,26 +96,31 @@ class ApplyDecisionsTests(unittest.TestCase):
 
     def test_reapplication_is_stable(self):
         """A second pass over patched docs changes nothing (same winner)."""
-        records = [{"text": "copies must not exceed", "chosen_pattern_id": "QUOTA_CAPACITY_GUARD"}]
-        once = decisions.apply_decisions([dict(GUARD_TIE)], records)
-        twice = decisions.apply_decisions(once, records)
+        records = self.records("QUOTA_CAPACITY_GUARD")
+        once = self.apply([dict(GUARD_TIE)], records)
+        twice = self.apply(once, records)
         self.assertEqual(twice, once)
 
     def test_other_entries_pass_through_untouched(self):
-        records = [{"text": "copies must not exceed", "chosen_pattern_id": "QUOTA_CAPACITY_GUARD"}]
-        patched = decisions.apply_decisions([dict(GUARD_TIE), dict(FILTER_TIE)], records)
+        patched = self.apply(
+            [dict(GUARD_TIE), dict(FILTER_TIE)],
+            self.records("QUOTA_CAPACITY_GUARD"))
         self.assertEqual(patched[1], FILTER_TIE)
 
     def test_empty_and_stale_records_are_the_identity(self):
-        self.assertEqual(decisions.apply_decisions([dict(GUARD_TIE)], []), [GUARD_TIE])
-        stale = [{"text": "no run produces this any more", "chosen_pattern_id": "X"}]
+        self.assertEqual(self.apply([dict(GUARD_TIE)], []), [GUARD_TIE])
+        stale = [{
+            "text": "no run produces this any more",
+            "chosen_pattern_id": "X",
+            "requirements_sha": decisions.requirements_sha("another prompt"),
+        }]
         self.assertEqual(
-            decisions.apply_decisions([dict(GUARD_TIE)], stale), [GUARD_TIE]
+            self.apply([dict(GUARD_TIE)], stale), [GUARD_TIE]
         )
 
     def test_malformed_records_are_ignored(self):
         records = [{"text": "copies must not exceed"}, {"chosen_pattern_id": "X"}, "nope"]
-        patched = decisions.apply_decisions([dict(GUARD_TIE)], records)
+        patched = self.apply([dict(GUARD_TIE)], records)
         self.assertEqual(patched, [GUARD_TIE])
 
 
