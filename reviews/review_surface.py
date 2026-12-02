@@ -51,6 +51,7 @@ from kernel.consistency.loader import load_documents, load_requirements  # noqa:
 from kernel.consistency.naming import normalize  # noqa: E402
 from kernel.consistency.report import Report  # noqa: E402
 from kernel.extraction.decisions import requirements_sha  # noqa: E402
+from kernel.extraction.provenance import stamp_payload  # noqa: E402
 
 SURFACE_DECISIONS_NAME = generator.SURFACE_DECISIONS_NAME
 SURFACE_DECISIONS_KEY = generator.SURFACE_DECISIONS_KEY
@@ -82,9 +83,9 @@ def load_surface_decisions(output_dir):
 def save_surface_decisions(output_dir, decisions):
     """Write the surface decision records beside the documents."""
     path = os.path.join(output_dir, SURFACE_DECISIONS_NAME)
+    payload = stamp_payload(output_dir, {SURFACE_DECISIONS_KEY: decisions})
     with open(path, "w", encoding="utf-8") as handle:
-        handle.write(json.dumps({SURFACE_DECISIONS_KEY: decisions}, indent=2,
-                                ensure_ascii=False) + "\n")
+        handle.write(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
     return path
 
 
