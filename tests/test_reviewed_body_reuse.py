@@ -54,10 +54,10 @@ class ReviewedBodyReuseTests(unittest.TestCase):
 
     def test_keeps_legacy_unstamped_body(self):
         previous = {"repositories.py": (
-            "class BookRepository:\\n"
-            "    def get_book(self, book_id: int) -> Book:\\n"
-            "        \"\"\"Fetch book [llm-written by qwen3]\"\"\"\\n"
-            "        return self._store.get('Book', book_id)\\n"
+            "class BookRepository:\n"
+            "    def get_book(self, book_id: int) -> Book:\n"
+            "        \"\"\"Fetch book [llm-written by qwen3]\"\"\"\n"
+            "        return self._store.get('Book', book_id)\n"
         )}
         files = self.fresh()
         rows = reuse_reviewed_bodies(files, previous, {
