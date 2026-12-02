@@ -88,8 +88,13 @@ def main(argv=None):
     previous = (load_previous_generated(args.out_dir)
                 if args.reuse_reviewed_bodies else {})
     files = render_program(ctx, stats)
+    body_provenance = {
+        "requirements_sha": requirements_sha(ctx.get("requirements") or ""),
+        "architecture_sha256": ctx.get("architecture_sha256"),
+    }
     if args.reuse_reviewed_bodies:
-        stats["reused_bodies"] = reuse_reviewed_bodies(files, previous)
+        stats["reused_bodies"] = reuse_reviewed_bodies(
+            files, previous, body_provenance)
 
     kind, tech, note = gui_backend(ctx, args.gui_tech)
     if note:
@@ -101,7 +106,8 @@ def main(argv=None):
             files, args.model, load_requirements(args.out_dir),
             dump_path=os.path.join(args.out_dir, "llm_stub_answers.json"),
             context=args.stub_context, contracts=ctx.get("contracts"),
-            repairs_by_method=repairs_by_method)
+            repairs_by_method=repairs_by_method,
+            provenance=body_provenance)
     files, mechanical_fallbacks = fill_simple_service_crud(files, ctx)
     files, read_fallbacks = fill_simple_service_reads(files, ctx)
     files, import_fallbacks = fill_import_service_bodies(files, ctx)
