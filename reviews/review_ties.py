@@ -144,7 +144,6 @@ def run_review(output_dir, input_fn=input, out_fn=print):
         decisions.append(record)
         answered += 1
 
-    save_decisions(output_dir, decisions)
     with open(matches_path, encoding="utf-8") as handle:
         payload = json.load(handle)
     payload["pattern_matches"] = apply_decisions(
@@ -153,6 +152,7 @@ def run_review(output_dir, input_fn=input, out_fn=print):
     with open(matches_path, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2, ensure_ascii=False)
         handle.write("\n")
+    save_decisions(output_dir, decisions)
     out_fn(f"answered {answered} of {len(questions)}; decisions in decisions.json")
     return len(questions), answered
 
