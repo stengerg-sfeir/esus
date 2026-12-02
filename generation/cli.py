@@ -1,6 +1,8 @@
 """Command-line entry point for the generator."""
 
 import argparse
+import hashlib
+import json
 import os
 import sys
 
@@ -88,9 +90,20 @@ def main(argv=None):
     previous = (load_previous_generated(args.out_dir)
                 if args.reuse_reviewed_bodies else {})
     files = render_program(ctx, stats)
+    review_context = {
+        "contracts": ctx.get("contracts") or [],
+        "method_repairs": [
+            [holder, method, record]
+            for (holder, method), record in sorted(repairs_by_method.items())
+        ],
+    }
+    review_sha = hashlib.sha256(json.dumps(
+        review_context, sort_keys=True, ensure_ascii=False,
+        separators=(",", ":")).encode("utf-8")).hexdigest()
     body_provenance = {
         "requirements_sha": requirements_sha(ctx.get("requirements") or ""),
         "architecture_sha256": ctx.get("architecture_sha256"),
+        "review_sha256": review_sha,
     }
     if args.reuse_reviewed_bodies:
         stats["reused_bodies"] = reuse_reviewed_bodies(
