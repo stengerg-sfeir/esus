@@ -1,0 +1,75 @@
+"""Fail-closed provenance for decisions tied to extracted architecture.
+
+Requirements hashes alone do not detect a changed schema or method contract.
+Reusable sidecars therefore carry both the prompt hash and a canonical hash of
+all architecture documents.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+from kernel.extraction.decisions import requirements_sha
+
+DOCUMENT_KEYS = {
+    "intentions": "intentions",
+    "invariants": "invariants",
+    "data_models": "data_models",
+    "components": "components",
+    "service_contracts": "service_contracts",
+    "interaction_adapters": "interaction_adapters",
+    "persistence_ports": "persistence_ports",
+    "pattern_matches": "pattern_matches",
+    "errors": "errors",
+}
+
+
+def current_provenance(output_dir):
+    """Return both current hashes, or None values when inputs are missing."""
+    root = Path(output_dir)
+    try:
+        requirements = (root / "requirements.txt").read_text(encoding="utf-8")
+    except OSError:
+        return {"requirements_sha": None, "architecture_sha256": None}
+    architecture = {}
+    for filename, key in DOCUMENT_KEYS.items():
+        try:
+            payload = json.loads(
+                (root / f"{filename}.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {"requirements_sha": requirements_sha(requirements),
+                    "architecture_sha256": None}
+        if not isinstance(payload, dict) or key not in payload:
+            return {"requirements_sha": requirements_sha(requirements),
+                    "architecture_sha256": None}
+        architecture[key] = payload[key]
+    canonical = json.dumps(
+        architecture, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return {
+        "requirements_sha": requirements_sha(requirements),
+        "architecture_sha256": hashlib.sha256(
+            canonical.encode("utf-8")).hexdigest(),
+    }
+
+
+def stamp_payload(output_dir, payload):
+    """Add current provenance to a sidecar envelope."""
+    result = dict(payload) if isinstance(payload, dict) else {}
+    result.update(current_provenance(output_dir))
+    return result
+
+
+def provenance_matches(payload, current=None):
+    """True only when both current hashes exist and exactly match the envelope."""
+    if not isinstance(payload, dict):
+        return False
+    current = current or {}
+    requirements = current.get("requirements_sha")
+    architecture = current.get("architecture_sha256")
+    return bool(
+        requirements and architecture
+        and payload.get("requirements_sha") == requirements
+        and payload.get("architecture_sha256") == architecture
+    )
