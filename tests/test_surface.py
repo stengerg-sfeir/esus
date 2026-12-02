@@ -17,7 +17,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import reviews.review_surface as review_surface  # noqa: E402
-from generation.surface import load_aggregate_decisions, load_grounding_decisions  # noqa: E402
+from generation.surface import (  # noqa: E402
+    load_aggregate_decisions, load_context, load_grounding_decisions,
+)
 from reviews.review_surface import (  # noqa: E402
     apply_surface_decisions,
     collect_duplicates,
@@ -89,6 +91,20 @@ class SidecarProvenanceTests(unittest.TestCase):
                 load_aggregate_decisions(directory, "current-requirements-sha"),
                 [],
             )
+
+
+class MalformedSidecarTests(unittest.TestCase):
+    def test_non_object_sidecars_fail_closed_without_crashing_context_load(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = writes(directory, [command("book", [("add", [])])])
+            for name in ("method_slots.json", "surface_decisions.json",
+                         "method_programs.json", "method_plans.json"):
+                Path(out, name).write_text("[]", encoding="utf-8")
+            ctx = load_context(out)
+            self.assertEqual(ctx["slots"], {})
+            self.assertEqual(ctx["routes"], [])
+            self.assertEqual(ctx["programs"], {})
+            self.assertEqual(ctx["method_plans"], {})
 
 
 class CollectTests(unittest.TestCase):
