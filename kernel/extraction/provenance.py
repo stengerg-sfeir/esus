@@ -43,16 +43,16 @@ def current_provenance(output_dir):
             payload = json.loads(
                 (root / f"{filename}.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            return {"requirements_sha": _requirements_sha(requirements),
+            return {"requirements_sha": __requirements_sha(requirements),
                     "architecture_sha256": None}
         if not isinstance(payload, dict) or key not in payload:
-            return {"requirements_sha": requirements_sha(requirements),
+            return {"requirements_sha": _requirements_sha(requirements),
                     "architecture_sha256": None}
         architecture[key] = payload[key]
     canonical = json.dumps(
         architecture, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return {
-        "requirements_sha": requirements_sha(requirements),
+        "requirements_sha": _requirements_sha(requirements),
         "architecture_sha256": hashlib.sha256(
             canonical.encode("utf-8")).hexdigest(),
     }
