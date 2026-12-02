@@ -157,6 +157,18 @@ class DescribeQuestionTests(unittest.TestCase):
 
 class ReviewFlowTests(unittest.TestCase):
     def write_matches(self, directory, entries):
+        documents = {
+            "intentions": [], "invariants": [], "data_models": [],
+            "components": {}, "service_contracts": [],
+            "interaction_adapters": [],
+            "persistence_ports": {"repositories": []}, "errors": [],
+        }
+        for name, value in documents.items():
+            Path(directory, f"{name}.json").write_text(
+                json.dumps({name: value}), encoding="utf-8")
+        requirements = Path(directory) / "requirements.txt"
+        if not requirements.exists():
+            requirements.write_text("tie review requirements", encoding="utf-8")
         path = Path(directory) / "pattern_matches.json"
         path.write_text(
             json.dumps({"pattern_matches": entries}, indent=2), encoding="utf-8"
