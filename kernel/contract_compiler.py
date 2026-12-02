@@ -230,7 +230,7 @@ def _binding_steps(contract, method, ctx, params):
         if len(target_params) != 1 or normalize(target_params[0]) != normalize(_pk(ctx, entity)):
             return None, f"binding {name} must read {entity} by its primary key"
         raw_return_type = str(target.get("return_type") or "").strip()
-        match_return = re.fullmatch(r"(?:models\\.)?([A-Za-z_]\\w*)", raw_return_type)
+        match_return = re.fullmatch(r"(?:models\.)?([A-Za-z_]\w*), raw_return_type)
         if not match_return or normalize(match_return.group(1)) != normalize(entity):
             return None, f"binding {name} method must explicitly return one {entity}"
         if len(rendered) != 1:
