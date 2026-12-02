@@ -159,8 +159,8 @@ def reuse_reviewed_bodies(files, previous, current_provenance=None):
 
     Returns `[(label, status, note)]`: `reused` only when the method
     signature, reviewed description, requirements hash, complete
-    architecture hash and reviewed-contract hash match. Legacy bodies without both provenance stamps
-    remain stubs. This is a preservation step, not generation: it never
+    architecture hash and reviewed-contract hash match. Legacy bodies without all
+    three stamps remain stubs. This is a preservation step, not generation: it never
     invents a body and never changes one that the current emitter made
     mechanical.
     """
