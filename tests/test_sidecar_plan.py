@@ -44,6 +44,14 @@ class ArchitectureFingerprintTests(unittest.TestCase):
                 json.dumps({name: body}), encoding="utf-8")
         return project
 
+    def test_optional_documents_can_be_absent_in_a_complete_fingerprint(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = self.write_project(directory, "int")
+            (project / "interaction_adapters.json").unlink()
+            (project / "persistence_ports.json").unlink()
+            signature = signatures(project)
+            self.assertIsNotNone(signature["architecture_sha256"])
+
     def test_only_sidecars_with_matching_complete_provenance_are_reusable(self):
         with tempfile.TemporaryDirectory() as directory:
             project = self.write_project(directory, "int")
