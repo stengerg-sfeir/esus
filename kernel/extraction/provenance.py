@@ -28,6 +28,7 @@ DOCUMENT_KEYS = {
     "pattern_matches": "pattern_matches",
     "errors": "errors",
 }
+OPTIONAL_DOCUMENTS = {"interaction_adapters", "persistence_ports"}
 
 
 def architecture_sha_from_documents(documents):
@@ -35,8 +36,10 @@ def architecture_sha_from_documents(documents):
     if not isinstance(documents, dict):
         return None
     architecture = {}
-    for key in DOCUMENT_KEYS.values():
-        if key not in documents or documents[key] is None:
+    for filename, key in DOCUMENT_KEYS.items():
+        if key not in documents:
+            return None
+        if documents[key] is None and filename not in OPTIONAL_DOCUMENTS:
             return None
         architecture[key] = documents[key]
     canonical = json.dumps(
@@ -53,10 +56,21 @@ def current_provenance(output_dir):
         return {"requirements_sha": None, "architecture_sha256": None}
     documents = {}
     for filename, key in DOCUMENT_KEYS.items():
+        path = root / f"{filename}.json"
         try:
-            payload = json.loads(
-                (root / f"{filename}.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+            raw = path.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            if filename in OPTIONAL_DOCUMENTS:
+                documents[key] = None
+                continue
+            return {"requirements_sha": _requirements_sha(requirements),
+                    "architecture_sha256": None}
+        except OSError:
+            return {"requirements_sha": _requirements_sha(requirements),
+                    "architecture_sha256": None}
+        try:
+            payload = json.loads(raw)
+        except ValueError:
             return {"requirements_sha": _requirements_sha(requirements),
                     "architecture_sha256": None}
         if not isinstance(payload, dict) or key not in payload:
