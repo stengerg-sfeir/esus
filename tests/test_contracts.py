@@ -32,12 +32,16 @@ class ContractStorageTests(unittest.TestCase):
                  "decided_by": "user", "requirements_sha": "not-current",
                  "effects": [{"target": "stock.stock_qty",
                               "op": "decrement"}]},
+                {"holder": "InventoryService", "method": "legacy",
+                 "decided_by": "user",
+                 "effects": [{"target": "stock.stock_qty",
+                              "op": "decrement"}]},
             ]}
             (Path(directory) / contracts.METHOD_CONTRACTS_NAME).write_text(
                 json.dumps(payload), encoding="utf-8")
             records, dropped = contracts.load_method_contracts(
                 directory, requirements)
-            self.assertEqual(dropped, 1)
+            self.assertEqual(dropped, 2)
             self.assertEqual([record["method"] for record in records],
                              ["consume"])
             self.assertEqual(records[0]["effects"][0]["target"],
