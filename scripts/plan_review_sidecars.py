@@ -112,10 +112,14 @@ def signatures(project):
         "pattern_matches": "pattern_matches",
         "errors": "errors",
     }
+    optional_documents = {"interaction_adapters", "persistence_ports"}
     architecture = {}
     architecture_complete = True
     for key, payload_key in document_keys.items():
         document_path = project / f"{key}.json"
+        if not document_path.is_file() and key in optional_documents:
+            architecture[key] = None
+            continue
         value = load(document_path, payload_key)
         if not document_path.is_file() or value is None:
             architecture_complete = False
