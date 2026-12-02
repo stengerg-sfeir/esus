@@ -112,7 +112,8 @@ def _child_query(entity, fields):
         return _method(
             f"get_{_plural(entity)}_by_{target_field}",
             f"Lists the {entity} records belonging to one {target}.",
-            [{"name": target_field, "type": "int"}],
+            [{"name": target_field, "type": _type_name(next(
+                field for field in fields if field.get("name") == target_field))}],
             f"list[{entity}]",
         )
     return None
@@ -120,6 +121,9 @@ def _child_query(entity, fields):
 
 def _shell(entity, fields, operations, errors):
     primary_key = _primary_key(fields, entity)
+    primary_key_field = next(
+        (field for field in fields if field.get("name") == primary_key), {})
+    primary_key_type = _type_name(primary_key_field)
     writable = [
         field for field in fields
         if field.get("name") and field.get("name") != primary_key
@@ -144,7 +148,7 @@ def _shell(entity, fields, operations, errors):
         elif operation == "read_one":
             methods.append(_method(
                 "read_one", f"Reads one {entity} by its key.",
-                [{"name": primary_key, "type": "int"}], entity, lookup_raises,
+                [{"name": primary_key, "type": primary_key_type}], entity, lookup_raises,
             ))
         elif operation == "read_all":
             methods.append(_method(
@@ -154,13 +158,13 @@ def _shell(entity, fields, operations, errors):
         elif operation == "update":
             methods.append(_method(
                 "update", f"Updates an existing {entity}.",
-                [{"name": primary_key, "type": "int"}, *field_params],
+                [{"name": primary_key, "type": primary_key_type}, *field_params],
                 entity, lookup_raises,
             ))
         elif operation == "delete":
             methods.append(_method(
                 "delete", f"Deletes an existing {entity}.",
-                [{"name": primary_key, "type": "int"}, *field_params],
+                [{"name": primary_key, "type": primary_key_type}, *field_params],
                 "None", lookup_raises,
             ))
     child = _child_query(entity, fields)
