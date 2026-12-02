@@ -109,8 +109,7 @@ def load_grounding_decisions(output_dir, current_sha=None):
     if not isinstance(payload, dict):
         return {}
     stamped = payload.get("requirements_sha")
-    if current_sha is not None and isinstance(stamped, str) \
-            and stamped != current_sha:
+    if current_sha is not None and stamped != current_sha:
         return {}
     return payload
 
@@ -148,8 +147,7 @@ def load_aggregate_decisions(output_dir, current_sha=None):
     if not isinstance(payload, dict):
         return []
     stamped = payload.get("requirements_sha")
-    if current_sha is not None and isinstance(stamped, str) \
-            and stamped != current_sha:
+    if current_sha is not None and stamped != current_sha:
         return []
     return [record for record in payload.get("decisions") or []
             if isinstance(record, dict)
@@ -417,8 +415,7 @@ def load_context(output_dir):
             for record in records:
                 if isinstance(record, dict) and record.get("holder") and record.get("method"):
                     stamped = record.get("requirements_sha")
-                    if current is not None and isinstance(stamped, str) \
-                            and stamped != current:
+                    if current is not None and stamped != current:
                         dropped += 1
                         continue
                     slots[(record["holder"], record["method"])] = record
@@ -439,8 +436,7 @@ def load_context(output_dir):
                         and record.get("service") and record.get("method")):
                     continue
                 stamped = record.get("requirements_sha")
-                if current is not None and isinstance(stamped, str) \
-                        and stamped != current:
+                if current is not None and stamped != current:
                     dropped_routes += 1
                     continue
                 routes.append(record)
@@ -453,7 +449,7 @@ def load_context(output_dir):
                   encoding="utf-8") as handle:
             payload = json.load(handle)
         stamped = payload.get("requirements_sha")
-        if current is None or not isinstance(stamped, str) or stamped == current:
+        if current is not None and stamped == current:
             for record in payload.get(METHOD_PROGRAMS_KEY) or []:
                 if not isinstance(record, dict):
                     continue
