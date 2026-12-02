@@ -86,7 +86,8 @@ def apply_decisions(matches, decisions, log=None, requirements_text=None):
     """
     if not isinstance(matches, list):
         return matches
-    current = requirements_sha(requirements_text) if requirements_text else None
+    current = (requirements_sha(requirements_text)
+               if isinstance(requirements_text, str) else None)
     chosen = {}
     for record in decisions or []:
         if not (isinstance(record, dict)
@@ -94,8 +95,7 @@ def apply_decisions(matches, decisions, log=None, requirements_text=None):
                 and isinstance(record.get("chosen_pattern_id"), str)):
             continue
         stamped = record.get("requirements_sha")
-        if (current is not None and isinstance(stamped, str)
-                and stamped != current):
+        if current is None or stamped != current:
             if log is not None:
                 log.write(
                     f"[!] step patterns: decision for '{record['text'][:60]}' "
