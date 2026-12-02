@@ -30,6 +30,20 @@ DOCUMENT_KEYS = {
 }
 
 
+def architecture_sha_from_documents(documents):
+    """Hash the complete architecture mapping, or return None if incomplete."""
+    if not isinstance(documents, dict):
+        return None
+    architecture = {}
+    for key in DOCUMENT_KEYS.values():
+        if key not in documents or documents[key] is None:
+            return None
+        architecture[key] = documents[key]
+    canonical = json.dumps(
+        architecture, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def current_provenance(output_dir):
     """Return both current hashes, or None values when inputs are missing."""
     root = Path(output_dir)
@@ -37,26 +51,22 @@ def current_provenance(output_dir):
         requirements = (root / "requirements.txt").read_text(encoding="utf-8")
     except OSError:
         return {"requirements_sha": None, "architecture_sha256": None}
-    architecture = {}
+    documents = {}
     for filename, key in DOCUMENT_KEYS.items():
         try:
             payload = json.loads(
                 (root / f"{filename}.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            return {"requirements_sha": __requirements_sha(requirements),
+            return {"requirements_sha": _requirements_sha(requirements),
                     "architecture_sha256": None}
         if not isinstance(payload, dict) or key not in payload:
             return {"requirements_sha": _requirements_sha(requirements),
                     "architecture_sha256": None}
-        architecture[key] = payload[key]
-    canonical = json.dumps(
-        architecture, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        documents[key] = payload[key]
     return {
         "requirements_sha": _requirements_sha(requirements),
-        "architecture_sha256": hashlib.sha256(
-            canonical.encode("utf-8")).hexdigest(),
+        "architecture_sha256": architecture_sha_from_documents(documents),
     }
-
 
 def stamp_payload(output_dir, payload):
     """Add current provenance to a sidecar envelope."""
