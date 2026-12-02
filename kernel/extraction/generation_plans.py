@@ -19,6 +19,7 @@ import os
 from kernel import codegen
 from kernel.consistency.naming import normalize
 from kernel.extraction.decisions import requirements_sha
+from kernel.extraction.provenance import stamp_payload
 
 METHOD_PLANS_NAME = "method_plans.json"
 
@@ -194,10 +195,7 @@ def build(documents, requirements=""):
 
 
 def write(output_dir, documents, requirements=""):
-    payload = build(documents, requirements)
-    sha = requirements_sha(requirements)
-    if sha is not None:
-        payload["requirements_sha"] = sha
+    payload = stamp_payload(output_dir, build(documents, requirements))
     path = os.path.join(output_dir, METHOD_PLANS_NAME)
     os.makedirs(output_dir, exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
