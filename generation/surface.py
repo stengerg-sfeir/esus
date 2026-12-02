@@ -18,6 +18,7 @@ from kernel.extraction.contracts import (
     contract_for, load_method_contracts,
 )
 from kernel.extraction.decisions import requirements_sha
+from kernel.extraction.provenance import current_provenance, provenance_matches
 from kernel.extraction.server_backend import ServerError
 from kernel.store_contract import DEFAULT_STORE
 
@@ -98,7 +99,7 @@ def _adapt_route_options(components, routes):
             break
 
 
-def load_grounding_decisions(output_dir, current_sha=None):
+def load_grounding_decisions(output_dir, current_sha=None, current_architecture_sha=None):
     """Read review-approved service/command drops, or an empty decision."""
     try:
         with open(os.path.join(output_dir, GROUNDING_DECISIONS_NAME),
@@ -108,8 +109,9 @@ def load_grounding_decisions(output_dir, current_sha=None):
         return {}
     if not isinstance(payload, dict):
         return {}
-    stamped = payload.get("requirements_sha")
-    if current_sha is not None and stamped != current_sha:
+    current = {"requirements_sha": current_sha,
+               "architecture_sha256": current_architecture_sha}
+    if not provenance_matches(payload, current):
         return {}
     return payload
 
@@ -136,7 +138,7 @@ def _filter_commands(commands, drop_verbs):
     return kept
 
 
-def load_aggregate_decisions(output_dir, current_sha=None):
+def load_aggregate_decisions(output_dir, current_sha=None, current_architecture_sha=None):
     """Read reviewed aggregate group-coverage decisions."""
     try:
         with open(os.path.join(output_dir, AGGREGATE_DECISIONS_NAME),
@@ -146,8 +148,9 @@ def load_aggregate_decisions(output_dir, current_sha=None):
         return []
     if not isinstance(payload, dict):
         return []
-    stamped = payload.get("requirements_sha")
-    if current_sha is not None and stamped != current_sha:
+    current = {"requirements_sha": current_sha,
+               "architecture_sha256": current_architecture_sha}
+    if not provenance_matches(payload, current):
         return []
     return [record for record in payload.get("decisions") or []
             if isinstance(record, dict)
@@ -398,7 +401,9 @@ def load_context(output_dir):
         components = {}
     slots = {}
     requirements_text = load_requirements(output_dir)
-    current = requirements_sha(requirements_text)
+    provenance = current_provenance(output_dir)
+    current = provenance.get("requirements_sha")
+    architecture_sha = provenance.get("architecture_sha256")
     contracts, dropped_contracts = load_method_contracts(
         output_dir, requirements_text)
     contracts = extraction_repairs.repair_contracts(
@@ -411,11 +416,14 @@ def load_context(output_dir):
                   encoding="utf-8") as handle:
             payload = json.load(handle)
         records = payload.get(METHOD_SLOTS_KEY)
+        if not provenance_matches(payload, provenance):
+            dropped += len(records) if isinstance(records, list) else 0
+            records = []
         if isinstance(records, list):
             for record in records:
                 if isinstance(record, dict) and record.get("holder") and record.get("method"):
                     stamped = record.get("requirements_sha")
-                    if current is not None and stamped != current:
+                    if current is None or stamped != current:
                         dropped += 1
                         continue
                     slots[(record["holder"], record["method"])] = record
@@ -428,6 +436,9 @@ def load_context(output_dir):
                   encoding="utf-8") as handle:
             payload = json.load(handle)
         records = payload.get(SURFACE_DECISIONS_KEY)
+        if not provenance_matches(payload, provenance):
+            dropped_routes += len(records) if isinstance(records, list) else 0
+            records = []
         if isinstance(records, list):
             for record in records:
                 if not (isinstance(record, dict)
@@ -436,7 +447,7 @@ def load_context(output_dir):
                         and record.get("service") and record.get("method")):
                     continue
                 stamped = record.get("requirements_sha")
-                if current is not None and stamped != current:
+                if current is None or stamped != current:
                     dropped_routes += 1
                     continue
                 routes.append(record)
@@ -449,7 +460,7 @@ def load_context(output_dir):
                   encoding="utf-8") as handle:
             payload = json.load(handle)
         stamped = payload.get("requirements_sha")
-        if current is not None and stamped == current:
+        if provenance_matches(payload, provenance) and stamped == current:
             for record in payload.get(METHOD_PROGRAMS_KEY) or []:
                 if not isinstance(record, dict):
                     continue
@@ -468,7 +479,7 @@ def load_context(output_dir):
                   encoding="utf-8") as handle:
             payload = json.load(handle)
         stamped = payload.get("requirements_sha")
-        if current is not None and stamped == current:
+        if provenance_matches(payload, provenance) and stamped == current:
             for record in payload.get(METHOD_PLANS_KEY) or []:
                 if not isinstance(record, dict):
                     continue
@@ -480,7 +491,8 @@ def load_context(output_dir):
             dropped_plans = len(payload.get(METHOD_PLANS_KEY) or [])
     except (OSError, ValueError):
         pass
-    decisions = load_grounding_decisions(output_dir, current)
+    decisions = load_grounding_decisions(
+        output_dir, current, architecture_sha)
     services, adapters, components, routes = apply_grounding_decisions(
         services, adapters, components, routes, decisions)
     repositories = filter_grounded_repositories(repositories, decisions)
@@ -535,7 +547,9 @@ def load_context(output_dir):
         "dropped_programs": dropped_programs,
         "routes": routes,
         "dropped_routes": dropped_routes,
-        "method_repairs": load_method_repairs(output_dir),
+        "method_repairs": load_method_repairs(
+            output_dir, current, architecture_sha),
+        "architecture_sha256": architecture_sha,
         "requirements": requirements_text,
     }
 
