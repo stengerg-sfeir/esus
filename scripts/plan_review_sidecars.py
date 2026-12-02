@@ -47,7 +47,7 @@ def load(path, key):
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    return payload.get(key) if isinstance(payload, dict) else payload
+    return payload.get(key) if isinstance(payload, dict) and key in payload else None
 
 
 def commands(components):
@@ -145,6 +145,20 @@ def diff(fresh, reference):
     return changes
 
 
+def valid_sidecar(path, signature):
+    """Only reuse a sidecar whose own envelope matches the reference run."""
+    try:
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return bool(
+        isinstance(payload, dict)
+        and signature.get("requirements_sha256")
+        and signature.get("architecture_sha256")
+        and payload.get("requirements_sha") == signature["requirements_sha256"]
+        and payload.get("architecture_sha256") == signature["architecture_sha256"]
+    )
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", help="fresh validation run root")
@@ -182,15 +196,25 @@ def main(argv=None):
             status = "mismatch"
             changes = diff(fresh_sig, ref_sig)
             mismatched += 1
-        sidecars = [name for name in SIDECARS if (ref_project / name).is_file()]
+        available_sidecars = [
+            name for name in SIDECARS if (ref_project / name).is_file()
+        ]
+        sidecars = [
+            name for name in available_sidecars
+            if valid_sidecar(ref_project / name, ref_sig)
+        ]
+        rejected_sidecars = sorted(set(available_sidecars) - set(sidecars))
         record = {
             "prompt": fresh_project.name,
             "status": status,
             "changes": changes,
             "sidecars": sidecars,
+            "rejected_sidecars": rejected_sidecars,
         }
-        if status != "match" or not sidecars:
-            record["action"] = "review" if status == "mismatch" else "wait"
+        if status != "match" or rejected_sidecars or not sidecars:
+            record["action"] = (
+                "review" if status == "mismatch" or rejected_sidecars else "wait"
+            )
         else:
             record["action"] = "copy"
             if args.copy:
