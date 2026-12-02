@@ -51,10 +51,14 @@ def load(path, key):
 
 
 def commands(components):
-    facade = (components or {}).get("facade") if isinstance(components, dict) else None
-    invocation = (facade or {}).get("invocation") if isinstance(facade, dict) else None
+    facade = components.get("facade") if isinstance(components, dict) else None
+    if not isinstance(facade, dict):
+        return []
+    invocation = facade.get("invocation")
+    if not isinstance(invocation, dict):
+        return []
     found = []
-    for command in (invocation or {}).get("commands") or []:
+    for command in invocation.get("commands") or []:
         if not isinstance(command, dict):
             continue
         found.append([
