@@ -424,6 +424,28 @@ field synonyms when the extracted model uses the other spelling.
 
 **Regression tests:** `tests/test_generator.py`. The latest validation artefacts do not report a unit-test total.
 
+### 18. Generation-first LLM reduction (open, plan 2026-12-02)
+
+Generation is now the first optimization target: it can remove LLM calls
+without weakening extraction coverage, and it exposed a branch-side
+regression. The reviewed Metal run generates 66/66 projects (exit 0) but
+leaves three real stubs. `prompt_50` is **not** an extraction divergence: the
+reviewed contract is identical to the CUDA reference, but the audit branch's
+stricter existence check rejects the legacy binding format without
+`binding.error`, so a previously mechanical `closed scalar contract` falls
+back to the LLM. `prompt_19` (`NO_MATCH`) and `prompt_52` (missing
+`BookNotFoundException` in the Metal error registry) are extraction
+divergences and must stay visible.
+
+The plan is [`generation-first-plan.md`](generation-first-plan.md). It starts
+with G0 kept/discarded token and LLM-call instrumentation, then G1
+contract-compiler parity, G2 adaptive first-attempt budgets, G3 targeted
+retries/repairs, G4 mechanical adapter derivation from structured documents,
+and G5 semantic comparison. No grep over prompts or attention: new rules
+consume extracted documents only. Each workstream is a separate commit with a
+same-documents A/B and acceptance; the milestone target is 0 generation
+failures and no increase in real stubs.
+
 ## P2 — longer-term
 
 - **Type hints (open):** the fixed store/CLI templates and generated helpers
@@ -454,6 +476,7 @@ field synonyms when the extracted model uses the other spelling.
 - Audit findings: `doc/archive/esus_findings_consolides.md` (audit snapshot; line
   references may not match the current code)
 - [Validation (archived)](archive/validation.md)
+- [Generation-first plan](generation-first-plan.md)
 - [Checks, coverage, and gaps](checks-coverage-and-gaps.md)
 - [Speed (archived)](archive/speed.md)
 - [How the agent works](how-the-agent-works.md)
