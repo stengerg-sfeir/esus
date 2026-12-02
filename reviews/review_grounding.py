@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from kernel.extraction import grounding  # noqa: E402
 from kernel.extraction.decisions import requirements_sha  # noqa: E402
+from kernel.extraction.provenance import current_provenance, provenance_matches, stamp_payload  # noqa: E402
 
 
 def _read(path, default):
@@ -111,6 +112,9 @@ def _aggregate_parent(out_dir, method, models):
 def _merge_decision(path, payload):
     existing = _read(path, {})
     if not isinstance(existing, dict):
+        existing = {}
+    current = current_provenance(os.path.dirname(path))
+    if not provenance_matches(existing, current):
         existing = {}
     for key, value in payload.items():
         if isinstance(value, list):
