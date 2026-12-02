@@ -154,7 +154,7 @@ def _spliced_reviewed(text, start, end, info, cached):
     return candidate
 
 
-def reuse_reviewed_bodies(files, previous):
+def reuse_reviewed_bodies(files, previous, current_provenance=None):
     """Re-splice reviewed LLM bodies into the freshly emitted stubs.
 
     Returns `[(label, status, note)]`: `reused` for a matching body, `kept`
@@ -187,10 +187,24 @@ def reuse_reviewed_bodies(files, previous):
             old_doc = cached.get("docstring") or ""
             strip_tag = lambda value: re.sub(
                 r"\s*\[[^\]]*\]", "", value).strip()
+            tag = re.search(r"\[(llm-written by [^\]]*)\]", old_doc)
+            stamp = tag.group(1) if tag else ""
+            requirements_match = re.search(
+                r"(?:^|; )requirements_sha=([0-9a-f]{64})(?:; |$)", stamp)
+            architecture_match = re.search(
+                r"(?:^|; )architecture_sha256=([0-9a-f]{64})(?:; |$)", stamp)
+            current = current_provenance or {}
+            provenance_ok = bool(
+                requirements_match and architecture_match
+                and current.get("requirements_sha")
+                and current.get("architecture_sha256")
+                and requirements_match.group(1) == current["requirements_sha"]
+                and architecture_match.group(1) == current["architecture_sha256"])
             if (info.get("def") != cached.get("signature")
-                    or strip_tag(fresh_doc) != strip_tag(old_doc)):
+                    or strip_tag(fresh_doc) != strip_tag(old_doc)
+                    or not provenance_ok):
                 rows.append((label, "kept",
-                             "the method signature or reviewed contract description changed"))
+                             "the method signature, reviewed description, or extraction provenance changed or is missing"))
                 continue
             candidate = _spliced_reviewed(text, _start, _end, info, cached)
             candidate, added = _add_imports(candidate, "\n".join(cached["body"]))
