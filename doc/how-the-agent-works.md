@@ -220,15 +220,19 @@ A clean readiness check does not run the program. The current generic harness
 does, across a whole generated tree:
 
 ```bash
-python3 scripts/run_bench_acceptance.py out/validation/kaggle-v8
+python3 scripts/run_bench_acceptance.py out/validation/runs/main-3green3-20261201T190552Z
 ```
 
 It runs one fresh interpreter per project, imports the generated package,
 checks CLI parsing, schema/store round-trips, CRUD, unique and foreign-key
 constraints, contract effects and data-driven CLI and semantic scenarios. It
-never edits a generated module. Stored v8 result: **66/66 projects, 3,057
-checks passed (2 skipped), 0 failed, 0 not applicable**, including state-effect
-scenarios for order cancellation and library return.
+never edits a generated module.
+
+Latest checked-in run (`main-3green3-20261201T190552Z`): **66/66 projects
+passed**, with **0 generated stubs**. This acceptance result is distinct from
+the extraction classification (**59 successful, 7 requiring review, 0 failed**).
+See `out/validation/runs/main-3green3-20261201T190552Z/acceptance/summary.json`
+for the acceptance detail.
 
 The older prompt-specific suites remain available:
 
