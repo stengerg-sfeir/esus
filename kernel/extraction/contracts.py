@@ -36,6 +36,7 @@ import json
 from pathlib import Path
 
 from kernel.extraction.decisions import requirements_sha
+from kernel.extraction.provenance import current_provenance, provenance_matches, stamp_payload
 
 METHOD_CONTRACTS_NAME = "method_contracts.json"
 METHOD_CONTRACTS_KEY = "method_contracts"
@@ -46,10 +47,8 @@ OPS = ("set", "increment", "decrement")
 def load_method_contracts(output_dir, requirements_text=None):
     """`(records, dropped)` from beside the documents, stale records removed.
 
-    Missing or malformed files are simply no contracts. A record stamped
-    with a different prompt sha is dropped rather than applied: the human
-    answered it under words the run no longer uses, so the review must ask
-    again. Records from before hashes existed keep applying.
+    Missing inputs, missing stamps, or changed requirements/architecture are
+    fail-closed: every record is dropped and the review must ask again.
     """
     try:
         payload = json.loads(
@@ -59,9 +58,15 @@ def load_method_contracts(output_dir, requirements_text=None):
         return [], 0
     if not isinstance(payload, dict):
         return [], 0
-    current = requirements_sha(requirements_text)
+    provenance = current_provenance(output_dir)
+    if requirements_text is not None:
+        provenance["requirements_sha"] = requirements_sha(requirements_text)
+    raw_records = payload.get(METHOD_CONTRACTS_KEY) or []
+    if not provenance_matches(payload, provenance):
+        return [], len(raw_records) if isinstance(raw_records, list) else 0
+    current = provenance.get("requirements_sha")
     records, dropped = [], 0
-    for raw in payload.get(METHOD_CONTRACTS_KEY) or []:
+    for raw in raw_records:
         record = normalize_contract(raw)
         if record is None:
             continue
@@ -76,9 +81,9 @@ def load_method_contracts(output_dir, requirements_text=None):
 def save_method_contracts(output_dir, records):
     """Write confirmed records beside the documents."""
     path = Path(output_dir) / METHOD_CONTRACTS_NAME
+    payload = stamp_payload(output_dir, {METHOD_CONTRACTS_KEY: records})
     path.write_text(
-        json.dumps({METHOD_CONTRACTS_KEY: records}, indent=2,
-                   ensure_ascii=False) + "\n",
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
     return path
