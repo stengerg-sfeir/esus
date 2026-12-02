@@ -28,6 +28,14 @@ def write_prompt(directory, *fields):
             {"text": "Contact.email must be unique", "kind": "schema"},
             {"text": "Contact.name must be unique", "kind": "schema"},
         ]}), encoding="utf-8")
+    documents = {
+        "intentions": [], "components": {}, "service_contracts": [],
+        "interaction_adapters": [], "persistence_ports": {"repositories": []},
+        "pattern_matches": [], "errors": [],
+    }
+    for name, value in documents.items():
+        (directory / f"{name}.json").write_text(
+            json.dumps({name: value}), encoding="utf-8")
 
 
 class ReviewTests(unittest.TestCase):
