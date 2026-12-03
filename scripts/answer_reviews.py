@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import pipeline.generator as generator  # noqa: E402
+from kernel import pattern_rules  # noqa: E402
 import reviews.review_aliases as review_aliases  # noqa: E402
 import reviews.review_contracts as review_contracts  # noqa: E402
 import reviews.review_grounding as review_grounding  # noqa: E402
@@ -72,6 +73,7 @@ def _answer_slots(directory: Path) -> tuple[int, int]:
             if isinstance(method, dict) and method.get("name"):
                 by_method.setdefault(method["name"], method)
     records = review_slots.load_method_slots(str(directory))
+    preferences = pattern_rules.slot_preferences()
     answered = 0
 
     def pick(candidates, patterns):
@@ -93,25 +95,25 @@ def _answer_slots(directory: Path) -> tuple[int, int]:
                 usable = False
                 break
             if slot == "comparison_field":
-                value = pick(candidates, ("quantity", "stock", "price", "amount"))
+                value = pick(candidates, preferences.get("comparison_field") or ())
             elif slot == "operator":
                 name = review_slots.normalize(question["method"])
-                value = (">=" if "min" in name or "atleast" in name
+                value = (">=" if any(word in name for word in
+                                     preferences.get("operator_min") or ())
                          else "<" if any(word in name for word in
-                                         ("below", "under", "low", "less"))
+                                         preferences.get("operator_lt") or ())
                          else "=")
                 if value not in candidates:
                     value = candidates[0]
             elif slot == "threshold":
-                value = pick(candidates, ("min", "threshold", "limit",
-                                          "stock", "quantity"))
+                value = pick(candidates, preferences.get("threshold") or ())
             elif slot == "aggregate_func":
-                value = "SUM" if "SUM" in candidates else candidates[0]
+                preferred = preferences.get("aggregate_func")
+                value = preferred if preferred in candidates else candidates[0]
             elif slot == "target_field":
-                value = pick(candidates, ("total", "price", "amount",
-                                          "revenue", "quantity"))
+                value = pick(candidates, preferences.get("target_field") or ())
             elif slot == "date_field":
-                value = pick(candidates, ("date", "month", "year", "created"))
+                value = pick(candidates, preferences.get("date_field") or ())
             else:
                 value = candidates[0]
             if value is None:

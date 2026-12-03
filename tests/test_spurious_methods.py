@@ -148,6 +148,27 @@ class SpuriousMethodTests(unittest.TestCase):
             docs, "Create things.", None)
         self.assertEqual(len(drops), 1)
 
+    def test_a_restock_quantity_is_not_a_missing_model_field(self):
+        docs = {
+            "data_models": [{"name": "Product", "fields": [
+                {"name": "id", "primary_key": True},
+                {"name": "stock_qty", "type": "int"}]}],
+            "service_contracts": [{"service_name": "ProductService",
+                                   "methods": [{
+                "name": "restock",
+                "params": [{"name": "id", "type": "int"},
+                           {"name": "qty", "type": "int"}],
+            }]}],
+            "persistence_ports": {"repositories": []},
+            "interaction_adapters": [],
+            "pattern_matches": [],
+        }
+        repairs.repair_ungrounded_methods(
+            docs, "Restock products by adding a quantity to stock.")
+        self.assertEqual(
+            [m["name"] for m in docs["service_contracts"][0]["methods"]],
+            ["restock"])
+
     def test_a_model_grounded_return_is_kept(self):
         docs = {
             "data_models": [{"name": "Book", "fields": [

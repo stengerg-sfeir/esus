@@ -45,7 +45,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pipeline.generator as generator  # noqa: E402
-from kernel import codegen  # noqa: E402
+from kernel import codegen, pattern_rules  # noqa: E402
 from kernel.consistency.checks_surface import COMMAND_VERB_STEMS  # noqa: E402
 from kernel.consistency.loader import load_documents, load_requirements  # noqa: E402
 from kernel.consistency.naming import normalize  # noqa: E402
@@ -223,18 +223,7 @@ def _usable(ctx, holder, method):
 # `book add` a create, `book delete` a delete. This uses the same CRUD
 # vocabulary as the generator; it is a name/pattern classification, not a
 # claim that every domain verb folds into CRUD.
-COMMAND_FAMILIES = {
-    "add": "create", "create": "create", "insert": "create",
-    "save": "create", "new": "create", "register": "create",
-    "list": "read", "search": "read", "get": "read", "show": "read",
-    "history": "read", "report": "read", "export": "read",
-    "overdue": "read", "detect": "read",
-    "update": "update", "edit": "update", "set": "update",
-    "delete": "delete", "remove": "delete",
-    "borrow": "create", "return": "update", "renew": "update",
-    "confirm": "update", "cancel": "update", "assign": "update",
-    "restock": "update",
-}
+COMMAND_FAMILIES = pattern_rules.command_families()
 
 CRUD_FAMILIES = {
     "create": "create",

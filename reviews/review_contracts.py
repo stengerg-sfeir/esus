@@ -35,6 +35,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pipeline.generator as generator  # noqa: E402
+from kernel import pattern_rules  # noqa: E402
 from kernel.consistency.loader import load_requirements  # noqa: E402
 from kernel.consistency.naming import normalize  # noqa: E402
 from kernel.extraction import contracts as contract_rules  # noqa: E402
@@ -449,22 +450,35 @@ def _obvious_preconditions(ctx, raises, fields, method, effects=None):
             obvious.append({"check": f"{entity.lower()} exists",
                             "error": name, "raise_when": "false"})
             continue
-        if "InsufficientCopies" in name:
-            copies = [row for row in fields
-                      if "copies" in normalize(row[1])
-                      or "stock" in normalize(row[1])
-                      or "quantity" in normalize(row[1])]
-            if copies:
-                entity, field_name = copies[0][0], copies[0][1]
-                obvious.append({
-                    "check": f"{entity.lower()}.{field_name} > 0",
-                    "error": name,
-                    "raise_when": "false",
-                })
+        matched_rule = None
+        for rule in pattern_rules.precondition_error_rules():
+            if not any(token in normalize(name)
+                       for token in rule.get("error_tokens") or ()):
                 continue
-        if "InvalidStockQty" in name and "qty" in params:
-            obvious.append({"check": "qty > 0", "error": name,
-                            "raise_when": "false"})
+            parameter = rule.get("param")
+            if parameter and parameter not in params:
+                continue
+            check = rule.get("check")
+            field_tokens = tuple(rule.get("field_tokens") or ())
+            if field_tokens:
+                candidates = [
+                    row for row in fields
+                    if any(token in normalize(row[1]) for token in field_tokens)
+                ]
+                if not candidates:
+                    continue
+                entity, field_name = candidates[0][0], candidates[0][1]
+                check = check.format(entity=entity.lower(), field=field_name)
+            if not check:
+                continue
+            matched_rule = {
+                "check": check,
+                "error": name,
+                "raise_when": rule.get("raise_when", "false"),
+            }
+            break
+        if matched_rule is not None:
+            obvious.append(matched_rule)
             continue
         if (name.lower().startswith("invalid")
                 and not _invalid_error_has_input(ctx, name, method, effects)):
@@ -563,15 +577,15 @@ def _state_transition(ctx, holder, method, text):
     entity = _match_class(holder, ctx) or _match_class(text, ctx)
     if not entity:
         return None
+    spec = pattern_rules.state_transition_text()
+    state_fields = tuple(spec.get("state_fields") or ())
     fields = [(name, ftype, field) for cls, name, ftype, field in _fields(ctx)
               if cls == entity]
     state_field = next((name for name, _ftype, _field in fields
-                        if name.lower() in ("status", "state")), None)
+                        if name.lower() in state_fields), None)
     if state_field is None:
         return None
-    match = re.search(
-        r"\bfrom\s+(?:the\s+)?([a-z_]+(?:\s*(?:,|or)\s+[a-z_]+)*)\s+to\s+"
-        r"(?:the\s+)?([a-z_]+)", text, re.IGNORECASE)
+    match = re.search(spec.get("from_to_pattern") or r"$^", text, re.IGNORECASE)
     starts, target = [], None
     if match:
         starts = [part.strip().strip(".'") for part in
@@ -580,15 +594,14 @@ def _state_transition(ctx, holder, method, text):
         target = match.group(2).strip().strip(".'").lower()
     else:
         # "the order status is updated to 'confirmed'" is the same transition
-        # without the source state spelled as `from ... to ...`.
-        updated = re.search(
-            r"\b(?:status\s+(?:is\s+)?(?:updated|set|changed)|"
-            r"(?:updates?|sets?|changes?)\s+(?:the\s+)?(?:order\s+)?status)"
-            r"\s+to\s+['\"]?([a-z_]+)", text, re.IGNORECASE)
+        # without the source state spelled as `from ... to ...`. The noun in
+        # front of `status` is generic; the entity comes from the method.
+        updated = re.search(spec.get("updated_pattern") or r"$^", text,
+                            re.IGNORECASE)
         if updated:
             target = updated.group(1).strip(".'").lower()
-            source = re.search(r"\b(?:a|an)\s+([a-z_]+)\s+order\b",
-                               text, re.IGNORECASE)
+            source = re.search(spec.get("source_pattern") or r"$^", text,
+                               re.IGNORECASE)
             if source:
                 starts = [source.group(1).lower()]
     if not target:
@@ -665,29 +678,45 @@ def _stock_reservation_effect(ctx, role, text):
     """
     if role != "service":
         return None
+    spec = pattern_rules.stock_flow()
+    if not spec:
+        return None
     lowered = text.lower()
-    restore = bool(re.search(
-        r"\b(return|restor|increas|increment)", lowered))
-    reserve = bool(re.search(
-        r"\b(reserv|decreas|reduc|deduct)", lowered))
+
+    def terms(values):
+        return r"\b(?:" + "|".join(re.escape(value) for value in values) + ")"
+
+    restore = bool(re.search(terms(spec.get("directions", {}).get(
+        "increment", ())), lowered))
+    reserve = bool(re.search(terms(spec.get("directions", {}).get(
+        "decrement", ())), lowered))
     if not (restore or reserve):
         return None
-    if "stock" not in lowered and "copies" not in lowered:
+    field_tokens = tuple(spec.get("field_tokens") or ())
+    if not any(token in lowered for token in field_tokens):
         return None
+    candidates = []
     for class_name, field_name, field_type, field in _fields(ctx):
         name = normalize(field_name)
-        if "stock" not in name and "copies" not in name:
+        if not any(token in name for token in field_tokens):
             continue
         if field_type not in ("int", "integer", "float", "double",
                               "decimal", "number"):
             continue
-        return {
-            "target": f"{class_name.lower()}.{field_name}",
-            "op": "increment" if restore and not reserve else "decrement",
-            "by": "1" if restore and not reserve else "quantity",
-            "write": _repo_call(ctx, class_name, "update_"),
-        }
-    return None
+        candidates.append((class_name, field_name))
+    # A contract effect must name one field. Two stock/copy counters make the
+    # sentence ambiguous; leave the decision to the review instead of picking
+    # the first field in document order.
+    if len(candidates) != 1:
+        return None
+    class_name, field_name = candidates[0]
+    return {
+        "target": f"{class_name.lower()}.{field_name}",
+        "op": "increment" if restore and not reserve else "decrement",
+        "by": (spec.get("default_amount") or "1")
+        if restore and not reserve else (spec.get("amount_param") or "quantity"),
+        "write": _repo_call(ctx, class_name, "update_"),
+    }
 
 
 def _collection_parent(ctx, holder, method):
@@ -909,7 +938,7 @@ def _propose(ctx, holder, method, role, requirement):
     stock_effect = _stock_reservation_effect(ctx, role, text)
     if stock_effect and not any(
             effect.get("target") == stock_effect["target"]
-            and effect.get("op") == "decrement" for effect in effects):
+            and effect.get("op") == stock_effect["op"] for effect in effects):
         effects.append(stock_effect)
     _apply_delta_effects(ctx, effects, params)
     reads = _related_reads(ctx, holder, text) if role == "repository" else []
@@ -1247,9 +1276,9 @@ def add_inferred_overlap_preconditions(output_dir):
     overlap: existing_start < new_end and new_start < existing_end.
     """
     requirements = load_requirements(str(output_dir))
-    if not re.search(
-            r"\b(?:same|double)[^.;\n]{0,80}\b(?:twice|overlap|period)\b",
-            requirements, re.IGNORECASE):
+    overlap_spec = pattern_rules.interval_overlap()
+    if not re.search(overlap_spec.get("trigger") or r"$^", requirements,
+                     re.IGNORECASE):
         return 0
     ctx = generator.load_context(str(output_dir))
     records, _dropped = contract_rules.load_method_contracts(
@@ -1283,10 +1312,10 @@ def add_inferred_overlap_preconditions(output_dir):
                       if isinstance(param, dict) and param.get("name")]
         fields = {field.get("name"): field for field in model.get("fields") or []
                   if isinstance(field, dict) and field.get("name")}
-        starts = [name for name in fields if normalize(name) in (
-            "checkindate", "startdate", "start", "fromdate", "datefrom")]
-        ends = [name for name in fields if normalize(name) in (
-            "checkoutdate", "enddate", "end", "todate", "dateto")]
+        start_tokens = set(overlap_spec.get("start_tokens") or ())
+        end_tokens = set(overlap_spec.get("end_tokens") or ())
+        starts = [name for name in fields if normalize(name) in start_tokens]
+        ends = [name for name in fields if normalize(name) in end_tokens]
         if not starts or not ends:
             continue
         start, end = starts[0], ends[0]
@@ -1295,8 +1324,9 @@ def add_inferred_overlap_preconditions(output_dir):
         fk_fields = [name for name, field in fields.items()
                      if isinstance(field.get("foreign_key"), dict)
                      and normalize(name) in {normalize(param) for param in params}]
-        resource = re.search(r"\bsame\s+([a-z][a-z0-9_]*)", requirements,
-                             re.IGNORECASE)
+        resource = re.search(
+            overlap_spec.get("resource_pattern") or r"$^", requirements,
+            re.IGNORECASE)
         preferred = normalize(resource.group(1)) if resource else ""
         fk_field = next((name for name in fk_fields
                          if normalize(name) == preferred
@@ -1307,7 +1337,7 @@ def add_inferred_overlap_preconditions(output_dir):
             continue
         error = next((name for name in proposal.get("open_preconditions") or []
                       if "conflict" in normalize(name) or "overlap" in normalize(name)),
-                     "RoomConflictError")
+                     overlap_spec.get("default_error") or "ConflictError")
         entity = model.get("name")
         if proposal.get("role") == "service":
             repo = base.capitalize() + "Repository"
@@ -1343,18 +1373,15 @@ def add_inferred_overlap_preconditions(output_dir):
     return changed
 
 
-def add_inferred_stock_effects(output_dir):
-    """Append a stock reservation/decrement effect to existing contracts.
+def merge_inferred_stock_effects(ctx, records, only_existing=False):
+    """Merge inferred stock effects into in-memory contract records.
 
-    This is the review's deterministic consequence of a prose invariant:
-    `reserves the stock ... by the quantity` names a field (from the model)
-    and an operation (decrement), not a free-form behavior. It is stored in
-    the normal contract sidecar, so regeneration sees it and the body is
-    checked against it.
+    This is the same deterministic inference used by the review, but it can
+    run after `repair_contracts` has synthesized a state transition and before
+    the sidecar is stamped with the repaired architecture. Keeping it pure
+    avoids the reload/provenance drop that used to replace the effect with a
+    status-only contract.
     """
-    ctx = generator.load_context(str(output_dir))
-    records, _dropped = contract_rules.load_method_contracts(
-        str(output_dir), load_requirements(str(output_dir)))
     changed = 0
     for service in ctx.get("services") or []:
         if not isinstance(service, dict):
@@ -1371,6 +1398,8 @@ def add_inferred_stock_effects(output_dir):
                            if item.get("holder") == holder
                            and item.get("method") == method["name"]), None)
             if record is None:
+                if only_existing:
+                    continue
                 record = {"holder": holder, "method": method["name"],
                           "decided_by": "inferred",
                           "effects": [], "creates": [], "bindings": [],
@@ -1378,11 +1407,114 @@ def add_inferred_stock_effects(output_dir):
                           "order": [], "forbid": []}
                 records.append(record)
             effects = record.setdefault("effects", [])
-            if any(item.get("target") == effect["target"]
-                   and item.get("op") == "decrement" for item in effects):
+            already = any(item.get("target") == effect["target"]
+                          and item.get("op") == effect["op"] for item in effects)
+            bindings = record.setdefault("bindings", [])
+            before = len(bindings)
+            if not _ensure_effect_binding(ctx, record, effect):
+                continue
+            binding_added = len(bindings) > before
+            if already:
+                # The effect may predate the binding, as in a contract saved
+                # by an earlier repair. Only the binding completion is a
+                # change; a second pass must be a no-op.
+                if binding_added:
+                    changed += 1
                 continue
             effects.append(effect)
             changed += 1
+    return changed
+
+
+def _ensure_effect_binding(ctx, record, effect):
+    """Bind the entity an effect targets through a declared foreign key.
+
+    `return_book` binds `loan` and increments `book.available_copies`; the
+    loan model declares `book_id`, so the compiler can read the Book through
+    `loan.book_id`. Without this binding the effect is valid prose but not a
+    compilable contract.
+    """
+    target = str(effect.get("target") or "")
+    if "." not in target:
+        return False
+    target_name = target.split(".", 1)[0]
+    bindings = record.setdefault("bindings", [])
+    existing = {normalize(item.get("name")) for item in bindings
+                if isinstance(item, dict)}
+    if normalize(target_name) in existing:
+        return True
+
+    repos = ctx.get("repositories") or []
+    models = {normalize(model.get("name")): model
+              for model in ctx.get("models") or []
+              if isinstance(model, dict) and model.get("name")}
+    target_repo = next(
+        (repo for repo in repos if isinstance(repo, dict)
+         and normalize(repo.get("entity")) == normalize(target_name)), None)
+    if target_repo is None:
+        return False
+    target_method = next(
+        (method for method in target_repo.get("methods") or []
+         if isinstance(method, dict)
+         and normalize(method.get("name")) == "readone"), None)
+    if target_method is None:
+        return False
+    if len(target_method.get("params") or []) != 1:
+        return False
+
+    for binding in bindings:
+        if not isinstance(binding, dict):
+            continue
+        source_repo = next(
+            (repo for repo in repos if isinstance(repo, dict)
+             and normalize(repo.get("interface_name"))
+             == normalize(binding.get("repository"))), None)
+        if source_repo is None:
+            continue
+        source_model = models.get(normalize(source_repo.get("entity")))
+        if source_model is None:
+            continue
+        for field in source_model.get("fields") or []:
+            lookup = field.get("foreign_key") if isinstance(field, dict) else None
+            if not isinstance(lookup, dict):
+                continue
+            if normalize(lookup.get("target_entity")) != normalize(target_name):
+                continue
+            name = target_name.lower()
+            if name in existing or name in {
+                    normalize(param.get("name"))
+                    for param in (record.get("params") or [])
+                    if isinstance(param, dict)}:
+                name = f"{normalize(binding.get('name'))}_{name}"
+            bindings.append({
+                "name": name,
+                "repository": target_repo.get("interface_name"),
+                "method": "read_one",
+                "args": [f"{binding.get('name')}.{field.get('name')}"],
+            })
+            existing.add(name)
+            return True
+    return False
+
+
+def add_inferred_stock_effects(output_dir, only_existing=False):
+    """Append a stock reservation/decrement effect to existing contracts.
+
+    This is the review's deterministic consequence of a prose invariant:
+    `reserves the stock ... by the quantity` names a field (from the model)
+    and an operation (decrement), not a free-form behavior. It is stored in
+    the normal contract sidecar, so regeneration sees it and the body is
+    checked against it.
+
+    `only_existing` is used by the repair pass: it may merge an effect into a
+    contract the review already recorded, but it must not create a new
+    unreviewed contract for a method whose effect was never confirmed.
+    """
+    ctx = generator.load_context(str(output_dir))
+    records, _dropped = contract_rules.load_method_contracts(
+        str(output_dir), load_requirements(str(output_dir)))
+    changed = merge_inferred_stock_effects(
+        ctx, records, only_existing=only_existing)
     if changed:
         contract_rules.save_method_contracts(str(output_dir), records)
     return changed

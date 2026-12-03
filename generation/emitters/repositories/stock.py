@@ -2,9 +2,8 @@
 
 import re
 
-from kernel import codegen
+from kernel import codegen, pattern_rules
 from kernel.consistency.naming import normalize
-from kernel.extraction import repairs as extraction_repairs
 from kernel.extraction.contracts import contract_for
 
 from generation.constants import STORE_CONTRACT
@@ -237,8 +236,8 @@ def _repo_mark_state_body(ctx, entity, method):
                                            "yes", "published")
         else:
             value = state
-    elif verb in extraction_repairs._PROSE_STATE_ACTIONS:
-        mapping = extraction_repairs._PROSE_STATE_ACTIONS[verb]
+    elif verb in (pattern_rules.prose_state_actions().get("actions") or {}):
+        mapping = pattern_rules.prose_state_actions()["actions"][verb]
         field = next((field_name for field_name, _field in fields_of(ctx, target)
                       if normalize(field_name) in mapping), None)
         if field is None:

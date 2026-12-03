@@ -50,6 +50,8 @@ def stub_generate(*results):
 
     def fake_generate(llm, prompt, grammar_text, label, temperature=0.1,
                       max_new_tokens=None, seed=None):
+        if label == "service_plan":
+            return result({"service_plan": []})
         prompts_seen.append(prompt)
         return results[len(prompts_seen) - 1]
 
@@ -467,6 +469,8 @@ class DeterministicSamplingTests(unittest.TestCase):
 
         def fake_generate(llm, prompt, grammar_text, label, temperature=0.1,
                           max_new_tokens=None, seed=None):
+            if label == "service_plan":
+                return result({"service_plan": []})
             seen.append({"temperature": temperature, "seed": seed})
             return results[len(seen) - 1]
 

@@ -687,7 +687,9 @@ def repair_existing(output_dir):
     if contracts:
         contracts = repairs.repair_contracts(
             contracts, services, repositories, models, requirements, log)
-        save_method_contracts(str(directory), contracts)
+        # Save after the repaired documents are written: stamping now would
+        # bind the sidecar to the pre-repair architecture, and the next load
+        # would discard it as predated.
     if isinstance(components, dict):
         decisions = load_surface_decisions(directory)
         if decisions:
@@ -702,6 +704,18 @@ def repair_existing(output_dir):
         documents[pipeline_module.INVARIANTS] = invariants
     for path in writer.write_documents(directory, documents):
         print(f"[write] {path}")
+    if contracts:
+        # The repaired documents are now the provenance authority. Merge the
+        # stock effects into the in-memory records before stamping the
+        # sidecar; reloading here would drop the status contract as predated
+        # and reintroduce the status-only synthesis.
+        from reviews import review_contracts
+        context = review_contracts.generator.load_context(str(directory))
+        merged = review_contracts.merge_inferred_stock_effects(
+            context, contracts, only_existing=True)
+        save_method_contracts(str(directory), contracts)
+        if merged:
+            print(f"[ok] method contracts: merged {merged} inferred stock effect(s)")
     return 0
 
 

@@ -536,66 +536,71 @@ def service_block(vocabulary):
     return f"{NAMES_HEADING}\nServices:\n{vocabulary.service_block()}"
 
 
-def service_plan(entities, commands, intentions):
-    """A small plan call before the full contracts document.
+def service_plan(mechanical_names, intentions, commands=()):
+    """A small business-service plan before the full contracts document.
 
-    It sees only the structured names and the distilled intentions. The point
-    is to choose a compact domain-service set; the contracts call then spends
-    its tokens on methods for that set, not on inventing helper services.
+    The mechanical names are repositories only. The command leaves are shown
+    for coverage, not as a naming rule: a command tells us a capability must
+    exist, but its first word is not promoted to a service. The model must
+    either name a business capability and copy its responsibility from an
+    intention/command, or say `unknown`; the caller drops unknown services.
     """
     lines = [
-        "Choose the custom domain services for this Python application.",
-        "The repositories and plain CRUD services are generated mechanically: "
-        "do not list them.",
+        "Choose the custom business services implied by these intentions and "
+        "commands.",
         "",
-        "Entities:",
-        *(f"- {name}" for name in entities or ()),
-        "",
-        "Command surface:",
-        *(f"- {leaf}" for leaf in commands or ()),
+        "Already-generated mechanical interfaces (do not list them, and do "
+        "not propose a service that only wraps them):",
+        *(f"- {name}" for name in mechanical_names or ()),
         "",
         "Intentions:",
         *(f"{index}. {text}" for index, text in enumerate(intentions or (), 1)),
         "",
+        "Commands to cover (context only; do not turn a command word into a "
+        "service name):",
+        *(f"- {leaf}" for leaf in commands or ()),
+        "",
         "Rules:",
-        "- List only custom services that own a real business capability named "
-        "by a command or by an intention.",
+        "- List only services that own a real business capability.",
+        "- A repository already owns CRUD, simple queries, filters, reports "
+        "and aggregates on one entity; do not create a service for those "
+        "commands.",
+        "- A command that no repository can serve still needs a service; do "
+        "not leave it uncovered just because it is not an intention.",
         "- Do not list validation, error-handling, transaction, status, state, "
-        "configuration or logging helper services.",
-        "- Do not list an EntityService or EntityRepository; those are derived "
-        "from the entities/commands.",
-        "- A non-CRUD business action in an intention still needs a service "
-        "even when the command surface only shows CRUD: borrow/return books "
-        "needs a BorrowingService, registration needs an EventRegistrationService, "
-        "stock restock/report needs an InventoryService, notifications need a "
-        "NotificationService, and search needs a SearchService.",
-        "- One service per capability; an empty list is valid only when no "
-        "intention names such a capability.",
-        "- For every service, copy the command or intention phrase that "
-        "justifies it into 'evidence'.",
+        "configuration or logging helpers.",
+        "- Do not list a repository.",
+        "- For every service, copy the intention or command phrase that states "
+        "its responsibility into 'responsibility'; if the responsibility is "
+        "not a business capability, write 'unknown'.",
+        "- One service per capability. An empty list is valid when the "
+        "repositories and their queries cover all intentions and commands.",
         "",
         'Output strictly in English as JSON: {"service_plan": ['
-        '{"service_name": "...Service", "evidence": "..."}]}.',
+        '{"service_name": "...Service", "responsibility": "..."}]}.',
     ]
     return "\n".join(lines)
 
 
-def service_plan_block(names):
+def service_plan_block(names, evidence=()):
     """The closed service set for step E, when one was derived.
 
     The grammar closes `service_name` to the same names. The prompt repeats
-    them because a model that only sees alternatives in the grammar still
-    benefits from the role/context line, and because a resumed open-grammar run
-    must show that its service set was not closed.
+    them with the command/entity evidence because a model that only sees
+    alternatives in the grammar still needs to know which non-CRUD command a
+    service owns (`product restock` needs a method on `ProductService`).
     """
     names = [name for name in (names or ()) if name]
     if not names:
         return ""
+    reasons = dict(evidence or ())
     lines = [
         "Allowed service names (use exactly these names, once each, and no "
         "other service):"
     ]
-    lines.extend(f"- {name}" for name in names)
+    for name in names:
+        reason = reasons.get(name)
+        lines.append(f"- {name}" + (f" — {reason}" if reason else ""))
     return "\n".join(lines)
 
 

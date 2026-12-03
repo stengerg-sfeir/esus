@@ -79,7 +79,16 @@ def load_method_contracts(output_dir, requirements_text=None):
 
 
 def save_method_contracts(output_dir, records):
-    """Write confirmed records beside the documents."""
+    """Write confirmed records beside the documents.
+
+    Each record carries the requirements stamp the loader checks. A repair
+    can synthesize or merge a record without one; stamp it from the same
+    current provenance as the envelope so the next load does not discard it.
+    """
+    current = current_provenance(output_dir)
+    for record in records or ():
+        if isinstance(record, dict):
+            record.setdefault("requirements_sha", current.get("requirements_sha"))
     path = Path(output_dir) / METHOD_CONTRACTS_NAME
     payload = stamp_payload(output_dir, {METHOD_CONTRACTS_KEY: records})
     path.write_text(

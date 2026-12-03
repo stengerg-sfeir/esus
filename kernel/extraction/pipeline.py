@@ -72,6 +72,11 @@ MECHANICAL_SERVICES = os.environ.get("ESUS_MECHANICAL_SERVICES") == "1"
 # Adapters are derivable from the documents; keep the conservative derivation
 # on everywhere and make `=0` the explicit opt-out to the model path.
 MECHANICAL_ADAPTERS = os.environ.get("ESUS_MECHANICAL_ADAPTERS", "1") != "0"
+# The local model's service-plan call returned zero services on all 66
+# calibration prompts. Keep the mechanism for a stronger planner, but do not
+# pay a model call per prompt by default; explicit service names in the
+# intentions are the active fallback.
+SERVICE_PLAN_LLM = os.environ.get("ESUS_SERVICE_PLAN_LLM") == "1"
 PATTERN_MATCHES = "pattern_matches"
 INTERACTION_ADAPTERS = "interaction_adapters"
 PERSISTENCE_PORTS = "persistence_ports"
@@ -726,36 +731,47 @@ class Pipeline:
             persistence_ports=self.documents.get(PERSISTENCE_PORTS),
             log=self.log,
         )
-        # The mechanical skeleton knows the repositories and the command-owned
-        # services. The small plan call adds only custom domain services that
-        # the intentions justify (BorrowingService, LibraryService, ...), before
-        # the full contracts document exists. Its output is data, not a body.
+        # The mechanical skeleton is repositories only. A service explicitly
+        # named in an intention (`InventoryService`, `LibraryService`) is a
+        # fact; the optional planner can add services not named that way. The
+        # local model proposed zero services on all 66 calibration prompts, so
+        # the planner is opt-in and the factual fallback is always applied.
         if plan is not None:
-            planned = self._generate(
-                "service_plan",
-                prompts.service_plan(
-                    [entity.name for entity in entities],
-                    service_plan.command_leaves(self.documents.get(COMPONENTS)),
-                    self.documents.get(INTENTIONS) or (),
-                ),
-                grammar_open.service_plan(),
-                store=False,
-            )
-            if planned is not None:
-                proposed = [
-                    item.get("service_name") for item in planned
-                    if isinstance(item, dict) and item.get("service_name")
-                ]
+            if SERVICE_PLAN_LLM:
+                planned = self._generate(
+                    "service_plan",
+                    prompts.service_plan(
+                        plan.names,
+                        self.documents.get(INTENTIONS) or (),
+                        service_plan.command_leaves(
+                            self.documents.get(COMPONENTS)),
+                    ),
+                    grammar_open.service_plan(),
+                    store=False,
+                )
+                if planned is not None:
+                    proposed = [
+                        item.get("service_name") for item in planned
+                        if isinstance(item, dict) and item.get("service_name")
+                    ]
+                    self.log.write(
+                        f"[ok] service plan: model proposed {len(proposed)} "
+                        f"service(s): {', '.join(proposed) if proposed else 'none'}"
+                    )
+                    plan = service_plan.apply_model_plan(
+                        plan, planned, log=self.log,
+                    )
+            else:
                 self.log.write(
-                    f"[ok] service plan: model proposed {len(proposed)} "
-                    f"service(s): {', '.join(proposed) if proposed else 'none'}"
+                    "[ok] service plan: LLM planner disabled; using explicit "
+                    "intention service names"
                 )
-                plan = service_plan.apply_model_plan(
-                    plan, planned, [entity.name for entity in entities],
-                    log=self.log,
-                )
+            plan = service_plan.apply_explicit_services(
+                plan, self.documents.get(INTENTIONS) or (), log=self.log,
+            )
         service_names = plan.names if plan is not None else ()
-        plan_block = prompts.service_plan_block(service_names)
+        plan_block = prompts.service_plan_block(
+            service_names, plan.evidence if plan is not None else ())
         if service_names:
             self.log.write(
                 f"[ok] step contracts: service plan closed to "

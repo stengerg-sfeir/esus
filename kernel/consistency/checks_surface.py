@@ -23,6 +23,8 @@ nine lines; the old rule reported one of them.
 import re
 from collections import Counter
 
+from kernel import pattern_rules
+
 # `<noun> <verb> --flag` or `<noun> <verb> [--flag`: the token before a flag is
 # the verb, and the token before that is the thing it acts on. The optional `[`
 # accepts the prompts' `<verb> [--optional-flag]` notation, which the first
@@ -279,29 +281,7 @@ def _commands_by_name(invocation):
 # rather than by equality. The map is deliberately generous: this rule reports a
 # command nothing could plausibly implement, not one whose method is spelled
 # differently but recognisably serves it.
-COMMAND_VERB_STEMS = {
-    "add": ("add", "create", "save", "insert", "new"),
-    "create": ("add", "create", "save", "insert", "new"),
-    "list": ("all", "list"),
-    "search": ("search", "query", "find", "filter"),
-    "update": ("update", "edit", "set"),
-    "delete": ("delete", "remove"),
-    "remove": ("delete", "remove"),
-    "get": ("get", "find", "read"),
-    "show": ("get", "find", "read"),
-    "report": ("report", "summary", "stats", "value"),
-    "export": ("export", "write", "dump"),
-    "confirm": ("confirm",),
-    "cancel": ("cancel",),
-    "restock": ("restock",),
-    "borrow": ("borrow", "loan"),
-    "return": ("return",),
-    "renew": ("renew",),
-    "detect": ("detect",),
-    "assign": ("assign",),
-    "overdue": ("overdue",),
-    "history": ("history",),
-}
+COMMAND_VERB_STEMS = pattern_rules.command_verb_stems()
 
 
 def check_command_backing(components, services, report):

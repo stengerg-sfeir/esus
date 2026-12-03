@@ -1,0 +1,264 @@
+{
+  "patterns": [
+    {
+      "pattern_id": "STOCK_FLOW",
+      "layer": "contract",
+      "description": "Stock or copy count restored on return or consumed on reservation.",
+      "data": {
+        "directions": {
+          "increment": ["return", "restor", "increas", "increment"],
+          "decrement": ["reserv", "decreas", "reduc", "deduct"]
+        },
+        "field_tokens": ["stock", "copies"],
+        "amount_param": "quantity",
+        "default_amount": "1"
+      }
+    },
+    {
+      "pattern_id": "STATE_TRANSITION_SYNTHESIS",
+      "layer": "contract",
+      "description": "A state verb whose target status and expected source are known by method verb.",
+      "data": {
+        "verbs": {
+          "ship": ["shipped", "confirmed"],
+          "confirm": ["confirmed", "pending"],
+          "cancel": ["cancelled", "confirmed"],
+          "return": ["returned", null],
+          "checkout": ["completed", null]
+        }
+      }
+    },
+    {
+      "pattern_id": "STATE_TRANSITION_TEXT",
+      "layer": "contract",
+      "description": "The textual forms that name a state transition, and the model fields that carry it.",
+      "data": {
+        "state_fields": ["status", "state"],
+        "from_to_pattern": "\\bfrom\\s+(?:the\\s+)?([a-z_]+(?:\\s*(?:,|or)\\s+[a-z_]+)*)\\s+to\\s+(?:the\\s+)?([a-z_]+)",
+        "updated_pattern": "\\b(?:status\\s+(?:is\\s+)?(?:updated|set|changed)|(?:updates?|sets?|changes?)\\s+(?:the\\s+)?(?:[a-z_]+\\s+)?status)\\s+to\\s+['\"]?([a-z_]+)",
+        "source_pattern": "\\b(?:a|an)\\s+([a-z_]+)\\s+[a-z_]+\\b"
+      }
+    },
+    {
+      "pattern_id": "INTERVAL_OVERLAP",
+      "layer": "contract",
+      "description": "A booking or reservation guard for overlapping date intervals on one resource.",
+      "data": {
+        "trigger": "\\b(?:same|double)[^.;\\n]{0,80}\\b(?:twice|overlap|period)\\b",
+        "resource_pattern": "\\bsame\\s+([a-z][a-z0-9_]*)",
+        "start_tokens": [
+          "checkindate", "startdate", "start", "fromdate", "datefrom"
+        ],
+        "end_tokens": [
+          "checkoutdate", "enddate", "end", "todate", "dateto"
+        ],
+        "default_error": "RoomConflictError"
+      }
+    },
+    {
+      "pattern_id": "PRECONDITION_ERROR_RULES",
+      "layer": "contract",
+      "description": "Error names whose checks are structurally implied by their vocabulary.",
+      "data": {
+        "rules": [
+          {
+            "error_tokens": ["insufficientcopies"],
+            "field_tokens": ["copies", "stock", "quantity"],
+            "check": "{entity}.{field} > 0",
+            "raise_when": "false"
+          },
+          {
+            "error_tokens": ["invalidstockqty"],
+            "param": "qty",
+            "check": "qty > 0",
+            "raise_when": "false"
+          }
+        ]
+      }
+    },
+    {
+      "pattern_id": "PROSE_STATE_ACTIONS",
+      "layer": "extraction",
+      "description": "State verbs a prose prompt can expose even without a command line.",
+      "data": {
+        "forms": {
+          "cancel": "\\bcancel(?:s|ed|ing|lation|lation)?\\b"
+        },
+        "member_entities": ["member", "user", "customer"],
+        "actions": {
+          "complete": {
+            "iscomplete": true,
+            "completed": true,
+            "status": "completed",
+            "state": "completed"
+          },
+          "confirm": {"status": "confirmed", "state": "confirmed"},
+          "cancel": {"status": "cancelled", "state": "cancelled"},
+          "ship": {"status": "shipped", "state": "shipped"},
+          "close": {"status": "closed", "state": "closed"},
+          "open": {"status": "open", "state": "open"},
+          "activate": {
+            "isactive": true,
+            "active": true,
+            "status": "active"
+          },
+          "deactivate": {
+            "isactive": false,
+            "active": false,
+            "status": "inactive"
+          },
+          "approve": {"status": "approved", "state": "approved"},
+          "reject": {"status": "rejected", "state": "rejected"},
+          "borrow": {
+            "availablestatus": false,
+            "borrowstatus": true,
+            "isavailable": false,
+            "available": false
+          }
+        },
+        "always_without_adapter": ["cancel", "confirm", "ship"]
+      }
+    },
+    {
+      "pattern_id": "COMMAND_FAMILIES",
+      "layer": "extraction",
+      "description": "Surface verbs and the CRUD family their routed method must belong to.",
+      "data": {
+        "families": {
+          "add": "create",
+          "create": "create",
+          "insert": "create",
+          "save": "create",
+          "new": "create",
+          "register": "create",
+          "list": "read",
+          "search": "read",
+          "get": "read",
+          "show": "read",
+          "history": "read",
+          "report": "read",
+          "export": "read",
+          "overdue": "read",
+          "detect": "read",
+          "update": "update",
+          "edit": "update",
+          "set": "update",
+          "delete": "delete",
+          "remove": "delete",
+          "borrow": "create",
+          "return": "update",
+          "renew": "update",
+          "confirm": "update",
+          "cancel": "update",
+          "assign": "update",
+          "restock": "update"
+        }
+      }
+    },
+    {
+      "pattern_id": "CAPABILITY_ACTIONS",
+      "layer": "extraction",
+      "description": "Capability verbs and the words that ground them in the requirements.",
+      "data": {
+        "stems": {
+          "search": ["search", "find"],
+          "export": ["export"],
+          "import": ["import"],
+          "report": ["report", "summary"],
+          "stock": ["stock"],
+          "confirm": ["confirm"]
+        },
+        "evidence": {
+          "search": ["search", "find", "filter", "query", "lookup"],
+          "stock": ["stock", "inventory", "quantity", "quantities"],
+          "confirm": ["confirm"],
+          "report": ["report", "summary", "summarize", "statistics", "stats"]
+        },
+        "reuse_verbs": ["confirm", "report"]
+      }
+    },
+    {
+      "pattern_id": "STATE_EVIDENCE",
+      "layer": "extraction",
+      "description": "Prose form that records source states for a transition table.",
+      "data": {
+        "pattern": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s+starts?\\s+in\\s+(?:the\\s+)?`?([A-Za-z_][A-Za-z0-9_]*)`?\\s+(?:state\\s+)?and\\s+can\\s+become\\s+([^.;\\n]+)",
+        "ignored_words": ["or", "and", "the", "state", "states"]
+      }
+    },
+    {
+      "pattern_id": "COMMAND_VERB_STEMS",
+      "layer": "extraction",
+      "description": "Command verb to method-name stems used by surface coverage and adapter binding.",
+      "data": {
+        "stems": {
+          "add": ["add", "create", "save", "insert", "new"],
+          "create": ["add", "create", "save", "insert", "new"],
+          "list": ["all", "list"],
+          "search": ["search", "query", "find", "filter"],
+          "update": ["update", "edit", "set"],
+          "delete": ["delete", "remove"],
+          "remove": ["delete", "remove"],
+          "get": ["get", "find", "read"],
+          "show": ["get", "find", "read"],
+          "report": ["report", "summary", "stats", "value"],
+          "export": ["export", "write", "dump"],
+          "confirm": ["confirm"],
+          "cancel": ["cancel"],
+          "restock": ["restock"],
+          "borrow": ["borrow", "loan"],
+          "return": ["return"],
+          "renew": ["renew"],
+          "detect": ["detect"],
+          "assign": ["assign"],
+          "overdue": ["overdue"],
+          "history": ["history"]
+        }
+      }
+    },
+    {
+      "pattern_id": "SLOT_PREFERENCES",
+      "layer": "extraction",
+      "description": "Candidate preferences used by the deterministic slot answerer.",
+      "data": {
+        "comparison_field": ["quantity", "stock", "price", "amount"],
+        "operator_min": ["min", "atleast"],
+        "operator_lt": ["below", "under", "low", "less"],
+        "threshold": ["min", "threshold", "limit", "stock", "quantity"],
+        "aggregate_func": "SUM",
+        "target_field": ["total", "price", "amount", "revenue", "quantity"],
+        "date_field": ["date", "month", "year", "created"]
+      }
+    },
+    {
+      "pattern_id": "CONTRACT_REPAIR_WORDS",
+      "layer": "contract",
+      "description": "Vocabulary used by contract repair for restore, return and invoice consequences.",
+      "data": {
+        "restore_phrases": [
+          "restore", "restored", "release", "released", "add back",
+          "increments", "increment", "return to stock"
+        ],
+        "returned_value": "returned",
+        "returned_source_values": ["active", "open"],
+        "cancelled_values": ["cancelled", "canceled"],
+        "stock_target_tokens": ["stock", "availablecopies"],
+        "invoice_token": "invoice",
+        "parent_binding_tokens": ["order"]
+      }
+    },
+    {
+      "pattern_id": "STATE_ACTION_VERBS",
+      "layer": "extraction",
+      "description": "Verbs whose methods take entity keys and need a matching not-found error.",
+      "data": {
+        "verbs": [
+          "borrow", "return", "checkout", "checkin", "confirm", "cancel",
+          "ship", "complete", "activate", "deactivate", "archive",
+          "restore", "publish", "unpublish", "suspend", "approve",
+          "reject", "close", "open"
+        ]
+      }
+    }
+  ]
+}

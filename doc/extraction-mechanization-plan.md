@@ -138,6 +138,55 @@ adapter-targeted custom services; a custom report service with a command is
 kept; an unreachable `TaskValidationService` is asked about or removed; a
 truncated contracts document retries only the affected service group.
 
+Implementation (2026-12-03, simplified after the first full run):
+
+- The **mechanical plan is now repositories only**: one `EntityRepository` per
+  entity, plus exact adapter/persistence interfaces on a resumed run. It no
+  longer turns command names into `EntityService` or custom services, and it
+  has no verb list or service-name suffix filter.
+- A small `service_plan` call can propose business services from the intentions
+  and the structured command surface, with a `responsibility` or `unknown`.
+  Exact mechanical names are skipped, unknown/empty responsibilities are
+  dropped, and duplicate responsibilities collapse to one service.
+- The local model returned **0 proposed services on all 66 prompts** in the
+  first full run; the call is a fixed cost with no observed value. It is now
+  **opt-in** (`ESUS_SERVICE_PLAN_LLM=1`). The active fallback is the explicit
+  service name written in an intention (`InventoryService`, `LibraryService`),
+  which is a fact in the extracted document, not a command/name heuristic.
+- Acceptance on the seven targeted prompts: 5 passed, `prompt_50` incomplete
+  (two unrelated `EventRepository.confirm_order/cancel_order` stubs), and
+  `prompt_library_system` failed `return_active_loan` because the existing
+  `return_book` method contract sets only `loan.status`, not
+  `book.available_copies`. The reference CUDA run has the inferred increment;
+  the old Metal reviewed tree has the same partial contract. This is a contract
+  gap, not evidence that the service-plan call was needed.
+- `grammar_open.service_contracts(names)` closes `service_name` to the final
+  repository + explicit/model service names.
+- `prompt_19`: successful, 8,124 → 2,440 output tokens on the latest targeted
+  run; only `TaskRepository` is planned, with adapter repair adding the
+  export/import service methods.
+- `prompt_52`: successful with `BookRepository`, `BorrowRecordRepository` and
+  `MemberRepository`.
+- `prompt_13` returns to successful from the previous review regression;
+  `prompt_55` returns to review 1 from review 2; `prompt_50` stays review 1.
+- `prompt_inventory` is review 1 + 1 tie (`restock`); the tie comes from a
+  shorter method description than the old run, not from a missing command.
+  `prompt_library_system` is review 1 / 3 ties.
+- Full 66 after the catalogue migration and the opt-in planner: **56
+  successful / 10 review / 0 failed**, 6,000 s, 205,699 output tokens and
+  291,067 prompt tokens. The previous full run was 54/12/0, 5,397 s,
+  183,994 output tokens and 301,262 prompt tokens.
+- Review-queue size: **57 open items vs 59 in the old run** (slots 14 vs 11,
+  contracts 5 vs 12, ties 18 vs 20). `expenses` has two extra aggregate slot
+  questions; `prompt_60` has one fewer blocker group.
+- Deterministic `answer_reviews.py` leaves four manual blockers:
+  `prompt_28` (2 slots + 1 contract), `prompt_60` (1 slot), `prompt_expenses`
+  (5 slots). They are not missing answers: the slot/contract sidecars were
+  stamped before `--repair`, so the next load discarded them as predated.
+  Running `answer_reviews.py` once more **after** the repair re-stamps them;
+  the probe then reports 0 blockers and 66/66. Review sidecars must be produced
+  after the final repair, or re-stamped by the repair workflow.
+
 Exit: service-contract tokens and retries fall, no orphan service becomes a
 generation stub, and the review queue does not grow.
 
@@ -220,6 +269,29 @@ Plan:
 
 Tests: a unique key read adds the error; an existing error is reused, not
 duplicated; an ambiguous name asks the model; a refusal leaves the review item.
+
+### E3a — Semantic rule catalogue
+
+The contract bug on `return_book` came from a hardcoded stock effect plus a
+repair that replaced the reviewed contract with a status-only one. The rule
+data now lives in `kernel/pattern_rules/patterns.json`:
+
+- `STOCK_FLOW`, `STATE_TRANSITION_SYNTHESIS`, `STATE_TRANSITION_TEXT`,
+  `INTERVAL_OVERLAP`, `PRECONDITION_ERROR_RULES`, `CONTRACT_REPAIR_WORDS`;
+- extraction mappings `PROSE_STATE_ACTIONS`, `STATE_ACTION_VERBS`,
+  `COMMAND_FAMILIES`, `CAPABILITY_ACTIONS`, `STATE_EVIDENCE`,
+  `COMMAND_VERB_STEMS`, `SLOT_PREFERENCES`.
+
+The code keeps the generic algorithms and validates slots against the models;
+it no longer owns the domain vocabulary. The repair also writes documents
+before stamping method contracts, stamps each record's `requirements_sha`,
+merges inferred stock effects into reviewed state contracts, and adds the
+foreign-key binding needed by the compiler. `prompt_library_system` now passes
+`return_active_loan` after repair, generation and acceptance.
+
+Still code-local and next: the invoice-specific repair body, a few default
+status values, `_record_create`/`_collection_create`, and the remaining
+review-tool preferences. The full 66 extraction is the next gate.
 
 ### E4 — More mechanical plans and classifications
 

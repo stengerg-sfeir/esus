@@ -331,7 +331,7 @@ def facade_rules(paths=False, subcommands=None):
 
 
 def service_plan():
-    """The small pre-contract plan: custom service names and their evidence."""
+    """The small pre-contract plan: custom service names and responsibilities."""
     return grammar(
         [
             rule("root", json_object([("service_plan", "service-plan-list")])),
@@ -340,7 +340,7 @@ def service_plan():
                 "service-plan-entry",
                 json_object([
                     ("service_name", "custom-service-name"),
-                    ("evidence", "string"),
+                    ("responsibility", "string"),
                 ]),
             ),
             rule(

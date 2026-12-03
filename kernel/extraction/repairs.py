@@ -35,6 +35,7 @@ import json
 import re
 from pathlib import Path
 
+from kernel import pattern_rules
 from kernel.consistency import checks_adapters, checks_errors, checks_models
 from kernel.consistency import checks_surface as surface_checks
 from kernel.consistency.methods import PLACEHOLDER_VALUES, param_names
@@ -485,13 +486,6 @@ def _reader_error(entity, errors):
     )
 
 
-_STATE_ACTION_VERBS = (
-    "borrow", "return", "checkout", "checkin", "confirm", "cancel", "ship",
-    "complete", "activate", "deactivate", "archive", "restore", "publish",
-    "unpublish", "suspend", "approve", "reject", "close", "open",
-)
-
-
 def _not_found_error(entity, errors):
     """The registered not-found error for `entity`, or None."""
     wanted = {
@@ -549,7 +543,8 @@ def repair_state_action_not_found(errors, services, data_models, log=None):
                 continue
             name = str(method.get("name") or "")
             normalized = normalize(name)
-            if not any(normalized.startswith(verb) for verb in _STATE_ACTION_VERBS):
+            if not any(normalized.startswith(verb)
+                       for verb in pattern_rules.state_action_verbs()):
                 continue
             entities = []
             for param in method.get("params") or []:
@@ -3299,6 +3294,9 @@ def ungrounded_methods(services, repositories, models, requirements,
         "direction", "ascending", "descending", "asc", "desc",
         "filter", "filterby", "groupby", "searchby",
         "domain", "emaildomain", "threshold",
+        # Operands of stock/quantity capabilities: `restock(id, qty)` names
+        # how much to add, not a field the Product model must declare.
+        "qty", "quantity", "amount",
     }
     model_by_name = {normalize(model.get("name")): model
                      for model in models or []
@@ -3535,12 +3533,11 @@ def _transition_evidence(requirements):
     """
     evidence = {}
     text = requirements if isinstance(requirements, str) else ""
+    spec = pattern_rules.state_evidence()
+    ignored = set(spec.get("ignored_words") or ())
     for sentence in re.split(r"[.;\n]", text):
-        match = re.search(
-            r"\b([A-Za-z_][A-Za-z0-9_]*)\s+starts?\s+in\s+"
-            r"(?:the\s+)?`?([A-Za-z_][A-Za-z0-9_]*)`?\s+(?:state\s+)?"
-            r"and\s+can\s+become\s+([^.;\n]+)",
-            sentence, re.IGNORECASE)
+        match = re.search(spec.get("pattern") or r"$^", sentence,
+                          re.IGNORECASE)
         if not match:
             continue
         entity = normalize(match.group(1))
@@ -3550,7 +3547,7 @@ def _transition_evidence(requirements):
                 r"`([^`]+)`|'([^']+)'|\b([A-Za-z_][A-Za-z0-9_]*)\b",
                 match.group(3)):
             word = (quoted or single or bare).strip().lower()
-            if word and word not in ("or", "and", "the", "state", "states"):
+            if word and word not in ignored:
                 targets.append(word)
         for target in targets:
             evidence.setdefault((entity, normalize(target)), set()).add(source)
@@ -3678,11 +3675,12 @@ def repair_contracts(contracts, services, repositories, models, requirements="",
     if not isinstance(contracts, list):
         return contracts
     text = (requirements or "").lower()
-    restore_intent = any(phrase in text for phrase in (
-        "restore", "restored", "release", "released", "add back",
-        "increments", "increment", "return to stock"))
-    returned_intent = "returned" in text
-    cancelled_intent = "cancelled" in text or "canceled" in text
+    repair_words = pattern_rules.contract_repair_words()
+    restore_intent = any(
+        phrase in text for phrase in repair_words.get("restore_phrases") or ())
+    returned_intent = (repair_words.get("returned_value") or "") in text
+    cancelled_intent = any(
+        value in text for value in repair_words.get("cancelled_values") or ())
     index = _service_method_index(list(services or []) + list(repositories or []))
     repos_by_entity = {}
     for repo in repositories or []:
@@ -3707,11 +3705,10 @@ def repair_contracts(contracts, services, repositories, models, requirements="",
     # single, unambiguous status write from the method verb and its `<x>_id`
     # parameter; the contract compiler can then emit it mechanically.
     state_verbs = {
-        "ship": ("shipped", "confirmed"),
-        "confirm": ("confirmed", "pending"),
-        "cancel": ("cancelled", "confirmed"),
-        "return": ("returned", None),
-        "checkout": ("completed", None),
+        verb: tuple(values)
+        for verb, values in (
+            pattern_rules.state_transition_synthesis().get("verbs") or {}
+        ).items()
     }
     transition_evidence = _transition_evidence(requirements)
     models_by_name = {
@@ -3956,12 +3953,20 @@ def repair_contracts(contracts, services, repositories, models, requirements="",
         cancelling = "cancel" in normalized_method
         returning = normalized_method.startswith("return") \
             or normalized_method.startswith("returnbook")
+        stock_tokens = tuple(repair_words.get("stock_target_tokens") or ())
+        returned_value = repair_words.get("returned_value") or "returned"
+        returned_sources = tuple(
+            repair_words.get("returned_source_values") or ())
+        cancelled_values = tuple(repair_words.get("cancelled_values") or ())
+        invoice_token = repair_words.get("invoice_token") or "invoice"
+        parent_tokens = tuple(
+            repair_words.get("parent_binding_tokens") or ())
         if cancelling or returning:
             for effect in record.get("effects") or []:
                 if not isinstance(effect, dict):
                     continue
                 target = normalize(effect.get("target") or "")
-                if restore_intent and ("stock" in target or "availablecopies" in target) \
+                if restore_intent and any(token in target for token in stock_tokens) \
                         and effect.get("op") == "decrement":
                     effect["op"] = "increment"
                     if log is not None:
@@ -3970,31 +3975,35 @@ def repair_contracts(contracts, services, repositories, models, requirements="",
                             f"restores {effect.get('target')} (increment)")
                 if returning and target.endswith(("status", "state")) \
                         and effect.get("op") == "set" \
-                        and str(effect.get("value")).strip("'\"").lower() in ("active", "open") \
-                        and returned_intent:
-                    effect["value"] = "'returned'"
+                        and str(effect.get("value")).strip("'\"").lower() \
+                        in returned_sources and returned_intent:
+                    effect["value"] = repr(returned_value)
                     if log is not None:
                         log.write(
                             f"[ok] step contracts: {holder}.{method_name} "
-                            f"sets {effect.get('target')} to returned")
-        if "confirm" in normalized_method and "invoice" in text:
+                            f"sets {effect.get('target')} to {returned_value}")
+        if "confirm" in normalized_method and invoice_token in text:
             has_invoice = any(
                 isinstance(create, dict)
-                and "invoice" in normalize(create.get("class") or "")
+                and invoice_token in normalize(create.get("class") or "")
                 for create in record.get("creates") or [])
             if not has_invoice:
                 invoice = next((model for model in models or []
                                 if isinstance(model, dict)
-                                and "invoice" in normalize(model.get("name") or "")),
+                                and invoice_token in normalize(model.get("name") or "")),
                                None)
                 repo = next((item for item in repositories or []
                              if isinstance(item, dict)
-                             and "invoice" in normalize(item.get("entity") or "")
+                             and invoice_token in normalize(item.get("entity") or "")
                              and any(isinstance(method, dict)
                                      and normalize(method.get("name") or "") == "create"
                                      for method in item.get("methods") or [])),
                             None)
                 order_binding = next(
+                    (item for item in bindings
+                     if isinstance(item, dict)
+                     and normalize(item.get("name") or "") in parent_tokens),
+                    None) or next(
                     (item for item in bindings
                      if isinstance(item, dict)
                      and isinstance(item.get("args"), list)
@@ -4033,9 +4042,11 @@ def repair_contracts(contracts, services, repositories, models, requirements="",
             order_binding = next(
                 (item for item in bindings
                  if isinstance(item, dict)
-                 and normalize(item.get("name")) == "order"), None)
+                 and normalize(item.get("name")) in parent_tokens), None)
             if not has_status and order_binding:
-                value = "'cancelled'" if "cancelled" in text else "'canceled'"
+                value = repr(next(
+                    (candidate for candidate in cancelled_values if candidate in text),
+                    cancelled_values[0] if cancelled_values else "cancelled"))
                 record.setdefault("effects", []).append({
                     "target": f"{order_binding['name']}.status",
                     "op": "set",
@@ -4538,16 +4549,6 @@ def repair_supported_gui_tech(components, log=None):
     return components
 
 
-_CAPABILITY_STEMS = {
-    "search": ("search", "find"),
-    "export": ("export",),
-    "import": ("import",),
-    "report": ("report", "summary"),
-    "stock": ("stock",),
-    "confirm": ("confirm",),
-}
-
-
 def _capability_verb(name):
     """The capability verb an action/method name states, or None."""
     normalized = normalize(name or "")
@@ -4557,8 +4558,9 @@ def _capability_verb(name):
     if normalized.startswith(("create", "update", "delete", "read", "list",
                               "add", "remove", "edit", "set")):
         return None
-    for verb, stems in _CAPABILITY_STEMS.items():
-        if any(stem in normalized for stem in stems):
+    stems = pattern_rules.capability_actions().get("stems") or {}
+    for verb, values in stems.items():
+        if any(stem in normalized for stem in values):
             return verb
     return None
 
@@ -4577,9 +4579,11 @@ def _capability_reuse_method(service, action, entity, verb):
     duplicate stub the surface could bind to. Reuse the method that already
     carries the verb and the most of the action's distinguishing words.
     """
-    if not isinstance(service, dict) or verb not in ("confirm", "report"):
+    capability = pattern_rules.capability_actions()
+    if not isinstance(service, dict) or verb not in (
+            capability.get("reuse_verbs") or ()):
         return None
-    stems = _CAPABILITY_STEMS.get(verb, (verb,))
+    stems = (capability.get("stems") or {}).get(verb, (verb,))
     flat_action = normalize(action)
     generic = {"get", "read", "service", "repository", "manager", "by"}
     matches = []
@@ -4862,22 +4866,7 @@ def _prose_type(field):
     return _PORT_TYPES.get(declared, declared or "str")
 
 
-_PROSE_STATE_ACTIONS = {
-    "complete": {"iscomplete": True, "completed": True,
-                 "status": "completed", "state": "completed"},
-    "confirm": {"status": "confirmed", "state": "confirmed"},
-    "cancel": {"status": "cancelled", "state": "cancelled"},
-    "ship": {"status": "shipped", "state": "shipped"},
-    "close": {"status": "closed", "state": "closed"},
-    "open": {"status": "open", "state": "open"},
-    "activate": {"isactive": True, "active": True, "status": "active"},
-    "deactivate": {"isactive": False, "active": False,
-                   "status": "inactive"},
-    "approve": {"status": "approved", "state": "approved"},
-    "reject": {"status": "rejected", "state": "rejected"},
-    "borrow": {"availablestatus": False, "borrowstatus": True,
-               "isavailable": False, "available": False},
-}
+
 
 
 def _snake(name):
@@ -5341,10 +5330,13 @@ def repair_prose_state_actions(services, models, requirements, log=None,
                        None)
         if primary is None:
             continue
-        for verb, mapping in _PROSE_STATE_ACTIONS.items():
-            forms = rf"\b{verb}(?:s|ed|ing)?\b"
-            if verb == "cancel":
-                forms = r"\bcancel(?:s|ed|ing|lation|lation)?\b"
+        action_spec = pattern_rules.prose_state_actions()
+        actions = action_spec.get("actions") or {}
+        forms_by_verb = action_spec.get("forms") or {}
+        always = set(action_spec.get("always_without_adapter") or ())
+        member_entities = tuple(action_spec.get("member_entities") or ())
+        for verb, mapping in actions.items():
+            forms = forms_by_verb.get(verb) or rf"\b{verb}(?:s|ed|ing)?\b"
             if not any(
                     re.search(forms, sentence, re.IGNORECASE)
                     and (entity_key in normalize(sentence)
@@ -5359,7 +5351,7 @@ def repair_prose_state_actions(services, models, requirements, log=None,
             # acceptance scenario calls it directly). Other prose verbs keep
             # the surface guard so dead capabilities are not invented.
             if (adapters is not None and normalize(verb) not in adapter_text
-                    and verb not in ("cancel", "confirm", "ship")):
+                    and verb not in always):
                 continue
             method_name = (f"{verb}_"
                            f"{re.sub(r'(?<!^)(?=[A-Z])', '_', entity).lower()}")
@@ -5369,8 +5361,7 @@ def repair_prose_state_actions(services, models, requirements, log=None,
             if verb in ("borrow", "loan"):
                 member = next(
                     (item for item in models
-                     if normalize(item.get("name")) in
-                     ("member", "user", "customer")), None)
+                     if normalize(item.get("name")) in member_entities), None)
                 if member is not None:
                     member_pk = next(
                         (item.get("name") for item in member.get("fields") or []
@@ -6032,12 +6023,7 @@ def repair_capability_adapters(components, services, adapters, models,
             continue
         # A capability is a user-facing promise: do not invent one the prompt
         # never makes. The same wording test already guards export/import.
-        evidence = {
-            "search": ("search", "find", "filter", "query", "lookup"),
-            "stock": ("stock", "inventory", "quantity", "quantities"),
-            "confirm": ("confirm",),
-            "report": ("report", "summary", "summarize", "statistics", "stats"),
-        }
+        evidence = pattern_rules.capability_actions().get("evidence") or {}
         corpus = normalize(requirements or "")
         words = evidence.get(verb)
         if requirements and words and not any(word in corpus for word in words):
