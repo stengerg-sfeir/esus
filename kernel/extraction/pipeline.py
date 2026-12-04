@@ -77,7 +77,7 @@ MECHANICAL_ADAPTERS = os.environ.get("ESUS_MECHANICAL_ADAPTERS", "1") != "0"
 # calibration prompts. Keep the mechanism for a stronger planner, but do not
 # pay a model call per prompt by default; explicit service names in the
 # intentions are the active fallback.
-SERVICE_PLAN_LLM = os.environ.get("ESUS_SERVICE_PLAN_LLM") == "1"
+SERVICE_PLAN_LLM = os.environ.get("ESUS_SERVICE_PLAN_LLM", "1") != "0"
 PATTERN_MATCHES = "pattern_matches"
 INTERACTION_ADAPTERS = "interaction_adapters"
 PERSISTENCE_PORTS = "persistence_ports"
@@ -740,7 +740,7 @@ class Pipeline:
         command_leaves = service_plan.command_leaves(
             self.documents.get(COMPONENTS))
         if plan is not None:
-            if SERVICE_PLAN_LLM:
+            if SERVICE_PLAN_LLM and self.llm is not None:
                 capability_payload = self._generate(
                     "capability_plan",
                     prompts.capability_plan(

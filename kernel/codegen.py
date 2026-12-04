@@ -772,6 +772,11 @@ def _best_adapter(adapters, verb_stems, command, sub, unmapped, options=()):
             continue
         words = _adapter_words(adapter)
         score = 0
+        expected_action = normalize(command) + normalize(sub or "")
+        if action and action == expected_action:
+            # `product update` must not tie with `orderproduct update`: the
+            # adapter named exactly after the command is the direct match.
+            score += 5
         command_words = _word_tokens(command)
         if command_words and command_words <= words:
             score += 4

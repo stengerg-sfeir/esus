@@ -972,6 +972,34 @@ class ServiceCompositionTests(unittest.TestCase):
         generator.normalize_state_spellings(files, ctx)
         self.assertEqual(files["services.py"], before)
 
+    def test_an_exact_action_name_breaks_the_product_update_tie(self):
+        from kernel.consistency.checks_surface import COMMAND_VERB_STEMS
+        adapters = [
+            {"action_name": "orderproductupdate",
+             "target_service": "OrderProductRepository",
+             "target_method": "update",
+             "input_fields": [
+                 {"field_name": "product_id", "target_param": "product_id",
+                  "transform": "DIRECT", "required": False}]},
+            {"action_name": "productupdate",
+             "target_service": "InventoryService",
+             "target_method": "update_product_stock",
+             "input_fields": [
+                 {"field_name": "new_stock_quantity",
+                  "target_param": "new_stock_quantity",
+                  "transform": "DIRECT", "required": False}]},
+        ]
+        invocation = {"commands": [{
+            "name": "Product",
+            "subcommands": [{"name": "update", "options": [
+                {"name": "--new-stock-quantity", "type": "int",
+                 "required": False, "default": None}]}],
+        }]}
+        bindings, unmapped = codegen.bind_commands(
+            adapters, invocation, COMMAND_VERB_STEMS)
+        self.assertEqual(bindings[("Product", "update")][0], "productupdate")
+        self.assertEqual(unmapped, [])
+
     def test_scoring_prefers_the_command_own_entity(self):
         """`budget add` reaches the budget creator, not `add_category`."""
         from kernel.consistency.checks_surface import COMMAND_VERB_STEMS

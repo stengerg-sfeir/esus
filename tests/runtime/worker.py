@@ -293,6 +293,8 @@ def _documents(out_dir):
         "contracts": _read(Path(out_dir) / "method_contracts.json").get("method_contracts") or [],
         "invariants": _read(Path(out_dir) / "invariants.json").get("invariants") or [],
         "errors": _read(Path(out_dir) / "errors.json").get("errors") or [],
+        "adapters": _read(Path(out_dir) / "interaction_adapters.json").get(
+            "interaction_adapters") or [],
         "components": _read(Path(out_dir) / "components.json").get("components") or {},
         "requirements": ((Path(out_dir) / "requirements.txt").read_text(encoding="utf-8")
                          if (Path(out_dir) / "requirements.txt").is_file() else ""),

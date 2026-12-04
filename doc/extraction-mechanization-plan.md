@@ -148,11 +148,11 @@ Implementation (2026-12-03, simplified after the first full run):
   and the structured command surface, with a `responsibility` or `unknown`.
   Exact mechanical names are skipped, unknown/empty responsibilities are
   dropped, and duplicate responsibilities collapse to one service.
-- The local model returned **0 proposed services on all 66 prompts** in the
-  first full run; the call is a fixed cost with no observed value. It is now
-  **opt-in** (`ESUS_SERVICE_PLAN_LLM=1`). The active fallback is the explicit
-  service name written in an intention (`InventoryService`, `LibraryService`),
-  which is a fact in the extracted document, not a command/name heuristic.
+- The first planner attempt returned no services on all 66 prompts; the
+  capability-first planner replaced it and is now **on by default**
+  (`ESUS_SERVICE_PLAN_LLM=0` disables it). Explicit service names written in an
+  intention (`InventoryService`, `LibraryService`) remain a factual fallback,
+  not a command/name heuristic.
 - Acceptance on the seven targeted prompts: 5 passed, `prompt_50` incomplete
   (two unrelated `EventRepository.confirm_order/cancel_order` stubs), and
   `prompt_library_system` failed `return_active_loan` because the existing
@@ -187,7 +187,7 @@ Implementation (2026-12-03, simplified after the first full run):
   the probe then reports 0 blockers and 66/66. Review sidecars must be produced
   after the final repair, or re-stamped by the repair workflow.
 
-Capability-first service planning (opt-in `ESUS_SERVICE_PLAN_LLM=1`):
+Capability-first service planning (default on, `ESUS_SERVICE_PLAN_LLM=0` disables):
 
 - The mechanical skeleton is repositories only. Capabilities are then extracted
   first, responsibilities are attached to capability ids, and one service set is

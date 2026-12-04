@@ -36,10 +36,10 @@ from .guards import (  # noqa: F401
     _service_capacity_guard_body, _service_guard_body, _service_guard_plan, _service_validate_borrow_body, _service_validate_collection_body, _service_validate_stock_body,
 )
 from .queries import (  # noqa: F401
-    _service_aggregate_body, _service_availability_body, _service_available_list_body, _service_borrow_status_body, _service_count_all_body, _service_count_report_body, _service_detect_recurring_body, _service_export_csv_body, _service_export_json_body, _service_low_stock_body, _service_overdue_body, _service_related_filter_body, _service_search_delegate_body, _service_search_multi_body, _service_stock_report_body, _service_stock_value_body, _service_utilization_body,
+    _service_aggregate_body, _service_availability_body, _service_available_list_body, _service_borrow_status_body, _service_count_all_body, _service_count_report_body, _service_detect_recurring_body, _service_export_csv_body, _service_export_json_body, _service_low_stock_body, _service_overdue_body, _service_related_filter_body, _service_relational_search_body, _service_search_delegate_body, _service_search_multi_body, _service_stock_report_body, _service_stock_value_body, _service_utilization_body,
 )
 from .workflows import (  # noqa: F401
-    _service_assign_body, _service_assign_capacity_body, _service_borrow_body, _service_confirm_stock_body, _service_field_read_body, _service_negative_stock_body, _service_notification_body, _service_place_order_body, _service_price_guard_body, _service_return_book_body, _service_stock_collection_body, _service_transition_body, _service_update_status_body,
+    _service_assign_body, _service_assign_capacity_body, _service_borrow_body, _service_confirm_stock_body, _service_field_read_body, _service_field_update_body, _service_negative_stock_body, _service_notification_body, _service_order_with_items_body, _service_place_order_body, _service_price_guard_body, _service_return_book_body, _service_stock_collection_body, _service_transition_body, _service_update_status_body,
 )
 
 
@@ -207,6 +207,18 @@ def emit_services(ctx, repo_index, stats):
                 stats["implemented"] += 1
                 _record(stats, name, method["name"], strategy, True,
                         "notification log")
+                continue
+            order_items = _service_order_with_items_body(
+                ctx, method, params, returns)
+            if order_items is not None:
+                lines += ["", f"    def {fname}(self{', ' + declaration if declaration else ''}) -> {returns}:",
+                          f'        """{_docstring(method.get("description"))} '
+                          '[mechanical order with items]"""']
+                lines.extend("        " + line if line else ""
+                             for line in order_items)
+                stats["implemented"] += 1
+                _record(stats, name, method["name"], strategy, True,
+                        "order with items")
                 continue
             place_order = _service_place_order_body(ctx, method, params, returns)
             if place_order is not None:
@@ -451,6 +463,18 @@ def emit_services(ctx, repo_index, stats):
                 _record(stats, name, method["name"], strategy, True,
                         "status update")
                 continue
+            field_update = _service_field_update_body(
+                ctx, name, method, params, returns)
+            if field_update is not None:
+                lines += ["", f"    def {fname}(self{', ' + declaration if declaration else ''}) -> {returns}:",
+                          f'        """{_docstring(method.get("description"))} '
+                          '[mechanical field update]"""']
+                lines.extend("        " + line if line else ""
+                             for line in field_update)
+                stats["implemented"] += 1
+                _record(stats, name, method["name"], strategy, True,
+                        "field update")
+                continue
             field_read = _service_field_read_body(
                 ctx, name, method, params, returns)
             if field_read is not None:
@@ -474,6 +498,18 @@ def emit_services(ctx, repo_index, stats):
                 stats["implemented"] += 1
                 _record(stats, name, method["name"], strategy, True,
                         "availability list")
+                continue
+            relational_search = _service_relational_search_body(
+                ctx, method, params, returns)
+            if relational_search is not None:
+                lines += ["", f"    def {fname}(self{', ' + declaration if declaration else ''}) -> {returns}:",
+                          f'        """{_docstring(method.get("description"))} '
+                          '[mechanical relational search]"""']
+                lines.extend("        " + line if line else ""
+                             for line in relational_search)
+                stats["implemented"] += 1
+                _record(stats, name, method["name"], strategy, True,
+                        "relational search")
                 continue
             search_delegate = _service_search_delegate_body(
                 ctx, method, params, returns)

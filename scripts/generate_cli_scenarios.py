@@ -220,6 +220,28 @@ def _seed_args_from_flags(docs, flags, node=None):
     return _coerce_args(args, kinds)
 
 
+def _structured_target_flag(docs, flag):
+    """Whether the adapter behind a flag passes a list/dict to its method."""
+    key = worker.normalize(str(flag).lstrip("-").replace("-", "_"))
+    for adapter in docs.get("adapters") or []:
+        if not isinstance(adapter, dict):
+            continue
+        method = worker._find_method(
+            docs, adapter.get("target_service"), adapter.get("target_method"))
+        if not isinstance(method, dict):
+            continue
+        for param in method.get("params") or []:
+            if not isinstance(param, dict) or not param.get("name"):
+                continue
+            if worker.normalize(param["name"]) != key:
+                continue
+            kind = str(param.get("type") or "").lower()
+            if any(token in kind for token in (
+                    "list", "dict", "array", "mapping", "[", "{")):
+                return True
+    return False
+
+
 def _args_from_flags(docs, flags, node=None, path=None):
     declared = {}
     required = set()
@@ -259,9 +281,12 @@ def _args_from_flags(docs, flags, node=None, path=None):
                            "confirmed", "completed")):
             args.append(flag)
             continue
-        # A JSON-list flag is a string at the parser boundary. "value1" is
-        # not valid JSON; an empty list exercises the endpoint without
-        # inventing records.
+        # A structured collection is a string at the parser boundary. "value1"
+        # is not valid JSON; an empty list exercises the endpoint without
+        # inventing records. The target method's parameter type is the proof.
+        if _structured_target_flag(docs, flag):
+            args += [flag, "[]"]
+            continue
         if (str(declared.get(flag, "")).lower() in ("str", "string", "text")
                 and worker.normalize(key).endswith(("items", "lines"))):
             args += [flag, "[]"]

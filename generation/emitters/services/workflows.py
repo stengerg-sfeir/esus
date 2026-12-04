@@ -94,6 +94,76 @@ def _service_update_status_body(ctx, service_name, method, params):
     ]
 
 
+def _service_field_update_body(ctx, service_name, method, params, returns):
+    """Set one scalar field of an entity by key from a second parameter."""
+    name = normalize(method.get("name") or "")
+    if "update" not in name or len(params) != 2:
+        return None
+    id_param = next(((raw, ident) for raw, ident, _kind in params
+                     if normalize(raw).endswith("id")), None)
+    value_param = next(((raw, ident) for raw, ident, _kind in params
+                        if not normalize(raw).endswith("id")), None)
+    if id_param is None or value_param is None:
+        return None
+    key = normalize(id_param[0])
+    entity = next((item for item in ctx.get("entity_names") or []
+                   if normalize(item) == key[:-2]), None)
+    entity = entity or _entity_for_service(ctx, service_name)
+    if entity is None:
+        return None
+    model = model_of(ctx, entity)
+    repo = next((item for item in ctx.get("repositories") or []
+                 if normalize(item.get("entity") or "") == normalize(entity)), None)
+    read_one = _canonical_read_one(repo) if repo else None
+    update = next((item.get("name") for item in (repo or {}).get("methods") or []
+                   if isinstance(item, dict)
+                   and codegen.classify_crud(item.get("name") or "") == "update"),
+                  None)
+    if model is None or read_one is None or update is None:
+        return None
+    text = normalize(str(method.get("name") or "") + " "
+                     + str(method.get("description") or ""))
+    candidates = []
+    for field_name, field in fields_of(ctx, entity):
+        if not field_name or field.get("primary_key") \
+                or isinstance(field.get("foreign_key"), dict):
+            continue
+        tokens = [normalize(token) for token in re.split(
+            r"[^A-Za-z0-9]+", field_name) if len(normalize(token)) >= 3]
+        score = (len(normalize(field_name))
+                 if normalize(field_name) in text else 0)
+        score += sum(1 for token in tokens if token in text)
+        if score:
+            candidates.append((score, field_name))
+    if not candidates:
+        return None
+    best = max(candidates, key=lambda item: item[0])
+    if sum(1 for item in candidates if item[0] == best[0]) != 1:
+        return None
+    field_name = best[1]
+    pk = primary_key_of(ctx, entity)
+    repo_cls = codegen.sanitize(repo.get("interface_name") or entity, "Repository")
+    error = _registered_error(ctx, entity) or "ValueError"
+    validations = []
+    field_type = normalize(next(
+        (field.get("type") for name, field in fields_of(ctx, entity)
+         if name == field_name), ""))
+    if field_type in ("int", "integer", "float", "double", "decimal",
+                      "number", "money"):
+        validations = [
+            f"if {value_param[1]} is not None and {value_param[1]} < 0:",
+            "    raise ValueError('value must be non-negative')",
+        ]
+    return [
+        f"record = self._repos[{repo_cls!r}].{codegen.sanitize(read_one, 'method')}({codegen.sanitize(pk, 'param')}={id_param[1]})",
+        "if record is None:",
+        f"    raise errors.{codegen.sanitize(error)}",
+        *validations,
+        f"self._repos[{repo_cls!r}].{codegen.sanitize(update, 'method')}({codegen.sanitize(pk, 'kw')}={id_param[1]}, {codegen.sanitize(field_name, 'kw')}={value_param[1]})",
+        "return None",
+    ]
+
+
 def _service_field_read_body(ctx, service_name, method, params, returns):
     """Read one scalar field of an entity by its primary key.
 
@@ -948,6 +1018,242 @@ def _service_transition_body(ctx, service_name, method, params):
                     ]
     lines.append(
         f"self._repos[{repo_cls!r}].{codegen.sanitize(update['name'], 'method')}({codegen.sanitize(pk, 'param')}={entity.lower()}.{codegen.sanitize(pk, 'attr')}, {', '.join(update_kwargs)})")
+    return lines
+
+
+def _service_order_with_items_body(ctx, method, params, returns):
+    """Create an Order plus its line items from a collection parameter.
+
+    This is the `create_order(customer_id, order_items)` /
+    `create_order_with_products(customer_id, products)` shape. The project's
+    model graph proves the parent, line and product entities; the body validates
+    the customer and stock, creates the order, creates one line per item and
+    decrements stock. A JSON string is accepted at the CLI boundary because the
+    adapter has one text token for a structured collection.
+    """
+    name = normalize(method.get("name") or "")
+    if not ("order" in name and any(token in name for token in (
+            "create", "add"))):
+        return None
+    return_text = normalize(str(method.get("return_type") or returns or ""))
+    entity_names = ctx.get("entity_names") or []
+    order = next((item for item in entity_names
+                  if normalize(item) == "order"), None)
+    if order is None:
+        order = next((item for item in entity_names
+                      if normalize(item) in normalize(name)), None)
+    if order is None:
+        return None
+    order_model = model_of(ctx, order)
+    order_pk = _declared_primary_key(ctx, order)
+    order_repo = next((repo for repo in ctx.get("repositories") or []
+                       if isinstance(repo, dict)
+                       and normalize(repo.get("entity") or "") == normalize(order)), None)
+    if order_model is None or order_repo is None or order_pk is None:
+        return None
+    create_order = next((item for item in order_repo.get("methods") or []
+                         if isinstance(item, dict)
+                         and normalize(item.get("name") or "") == "create"), None)
+    if create_order is None:
+        return None
+    order_params = {
+        normalize(item.get("name")): item.get("name")
+        for item in create_order.get("params") or []
+        if isinstance(item, dict) and item.get("name")
+    }
+    customer = next((item for item in entity_names
+                     if any(normalize(param.get("name") or "") in (
+                         normalize(item) + "id", normalize(item))
+                         for param in method.get("params") or []
+                         if isinstance(param, dict))), None)
+    if customer is None:
+        return None
+    customer_repo = next((repo for repo in ctx.get("repositories") or []
+                          if isinstance(repo, dict)
+                          and normalize(repo.get("entity") or "") == normalize(customer)), None)
+    customer_read = _canonical_read_one(customer_repo) if customer_repo else None
+    customer_read_method = next(
+        (item for item in (customer_repo or {}).get("methods") or []
+         if isinstance(item, dict) and item.get("name") == customer_read), None)
+    if customer_repo is None or customer_read is None or customer_read_method is None:
+        return None
+    customer_param = next((param.get("name") for param in method.get("params") or []
+                           if isinstance(param, dict)
+                           and normalize(param.get("name") or "") == normalize(customer) + "id"), None)
+    if customer_param is None:
+        return None
+    items_param = next((param.get("name") for param in method.get("params") or []
+                        if isinstance(param, dict)
+                        and any(token in normalize(param.get("type") or "")
+                                for token in ("list", "dict", "array",
+                                              "mapping", "[", "{"))), None)
+    if items_param is None:
+        return None
+    line_model = None
+    for candidate in ctx.get("models") or []:
+        if not isinstance(candidate, dict) or not candidate.get("name"):
+            continue
+        fields = [field for field in candidate.get("fields") or []
+                  if isinstance(field, dict) and field.get("name")]
+        parent_fk = next((field for field in fields
+                          if int(field.get("primary_key") or 0) == 0
+                          and isinstance(field.get("foreign_key"), dict)
+                          and normalize(field["foreign_key"].get("target_entity") or "")
+                          == normalize(order)), None)
+        product_fk = _product_foreign_key(fields)
+        quantity = next((field for field in fields
+                         if normalize(field.get("name") or "") == "quantity"), None)
+        if parent_fk and product_fk and quantity:
+            line_model = candidate
+            break
+    if line_model is None:
+        return None
+    line_repo = next((repo for repo in ctx.get("repositories") or []
+                      if isinstance(repo, dict)
+                      and normalize(repo.get("entity") or "") == normalize(line_model["name"])), None)
+    create_line = next((item for item in (line_repo or {}).get("methods") or []
+                        if isinstance(item, dict)
+                        and normalize(item.get("name") or "") == "create"), None)
+    if line_repo is None or create_line is None:
+        return None
+    line_params = {
+        normalize(item.get("name")): item.get("name")
+        for item in create_line.get("params") or []
+        if isinstance(item, dict) and item.get("name")
+    }
+    product_fk = _product_foreign_key(line_model.get("fields") or [])
+    product_name = ((product_fk or {}).get("foreign_key") or {}).get(
+        "target_entity") if isinstance(product_fk, dict) else None
+    if product_name is None:
+        return None
+    product_model = model_of(ctx, product_name)
+    product_pk = _declared_primary_key(ctx, product_name)
+    product_repo = next((repo for repo in ctx.get("repositories") or []
+                         if isinstance(repo, dict)
+                         and normalize(repo.get("entity") or "") == normalize(product_name)), None)
+    product_read = _canonical_read_one(product_repo) if product_repo else None
+    product_read_method = next(
+        (item for item in (product_repo or {}).get("methods") or []
+         if isinstance(item, dict) and item.get("name") == product_read), None)
+    product_update = next((item for item in (product_repo or {}).get("methods") or []
+                           if isinstance(item, dict)
+                           and codegen.classify_crud(item.get("name") or "") == "update"), None)
+    stock = next((field_name for field_name, field in fields_of(ctx, product_name)
+                  if isinstance(field, dict)
+                  and "stock" in normalize(field_name)), None)
+    if None in (product_model, product_pk, product_repo, product_read,
+                product_read_method, product_update, stock):
+        return None
+    price = next((field_name for field_name, field in fields_of(ctx, product_name)
+                  if isinstance(field, dict)
+                  and "price" in normalize(field_name)), None)
+    line_price = next((item for item in line_model.get("fields") or []
+                       if isinstance(item, dict)
+                       and normalize(item.get("name") or "") in (
+                           "unitprice", "price", "lineprice")), None)
+    order_date_param = next((param.get("name") for param in method.get("params") or []
+                             if isinstance(param, dict)
+                             and normalize(param.get("name") or "") == "orderdate"), None)
+    status_param = next((param.get("name") for param in method.get("params") or []
+                         if isinstance(param, dict)
+                         and normalize(param.get("name") or "") == "status"), None)
+    total_param = next((param.get("name") for param in method.get("params") or []
+                        if isinstance(param, dict)
+                        and normalize(param.get("name") or "") in (
+                            "totalamount", "total", "amount")), None)
+    customer_error = _registered_error(ctx, customer) or "CustomerNotFoundError"
+    product_error = _registered_error(ctx, product_name) or "ProductNotFoundError"
+    stock_error = next((error.get("name") for error in ctx.get("errors") or []
+                        if isinstance(error, dict)
+                        and ("stock" in normalize(error.get("name") or "")
+                             or "insufficient" in normalize(error.get("name") or ""))),
+                       "InsufficientStockError")
+    customer_var = codegen.sanitize(customer, "record").lower()
+    product_var = codegen.sanitize(product_name, "record").lower()
+    read_param = next(
+        (param.get("name") for param in product_read_method.get("params") or []
+         if isinstance(param, dict) and param.get("name")), product_pk)
+    customer_pk = primary_key_of(ctx, customer)
+    customer_read_param = next(
+        (param.get("name") for param in customer_read_method.get("params") or []
+         if isinstance(param, dict) and param.get("name")), customer_pk)
+    order_args = []
+    for key, raw in order_params.items():
+        if key == normalize(customer) + "id":
+            order_args.append(f"{codegen.sanitize(raw, 'kw')}={customer_param}")
+        elif key in ("orderdate", "createdat", "date"):
+            value = (f"({order_date_param} or datetime.datetime.now())"
+                     if order_date_param else "datetime.datetime.now()")
+            order_args.append(f"{codegen.sanitize(raw, 'kw')}={value}")
+        elif key == "status":
+            value = (f"({status_param} or 'pending')"
+                     if status_param else "'pending'")
+            order_args.append(f"{codegen.sanitize(raw, 'kw')}={value}")
+        elif key in ("totalamount", "total", "amount"):
+            value = (f"({total_param} or 0)" if total_param else "0")
+            order_args.append(f"{codegen.sanitize(raw, 'kw')}={value}")
+    item_key = normalize(product_fk.get("name") or "product_id")
+    quantity_key = "quantity"
+    lines = [
+        f"items = {items_param} or []",
+        "if isinstance(items, str):",
+        "    try:",
+        "        items = json.loads(items)",
+        "    except (TypeError, ValueError):",
+        "        raise ValueError('order items must be a JSON list')",
+        "if not isinstance(items, list):",
+        "    raise ValueError('order items must be a list')",
+        f"{customer_var} = self._repos[{codegen.sanitize(customer_repo.get('interface_name') or customer, 'Repository')!r}].{codegen.sanitize(customer_read, 'method')}({codegen.sanitize(customer_read_param, 'param')}={customer_param})",
+        f"if {customer_var} is None:",
+        f"    raise errors.{codegen.sanitize(customer_error)}",
+        "for item in items:",
+        f"    product_id = item.get({product_fk.get('name')!r}) if isinstance(item, dict) else None",
+        "    quantity = item.get('quantity') if isinstance(item, dict) else None",
+        f"    if product_id is None or quantity is None:",
+        f"        raise ValueError('each order item needs {product_fk.get('name')} and quantity')",
+        f"    {product_var} = self._repos[{codegen.sanitize(product_repo.get('interface_name') or product_name, 'Repository')!r}].{codegen.sanitize(product_read, 'method')}({codegen.sanitize(read_param, 'param')}=product_id)",
+        f"    if {product_var} is None:",
+        f"        raise errors.{codegen.sanitize(product_error)}",
+        "    if quantity <= 0:",
+        "        raise ValueError('quantity must be positive')",
+        f"    product_stock = {product_var}.get({stock!r}) if isinstance({product_var}, dict) else getattr({product_var}, {stock!r}, None)",
+        "    if product_stock is not None and product_stock < quantity:",
+        f"        raise errors.{codegen.sanitize(stock_error)}",
+        f"order = self._repos[{codegen.sanitize(order_repo.get('interface_name') or order, 'Repository')!r}].{codegen.sanitize(create_order.get('name'), 'method')}({', '.join(order_args)})",
+        "for item in items:",
+        f"    product_id = item.get({product_fk.get('name')!r})",
+        "    quantity = item.get('quantity')",
+        f"    {product_var} = self._repos[{codegen.sanitize(product_repo.get('interface_name') or product_name, 'Repository')!r}].{codegen.sanitize(product_read, 'method')}({codegen.sanitize(read_param, 'param')}=product_id)",
+    ]
+    line_args = []
+    for key, raw in line_params.items():
+        if key == normalize(order) + "id":
+            line_args.append(f"{codegen.sanitize(raw, 'kw')}=order.{order_pk}")
+        elif key == item_key:
+            line_args.append(f"{codegen.sanitize(raw, 'kw')}=product_id")
+        elif key == quantity_key:
+            line_args.append(f"{codegen.sanitize(raw, 'kw')}=quantity")
+        elif line_price is not None and key == normalize(line_price.get("name")):
+            item_price = line_price.get("name")
+            fallback = (f"({product_var}.get({price!r}) if isinstance({product_var}, dict) "
+                        f"else getattr({product_var}, {price!r}, 0))" if price else "0")
+            value = (f"(item.get({item_price!r}) if isinstance(item, dict) "
+                     f"and item.get({item_price!r}) is not None else {fallback})")
+            line_args.append(f"{codegen.sanitize(raw, 'kw')}={value}")
+    lines.append(
+        f"    self._repos[{codegen.sanitize(line_repo.get('interface_name') or line_model['name'], 'Repository')!r}].{codegen.sanitize(create_line.get('name'), 'method')}({', '.join(line_args)})")
+    lines.append(
+        f"    child_stock = {product_var}.get({stock!r}) if isinstance({product_var}, dict) else getattr({product_var}, {stock!r})")
+    lines.append(
+        f"    self._repos[{codegen.sanitize(product_repo.get('interface_name') or product_name, 'Repository')!r}].{codegen.sanitize(product_update.get('name'), 'method')}({codegen.sanitize(product_pk, 'kw')}=product_id, {codegen.sanitize(stock, 'kw')}=child_stock - quantity)")
+    order_id_expr = (f"order.get({order_pk!r}) if isinstance(order, dict) "
+                     f"else getattr(order, {order_pk!r}, None)")
+    if "int" in return_text and "order" not in return_text:
+        lines += [f"order_id = {order_id_expr}", "return order_id"]
+    elif "order" in return_text:
+        lines.append("return order")
+    else:
+        lines.append("return None")
     return lines
 
 

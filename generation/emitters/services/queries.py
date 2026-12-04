@@ -199,6 +199,136 @@ def _service_available_list_body(ctx, method, params, returns):
     ]
 
 
+def _service_relational_search_body(ctx, method, params, returns):
+    """Search a list by a repository filter, a parent customer, or a date range."""
+    name = normalize(method.get("name") or "")
+    if "search" not in name or not params or "list" not in normalize(returns):
+        return None
+    words = {normalize(token) for token in
+             re.findall(r"[A-Za-z_][A-Za-z0-9_]*", returns or "")}
+    target = next((item for item in ctx.get("entity_names") or []
+                   if normalize(item) in words), None)
+    if target is None:
+        mentions = [
+            (normalize(name).find(normalize(item)), item)
+            for item in ctx.get("entity_names") or []
+            if normalize(item) and normalize(item) in normalize(name)
+        ]
+        mentions = [item for item in mentions if item[0] >= 0]
+        if mentions:
+            target = min(mentions, key=lambda item: item[0])[1]
+    if target is None:
+        return None
+    repo = next((item for item in ctx.get("repositories") or []
+                 if isinstance(item, dict)
+                 and normalize(item.get("entity") or "") == normalize(target)),
+                None)
+    if repo is None:
+        return None
+    repo_cls = codegen.sanitize(repo.get("interface_name") or target, "Repository")
+    service_params = {normalize(raw): ident for raw, ident, _kind in params}
+    # Exact repository filter with the same parameters.
+    for candidate in repo.get("methods") or []:
+        if not isinstance(candidate, dict) or not candidate.get("name"):
+            continue
+        if codegen.classify_crud(candidate.get("name") or "") in (
+                "create", "update", "delete"):
+            continue
+        if "list" not in normalize(candidate.get("return_type") or ""):
+            continue
+        candidate_params = {
+            normalize(param.get("name")): param.get("name")
+            for param in candidate.get("params") or []
+            if isinstance(param, dict) and param.get("name")
+        }
+        if set(service_params) <= set(candidate_params):
+            args = ", ".join(
+                f"{codegen.sanitize(candidate_params[key], 'kw')}={ident}"
+                for key, ident in service_params.items())
+            return [f"return self._repos[{repo_cls!r}]."
+                    f"{codegen.sanitize(candidate['name'], 'method')}({args})"]
+    # Date range over the target's own date field.
+    if len(params) == 2:
+        date_field = next((field_name for field_name, field in fields_of(ctx, target)
+                           if isinstance(field, dict)
+                           and "date" in normalize(field_name)), None)
+        read_all = next((item.get("name") for item in repo.get("methods") or []
+                         if isinstance(item, dict)
+                         and normalize(item.get("name") or "") in (
+                             "readall", "listall")), None)
+        if date_field and read_all:
+            start, end = params[0][1], params[1][1]
+            return [
+                f"records = self._repos[{repo_cls!r}].{codegen.sanitize(read_all, 'method')}()",
+                "result = []",
+                "for record in records:",
+                f"    value = getattr(record, {date_field!r}, None)",
+                "    if value is None:",
+                "        continue",
+                "    text = str(value)[:10]",
+                f"    if {start} is not None and text < str({start})[:10]:",
+                "        continue",
+                f"    if {end} is not None and text > str({end})[:10]:",
+                "        continue",
+                "    result.append(record)",
+                "return result",
+            ]
+    # Parent chain: invoices by customer via orders.
+    customer_param = next((ident for key, ident in service_params.items()
+                           if key == "customerid"), None)
+    if customer_param is None:
+        return None
+    parent = None
+    parent_fk = None
+    for field_name, field in fields_of(ctx, target):
+        if not isinstance(field, dict) or not isinstance(field.get("foreign_key"), dict):
+            continue
+        candidate = normalize(field["foreign_key"].get("target_entity") or "")
+        if candidate in {normalize(item) for item in ctx.get("entity_names") or []}:
+            parent = next(item for item in ctx["entity_names"]
+                          if normalize(item) == candidate)
+            parent_fk = field_name
+            break
+    if parent is None:
+        return None
+    parent_repo = next((item for item in ctx.get("repositories") or []
+                        if isinstance(item, dict)
+                        and normalize(item.get("entity") or "") == normalize(parent)), None)
+    if parent_repo is None:
+        return None
+    parent_read = next(
+        (item.get("name") for item in parent_repo.get("methods") or []
+         if isinstance(item, dict)
+         and normalize(item.get("name") or "") in (
+             "findbycustomerid", "getordersbycustomerid", "readbycustomerid")),
+        None)
+    child_read = next(
+        (item.get("name") for item in repo.get("methods") or []
+         if isinstance(item, dict)
+         and normalize(item.get("name") or "") in (
+             "findbyorderid", "getinvoicesbyorderid", "readbyorderid")),
+        None)
+    if parent_read is None or child_read is None:
+        return None
+    parent_pk = primary_key_of(ctx, parent)
+    parent_cls = codegen.sanitize(
+        parent_repo.get("interface_name") or parent, "Repository")
+    lines = [
+        f"parents = self._repos[{parent_cls!r}].{codegen.sanitize(parent_read, 'method')}({customer_param})",
+        "result = []",
+        "for parent in parents:",
+        f"    child = self._repos[{repo_cls!r}].{codegen.sanitize(child_read, 'method')}(parent.{parent_pk})",
+        "    if child is None:",
+        "        continue",
+        "    if isinstance(child, list):",
+        "        result.extend(child)",
+        "    else:",
+        "        result.append(child)",
+        "return result",
+    ]
+    return lines
+
+
 def _service_search_delegate_body(ctx, method, params, returns):
     """Delegate a list search to the matching repository search."""
     name = normalize(method.get("name") or "")

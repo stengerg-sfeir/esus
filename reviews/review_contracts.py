@@ -736,6 +736,19 @@ def _stock_reservation_effect(ctx, role, text, method=None):
     spec = pattern_rules.stock_flow()
     if not spec:
         return None
+    if method is not None and "update" in normalize(method.get("name") or ""):
+        # `update_product_stock(product_id, new_stock_quantity)` is a direct
+        # setter, even if its description also mentions increases/decreases
+        # elsewhere. A parameter naming the stock field proves the set.
+        for param in method.get("params") or []:
+            if not isinstance(param, dict) or not param.get("name"):
+                continue
+            name = normalize(param.get("name"))
+            if name.endswith("id"):
+                continue
+            if any(token in name for token in (
+                    "stock", "copies", "quantity", "qty")):
+                return None
     lowered = text.lower()
 
     def terms(values):
@@ -799,6 +812,17 @@ def _collection_parent(ctx, holder, method):
                  if normalize(item) in normalize(returns)]
     if by_return:
         return by_return[0]
+    method_name = normalize(method.get("name") or "")
+    owner_name = normalize(holder or "")
+    mentions = [
+        (method_name.find(normalize(item)), item)
+        for item in ctx.get("entity_names") or []
+        if normalize(item) and normalize(item) in method_name
+        and normalize(item) in owner_name
+    ]
+    mentions = [item for item in mentions if item[0] >= 0]
+    if mentions:
+        return min(mentions, key=lambda item: item[0])[1]
     owner = normalize(holder or "")
     for suffix in ("service", "repository", "manager"):
         if owner.endswith(suffix):
@@ -846,11 +870,40 @@ def _collection_create(ctx, method, holder=None):
         payload = any(not field.get("primary_key")
                       and not isinstance(field.get("foreign_key"), dict)
                       for field in fields)
-        if not related or not payload:
-            continue
-        call = _create_call(ctx, entity, "service")
-        if call:
-            return {"class": entity, "call": call}
+        if related and payload:
+            call = _create_call(ctx, entity, "service")
+            if call:
+                return {"class": entity, "call": call}
+        # `create_order_with_products(customer_id, products)` names the
+        # product collection, but the row to create is the join/line model
+        # (`OrderProduct`/`OrderItem`), which owns the parent FK, product FK
+        # and payload. Use it only when its product FK points at this entity.
+        for candidate in ctx.get("models") or []:
+            if not isinstance(candidate, dict) or not candidate.get("name"):
+                continue
+            candidate_fields = [field for field in candidate.get("fields") or []
+                                if isinstance(field, dict) and field.get("name")]
+            parent_fk = next(
+                (field for field in candidate_fields
+                 if isinstance(field.get("foreign_key"), dict)
+                 and normalize(field["foreign_key"].get("target_entity") or "")
+                 == normalize(parent)), None)
+            product_fk = next(
+                (field for field in candidate_fields
+                 if isinstance(field.get("foreign_key"), dict)
+                 and normalize(field["foreign_key"].get("target_entity") or "")
+                 == normalize(entity)), None)
+            quantity = next(
+                (field for field in candidate_fields
+                 if normalize(field.get("name") or "") == "quantity"), None)
+            if parent_fk is None or product_fk is None or quantity is None:
+                continue
+            if normalize(((product_fk.get("foreign_key") or {}).get(
+                    "target_entity") or "")) != normalize(entity):
+                continue
+            call = _create_call(ctx, candidate["name"], "service")
+            if call:
+                return {"class": candidate["name"], "call": call}
     return None
 
 
@@ -936,6 +989,12 @@ def add_inferred_collection_creates(output_dir):
                           "preconditions": [], "order": [], "forbid": []}
                 records.append(record)
             creates = record.setdefault("creates", [])
+            parent = _collection_parent(ctx, holder, method)
+            parent_call = _create_call(ctx, parent, "service") if parent else None
+            if parent and parent_call and not any(
+                    item.get("class") == parent for item in creates):
+                creates.append({"class": parent, "call": parent_call})
+                changed += 1
             if not any(item.get("class") == create["class"] for item in creates):
                 creates.append(create)
                 changed += 1
