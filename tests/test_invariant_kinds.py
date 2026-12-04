@@ -19,6 +19,7 @@ matches worth keeping.
 
 import unittest
 
+from kernel.extraction import classification
 from kernel.extraction.classification import classification_items
 from kernel.extraction.prompts import INVARIANTS_SYSTEM
 
@@ -39,26 +40,19 @@ class StepFClassifiesRulesOnly(unittest.TestCase):
         items = self.items(tagged(("member.is_active must be a boolean", "schema")))
         self.assertEqual(items, [])
 
-    def test_a_rule_invariant_is_classified(self):
+    def test_a_rule_invariant_is_not_a_method_pattern(self):
         items = self.items(tagged(("available_copies must not exceed the copies added", "rule")))
-        self.assertEqual(items, [("invariant", "available_copies must not exceed the copies added")])
+        self.assertEqual(items, [])
 
-    def test_only_the_rules_survive_a_mixed_list(self):
+    def test_invariants_are_not_sent_to_the_method_classifier(self):
         items = self.items(
             tagged(
                 ("category.description is optional", "schema"),
                 ("loan.return_date must be null if loan.status is 'active'", "rule"),
-                ("category.id is auto-incremented primary key", "schema"),
                 ("wine.selling_price must be strictly greater than wine.cost_price", "rule"),
             )
         )
-        self.assertEqual(
-            [text for _, text in items],
-            [
-                "loan.return_date must be null if loan.status is 'active'",
-                "wine.selling_price must be strictly greater than wine.cost_price",
-            ],
-        )
+        self.assertEqual(items, [])
 
     def test_contract_methods_carry_their_full_signature(self):
         """The tag does not touch contracts, and the signature is now classified.
@@ -110,10 +104,31 @@ class StepFClassifiesRulesOnly(unittest.TestCase):
             [("contract:LoanService.borrow_book", "borrow_book() -> ?: Borrows one.")],
         )
 
-    def test_an_untagged_string_is_still_classified(self):
-        """The pre-tagging shape: every invariant was classified then."""
+    def test_an_untagged_string_is_not_a_method_pattern(self):
+        """The pre-tagging shape also stays out of the method classifier."""
         items = self.items(["sku must be unique across all products"])
-        self.assertEqual(items, [("invariant", "sku must be unique across all products")])
+        self.assertEqual(items, [])
+
+    def test_a_rule_invariant_is_recorded_as_an_explicit_gap(self):
+        class Log:
+            def __init__(self):
+                self.lines = []
+
+            def write(self, message):
+                self.lines.append(message)
+
+        documents = {
+            "invariants": tagged(
+                ("A customer can have multiple orders, but each order must "
+                 "be associated with exactly one customer.", "rule")),
+            "service_contracts": [],
+            "data_models": [],
+        }
+        matches = classification.classify_documents(None, documents, Log())
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["source"], "invariant")
+        self.assertEqual(matches[0]["pattern_id"], "NO_PATTERN_IN_DOMAIN")
+        self.assertEqual(matches[0]["decision"], "undefined")
 
     def test_an_empty_or_missing_document_yields_nothing(self):
         for value in ([], None, {"invariants": []}):

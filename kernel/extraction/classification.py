@@ -140,9 +140,14 @@ def classify_documents(classifier, documents, log):
     catalog = load_catalog()
     items = classification_items(documents)
 
+    invariant_matches = _invariant_gap_matches(documents)
     if not items:
-        log.write("[ok] step patterns: nothing to classify")
-        return []
+        for entry in invariant_matches:
+            log.write(
+                f"    gap [{entry['pattern_id']}] invariant: {entry['text']}")
+        if not invariant_matches:
+            log.write("[ok] step patterns: nothing to classify")
+        return invariant_matches
 
     matches = []
     gaps = []
@@ -283,14 +288,44 @@ def classify_documents(classifier, documents, log):
             }
         )
 
+    method_gaps = len(gaps)
+    for entry in invariant_matches:
+        matches.append(entry)
+        gaps.append(("invariant", NO_PATTERN_IN_DOMAIN, entry["text"]))
+
     log.write(
         f"[ok] step patterns: {total} item(s) — {standard_crud} standard CRUD, "
-        f"{total - standard_crud - len(gaps)} pattern(s), {len(gaps)} gap(s)"
+        f"{total - standard_crud - method_gaps} pattern(s), {len(gaps)} gap(s)"
     )
     for source, pattern_id, text in gaps:
         log.write(f"    gap [{pattern_id}] {source}: {text}")
 
     return matches
+
+
+def _invariant_gap_matches(documents):
+    """Explicit gaps for rule invariants; never method-pattern ties."""
+    return [
+        {
+            "source": "invariant",
+            "text": text,
+            "domain": "NO_MATCH",
+            "pattern_id": NO_PATTERN_IN_DOMAIN,
+            "confidence": 0.0,
+            "decision": UNDEFINED,
+            "undecided_stage": None,
+            "runner_up_pattern_id": None,
+            "runner_up_confidence": 0.0,
+            "margin": None,
+            "domain_runner_up": None,
+            "domain_runner_up_confidence": 0.0,
+            "domain_margin": 0.0,
+            "claimed_pattern_id": None,
+            "claimed_confidence": None,
+            "rejection": "invariants are constraints, not method patterns",
+        }
+        for text in _rule_invariants(documents.get("invariants"))
+    ]
 
 
 def classification_items(documents):
@@ -306,8 +341,11 @@ def classification_items(documents):
     guessed from prose here (`grammar_open.invariant_list`).
     """
     items = []
-    for invariant in _rule_invariants(documents.get("invariants")):
-        items.append(("invariant", invariant))
+    # Invariants are constraints, not methods: classifying them with the method
+    # pattern catalogue produced ties between stock/state guards for a
+    # relational cardinality rule. They are emitted as an explicit gap below
+    # instead, so a missing invariant constraint is visible but never a human
+    # pattern choice.
     for contract in _dict_list(documents.get("service_contracts")):
         service = contract.get("service_name") or ""
         for method in _dict_list(contract.get("methods")):

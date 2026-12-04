@@ -94,6 +94,7 @@ def check_errors(errors, report):
         names.append(name)
 
         _check_base(name, item.get("base"), report)
+        _check_scope(name, item.get("scope"), report)
         _check_description(name, item.get("description"), report)
 
     return tuple(names)
@@ -107,6 +108,18 @@ def _check_base(name, base, report):
         report.warning(
             "unsupported_value",
             f"errors: '{name}' derives from '{base}', which is not one of {', '.join(BASE_ERRORS)}",
+        )
+
+
+def _check_scope(name, scope, report):
+    if scope is None:
+        # Older documents predate the field. They keep their historical
+        # method-precondition behaviour; only an explicit value is judged.
+        return
+    if scope not in ("method", "global", "unknown"):
+        report.warning(
+            "unsupported_value",
+            f"errors: '{name}' has scope '{scope}', not method/global/unknown",
         )
 
 

@@ -47,7 +47,11 @@ class LazyClassifierTests(unittest.TestCase):
         run = pipeline.Pipeline(llm=None, log=_RecordingLog(), classifier_factory=factory)
         run.documents = {
             "invariants": [{"kind": "rule", "text": "a borrow must not exceed copies"}],
-            "service_contracts": [],
+            "service_contracts": [{
+                "service_name": "LoanService",
+                "methods": [{"name": "borrow_book", "description": "Borrows one.",
+                             "params": [], "return_type": "Loan"}],
+            }],
         }
 
         seen = {}
@@ -69,7 +73,11 @@ class LazyClassifierTests(unittest.TestCase):
         run = pipeline.Pipeline(llm=extractor, log=_RecordingLog())
         run.documents = {
             "invariants": [{"kind": "rule", "text": "a borrow must not exceed copies"}],
-            "service_contracts": [],
+            "service_contracts": [{
+                "service_name": "LoanService",
+                "methods": [{"name": "borrow_book", "description": "Borrows one.",
+                             "params": [], "return_type": "Loan"}],
+            }],
         }
 
         seen = {}
@@ -97,7 +105,11 @@ class LazyClassifierTests(unittest.TestCase):
         )
         run.documents = {
             "invariants": [{"kind": "rule", "text": "a borrow must not exceed copies"}],
-            "service_contracts": [],
+            "service_contracts": [{
+                "service_name": "LoanService",
+                "methods": [{"name": "borrow_book", "description": "Borrows one.",
+                             "params": [], "return_type": "Loan"}],
+            }],
         }
 
         seen = {}
