@@ -32,6 +32,7 @@ DOCUMENT_NAMES = (
     "data_models",
     "components",
     "service_contracts",
+    "technical_concerns",
     "interaction_adapters",
     "persistence_ports",
     "pattern_matches",

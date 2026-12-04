@@ -187,6 +187,34 @@ Implementation (2026-12-03, simplified after the first full run):
   the probe then reports 0 blockers and 66/66. Review sidecars must be produced
   after the final repair, or re-stamped by the repair workflow.
 
+Capability-first service planning (opt-in `ESUS_SERVICE_PLAN_LLM=1`):
+
+- The mechanical skeleton is repositories only. Capabilities are then extracted
+  first, responsibilities are attached to capability ids, and one service set is
+  chosen before capabilities are assigned to services or non-service owners.
+  Explicit service names in the intentions are passed to the service-set call
+  so a stated `LibraryService` is preferred over fragmented parallel names.
+- Only `owner=service` creates a service; technical concerns stay in the
+  `technical_concerns` sidecar and do not become services. Validation may still
+  be a service when the capabilities show a real business policy.
+- Error entries now carry `scope` (`method`, `global`, `unknown`); only
+  method-scoped errors become contract preconditions. Rule invariants are
+  **not** classified as method patterns: they are recorded as explicit
+  `NO_PATTERN_IN_DOMAIN` gaps, so a missing invariant constraint is visible
+  without a stock-vs-state tie.
+- Contract inference keeps global errors out, uses the direct create object,
+  treats a field read as a read (not a stock mutation), uses `qty`/`quantity`
+  for restocks, binds direct and FK-related entities, and merges stock plus
+  state effects with an explicit write order. Closed contracts therefore emit
+  borrow/return/restock bodies without an LLM.
+- Targeted Metal results: `prompt_19` 0 blockers / 32 acceptance checks;
+  `prompt_inventory` 0 blockers / 0 stubs / 72 checks; `prompt_library_system`
+  0 blockers / 0 stubs / 120 checks; `prompt_56` 0 blockers, one justified
+  create contract, 118 checks; `prompt_60` 0 failures and one residual
+  `create_order` stub.
+- The planner remains opt-in until the full 66-prompt A/B and the CUDA run;
+  the targeted A/B is green on the five prompts above.
+
 Exit: service-contract tokens and retries fall, no orphan service becomes a
 generation stub, and the review queue does not grow.
 

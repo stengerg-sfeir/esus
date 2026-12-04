@@ -65,6 +65,7 @@ ERRORS = "errors"
 INVARIANTS = "invariants"
 COMPONENTS = "components"
 SERVICE_CONTRACTS = "service_contracts"
+TECHNICAL_CONCERNS = "technical_concerns"
 COMPONENTS_SPLIT = os.environ.get("ESUS_COMPONENTS_SPLIT") == "1"
 PARALLEL = os.environ.get("ESUS_PARALLEL") == "1"
 MECHANICAL_SCHEMA = os.environ.get("ESUS_MECHANICAL_SCHEMA") == "1"
@@ -731,36 +732,75 @@ class Pipeline:
             persistence_ports=self.documents.get(PERSISTENCE_PORTS),
             log=self.log,
         )
-        # The mechanical skeleton is repositories only. A service explicitly
-        # named in an intention (`InventoryService`, `LibraryService`) is a
-        # fact; the optional planner can add services not named that way. The
-        # local model proposed zero services on all 66 calibration prompts, so
-        # the planner is opt-in and the factual fallback is always applied.
+        # The mechanical skeleton is repositories only. Service ownership is
+        # discovered in three semantic steps: capabilities first, their
+        # responsibilities second, then one owner decision per capability.
+        # A service explicitly named in an intention remains a factual fallback.
+        entity_names = [entity.name for entity in entities]
+        command_leaves = service_plan.command_leaves(
+            self.documents.get(COMPONENTS))
         if plan is not None:
             if SERVICE_PLAN_LLM:
-                planned = self._generate(
-                    "service_plan",
-                    prompts.service_plan(
-                        plan.names,
+                capability_payload = self._generate(
+                    "capability_plan",
+                    prompts.capability_plan(
                         self.documents.get(INTENTIONS) or (),
-                        service_plan.command_leaves(
-                            self.documents.get(COMPONENTS)),
+                        command_leaves,
+                        entity_names,
                     ),
-                    grammar_open.service_plan(),
+                    grammar_open.capability_plan(),
                     store=False,
                 )
-                if planned is not None:
-                    proposed = [
-                        item.get("service_name") for item in planned
-                        if isinstance(item, dict) and item.get("service_name")
+                capabilities = (
+                    capability_payload.get("capabilities")
+                    if isinstance(capability_payload, dict) else None
+                )
+                if isinstance(capability_payload, dict):
+                    self.documents[TECHNICAL_CONCERNS] = (
+                        capability_payload.get("technical_concerns") or [])
+                responsibilities = None
+                if capabilities is not None:
+                    responsibilities = self._generate(
+                        "responsibilities",
+                        prompts.capability_responsibilities(
+                            capabilities,
+                            self.documents.get(INTENTIONS) or (),
+                            command_leaves,
+                            entity_names,
+                        ),
+                        grammar_open.capability_responsibilities(),
+                        store=False,
+                    )
+                decisions = None
+                if capabilities is not None and responsibilities is not None:
+                    repositories = [
+                        f"{name}: create, read_one, read_all, update, delete"
+                        for name in plan.names if name.endswith("Repository")
                     ]
-                    self.log.write(
-                        f"[ok] service plan: model proposed {len(proposed)} "
-                        f"service(s): {', '.join(proposed) if proposed else 'none'}"
+                    explicit_names = service_plan.explicit_service_names(
+                        self.documents.get(INTENTIONS) or ())
+                    decisions = self._generate(
+                        "capability_services",
+                        prompts.capability_services(
+                            capabilities,
+                            responsibilities,
+                            repositories,
+                            entity_names,
+                            command_leaves,
+                            explicit_names,
+                        ),
+                        grammar_open.capability_services(),
+                        store=False,
                     )
-                    plan = service_plan.apply_model_plan(
-                        plan, planned, log=self.log,
-                    )
+                    if decisions is not None:
+                        plan = service_plan.apply_capability_services(
+                            plan,
+                            capabilities,
+                            responsibilities,
+                            decisions,
+                            entity_names,
+                            log=self.log,
+                        )
             else:
                 self.log.write(
                     "[ok] service plan: LLM planner disabled; using explicit "

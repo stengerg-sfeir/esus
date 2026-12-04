@@ -194,6 +194,332 @@ def apply_model_plan(plan, payload, log=None):
     )
 
 
+def apply_service_decisions(plan, responsibilities, decisions, entities,
+                            log=None):
+    """Add only the responsibilities whose owner is explicit `service`.
+
+    The responsibility ids are validated against stage 1, the root entity
+    against the extracted models, and a service name against the mechanical
+    repositories. A repository/none/unknown decision never creates a service.
+    """
+    if plan is None:
+        return plan
+    responsibility_text = {}
+    for item in responsibilities or ():
+        if not isinstance(item, dict):
+            continue
+        identifier = _name(item.get("id"))
+        if identifier:
+            responsibility_text[identifier] = _name(
+                item.get("responsibility")) or ""
+    entity_names = {normalize(name) for name in entities or ()}
+    reasons = dict(plan.evidence)
+    seen = {normalize(name) for name in reasons}
+    used_responsibilities = {}
+    added = 0
+    for decision in decisions or ():
+        if not isinstance(decision, dict):
+            continue
+        owner = str(decision.get("owner") or "").strip().lower()
+        if owner != "service":
+            continue
+        identifier = _name(decision.get("responsibility"))
+        service_name = _name(decision.get("service_name"))
+        rationale = _name(decision.get("rationale"))
+        raw_roots = decision.get("root_entities")
+        if isinstance(raw_roots, str):
+            raw_roots = [raw_roots]
+        roots = [
+            _name(item) for item in raw_roots or ()
+            if _name(item) is not None
+        ]
+        if identifier not in responsibility_text or not service_name:
+            if log is not None:
+                log.write(
+                    f"[!] service decisions: ignored invalid service decision "
+                    f"{decision!r}")
+            continue
+        if not service_name.endswith("Service") or not rationale or not roots:
+            if log is not None:
+                log.write(
+                    f"[!] service decisions: {service_name or identifier} "
+                    "needs a Service name, a rationale and root_entities")
+            continue
+        if any(normalize(root) not in entity_names for root in roots):
+            if log is not None:
+                log.write(
+                    f"[!] service decisions: {service_name} has unknown root "
+                    f"{roots!r} — ignored")
+            continue
+        if identifier in used_responsibilities:
+            continue
+        normalized_name = normalize(service_name)
+        if normalized_name in seen and normalized_name not in {
+                normalize(name) for name in used_responsibilities.values()}:
+            # A repository (or a different existing service) cannot be
+            # redefined by a decision. Existing decision services may collect
+            # more responsibilities.
+            continue
+        evidence = responsibility_text[identifier]
+        if rationale and rationale not in evidence:
+            evidence = f"{evidence}; {rationale}"
+        if decision.get("evidence"):
+            evidence = f"{evidence}; {decision.get('evidence')}"
+        reasons[service_name] = (
+            f"{reasons[service_name]}; {evidence}"
+            if service_name in reasons else evidence
+        )
+        seen.add(normalized_name)
+        used_responsibilities[identifier] = service_name
+        added += 1
+    if log is not None and added:
+        log.write(
+            f"[ok] service decisions: {added} responsibility-led service "
+            "assignment(s)")
+    ordered = sorted(reasons, key=name_key)
+    return ServicePlan(
+        names=tuple(ordered),
+        evidence=tuple((name, reasons[name]) for name in ordered),
+    )
+
+
+def apply_capability_services(plan, capabilities, responsibilities, payload,
+                              entities, log=None):
+    """Add a service set chosen before capability assignment."""
+    if plan is None or not isinstance(payload, dict):
+        return plan
+    capability_text = {}
+    for item in capabilities or ():
+        if not isinstance(item, dict):
+            continue
+        identifier = _name(item.get("id"))
+        if identifier:
+            capability_text[identifier] = _name(item.get("capability")) or ""
+    responsibilities_by_capability = {}
+    for item in responsibilities or ():
+        if not isinstance(item, dict):
+            continue
+        identifier = _name(item.get("id"))
+        capability = _name(item.get("capability"))
+        if identifier and capability:
+            responsibilities_by_capability.setdefault(capability, []).append(
+                (identifier, _name(item.get("responsibility")) or ""))
+    entity_names = {normalize(name) for name in entities or ()}
+    reasons = dict(plan.evidence)
+    seen = {normalize(name) for name in reasons}
+    decision_services = set()
+    assigned = set()
+    added = 0
+
+    def assign_service(service):
+        nonlocal added
+        if not isinstance(service, dict):
+            return
+        service_name = _name(service.get("service_name"))
+        rationale = _name(service.get("rationale"))
+        raw_roots = service.get("root_entities")
+        roots = [_name(item) for item in raw_roots or () if _name(item)]
+        capability_ids = [
+            _name(item) for item in service.get("capabilities") or ()
+            if _name(item)
+        ]
+        if not service_name or not service_name.endswith("Service") \
+                or not rationale or not roots or not capability_ids:
+            if log is not None:
+                log.write(
+                    f"[!] capability services: invalid service {service!r}")
+            return
+        if any(normalize(root) not in entity_names for root in roots):
+            if log is not None:
+                log.write(
+                    f"[!] capability services: {service_name} has unknown "
+                    f"root(s) {roots!r} — ignored")
+            return
+        valid_capabilities = [
+            capability for capability in capability_ids
+            if capability in capability_text
+        ]
+        if not valid_capabilities:
+            if log is not None:
+                log.write(
+                    f"[!] capability services: {service_name} names no known "
+                    "capability")
+            return
+        normalized_name = normalize(service_name)
+        if normalized_name in seen and normalized_name not in decision_services:
+            if log is not None:
+                log.write(
+                    f"[!] capability services: {service_name} collides with "
+                    "an existing repository/service")
+            return
+        evidence_parts = [rationale]
+        for capability in valid_capabilities:
+            evidence_parts.append(capability_text[capability])
+            evidence_parts.extend(
+                text for _identifier, text in
+                responsibilities_by_capability.get(capability, ()) if text)
+        evidence = "; ".join(part for part in evidence_parts if part)
+        reasons[service_name] = (
+            f"{reasons[service_name]}; {evidence}"
+            if service_name in reasons else evidence
+        )
+        seen.add(normalized_name)
+        decision_services.add(normalized_name)
+        for capability in valid_capabilities:
+            if capability in assigned:
+                if log is not None:
+                    log.write(
+                        f"[!] capability services: capability {capability} is "
+                        "assigned more than once — ignored in the later service")
+                continue
+            assigned.add(capability)
+            added += 1
+
+    for service in payload.get("services") or ():
+        assign_service(service)
+
+    for item in payload.get("non_service_capabilities") or ():
+        if not isinstance(item, dict):
+            continue
+        capability = _name(item.get("capability"))
+        owner = str(item.get("owner") or "").strip().lower()
+        if capability not in capability_text or owner not in (
+                "repository", "none", "unknown"):
+            if log is not None:
+                log.write(
+                    f"[!] capability services: invalid non-service decision "
+                    f"{item!r}")
+            continue
+        if capability in assigned:
+            if log is not None:
+                log.write(
+                    f"[!] capability services: capability {capability} is "
+                    "assigned more than once")
+            continue
+        assigned.add(capability)
+
+    missing = sorted(set(capability_text) - assigned)
+    if missing and log is not None:
+        log.write(
+            f"[!] capability services: {len(missing)} capability(ies) not "
+            f"assigned: {', '.join(missing)}")
+    if log is not None and added:
+        log.write(
+            f"[ok] capability services: {added} capability(ies) assigned to "
+            f"{len(decision_services)} service(s)")
+    ordered = sorted(reasons, key=name_key)
+    return ServicePlan(
+        names=tuple(ordered),
+        evidence=tuple((name, reasons[name]) for name in ordered),
+    )
+
+
+def apply_capability_decisions(plan, capabilities, responsibilities, decisions,
+                               entities, log=None):
+    """Add services decided per capability, allowing multi-root grouping."""
+    if plan is None:
+        return plan
+    capability_text = {}
+    for item in capabilities or ():
+        if not isinstance(item, dict):
+            continue
+        identifier = _name(item.get("id"))
+        if identifier:
+            capability_text[identifier] = _name(item.get("capability")) or ""
+    responsibilities_by_capability = {}
+    for item in responsibilities or ():
+        if not isinstance(item, dict):
+            continue
+        identifier = _name(item.get("id"))
+        capability = _name(item.get("capability"))
+        if identifier and capability:
+            responsibilities_by_capability.setdefault(capability, []).append(
+                (identifier, _name(item.get("responsibility")) or ""))
+    entity_names = {normalize(name) for name in entities or ()}
+    reasons = dict(plan.evidence)
+    seen = {normalize(name) for name in reasons}
+    decision_services = set()
+    used_capabilities = set()
+    added = 0
+    for decision in decisions or ():
+        if not isinstance(decision, dict):
+            continue
+        owner = str(decision.get("owner") or "").strip().lower()
+        capability = _name(decision.get("capability"))
+        if owner != "service":
+            continue
+        service_name = _name(decision.get("service_name"))
+        rationale = _name(decision.get("rationale"))
+        raw_roots = decision.get("root_entities")
+        if isinstance(raw_roots, str):
+            raw_roots = [raw_roots]
+        roots = [_name(item) for item in raw_roots or () if _name(item)]
+        if capability not in capability_text:
+            if log is not None:
+                log.write(
+                    f"[!] capability decisions: unknown capability {capability!r}")
+            continue
+        if not service_name or not service_name.endswith("Service") \
+                or not rationale or not roots:
+            if log is not None:
+                log.write(
+                    f"[!] capability decisions: {service_name or capability} "
+                    "needs a Service name, a rationale and root_entities")
+            continue
+        if any(normalize(root) not in entity_names for root in roots):
+            if log is not None:
+                log.write(
+                    f"[!] capability decisions: {service_name} has unknown "
+                    f"root(s) {roots!r} — ignored")
+            continue
+        if capability in used_capabilities:
+            continue
+        normalized_name = normalize(service_name)
+        if normalized_name in seen and normalized_name not in decision_services:
+            if log is not None:
+                log.write(
+                    f"[!] capability decisions: {service_name} collides with "
+                    "an existing repository/service")
+            continue
+        evidence_parts = [capability_text[capability]]
+        evidence_parts.extend(
+            text for _identifier, text in
+            responsibilities_by_capability.get(capability, ()) if text)
+        evidence_parts.append(rationale)
+        if decision.get("evidence"):
+            evidence_parts.append(decision["evidence"])
+        evidence = "; ".join(part for part in evidence_parts if part)
+        reasons[service_name] = (
+            f"{reasons[service_name]}; {evidence}"
+            if service_name in reasons else evidence
+        )
+        seen.add(normalized_name)
+        decision_services.add(normalized_name)
+        used_capabilities.add(capability)
+        added += 1
+    if log is not None and added:
+        log.write(
+            f"[ok] capability decisions: {added} capability ownership "
+            "decision(s)")
+    ordered = sorted(reasons, key=name_key)
+    return ServicePlan(
+        names=tuple(ordered),
+        evidence=tuple((name, reasons[name]) for name in ordered),
+    )
+
+
+def explicit_service_names(intentions):
+    """Service names the extracted intentions state, in first-seen order."""
+    names = []
+    for text in intentions or ():
+        if not isinstance(text, str):
+            continue
+        for name in SERVICE_MENTION_RE.findall(text):
+            if name not in names:
+                names.append(name)
+    return tuple(names)
+
+
 def apply_explicit_services(plan, intentions, log=None):
     """Add services explicitly named in an intention (`InventoryService`).
 

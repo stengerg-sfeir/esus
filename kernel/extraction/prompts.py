@@ -62,9 +62,12 @@ ERRORS_SYSTEM = (
     "Do not invent an error for a failure the requirements never mention, and do not turn a "
     "validation rule into an error class: a row that is malformed and skipped is not an "
     "exception unless the requirements say the program must fail on it. "
+    "Give every error a scope: 'method' when a method can precondition on it (a missing entity "
+    "lookup is the common case), 'global' for infrastructure failures such as database "
+    "connection, file system or malformed global query, and 'unknown' when you cannot decide. "
     "A program whose requirements describe no failure at all has no errors: emit an empty list. "
     'Output strictly in English as JSON: {"errors": [{"name": "...", "base": "LookupError", '
-    '"description": "..."}]}.'
+    '"scope": "method|global|unknown", "description": "..."}]}.'
 )
 
 INVARIANTS_SYSTEM = (
@@ -534,6 +537,271 @@ def entity_block(vocabulary):
 def service_block(vocabulary):
     """The authoritative service list with each method's parameters."""
     return f"{NAMES_HEADING}\nServices:\n{vocabulary.service_block()}"
+
+
+def capability_plan(intentions, commands, entities):
+    """Stage A: coarse business capabilities, before responsibilities/services."""
+    system = (
+        "You extract stable business capabilities from intentions, commands "
+        "and entities. Return JSON only. Do not name a service or a repository."
+    )
+    lines = [
+        "A capability is a cohesive business ability, not a method or a "
+        "single CRUD action. Group related intentions/actions into one capability.",
+        "A capability may span several entities. A validation or policy "
+        "capability is valid when it is a real business decision, not merely "
+        "technical input checking.",
+        "",
+        "Technical concerns are NOT capabilities. Put atomicity, database "
+        "transactions, input-shape validation, persistence and error-mapping "
+        "concerns in technical_concerns; they are implemented by the "
+        "transaction/CLI/error layers, not by a service.",
+        "",
+        "Intentions:",
+        *(f"{index}. {text}" for index, text in enumerate(intentions or (), 1)),
+        "",
+        "Commands:",
+        *(f"- {leaf}" for leaf in commands or ()),
+        "",
+        "Entities:",
+        *(f"- {entity}" for entity in entities or ()),
+        "",
+        'Output strictly in English as JSON: {"capability_plan": {'
+        '"capabilities": [{"id": "C1", "capability": "...", '
+        '"evidence": "..."}], '
+        '"technical_concerns": [{"id": "T1", "concern": "...", '
+        '"kind": "transaction|validation|error_handling|persistence|other", '
+        '"evidence": "...", "handled_by": "..."}]}}.',
+    ]
+    return _chat_prompt(system, "\n".join(lines))
+
+
+def capability_responsibilities(capabilities, intentions, commands, entities):
+    """Stage B: responsibilities attached to stable capability ids."""
+    system = (
+        "You attach concrete responsibilities to capability ids. Return JSON "
+        "only. Never invent a capability id."
+    )
+    lines = [
+        "Each responsibility must reference exactly one capability id below.",
+        "Kind is one of: business_capability, query, validation, "
+        "error_handling, transaction, unknown.",
+        "",
+        "Capabilities:",
+        *(f"- {item.get('id')}: {item.get('capability')}"
+          for item in capabilities or () if isinstance(item, dict)),
+        "",
+        "Intentions:",
+        *(f"{index}. {text}" for index, text in enumerate(intentions or (), 1)),
+        "",
+        "Commands:",
+        *(f"- {leaf}" for leaf in commands or ()),
+        "",
+        "Entities:",
+        *(f"- {entity}" for entity in entities or ()),
+        "",
+        'Output strictly in English as JSON: {"responsibilities": ['
+        '{"id": "R1", "capability": "C1", "responsibility": "...", '
+        '"kind": "...", "evidence": "..."}]}.',
+    ]
+    return _chat_prompt(system, "\n".join(lines))
+
+
+def capability_services(capabilities, responsibilities, repositories, entities,
+                        commands, explicit_names=()):
+    """Stage C: choose the service set first, then assign capabilities."""
+    explicit = tuple(name for name in explicit_names or () if name)
+    explicit_line = (
+        ["The intentions explicitly name these services: "
+         + ", ".join(explicit)
+         + ". When one of them is the cohesive boundary for these "
+           "capabilities, use that exact name instead of inventing a "
+           "parallel service."]
+        if explicit else []
+    )
+    system = (
+        "You choose a minimal set of cohesive services, then assign every "
+        "capability to one service or to a non-service owner. Return JSON only. "
+        "Never invent a capability id."
+    )
+    lines = [
+        "First choose the smallest set of cohesive services. Several "
+        "capabilities should share one service when they belong to the same "
+        "lifecycle or business boundary; do not create one service per capability.",
+        "Then assign every capability exactly once, either to a service or to "
+        "non_service_capabilities with owner repository, none or unknown.",
+        "",
+        "A service may have several root entities and must give a non-empty "
+        "root_entities list and a rationale. Do not force <Entity>Service names. "
+        "Validation/transaction capabilities may be services when they carry a "
+        "real business policy; technical concerns should be none/repository.",
+        "A service needs at least one capability. A non-service owner cannot "
+        "also belong to a service.",
+        "",
+        *explicit_line,
+        "",
+        "Capabilities:",
+        *(f"- {item.get('id')}: {item.get('capability')}"
+          for item in capabilities or () if isinstance(item, dict)),
+        "",
+        "Responsibilities:",
+        *(f"- {item.get('id')} ({item.get('capability')}, {item.get('kind')}): "
+          f"{item.get('responsibility')}"
+          for item in responsibilities or () if isinstance(item, dict)),
+        "",
+        "Repositories and methods:",
+        *(f"- {repo}" for repo in repositories or ()),
+        "",
+        "Entities:",
+        *(f"- {entity}" for entity in entities or ()),
+        "",
+        "Commands:",
+        *(f"- {leaf}" for leaf in commands or ()),
+        "",
+        'Output strictly in English as JSON: {"capability_services": {'
+        '"services": [{"service_name": "OrderService", '
+        '"root_entities": ["Order"], "rationale": "...", '
+        '"capabilities": ["C1", "C2"]}], '
+        '"non_service_capabilities": [{"capability": "C3", '
+        '"owner": "repository|none|unknown", "rationale": "..."}]}}.',
+    ]
+    return _chat_prompt(system, "\n".join(lines))
+
+
+def capability_decisions(capabilities, responsibilities, repositories, entities,
+                         commands):
+    """Stage C: one owner per capability, grouped into minimal services."""
+    system = (
+        "You choose the implementation owner of each capability and group "
+        "capabilities into cohesive services. Return JSON only. Never invent "
+        "a capability id."
+    )
+    lines = [
+        "For each capability, choose exactly one owner:",
+        '- "repository": one repository operation/query fully implements it.',
+        '- "service": it is a cohesive domain capability needing decisions, '
+        "state, coordination, or a business policy. It may validate, span "
+        "several entities, or orchestrate several repositories.",
+        '- "none": a purely technical concern already enforced elsewhere.',
+        '- "unknown": you cannot decide safely.',
+        "",
+        "Use the smallest number of cohesive services. Several capabilities "
+        "may share one service when they have the same lifecycle/business "
+        "boundary; do not create one service per capability. Do not force "
+        "<Entity>Service names. A service may have several root entities. "
+        "Validation/transaction capabilities may be services when they carry "
+        "a real business policy. A service decision needs a service_name "
+        "ending in Service, a non-empty root_entities list and a rationale. "
+        "Return every capability id exactly once.",
+        "",
+        "Capabilities:",
+        *(f"- {item.get('id')}: {item.get('capability')}"
+          for item in capabilities or () if isinstance(item, dict)),
+        "",
+        "Responsibilities:",
+        *(f"- {item.get('id')} ({item.get('capability')}, {item.get('kind')}): "
+          f"{item.get('responsibility')}"
+          for item in responsibilities or () if isinstance(item, dict)),
+        "",
+        "Repositories and methods:",
+        *(f"- {repo}" for repo in repositories or ()),
+        "",
+        "Entities:",
+        *(f"- {entity}" for entity in entities or ()),
+        "",
+        "Commands:",
+        *(f"- {leaf}" for leaf in commands or ()),
+        "",
+        'Output strictly in English as JSON: {"service_decisions": ['
+        '{"capability": "C1", "owner": "repository|service|none|unknown", '
+        '"service_name": null, "root_entities": [], "rationale": "", '
+        '"evidence": "..."}]}.',
+    ]
+    return _chat_prompt(system, "\n".join(lines))
+
+
+def responsibility_plan(intentions, commands, entities):
+    """Stage 1: responsibilities, before any service name is chosen."""
+    system = (
+        "You extract the business responsibilities implied by the intentions, "
+        "commands and entities. Return JSON only. Do not name a service here."
+    )
+    lines = [
+        "Intentions:",
+        *(f"{index}. {text}" for index, text in enumerate(intentions or (), 1)),
+        "",
+        "Commands:",
+        *(f"- {leaf}" for leaf in commands or ()),
+        "",
+        "Entities:",
+        *(f"- {entity}" for entity in entities or ()),
+        "",
+        "Return every responsibility once, with an id and its evidence.",
+        "Kind is one of: business_capability, query, validation, "
+        "error_handling, transaction, unknown.",
+        "",
+        'Output strictly in English as JSON: {"responsibilities": ['
+        '{"id": "R1", "responsibility": "...", "kind": "...", '
+        '"evidence": "..."}]}.',
+    ]
+    return _chat_prompt(system, "\n".join(lines))
+
+
+def _chat_prompt(system, user):
+    return (
+        f"<|im_start|>system\n{system}<|im_end|>\n"
+        f"<|im_start|>user\n{user}<|im_end|>\n"
+        "<|im_start|>assistant\n"
+    )
+
+
+def service_decisions(responsibilities, repositories, entities, commands):
+    """Stage 2: decide the owner of each responsibility."""
+    system = (
+        "You classify each responsibility as repository, service, none or "
+        "unknown. Return JSON only. Never invent a responsibility id."
+    )
+    lines = [
+        "For each responsibility, choose exactly one owner:",
+        '- "repository": one repository operation, query, filter, report or '
+        "aggregate fully implements it.",
+        '- "service": it is a cohesive domain capability that needs decisions, '
+        "state, coordination, or a business policy. It may validate, enforce "
+        "consistency, span several entities, or orchestrate several repositories.",
+        '- "none": a purely technical concern already enforced elsewhere, with '
+        "no domain decision.",
+        '- "unknown": you cannot decide safely.',
+        "",
+        "A validation or transaction responsibility may be a service when it "
+        "carries a real business policy; do not decide from the category name. "
+        "A service may have several root entities and a name of your choice "
+        "ending in Service; do not force an EntityService name or one service "
+        "per entity. Keep the set of services minimal and cohesive.",
+        "For owner=service, give a non-empty service_name, a non-empty "
+        "root_entities list using entity names above, and a rationale. For the "
+        "other owners, service_name may be null, root_entities may be empty and "
+        "rationale may be empty. Return every responsibility id exactly once.",
+        "",
+        "Responsibilities:",
+        *(f"- {item.get('id')}: {item.get('responsibility')} "
+          f"(kind={item.get('kind')})"
+          for item in responsibilities or () if isinstance(item, dict)),
+        "",
+        "Repositories and methods:",
+        *(f"- {repo}" for repo in repositories or ()),
+        "",
+        "Entities:",
+        *(f"- {entity}" for entity in entities or ()),
+        "",
+        "Commands:",
+        *(f"- {leaf}" for leaf in commands or ()),
+        "",
+        'Output strictly in English as JSON: {"service_decisions": ['
+        '{"responsibility": "R1", "owner": "repository|service|none|unknown", '
+        '"service_name": null, "root_entities": [], "rationale": "", '
+        '"evidence": "..."}]}.',
+    ]
+    return _chat_prompt(system, "\n".join(lines))
 
 
 def service_plan(mechanical_names, intentions, commands=()):

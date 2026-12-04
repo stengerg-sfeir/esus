@@ -146,6 +146,26 @@ class ServicePlanTests(unittest.TestCase):
         self.assertIn("InventoryService", plan.names)
         self.assertIn("intention 1", plan.reason("InventoryService"))
 
+    def test_explicit_service_names_are_extracted_from_intentions(self):
+        names = service_plan.explicit_service_names([
+            "Create a LibraryService with borrowing logic.",
+            "Keep the LibraryService cohesive.",
+            "Add a separate ReportService later.",
+        ])
+        self.assertEqual(names, ("LibraryService", "ReportService"))
+
+    def test_capability_prompt_prefers_an_explicit_service_name(self):
+        prompt = prompts.capability_services(
+            [{"id": "C1", "capability": "Borrow and return books"}],
+            [{"id": "R1", "capability": "C1",
+              "kind": "business_capability",
+              "responsibility": "Borrow and return"}],
+            ("BookRepository",), ("Book", "Loan"), (),
+            ("LibraryService",),
+        )
+        self.assertIn("LibraryService", prompt)
+        self.assertIn("explicitly name", prompt)
+
     def test_commands_alone_do_not_add_an_explicit_service(self):
         base = service_plan.derive(
             [{"name": "Product",
@@ -157,6 +177,238 @@ class ServicePlanTests(unittest.TestCase):
             ["Restock products and report low stock."],
         )
         self.assertEqual(plan.names, ("ProductRepository",))
+
+    def test_a_service_set_can_cover_several_capabilities(self):
+        base = service_plan.derive(
+            [{"name": "Order", "fields": [{"name": "id", "primary_key": True}]},
+             {"name": "Product", "fields": [{"name": "id", "primary_key": True}]}],
+            {"crud_services": [{"entity": "Order", "operations": OPERATIONS},
+                               {"entity": "Product", "operations": OPERATIONS}]},
+        )
+        capabilities = [
+            {"id": "C1", "capability": "order lifecycle"},
+            {"id": "C2", "capability": "stock restoration"},
+            {"id": "C3", "capability": "product lookup"},
+        ]
+        responsibilities = [
+            {"id": "R1", "capability": "C1", "responsibility": "cancel order",
+             "kind": "business_capability"},
+            {"id": "R2", "capability": "C2", "responsibility": "restore stock",
+             "kind": "transaction"},
+            {"id": "R3", "capability": "C3", "responsibility": "list products",
+             "kind": "query"},
+        ]
+        payload = {
+            "services": [{
+                "service_name": "OrderService",
+                "root_entities": ["Order", "Product"],
+                "rationale": "order lifecycle and stock",
+                "capabilities": ["C1", "C2"],
+            }],
+            "non_service_capabilities": [
+                {"capability": "C3", "owner": "repository", "rationale": ""},
+            ],
+        }
+        plan = service_plan.apply_capability_services(
+            base, capabilities, responsibilities, payload,
+            ["Order", "Product"])
+        self.assertIn("OrderService", plan.names)
+        self.assertIn("order lifecycle", plan.reason("OrderService"))
+        self.assertIn("stock restoration", plan.reason("OrderService"))
+        self.assertNotIn("ListService", plan.names)
+
+    def test_a_validation_capability_can_be_a_service(self):
+        base = service_plan.derive(
+            [{"name": "Order", "fields": [{"name": "id", "primary_key": True}]}],
+            {"crud_services": [{"entity": "Order", "operations": OPERATIONS}]},
+        )
+        plan = service_plan.apply_capability_services(
+            base,
+            [{"id": "C1", "capability": "fraud detection"}],
+            [{"id": "R1", "capability": "C1",
+              "responsibility": "detect fraudulent orders",
+              "kind": "validation"}],
+            {"services": [{
+                "service_name": "FraudDetectionService",
+                "root_entities": ["Order"],
+                "rationale": "domain fraud policy",
+                "capabilities": ["C1"],
+            }], "non_service_capabilities": []},
+            ["Order"],
+        )
+        self.assertIn("FraudDetectionService", plan.names)
+
+    def test_capabilities_can_share_a_multi_root_service(self):
+        base = service_plan.derive(
+            [{"name": "Order", "fields": [{"name": "id", "primary_key": True}]},
+             {"name": "Product", "fields": [{"name": "id", "primary_key": True}]}],
+            {"crud_services": [{"entity": "Order", "operations": OPERATIONS},
+                               {"entity": "Product", "operations": OPERATIONS}]},
+        )
+        capabilities = [
+            {"id": "C1", "capability": "order lifecycle"},
+            {"id": "C2", "capability": "stock consistency"},
+        ]
+        responsibilities = [
+            {"id": "R1", "capability": "C1", "responsibility": "cancel order",
+             "kind": "business_capability"},
+            {"id": "R2", "capability": "C2",
+             "responsibility": "restore stock on cancellation",
+             "kind": "transaction"},
+        ]
+        decisions = [
+            {"capability": "C1", "owner": "service",
+             "service_name": "OrderService",
+             "root_entities": ["Order", "Product"],
+             "rationale": "order lifecycle with stock restoration"},
+            {"capability": "C2", "owner": "service",
+             "service_name": "OrderService",
+             "root_entities": ["Order", "Product"],
+             "rationale": "stock is part of the order cancellation workflow"},
+        ]
+        plan = service_plan.apply_capability_decisions(
+            base, capabilities, responsibilities, decisions,
+            ["Order", "Product"])
+        self.assertIn("OrderService", plan.names)
+        self.assertIn("order lifecycle", plan.reason("OrderService"))
+        self.assertIn("stock consistency", plan.reason("OrderService"))
+
+    def test_capability_validation_service_is_not_banned_by_category(self):
+        base = service_plan.derive(
+            [{"name": "Order", "fields": [{"name": "id", "primary_key": True}]}],
+            {"crud_services": [{"entity": "Order", "operations": OPERATIONS}]},
+        )
+        plan = service_plan.apply_capability_decisions(
+            base,
+            [{"id": "C1", "capability": "fraud detection"}],
+            [{"id": "R1", "capability": "C1",
+              "responsibility": "detect fraudulent orders",
+              "kind": "validation"}],
+            [{"capability": "C1", "owner": "service",
+              "service_name": "FraudDetectionService",
+              "root_entities": ["Order"],
+              "rationale": "domain fraud policy"}],
+            ["Order"],
+        )
+        self.assertIn("FraudDetectionService", plan.names)
+
+    def test_service_owners_are_added_only_for_service_decisions(self):
+        base = service_plan.derive(
+            [{"name": "Book", "fields": [{"name": "id", "primary_key": True}]}],
+            {"crud_services": [{"entity": "Book", "operations": OPERATIONS}]},
+        )
+        responsibilities = [
+            {"id": "R1", "responsibility": "create books",
+             "kind": "business_capability"},
+            {"id": "R2", "responsibility": "borrow and return books",
+             "kind": "business_capability"},
+            {"id": "R3", "responsibility": "validate input",
+             "kind": "validation"},
+        ]
+        decisions = [
+            {"responsibility": "R1", "owner": "repository",
+             "service_name": None, "root_entities": ["Book"]},
+            {"responsibility": "R2", "owner": "service",
+             "service_name": "BorrowingService", "root_entities": ["Book"],
+             "rationale": "borrow and return books"},
+            {"responsibility": "R3", "owner": "none",
+             "service_name": None, "root_entities": []},
+        ]
+        plan = service_plan.apply_service_decisions(
+            base, responsibilities, decisions, ["Book"])
+        self.assertIn("BorrowingService", plan.names)
+        self.assertNotIn("R1", plan.names)
+        self.assertEqual(plan.reason("BorrowingService"),
+                         "borrow and return books")
+
+    def test_repository_and_none_decisions_leave_the_plan_empty(self):
+        base = service_plan.derive(
+            [{"name": "Task", "fields": [{"name": "id", "primary_key": True}]}],
+            {"crud_services": [{"entity": "Task", "operations": OPERATIONS}]},
+        )
+        plan = service_plan.apply_service_decisions(
+            base,
+            [{"id": "R1", "responsibility": "create tasks",
+              "kind": "business_capability"}],
+            [{"responsibility": "R1", "owner": "repository",
+              "service_name": None, "root_entities": ["Task"]}],
+            ["Task"],
+        )
+        self.assertEqual(plan.names, ("TaskRepository",))
+
+    def test_a_domain_validation_or_multi_root_service_is_allowed(self):
+        base = service_plan.derive(
+            [{"name": "Order", "fields": [{"name": "id", "primary_key": True}]},
+             {"name": "Product", "fields": [{"name": "id", "primary_key": True}]}],
+            {"crud_services": [{"entity": "Order", "operations": OPERATIONS},
+                               {"entity": "Product", "operations": OPERATIONS}]},
+        )
+        responsibilities = [
+            {"id": "R1", "responsibility": "detect fraudulent orders",
+             "kind": "validation"},
+            {"id": "R2", "responsibility": "cancel order and restore stock",
+             "kind": "transaction"},
+        ]
+        decisions = [
+            {"responsibility": "R1", "owner": "service",
+             "service_name": "FraudValidationService",
+             "root_entities": ["Order"], "rationale": "business fraud policy"},
+            {"responsibility": "R2", "owner": "service",
+             "service_name": "WorkflowService",
+             "root_entities": ["Order", "Product"],
+             "rationale": "orchestrates order and stock"},
+        ]
+        plan = service_plan.apply_service_decisions(
+            base, responsibilities, decisions, ["Order", "Product"])
+        self.assertIn("FraudValidationService", plan.names)
+        self.assertIn("WorkflowService", plan.names)
+
+    def test_a_service_without_rationale_is_rejected(self):
+        base = service_plan.derive(
+            [{"name": "Book", "fields": [{"name": "id", "primary_key": True}]}],
+            {"crud_services": [{"entity": "Book", "operations": OPERATIONS}]},
+        )
+        plan = service_plan.apply_service_decisions(
+            base,
+            [{"id": "R1", "responsibility": "borrow books",
+              "kind": "business_capability"}],
+            [{"responsibility": "R1", "owner": "service",
+              "service_name": "BorrowingService",
+              "root_entities": ["Book"], "rationale": ""}],
+            ["Book"],
+        )
+        self.assertEqual(plan.names, ("BookRepository",))
+
+    def test_unknown_service_root_is_rejected(self):
+        base = service_plan.derive(
+            [{"name": "Book", "fields": [{"name": "id", "primary_key": True}]}],
+            {"crud_services": [{"entity": "Book", "operations": OPERATIONS}]},
+        )
+        plan = service_plan.apply_service_decisions(
+            base,
+            [{"id": "R1", "responsibility": "borrow books",
+              "kind": "business_capability"}],
+            [{"responsibility": "R1", "owner": "service",
+              "service_name": "BorrowingService",
+              "root_entities": ["Ghost"],
+              "rationale": "borrow books"}],
+            ["Book"],
+        )
+        self.assertEqual(plan.names, ("BookRepository",))
+
+    def test_responsibility_and_service_decision_grammars_are_valid(self):
+        self.assertEqual(grammar_check.check(
+            grammar_open.responsibility_plan()), [])
+        self.assertEqual(grammar_check.check(
+            grammar_open.service_decisions()), [])
+        self.assertEqual(grammar_check.check(
+            grammar_open.capability_plan()), [])
+        self.assertEqual(grammar_check.check(
+            grammar_open.capability_responsibilities()), [])
+        self.assertEqual(grammar_check.check(
+            grammar_open.capability_decisions()), [])
+        self.assertEqual(grammar_check.check(
+            grammar_open.capability_services()), [])
 
     def test_service_plan_grammar_uses_responsibility(self):
         text = grammar_open.service_plan()

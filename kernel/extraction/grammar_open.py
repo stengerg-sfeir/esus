@@ -116,10 +116,12 @@ def errors():
                     [
                         ("name", "error-name"),
                         ("base", "base-error"),
+                        ("scope", "error-scope"),
                         ("description", "string"),
                     ]
                 ),
             ),
+            rule("error-scope", _enum("method", "global", "unknown")),
             BASE_ERROR_RULE,
         ]
     )
@@ -327,6 +329,173 @@ def facade_rules(paths=False, subcommands=None):
         GLOBAL_OPTION_NAME_RULE,
         OPTION_NAME_RULE,
         OPTION_TYPE_RULE,
+    )
+
+
+def capability_plan():
+    """Stage A: capabilities and the technical concerns kept out of services."""
+    return grammar(
+        [
+            rule("root", json_object([("capability_plan", "capability-object")])),
+            rule(
+                "capability-object",
+                json_object([
+                    ("capabilities", "capability-list"),
+                    ("technical_concerns", "technical-concern-list"),
+                ]),
+            ),
+            rule("capability-list", json_list("capability", 0, 20)),
+            rule(
+                "capability",
+                json_object([
+                    ("id", "identifier"),
+                    ("capability", "string"),
+                    ("evidence", "string"),
+                ]),
+            ),
+            rule("technical-concern-list", json_list("technical-concern", 0, 20)),
+            rule(
+                "technical-concern",
+                json_object([
+                    ("id", "identifier"),
+                    ("concern", "string"),
+                    ("kind", "technical-kind"),
+                    ("evidence", "string"),
+                    ("handled_by", "string"),
+                ]),
+            ),
+            rule("technical-kind", _enum(
+                "transaction", "validation", "error_handling",
+                "persistence", "other")),
+        ]
+    )
+
+
+def capability_responsibilities():
+    """Stage B: responsibilities attached to capability ids."""
+    return grammar(
+        [
+            rule("root", json_object([("responsibilities", "responsibility-list")])),
+            rule("responsibility-list", json_list("responsibility", 0, 40)),
+            rule(
+                "responsibility",
+                json_object([
+                    ("id", "identifier"),
+                    ("capability", "identifier"),
+                    ("responsibility", "string"),
+                    ("kind", "responsibility-kind"),
+                    ("evidence", "string"),
+                ]),
+            ),
+            rule("responsibility-kind", _enum(
+                "business_capability", "query", "validation",
+                "error_handling", "transaction", "unknown")),
+        ]
+    )
+
+
+def capability_services():
+    """Stage C: choose services first, then assign capabilities."""
+    return grammar(
+        [
+            rule("root", json_object([("capability_services", "capability-service-plan")])),
+            rule(
+                "capability-service-plan",
+                json_object([
+                    ("services", "capability-service-list"),
+                    ("non_service_capabilities", "non-service-list"),
+                ]),
+            ),
+            rule("capability-service-list", json_list("capability-service", 0, 20)),
+            rule(
+                "capability-service",
+                json_object([
+                    ("service_name", "service-name"),
+                    ("root_entities", json_list("identifier", 1, 10)),
+                    ("rationale", "string"),
+                    ("capabilities", json_list("identifier", 1, 20)),
+                ]),
+            ),
+            rule("non-service-list", json_list("non-service", 0, 40)),
+            rule(
+                "non-service",
+                json_object([
+                    ("capability", "identifier"),
+                    ("owner", "non-service-owner"),
+                    ("rationale", "string"),
+                ]),
+            ),
+            rule("non-service-owner", _enum(
+                "repository", "none", "unknown")),
+        ]
+    )
+
+
+def capability_decisions():
+    """Stage C: ownership per capability, with multi-root services allowed."""
+    return grammar(
+        [
+            rule("root", json_object([("service_decisions", "decision-list")])),
+            rule("decision-list", json_list("decision", 0, 40)),
+            rule(
+                "decision",
+                json_object([
+                    ("capability", "identifier"),
+                    ("owner", "decision-owner"),
+                    ("service_name", f"( {NULL} | service-name )"),
+                    ("root_entities", json_list("identifier", 0, 10)),
+                    ("rationale", "string"),
+                    ("evidence", "string"),
+                ]),
+            ),
+            rule("decision-owner", _enum(
+                "repository", "service", "none", "unknown")),
+        ]
+    )
+
+
+def responsibility_plan():
+    """Stage 1: responsibilities only, with no service-name field."""
+    return grammar(
+        [
+            rule("root", json_object([("responsibilities", "responsibility-list")])),
+            rule("responsibility-list", json_list("responsibility", 0, 20)),
+            rule(
+                "responsibility",
+                json_object([
+                    ("id", "identifier"),
+                    ("responsibility", "string"),
+                    ("kind", "responsibility-kind"),
+                    ("evidence", "string"),
+                ]),
+            ),
+            rule("responsibility-kind", _enum(
+                "business_capability", "query", "validation",
+                "error_handling", "transaction", "unknown")),
+        ]
+    )
+
+
+def service_decisions():
+    """Stage 2: one ownership decision per responsibility."""
+    return grammar(
+        [
+            rule("root", json_object([("service_decisions", "decision-list")])),
+            rule("decision-list", json_list("decision", 0, 40)),
+            rule(
+                "decision",
+                json_object([
+                    ("responsibility", "identifier"),
+                    ("owner", "decision-owner"),
+                    ("service_name", f"( {NULL} | service-name )"),
+                    ("root_entities", json_list("identifier", 0, 10)),
+                    ("rationale", "string"),
+                    ("evidence", "string"),
+                ]),
+            ),
+            rule("decision-owner", _enum(
+                "repository", "service", "none", "unknown")),
+        ]
     )
 
 

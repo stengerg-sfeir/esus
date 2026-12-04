@@ -32,7 +32,11 @@ CORE_DOCUMENTS = (
     # and why `checks_patterns` now can.
     "pattern_matches",
 )
-OPTIONAL_DOCUMENTS = ("interaction_adapters", "persistence_ports")
+OPTIONAL_DOCUMENTS = (
+    "interaction_adapters",
+    "persistence_ports",
+    "technical_concerns",
+)
 DOCUMENT_NAMES = CORE_DOCUMENTS + OPTIONAL_DOCUMENTS
 
 LIST_DOCUMENTS = (
@@ -43,6 +47,7 @@ LIST_DOCUMENTS = (
     "service_contracts",
     "interaction_adapters",
     "pattern_matches",
+    "technical_concerns",
 )
 
 
