@@ -43,13 +43,16 @@ def _service_update_status_body(ctx, service_name, method, params):
                         if not normalize(raw).endswith("id")), None)
     if id_param is None or value_param is None:
         return None
-    base = normalize(service_name or "")
+    # The key parameter is the method's own evidence. A composite service name
+    # such as `CustomerOrderService` contains several entities; picking the
+    # first one made `update_order_status(order_id, status)` update a Customer.
+    # Resolve the entity the id names first, then fall back to the service.
+    entity = None
+    stem = normalize(id_param[0])[:-2]
     entity = next((item for item in ctx.get("entity_names") or []
-                   if normalize(item) in base), None)
+                   if normalize(item) == stem), None)
     if entity is None:
-        stem = normalize(id_param[0])[:-2]
-        entity = next((item for item in ctx.get("entity_names") or []
-                       if normalize(item) == stem), None)
+        entity = _entity_for_service(ctx, service_name)
     if entity is None:
         return None
     model = model_of(ctx, entity)
@@ -89,6 +92,90 @@ def _service_update_status_body(ctx, service_name, method, params):
         f"self._repos[{repo_cls!r}].{codegen.sanitize(update['name'], 'method')}({codegen.sanitize(pk, 'param')}={id_param[1]}, {codegen.sanitize(status, 'kw')}={target})",
         "return",
     ]
+
+
+def _service_field_read_body(ctx, service_name, method, params, returns):
+    """Read one scalar field of an entity by its primary key.
+
+    A capability such as `get_product_stock_status(product_id) -> int` is a
+    read, not a contract: the entity comes from the id parameter, the field
+    from the method's own name/description, and the repository's `read_one`
+    does the lookup. Choosing the field by evidence keeps this generic; a
+    method whose words do not identify one field stays a visible stub.
+    """
+    if len(params) != 1:
+        return None
+    raw_param, ident, _kind = params[0]
+    key = normalize(raw_param)
+    if not key.endswith("id"):
+        return None
+    entity = next(
+        (item for item in ctx.get("entity_names") or []
+         if normalize(item) == key[:-2]), None)
+    entity = entity or _entity_for_service(ctx, service_name)
+    if entity is None:
+        return None
+    model = model_of(ctx, entity)
+    repo = next((item for item in ctx.get("repositories") or []
+                 if normalize(item.get("entity") or "") == normalize(entity)),
+                None)
+    if model is None or repo is None:
+        return None
+    read_one = next(
+        (item for item in repo.get("methods") or []
+         if isinstance(item, dict)
+         and codegen.classify_crud(item.get("name") or "") == "read_one"),
+        None)
+    if read_one is None:
+        return None
+    text = normalize(
+        str(method.get("name") or "") + " "
+        + str(method.get("description") or ""))
+    return_type = normalize(returns)
+    if "[" in str(returns) or "list" in return_type or "dict" in return_type:
+        return None
+    numeric = any(token in return_type for token in (
+        "int", "integer", "float", "double", "decimal", "number", "money"))
+    boolean = return_type in ("bool", "boolean")
+    if not (numeric or boolean or return_type in (
+            "str", "string", "date", "datetime")):
+        return None
+    candidates = []
+    for field_name, field in fields_of(ctx, entity):
+        if not field_name or field.get("primary_key") \
+                or isinstance(field.get("foreign_key"), dict):
+            continue
+        field_type = normalize(field.get("type"))
+        if numeric and field_type not in (
+                "int", "integer", "float", "double", "decimal", "number",
+                "money"):
+            continue
+        if boolean and field_type not in ("bool", "boolean"):
+            continue
+        tokens = [normalize(token) for token in re.split(
+            r"[^A-Za-z0-9]+", field_name) if len(normalize(token)) >= 3]
+        score = (len(normalize(field_name))
+                 if normalize(field_name) in text else 0)
+        score += sum(1 for token in tokens if token in text)
+        if score:
+            candidates.append((score, field_name))
+    if not candidates:
+        return None
+    best = max(candidates, key=lambda item: item[0])
+    if sum(1 for item in candidates if item[0] == best[0]) != 1:
+        return None
+    field_name = best[1]
+    call = (f"self._repos[{codegen.sanitize(repo.get('interface_name') or entity, 'Repository')!r}]"
+            f".{codegen.sanitize(read_one.get('name'), 'method')}({ident})")
+    lines = [
+        f"record = {call}",
+        "if isinstance(record, dict):",
+        f"    value = record.get({field_name!r})",
+        "else:",
+        f"    value = getattr(record, {field_name!r}, None)",
+    ]
+    lines.append("return bool(value)" if boolean else "return value")
+    return lines
 
 
 def _service_negative_stock_body(ctx, service_name, method, params, returns):

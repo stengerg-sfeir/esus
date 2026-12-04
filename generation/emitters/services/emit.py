@@ -39,7 +39,7 @@ from .queries import (  # noqa: F401
     _service_aggregate_body, _service_availability_body, _service_available_list_body, _service_borrow_status_body, _service_count_all_body, _service_count_report_body, _service_detect_recurring_body, _service_export_csv_body, _service_export_json_body, _service_low_stock_body, _service_overdue_body, _service_related_filter_body, _service_search_delegate_body, _service_search_multi_body, _service_stock_report_body, _service_stock_value_body, _service_utilization_body,
 )
 from .workflows import (  # noqa: F401
-    _service_assign_body, _service_assign_capacity_body, _service_borrow_body, _service_confirm_stock_body, _service_negative_stock_body, _service_notification_body, _service_place_order_body, _service_price_guard_body, _service_return_book_body, _service_stock_collection_body, _service_transition_body, _service_update_status_body,
+    _service_assign_body, _service_assign_capacity_body, _service_borrow_body, _service_confirm_stock_body, _service_field_read_body, _service_negative_stock_body, _service_notification_body, _service_place_order_body, _service_price_guard_body, _service_return_book_body, _service_stock_collection_body, _service_transition_body, _service_update_status_body,
 )
 
 
@@ -450,6 +450,18 @@ def emit_services(ctx, repo_index, stats):
                 stats["implemented"] += 1
                 _record(stats, name, method["name"], strategy, True,
                         "status update")
+                continue
+            field_read = _service_field_read_body(
+                ctx, name, method, params, returns)
+            if field_read is not None:
+                lines += ["", f"    def {fname}(self{', ' + declaration if declaration else ''}) -> {returns}:",
+                          f'        """{_docstring(method.get("description"))} '
+                          '[mechanical field read]"""']
+                lines.extend("        " + line if line else ""
+                             for line in field_read)
+                stats["implemented"] += 1
+                _record(stats, name, method["name"], strategy, True,
+                        "field read")
                 continue
             available_list = _service_available_list_body(
                 ctx, method, params, returns)

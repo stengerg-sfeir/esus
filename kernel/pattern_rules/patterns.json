@@ -11,7 +11,8 @@
         },
         "field_tokens": ["stock", "copies"],
         "amount_param": "quantity",
-        "default_amount": "1"
+        "default_amount": "1",
+        "amount_params": ["quantity", "qty", "amount"]
       }
     },
     {
@@ -82,7 +83,8 @@
       "description": "State verbs a prose prompt can expose even without a command line.",
       "data": {
         "forms": {
-          "cancel": "\\bcancel(?:s|ed|ing|lation|lation)?\\b"
+          "cancel": "\\bcancel(?:s|ed|ing|lation|lation)?\\b",
+          "ship": "\\bship(?:s|ped|ping)?\\b"
         },
         "member_entities": ["member", "user", "customer"],
         "actions": {

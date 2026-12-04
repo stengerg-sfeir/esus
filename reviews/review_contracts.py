@@ -243,7 +243,8 @@ def _value_choices(ctx, entity, field_name):
         for cls, other in _date_fields(ctx, entity, exclude=field_name):
             choices.append((f"{cls.lower()}.{other}", f"{cls.lower()}.{other}"))
     elif field_type in BOOL_TYPES:
-        choices += [(f"not {field_name}", f"not {field_name}"),
+        binding = str(entity).lower()
+        choices += [(f"not {field_name}", f"not {binding}.{field_name}"),
                     ("True", True), ("False", False)]
     else:
         for value in _invariant_values(ctx, entity, field_name):
@@ -304,13 +305,23 @@ def _apply_delta_effects(ctx, effects, params):
     and the review can answer it deterministically.
     """
     delta = next((name for name in params
-                  if normalize(name) in ("delta", "change", "adjustment")),
+                  if normalize(name) in (
+                      "delta", "change", "adjustment", "quantity", "qty",
+                      "amount")),
                  None)
     if delta is None:
         return
     for effect in effects or []:
-        if effect.get("op") == "set" and _numeric_field(ctx, effect.get("target")):
+        if not _numeric_field(ctx, effect.get("target")):
+            continue
+        if effect.get("op") == "set":
             effect["op"] = "increment"
+            effect["by"] = delta
+        elif effect.get("op") in ("increment", "decrement") \
+                and str(effect.get("by")) in ("1", "1.0"):
+            # "Increases stock by a specified amount" names the amount
+            # through the method's qty/quantity parameter. The generic verb
+            # parser cannot know that and defaults to one.
             effect["by"] = delta
 
 
@@ -431,6 +442,29 @@ def _invalid_error_has_input(ctx, error, method, effects):
     return False
 
 
+def _method_identifies(method, entity):
+    """Whether a method parameter can name one instance of `entity`.
+
+    `customer_id` and a single `Customer` parameter can be checked for
+    existence. A collection such as `products: list[dict]` cannot: its members
+    each need a check, and the contract language has no binding for them, so
+    the not-found error must stay an open condition instead of becoming an
+    undefined `product exists` expression.
+    """
+    target = normalize(entity)
+    for param in method.get("params") or []:
+        if not isinstance(param, dict) or not param.get("name"):
+            continue
+        name = normalize(param.get("name"))
+        param_type = normalize(param.get("type"))
+        if name in (target, target + "id"):
+            return True
+        if target in param_type and "list" not in param_type \
+                and "dict" not in param_type and "[" not in param_type:
+            return True
+    return False
+
+
 def _obvious_preconditions(ctx, raises, fields, method, effects=None):
     """Preconditions the declared errors imply, plus the open ones.
 
@@ -441,12 +475,28 @@ def _obvious_preconditions(ctx, raises, fields, method, effects=None):
     change.
     """
     obvious, open_errors = [], []
+    scopes = {
+        normalize(item.get("name")): item.get("scope")
+        for item in ctx.get("errors") or ()
+        if isinstance(item, dict) and item.get("name")
+    }
     params = set(_params(method))
     for error in raises or []:
         name = str(error).rsplit(".", 1)[-1]
+        if scopes.get(normalize(name)) == "global":
+            # Infrastructure failures are handled by the database/error layer;
+            # they are not a condition this method can decide.
+            continue
         match = re.match(r"(\w+?)NotFoundError$", name)
         if match:
             entity = match.group(1)
+            if not _method_identifies(method, entity):
+                # A not-found error for a collection member ("products" in
+                # create_order_with_products) has no single binding to test.
+                # Leave it open instead of inventing a `product exists` check
+                # against a variable the contract cannot resolve.
+                open_errors.append(name)
+                continue
             obvious.append({"check": f"{entity.lower()} exists",
                             "error": name, "raise_when": "false"})
             continue
@@ -606,6 +656,11 @@ def _state_transition(ctx, holder, method, text):
                 starts = [source.group(1).lower()]
     if not target:
         return None
+    # "Returns a loan ..." is not a state called `loan`; the source pattern
+    # can catch the entity noun. A value identical to the entity name is never
+    # a state and must not become `loan.status == 'loan'`.
+    starts = [value for value in starts
+              if normalize(value) != normalize(entity)]
     params = _params(method)
     key_param = next((param for param in params if param.endswith("_id")), None)
     repo = _repo_for(ctx, entity)
@@ -668,7 +723,7 @@ def _state_transition(ctx, holder, method, text):
     }
 
 
-def _stock_reservation_effect(ctx, role, text):
+def _stock_reservation_effect(ctx, role, text, method=None):
     """A generic `reserve stock` description as a decrement contract effect.
 
     The field name comes from the model (any numeric field whose name contains
@@ -686,10 +741,18 @@ def _stock_reservation_effect(ctx, role, text):
     def terms(values):
         return r"\b(?:" + "|".join(re.escape(value) for value in values) + ")"
 
-    restore = bool(re.search(terms(spec.get("directions", {}).get(
-        "increment", ())), lowered))
-    reserve = bool(re.search(terms(spec.get("directions", {}).get(
-        "decrement", ())), lowered))
+    increment = tuple(spec.get("directions", {}).get("increment", ()))
+    decrement = tuple(spec.get("directions", {}).get("decrement", ()))
+    # "Return" is both a stock-restoring action and the ordinary read verb
+    # ("Returns the current stock level"). It does not by itself prove a
+    # mutation; another direction word must make the write explicit. The
+    # return_book form still matches through "increments".
+    mutation_terms = tuple(
+        token for token in increment + decrement if token != "return")
+    if not any(token in lowered for token in mutation_terms):
+        return None
+    restore = bool(re.search(terms(increment), lowered))
+    reserve = bool(re.search(terms(decrement), lowered))
     if not (restore or reserve):
         return None
     field_tokens = tuple(spec.get("field_tokens") or ())
@@ -710,11 +773,21 @@ def _stock_reservation_effect(ctx, role, text):
     if len(candidates) != 1:
         return None
     class_name, field_name = candidates[0]
+    amount_names = {
+        normalize(name) for name in
+        (spec.get("amount_params") or (spec.get("amount_param") or "quantity",))
+    }
+    amount = next(
+        (str(param.get("name")) for param in (method or {}).get("params") or []
+         if isinstance(param, dict) and normalize(param.get("name")) in amount_names),
+        None,
+    )
     return {
         "target": f"{class_name.lower()}.{field_name}",
         "op": "increment" if restore and not reserve else "decrement",
-        "by": (spec.get("default_amount") or "1")
-        if restore and not reserve else (spec.get("amount_param") or "quantity"),
+        "by": amount or ((spec.get("default_amount") or "1")
+                         if restore and not reserve
+                         else (spec.get("amount_param") or "quantity")),
         "write": _repo_call(ctx, class_name, "update_"),
     }
 
@@ -871,6 +944,53 @@ def add_inferred_collection_creates(output_dir):
     return changed
 
 
+def _effect_binding(ctx, method, effect, bindings):
+    """Bind an effect's target when the method receives that entity's key.
+
+    `restock(id, qty)` writes `product.stock_qty` and receives `id`; the read
+    that loads the Product is fully determined by the effect target and the
+    signature. Indirect effects (`loan.book_id` -> `book`) are handled by the
+    stock merge, which can follow a declared foreign key.
+    """
+    target = str(effect.get("target") or "")
+    if "." not in target:
+        return
+    entity = target.split(".", 1)[0]
+    params = [
+        (normalize(param.get("name")), str(param.get("name")))
+        for param in method.get("params") or []
+        if isinstance(param, dict) and param.get("name")
+    ]
+    key = f"{normalize(entity)}id"
+    arg = next((raw for normalized, raw in params if normalized == key), None)
+    if arg is None:
+        arg = next((raw for normalized, raw in params if normalized == "id"),
+                   None)
+    if arg is None:
+        return
+    repo = _repo_for(ctx, next(
+        (name for name in ctx.get("entity_names") or []
+         if normalize(name) == normalize(entity)), None))
+    if repo is None:
+        return
+    read_one = next(
+        (item.get("name") for item in repo.get("methods") or []
+         if isinstance(item, dict)
+         and normalize(item.get("name")) == "readone"), None)
+    if read_one is None:
+        return
+    name = normalize(entity)
+    if any(normalize(item.get("name")) == name for item in bindings
+           if isinstance(item, dict)):
+        return
+    bindings.append({
+        "name": name,
+        "repository": repo.get("interface_name"),
+        "method": read_one,
+        "args": [arg],
+    })
+
+
 def _propose(ctx, holder, method, role, requirement):
     """One proposal from the method's description/requirement, or None."""
     description = method.get("description") or ""
@@ -922,7 +1042,15 @@ def _propose(ctx, holder, method, role, requirement):
             rf"\b(?:{CREATE_VERBS})\s+(?:a\s+|an\s+|the\s+|new\s+)?(.+)$",
             clause, re.I)
         if match:
-            entity = _match_class(match.group(1).strip().strip("."), ctx)
+            # "Creates a new order with a list of products" creates the Order,
+            # not the Product named later as part of the order. The direct
+            # object ends before a relational qualifier; only fall back to the
+            # whole clause when no entity is named there.
+            direct = re.split(
+                r"\b(?:with|containing|including)\b",
+                match.group(1).strip().strip("."), maxsplit=1, flags=re.I)[0]
+            entity = _match_class(direct, ctx) or _match_class(
+                match.group(1).strip().strip("."), ctx)
             if entity:
                 call = _create_call(ctx, entity, role)
                 key = (entity, call)
@@ -935,12 +1063,23 @@ def _propose(ctx, holder, method, role, requirement):
         if not any(effect.get("target") == target for effect in effects):
             effects.append(transition["effect"])
         bindings.append(transition["binding"])
-    stock_effect = _stock_reservation_effect(ctx, role, text)
+    stock_effect = _stock_reservation_effect(ctx, role, text, method)
     if stock_effect and not any(
             effect.get("target") == stock_effect["target"]
             and effect.get("op") == stock_effect["op"] for effect in effects):
         effects.append(stock_effect)
     _apply_delta_effects(ctx, effects, params)
+    for effect in effects:
+        _effect_binding(ctx, method, effect, bindings)
+    if role == "service":
+        existing_bindings = {
+            normalize(item.get("name")) for item in bindings
+            if isinstance(item, dict)
+        }
+        for binding in _direct_method_bindings(ctx, method):
+            if normalize(binding["name"]) not in existing_bindings:
+                bindings.append(binding)
+                existing_bindings.add(normalize(binding["name"]))
     reads = _related_reads(ctx, holder, text) if role == "repository" else []
     derives = [] if effects or creates else _derived_values(ctx, method, text)
     if not effects and not creates and not reads and not derives:
@@ -1003,10 +1142,10 @@ def _propose(ctx, holder, method, role, requirement):
             "apply": "keep_derives",
         })
     for error in open_errors:
-        description = _error_description(ctx, error)
+        error_description = _error_description(ctx, error)
         prompt = f"What Python condition should raise `{error}`?"
-        if description:
-            prompt += f" The error description says: {description}"
+        if error_description:
+            prompt += f" The error description says: {error_description}"
         prompt += (" (enter a Python boolean expression, not prose; "
                    "type 'skip' to allow the operation with no check)")
         questions.append({
@@ -1077,8 +1216,17 @@ def collect_contracts(output_dir):
             requirement = generator._requirements_line(
                 requirements, method_name)
             proposal = _propose(ctx, holder, method, role, requirement)
-            if proposal is not None:
-                proposals.append(proposal)
+            if proposal is None:
+                continue
+            # An entity-exists check implied by a declared NotFoundError is
+            # already determined by the error registry. A read with nothing
+            # but those checks needs no human contract; it can be emitted
+            # mechanically or stay a visible stub.
+            has_domain_fact = any(proposal.get(key) for key in (
+                "effects", "creates", "reads", "derives", "open_preconditions"))
+            if not has_domain_fact:
+                continue
+            proposals.append(proposal)
     context = {"prompt_sha": requirements_sha(requirements)}
     return proposals, context
 
@@ -1373,6 +1521,41 @@ def add_inferred_overlap_preconditions(output_dir):
     return changed
 
 
+def _direct_method_bindings(ctx, method):
+    """Bind each `<entity>_id` parameter to that entity's read_one call."""
+    bindings = []
+    entities = {
+        normalize(name): name for name in ctx.get("entity_names") or ()
+        if name
+    }
+    for param in method.get("params") or []:
+        if not isinstance(param, dict) or not param.get("name"):
+            continue
+        raw = str(param["name"])
+        key = normalize(raw)
+        if not key.endswith("id"):
+            continue
+        entity = entities.get(key[:-2])
+        if entity is None:
+            continue
+        repo = _repo_for(ctx, entity)
+        if repo is None:
+            continue
+        read_one = next(
+            (item.get("name") for item in repo.get("methods") or []
+             if isinstance(item, dict)
+             and normalize(item.get("name")) == "readone"), None)
+        if read_one is None:
+            continue
+        bindings.append({
+            "name": normalize(entity),
+            "repository": repo.get("interface_name"),
+            "method": read_one,
+            "args": [raw],
+        })
+    return bindings
+
+
 def merge_inferred_stock_effects(ctx, records, only_existing=False):
     """Merge inferred stock effects into in-memory contract records.
 
@@ -1391,7 +1574,7 @@ def merge_inferred_stock_effects(ctx, records, only_existing=False):
             if not isinstance(method, dict) or not method.get("name"):
                 continue
             effect = _stock_reservation_effect(
-                ctx, "service", method.get("description") or "")
+                ctx, "service", method.get("description") or "", method)
             if effect is None:
                 continue
             record = next((item for item in records
@@ -1411,9 +1594,49 @@ def merge_inferred_stock_effects(ctx, records, only_existing=False):
                           and item.get("op") == effect["op"] for item in effects)
             bindings = record.setdefault("bindings", [])
             before = len(bindings)
+            existing_names = {
+                normalize(item.get("name")) for item in bindings
+                if isinstance(item, dict)
+            }
+            for binding in _direct_method_bindings(ctx, method):
+                if normalize(binding["name"]) not in existing_names:
+                    bindings.append(binding)
+                    existing_names.add(normalize(binding["name"]))
             if not _ensure_effect_binding(ctx, record, effect):
                 continue
             binding_added = len(bindings) > before
+            transition = _state_transition(
+                ctx, holder, method, method.get("description") or "")
+            if transition:
+                state_effect = transition["effect"]
+                if not any(item.get("target") == state_effect["target"]
+                           and item.get("op") == state_effect["op"]
+                           for item in effects):
+                    effects.append(state_effect)
+                    changed += 1
+                binding = transition["binding"]
+                if not any(item.get("name") == binding.get("name")
+                           for item in bindings if isinstance(item, dict)):
+                    bindings.append(binding)
+                    changed += 1
+                precondition = transition.get("precondition")
+                if precondition and not any(
+                        item.get("check") == precondition.get("check")
+                        for item in record.setdefault("preconditions", [])
+                        if isinstance(item, dict)):
+                    record["preconditions"].append(precondition)
+                    changed += 1
+            writes = []
+            for item in effects + ([] if already else [effect]):
+                write = item.get("write")
+                if isinstance(write, str) and write not in writes:
+                    writes.append(write)
+            if len(writes) > 1 and not record.get("order") \
+                    and not record.get("creates"):
+                record["order"] = (
+                    ["preconditions"] if record.get("preconditions") else []
+                ) + writes
+                changed += 1
             if already:
                 # The effect may predate the binding, as in a contract saved
                 # by an earlier repair. Only the binding completion is a

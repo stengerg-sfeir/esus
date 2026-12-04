@@ -707,7 +707,7 @@ def _check_contract(docs, deps, contract, store, sequence, covered=None):
         elif effect.get("op") == "set" and isinstance(expected, str):
             if expected.startswith("literal:"):
                 expected = expected[len("literal:"):]
-            if expected == f"not {field}":
+            if expected in (f"not {field}", f"not {variable}.{field}"):
                 # A toggle (`is_active = not is_active`) is relative to the
                 # value the fixture started with, not a literal string.
                 expected = not before[(variable, field)]

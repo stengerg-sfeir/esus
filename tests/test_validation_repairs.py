@@ -818,6 +818,29 @@ class ProseIdempotenceTests(unittest.TestCase):
             services, models, "A member can borrow a book.", None, adapters)
         self.assertEqual(services[0]["methods"], [])
 
+    def test_a_prose_ship_action_reaches_the_owning_service_and_repository(self):
+        models = [{"name": "Order", "fields": [
+            {"name": "order_id", "type": "int", "primary_key": True},
+            {"name": "status", "type": "string"}]}]
+        services = [
+            {"service_name": "OrderService", "methods": [
+                {"name": "confirm_order", "params": []},
+                {"name": "cancel_order", "params": []}]},
+            {"service_name": "OrderRepository", "methods": []},
+        ]
+        adapters = [
+            {"action_name": "orderconfirm", "target_method": "confirm_order"},
+            {"action_name": "ordercancel", "target_method": "cancel_order"},
+        ]
+        repairs.repair_prose_state_actions(
+            services, models,
+            "Orders can be pending, confirmed, shipped or cancelled.",
+            None, adapters)
+        service_names = [m["name"] for m in services[0]["methods"]]
+        repo_names = [m["name"] for m in services[1]["methods"]]
+        self.assertIn("ship_order", service_names)
+        self.assertIn("ship_order", repo_names)
+
     def test_a_state_action_owned_by_a_service_is_not_duplicated(self):
         models = [{"name": "Book", "fields": [
             {"name": "id", "type": "int", "primary_key": True},

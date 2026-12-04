@@ -16,6 +16,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -24,6 +25,7 @@ sys.path.insert(0, str(ROOT))
 
 import pipeline.generator as generator  # noqa: E402
 from kernel import pattern_rules  # noqa: E402
+from kernel.consistency.naming import normalize  # noqa: E402
 import reviews.review_aliases as review_aliases  # noqa: E402
 import reviews.review_contracts as review_contracts  # noqa: E402
 import reviews.review_grounding as review_grounding  # noqa: E402
@@ -52,6 +54,36 @@ def _slot_answer(prompt):
     shown = prompt.split("[", 1)[1].split("]", 1)[0]
     candidates = [item.strip() for item in shown.split(",") if item.strip()]
     return "1" if len(candidates) == 1 else "skip"
+
+
+def _evidence_choice(candidates, text):
+    """The one candidate the method's own words name, or None.
+
+    Slot options are often a pair of model fields (`price` and
+    `stock_quantity`). The catalogue preference lists are a fallback for
+    aggregates in general, but using them first made a stock-level read sum
+    `price` merely because `price` appeared earlier in the list. The extracted
+    method name/description is the evidence; an ambiguous or silent method
+    stays open for the attended review.
+    """
+    haystack = normalize(text or "")
+    scored = []
+    for candidate in candidates:
+        normalized = normalize(candidate)
+        if not normalized:
+            continue
+        score = 2 if normalized in haystack else 0
+        for token in re.split(r"[^A-Za-z0-9]+", candidate):
+            token = normalize(token)
+            if len(token) >= 3 and token in haystack:
+                score += 1
+        if score:
+            scored.append((score, candidate))
+    if not scored:
+        return None
+    best = max(score for score, _candidate in scored)
+    winners = [candidate for score, candidate in scored if score == best]
+    return winners[0] if len(winners) == 1 else None
 
 
 def _answer_slots(directory: Path) -> tuple[int, int]:
@@ -111,7 +143,12 @@ def _answer_slots(directory: Path) -> tuple[int, int]:
                 preferred = preferences.get("aggregate_func")
                 value = preferred if preferred in candidates else candidates[0]
             elif slot == "target_field":
-                value = pick(candidates, preferences.get("target_field") or ())
+                value = _evidence_choice(
+                    candidates,
+                    f"{question['method']} {question.get('description', '')}",
+                )
+                if value is None and len(candidates) == 1:
+                    value = candidates[0]
             elif slot == "date_field":
                 value = pick(candidates, preferences.get("date_field") or ())
             else:

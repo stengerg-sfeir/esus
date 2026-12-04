@@ -355,6 +355,7 @@ def repair_unknown_raises(errors, services, requirements, log):
                 registry.append({
                     "name": name,
                     "base": _base_for_error(name),
+                    "scope": "method",
                     "description": (
                         f"Raised by {service_name}.{method_name} when the "
                         "requested operation is not valid."
@@ -571,6 +572,7 @@ def repair_state_action_not_found(errors, services, data_models, log=None):
                     errors.append({
                         "name": error,
                         "base": "LookupError",
+                        "scope": "method",
                         "description": (
                             f"Raised when the requested {entity} does not exist."),
                     })
@@ -5293,6 +5295,31 @@ def repair_join_associations(services, models, requirements, log=None):
     return services
 
 
+def _prose_state_service(services, model, actions):
+    """The one domain service that already owns this entity's state actions."""
+    entity = normalize(model.get("name"))
+    expected = {
+        normalize(f"{verb}_"
+                  + re.sub(r"(?<!^)(?=[A-Z])", "_", model.get("name", "")).lower())
+        for verb in actions
+    }
+    candidates = []
+    for service in services or []:
+        if not isinstance(service, dict):
+            continue
+        name = normalize(service.get("service_name"))
+        if not name.endswith("service"):
+            continue
+        methods = {
+            normalize(method.get("name"))
+            for method in service.get("methods") or []
+            if isinstance(method, dict) and method.get("name")
+        }
+        if methods & expected:
+            candidates.append(service)
+    return candidates[0] if len(candidates) == 1 else None
+
+
 def repair_prose_state_actions(services, models, requirements, log=None,
                                adapters=None):
     """Add the state verb a prompt states (`complete tasks`, `confirm order`).
@@ -5335,6 +5362,8 @@ def repair_prose_state_actions(services, models, requirements, log=None,
         forms_by_verb = action_spec.get("forms") or {}
         always = set(action_spec.get("always_without_adapter") or ())
         member_entities = tuple(action_spec.get("member_entities") or ())
+        state_service = _prose_state_service(services, model, actions)
+        declared = _declared_method_names(services)
         for verb, mapping in actions.items():
             forms = forms_by_verb.get(verb) or rf"\b{verb}(?:s|ed|ing)?\b"
             if not any(
@@ -5355,8 +5384,6 @@ def repair_prose_state_actions(services, models, requirements, log=None,
                 continue
             method_name = (f"{verb}_"
                            f"{re.sub(r'(?<!^)(?=[A-Z])', '_', entity).lower()}")
-            if normalize(method_name) in _declared_method_names(services):
-                continue
             params = [{"name": primary, "type": "int"}]
             if verb in ("borrow", "loan"):
                 member = next(
@@ -5369,7 +5396,8 @@ def repair_prose_state_actions(services, models, requirements, log=None,
                         None)
                     if member_pk:
                         params.append({"name": member_pk, "type": "int"})
-            repository.setdefault("methods", []).append({
+            method_key = normalize(method_name)
+            method = {
                 "name": method_name,
                 "description": f"{verb.capitalize()}s a {entity}.",
                 "params": params,
@@ -5377,8 +5405,23 @@ def repair_prose_state_actions(services, models, requirements, log=None,
                 "raises": [],
                 "provenance": "prose_state_action",
                 "review_required": True,
-            })
-            added.append(f"{repository.get('service_name')}.{method_name}")
+            }
+            if method_key not in declared:
+                repository.setdefault("methods", []).append(dict(method))
+                declared.add(method_key)
+                added.append(f"{repository.get('service_name')}.{method_name}")
+            if state_service is not None:
+                service_methods = {
+                    normalize(item.get("name"))
+                    for item in state_service.get("methods") or []
+                    if isinstance(item, dict) and item.get("name")
+                }
+                if method_key not in service_methods:
+                    state_service.setdefault("methods", []).append(
+                        dict(method))
+                    service_methods.add(method_key)
+                    added.append(
+                        f"{state_service.get('service_name')}.{method_name}")
     if added and log is not None:
         log.write(
             f"[ok] step contracts: added {len(added)} prose state action(s): "

@@ -98,6 +98,42 @@ class ClosedCompilerTests(unittest.TestCase):
         self.assertIn("due_date=datetime.date.today() + datetime.timedelta(days=14)", text)
         self.assertIn("self._repos['BookRepository'].update(book.id", text)
 
+    def test_a_nullable_create_field_is_passed_as_none(self):
+        contract = copy.deepcopy(BORROW)
+        for param in CTX["repositories"][2]["methods"][1]["params"]:
+            if param["name"] == "return_date":
+                param.pop("default", None)
+        program, reason = contract_compiler.compile_contract(contract, METHOD, CTX)
+        self.assertIsNotNone(program, reason)
+        text = "\n".join(generator._program_body(CTX, program))
+        self.assertIn("return_date=None", text)
+
+    def test_a_negated_bound_field_compiles(self):
+        contract = {
+            "bindings": [{
+                "name": "member", "repository": "MemberRepository",
+                "method": "read_one", "args": ["member_id"],
+                "error": "MemberNotFoundError",
+            }],
+            "effects": [{
+                "target": "member.is_active", "op": "set",
+                "value": "not member.is_active",
+                "write": "MemberRepository.update",
+            }],
+        }
+        method = {"name": "renew_membership",
+                  "params": [{"name": "member_id", "type": "int"}],
+                  "return_type": "None"}
+        ctx = copy.deepcopy(CTX)
+        ctx["repositories"][1]["methods"].append({
+            "name": "update", "params": [{"name": "id"},
+                                          {"name": "is_active"}]})
+        ctx["models"][1]["fields"].append(field("is_active", "bool"))
+        program, reason = contract_compiler.compile_contract(contract, method, ctx)
+        self.assertIsNotNone(program, reason)
+        text = "\n".join(generator._program_body(ctx, program))
+        self.assertIn("is_active=not member.is_active", text)
+
     def test_missing_create_fields_are_refused(self):
         contract = dict(BORROW)
         contract["creates"] = [{"class": "Loan", "call": "LoanRepository.create",

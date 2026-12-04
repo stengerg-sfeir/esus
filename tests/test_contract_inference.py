@@ -88,7 +88,7 @@ class ContractInferenceTests(unittest.TestCase):
     def test_an_existing_status_contract_gets_the_increment_merged(self):
         records = [status_record()]
         changed, records, save = self.run_inference(records)
-        self.assertEqual(changed, 1)
+        self.assertEqual(changed, 2)
         effects = records[0]["effects"]
         self.assertIn(
             {"target": "book.available_copies", "op": "increment",
@@ -121,7 +121,7 @@ class ContractInferenceTests(unittest.TestCase):
             "by": "1", "write": "BookRepository.update"})
         records = [record]
         changed, records, save = self.run_inference(records)
-        self.assertEqual(changed, 1)
+        self.assertEqual(changed, 2)
         self.assertIn(
             {"name": "book", "repository": "BookRepository",
              "method": "read_one", "args": ["loan.book_id"]},
@@ -136,6 +136,151 @@ class ContractInferenceTests(unittest.TestCase):
         self.assertEqual(changed, 0)
         self.assertEqual(records, [])
         self.assertFalse(save.called)
+
+    def test_a_collection_member_not_found_stays_open(self):
+        ctx = context()
+        ctx["entities"] = ["Order", "Product"]
+        method = {
+            "name": "create_order_with_products",
+            "params": [
+                {"name": "customer_id", "type": "int"},
+                {"name": "products", "type": "list[dict]"},
+            ],
+        }
+        preconditions, open_errors = review_contracts._obvious_preconditions(
+            ctx,
+            ["CustomerNotFoundError", "ProductNotFoundError"],
+            review_contracts._fields(ctx),
+            method,
+        )
+        self.assertEqual([item["error"] for item in preconditions],
+                         ["CustomerNotFoundError"])
+        self.assertEqual(open_errors, ["ProductNotFoundError"])
+
+    def test_a_global_error_is_not_a_method_precondition(self):
+        ctx = context()
+        ctx["errors"] = [
+            {"name": "DatabaseConnectionError", "scope": "global"},
+            {"name": "CustomerNotFoundError", "scope": "method"},
+        ]
+        method = {"name": "find_customer", "params": [
+            {"name": "customer_id", "type": "int"}]}
+        preconditions, open_errors = review_contracts._obvious_preconditions(
+            ctx,
+            ["DatabaseConnectionError", "CustomerNotFoundError"],
+            review_contracts._fields(ctx),
+            method,
+        )
+        self.assertEqual([item["error"] for item in preconditions],
+                         ["CustomerNotFoundError"])
+        self.assertEqual(open_errors, [])
+
+    def test_returns_the_current_stock_level_is_not_a_mutation(self):
+        self.assertIsNone(review_contracts._stock_reservation_effect(
+            context(), "service",
+            "Returns the current stock level of a book."))
+
+    def test_a_read_describing_current_stock_has_no_contract_effect(self):
+        self.assertIsNone(review_contracts._stock_reservation_effect(
+            context(), "service",
+            "Returns the current stock level of a book by its id.", None))
+
+    def test_a_create_targets_the_direct_object_not_a_related_entity(self):
+        ctx = {
+            "models": [
+                {"name": "Order", "fields": [
+                    {"name": "order_id", "type": "int", "primary_key": True},
+                    {"name": "customer_id", "type": "int"},
+                ]},
+                {"name": "Product", "fields": [
+                    {"name": "product_id", "type": "int", "primary_key": True},
+                    {"name": "stock_quantity", "type": "int"},
+                ]},
+            ],
+            "entity_names": ["Order", "Product"],
+            "repositories": [
+                {"entity": "Order", "interface_name": "OrderRepository",
+                 "methods": [{"name": "create"}]},
+                {"entity": "Product", "interface_name": "ProductRepository",
+                 "methods": [{"name": "create"}]},
+            ],
+            "errors": [],
+        }
+        method = {
+            "name": "create_order_with_products",
+            "description": (
+                "Creates a new order with a list of products and quantities."
+            ),
+            "params": [
+                {"name": "customer_id", "type": "int"},
+                {"name": "products", "type": "list[dict]"},
+            ],
+            "return_type": "int",
+        }
+        proposal = review_contracts._propose(
+            ctx, "OrderService", method, "service", "")
+        self.assertIsNotNone(proposal)
+        self.assertEqual([item["class"] for item in proposal["creates"]],
+                         ["Order"])
+        self.assertEqual(
+            proposal["description"],
+            "Creates a new order with a list of products and quantities.")
+
+    def test_an_open_error_does_not_replace_the_method_description(self):
+        ctx = context()
+        ctx["entity_names"] = ["Book", "Loan"]
+        ctx["errors"] = [{
+            "name": "InvalidStatusError",
+            "description": "Raised when a loan status is invalid.",
+        }]
+        method = {
+            "name": "return_book",
+            "description": "Marks the loan returned and updates its status.",
+            "params": [{"name": "loan_id", "type": "int"}],
+            "raises": ["InvalidStatusError"],
+            "return_type": "None",
+        }
+        proposal = review_contracts._propose(
+            ctx, "LibraryService", method, "service", "")
+        self.assertIsNotNone(proposal)
+        self.assertEqual(
+            proposal["description"],
+            "Marks the loan returned and updates its status.")
+
+    def test_a_restock_uses_its_quantity_parameter_as_the_amount(self):
+        ctx = {
+            "models": [{"name": "Product", "fields": [
+                {"name": "product_id", "type": "int", "primary_key": True},
+                {"name": "stock_qty", "type": "int"},
+            ]}],
+            "repositories": [{
+                "entity": "Product", "interface_name": "ProductRepository",
+                "methods": [{"name": "read_one"}, {"name": "update"}],
+            }],
+        }
+        method = {
+            "name": "restock",
+            "description": (
+                "Increases a product's stock quantity by a specified amount."
+            ),
+            "params": [
+                {"name": "id", "type": "int"},
+                {"name": "qty", "type": "int"},
+            ],
+        }
+        effect = review_contracts._stock_reservation_effect(
+            ctx, "service", method["description"], method)
+        self.assertIsNotNone(effect)
+        self.assertEqual(effect["by"], "qty")
+        ctx["entity_names"] = ["Product"]
+        bindings = []
+        review_contracts._effect_binding(ctx, method, effect, bindings)
+        self.assertEqual(bindings, [{
+            "name": "product",
+            "repository": "ProductRepository",
+            "method": "read_one",
+            "args": ["id"],
+        }])
 
     def test_two_stock_counters_are_ambiguous_and_not_guessed(self):
         ctx = context()

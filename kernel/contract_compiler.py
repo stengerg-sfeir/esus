@@ -144,6 +144,9 @@ def _value_expr(value, field_type, params, bindings, ctx):
         base = ("datetime.datetime.now()" if normalize(field_type) in
                 ("datetime", "timestamp") else "datetime.date.today()")
         return (f"{base} + datetime.timedelta(days={int(match.group(1))})")
+    if text.startswith("not "):
+        inner = _validate_ref(text[4:].strip(), params, bindings, ctx)
+        return f"not {inner}" if inner else None
     reference = _validate_ref(text, params, bindings, ctx)
     if reference:
         return reference
@@ -360,9 +363,17 @@ def _create_steps(contract, ctx, params, bindings):
             if expression is None:
                 return None, f"create {class_name}.{field_name} has unresolvable value {raw_value!r}"
             rendered[field_name] = expression
+        nullable = {
+            name for name, field in model_fields.items()
+            if isinstance(field, dict) and field.get("nullable")
+        }
+        for name in nullable:
+            if name in target_params and name not in rendered:
+                rendered[name] = "None"
         missing_params = [
             p.get("name") for p in target.get("params") or []
             if isinstance(p, dict) and p.get("name") not in rendered
+            and p.get("name") not in nullable
             and "default" not in p
         ]
         if missing_params:
