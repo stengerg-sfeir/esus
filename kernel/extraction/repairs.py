@@ -587,7 +587,8 @@ def repair_state_action_not_found(errors, services, data_models, log=None):
     return errors, services
 
 
-def repair_reader_not_found_raises(services, data_models, errors, log=None):
+def repair_reader_not_found_raises(services, data_models, errors, log=None,
+                                   force=False):
     """Declare the entity's not-found error on a non-null key reader.
 
     `findMemberByEmail -> models.Member` with no `raises` makes the registered
@@ -627,12 +628,16 @@ def repair_reader_not_found_raises(services, data_models, errors, log=None):
             if entity is None:
                 continue
             error = _reader_error(entity, errors)
-            if error is None or error.lower() in raised:
+            if error is None or (not force and error.lower() in raised):
                 continue
             raises = method.get("raises")
             if not isinstance(raises, list):
                 raises = []
                 method["raises"] = raises
+            if error.lower() in {
+                    str(item).strip().lower() for item in raises
+                    if isinstance(item, str)}:
+                continue
             raises.append(error)
             raised.add(error.lower())
             added.append(f"{service.get('service_name')}.{name} -> {error}")

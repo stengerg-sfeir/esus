@@ -19,7 +19,8 @@ KEYED_BY_SUFFIX = re.compile(r"_by_(id|email|name|sku|isbn|title|code|key|slug|n
 # Aggregates are excluded: "by X" there means "grouped by X", which takes no
 # argument, so `get_total_stock_value_by_category()` is complete as declared.
 AGGREGATE_WORDS = (
-    "total", "sum", "summary", "report", "count", "value", "aggregate", "stat", "history",
+    "total", "sum", "summary", "report", "count", "value", "aggregate", "stat",
+    "history", "organize", "organise", "sort", "arrange", "group", "rank",
 )
 
 

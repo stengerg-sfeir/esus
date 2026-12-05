@@ -884,6 +884,19 @@ def run(args):
     )
     pipeline.documents.update(preloaded)
     documents = pipeline.run(requirements, start=start)
+    # Grounding can drop a duplicated state service after step E. Restore the
+    # not-found raises on the final readers so the registry stays reachable.
+    if isinstance(documents.get(pipeline_module.SERVICE_CONTRACTS), list):
+        from kernel.extraction import repairs as extraction_repairs
+        documents[pipeline_module.SERVICE_CONTRACTS] = (
+            extraction_repairs.repair_reader_not_found_raises(
+                documents.get(pipeline_module.SERVICE_CONTRACTS),
+                documents.get(pipeline_module.DATA_MODELS),
+                documents.get(pipeline_module.ERRORS),
+                log,
+                force=True,
+            )
+        )
 
     # A human decision outranks a coin flip: re-apply the recorded answers to
     # near-tied classifications, so one review settles each tie permanently.

@@ -215,9 +215,11 @@ def generation_surface_findings(path):
                     transform = field.get("transform")
                     target_type = str(params.get(normalize(
                         field.get("target_param") or "")) or "").lower()
+                    is_mapping_target = any(token in target_type for token in (
+                        "dict", "mapping", "any"))
                     is_bool_target = target_type in ("bool", "boolean")
                     is_int_target = target_type in ("int", "integer")
-                    wrong = (
+                    wrong = (not is_mapping_target) and (
                         (option_type == "bool" and is_bool_target
                          and transform != "DIRECT")
                         or (option_type == "bool" and is_int_target

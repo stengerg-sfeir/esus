@@ -1328,6 +1328,18 @@ class Pipeline:
             self.documents.get(INTERACTION_ADAPTERS),
             self.log,
         )
+        # Step E's reader repair ran before the adapter/grounding pass could
+        # remove a duplicate state service. Re-run it on the final contracts so
+        # a not-found error still has its reader after that pruning.
+        self.documents[SERVICE_CONTRACTS] = (
+            repairs.repair_reader_not_found_raises(
+                self.documents.get(SERVICE_CONTRACTS),
+                self.documents.get(DATA_MODELS),
+                self.documents.get(ERRORS),
+                self.log,
+                force=True,
+            )
+        )
 
     def _repair_adapters(self):
         """Deterministic adapter repairs, sharing the checker's predicates."""
