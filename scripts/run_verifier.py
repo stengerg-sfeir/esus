@@ -40,7 +40,10 @@ def regenerate_cases(root: Path, wanted: str | None, case_model: str,
     print(f"regenerate verifier cases: {' '.join(command)}", flush=True)
     built = subprocess.run(command, cwd=str(ROOT))
     if built.returncode:
-        return built.returncode
+        # A rejected case in one prompt is verifier-quality evidence, not a
+        # reason to skip the valid cases produced for every other prompt.
+        print("case build reported rejected/failed prompts; continuing with "
+              "the valid generated cases", flush=True)
     run = [sys.executable, str(ORACLE_RUNNER), str(root),
            "--output", str(root / "oracle_report.json")]
     if wanted:
