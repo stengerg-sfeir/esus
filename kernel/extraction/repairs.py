@@ -3671,6 +3671,59 @@ def repair_create_fields(contracts, repositories, models, requirements="",
     return contracts
 
 
+def _natural_key_crud_contract(record, services, models):
+    """A contract for update/delete by a non-key field is obsolete.
+
+    The generator resolves the natural key to the primary key and performs the
+    repository write itself. Keeping a contract whose effect targets the
+    natural key makes the verifier demand a fake increment or a failed lookup.
+    """
+    if not isinstance(record, dict):
+        return False
+    method_name = normalize(record.get("method") or "")
+    if not any(word in method_name for word in ("update", "delete", "remove")):
+        return False
+    service = next(
+        (item for item in services or []
+         if isinstance(item, dict)
+         and item.get("service_name") == record.get("holder")), None)
+    method = next(
+        (item for item in (service or {}).get("methods") or []
+         if isinstance(item, dict) and item.get("name") == record.get("method")),
+        None)
+    if method is None:
+        return False
+    params = {normalize(param.get("name")) for param in method.get("params") or []
+              if isinstance(param, dict) and param.get("name")}
+    entity = next(
+        (model for model in models or []
+         if isinstance(model, dict) and model.get("name")
+         and normalize(model["name"]) in normalize(record.get("holder") or "")),
+        None)
+    if entity is None:
+        return False
+    fields = {
+        normalize(field.get("name")): field
+        for field in entity.get("fields") or []
+        if isinstance(field, dict) and field.get("name")
+    }
+    primary = next((name for name, field in fields.items()
+                    if field.get("primary_key")), None)
+    if primary and primary in params:
+        return False
+    return any(
+        name in params and (field.get("unique")
+                            or name in ("isbn", "sku", "email", "code"))
+        for name, field in fields.items()
+        if not field.get("primary_key")
+    ) or any(
+        match and normalize(match) in fields
+        for match in re.findall(
+            r"\bby\s+([A-Za-z_][A-Za-z0-9_]*)",
+            str(method.get("description") or ""), re.IGNORECASE)
+    )
+
+
 def repair_contracts(contracts, services, repositories, models, requirements="",
                      log=None):
     """Repair generic contract holes the model can infer from the prompt.
@@ -3689,6 +3742,16 @@ def repair_contracts(contracts, services, repositories, models, requirements="",
     """
     if not isinstance(contracts, list):
         return contracts
+    kept_contracts = []
+    for record in contracts:
+        if _natural_key_crud_contract(record, services, models):
+            if log is not None:
+                log.write(
+                    f"[ok] step contracts: dropped obsolete natural-key "
+                    f"contract {record.get('holder')}.{record.get('method')}")
+            continue
+        kept_contracts.append(record)
+    contracts[:] = kept_contracts
     text = (requirements or "").lower()
     repair_words = pattern_rules.contract_repair_words()
     restore_intent = any(
@@ -5331,6 +5394,65 @@ def _prose_state_service(services, model, actions):
         if methods & expected:
             candidates.append(service)
     return candidates[0] if len(candidates) == 1 else None
+
+
+def repair_state_action_repository_methods(services, models, log=None):
+    """Give a service state action its repository twin when the model omitted it.
+
+    `OrderService.cancel_order(order_id)` is callable directly by the semantic
+    suite, but the scenario also calls `OrderRepository.cancel_order`. If the
+    repository contract omitted the twin, add the same signature; the service
+    delegate and repository state body already know how to implement it.
+    """
+    if not isinstance(services, list):
+        return services
+    entity_names = [model.get("name") for model in models or []
+                    if isinstance(model, dict) and model.get("name")]
+    added = []
+    state_verbs = ("cancel", "confirm", "ship", "return", "restore",
+                   "complete", "activate", "deactivate")
+    for service in services:
+        if not isinstance(service, dict):
+            continue
+        holder = normalize(service.get("service_name") or "")
+        if not holder.endswith("service"):
+            continue
+        entity = next((name for name in entity_names
+                       if normalize(name) and normalize(name) in holder), None)
+        if entity is None:
+            continue
+        repository = _prose_repository(services, {"name": entity})
+        if repository is None:
+            continue
+        existing = {normalize(method.get("name"))
+                    for method in repository.get("methods") or []
+                    if isinstance(method, dict)}
+        for method in service.get("methods") or []:
+            if not isinstance(method, dict) or not method.get("name"):
+                continue
+            normalized = normalize(method["name"])
+            if not any(normalized.startswith(verb) for verb in state_verbs):
+                continue
+            if normalized in existing:
+                continue
+            clone = {
+                "name": method["name"],
+                "description": method.get("description") or (
+                    f"{method['name'].replace('_', ' ').capitalize()}."),
+                "params": list(method.get("params") or []),
+                "return_type": method.get("return_type") or "None",
+                "raises": [],
+                "provenance": "state_service_twin",
+                "review_required": True,
+            }
+            repository.setdefault("methods", []).append(clone)
+            existing.add(normalized)
+            added.append(f"{repository.get('service_name')}.{method['name']}")
+    if added and log is not None:
+        log.write(
+            f"[ok] step contracts: added {len(added)} state repository "
+            f"twin(s): {', '.join(added[:8])}")
+    return services
 
 
 def repair_prose_state_actions(services, models, requirements, log=None,

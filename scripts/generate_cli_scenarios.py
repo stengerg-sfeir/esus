@@ -276,7 +276,7 @@ def _sanitize_cli_variant(args, declared):
             value = "1" if value.lower() in ("true", "false", "[]") else value
         elif kind in ("float", "double", "decimal", "money"):
             value = "1" if value.lower() in ("true", "false", "[]") else value
-        elif value.lower() in ("true", "false") or value == "[]":
+        elif value.lower() in ("true", "false"):
             value = "value1"
         cleaned.extend([item, value])
         index += 2
