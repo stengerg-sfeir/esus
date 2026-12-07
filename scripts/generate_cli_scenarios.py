@@ -8,6 +8,7 @@ already present for a prompt are preserved and appear first.
 
 from __future__ import annotations
 
+import datetime
 import json
 import re
 import subprocess
@@ -242,6 +243,62 @@ def _structured_target_flag(docs, flag):
     return False
 
 
+
+def _sanitize_cli_variant(args, declared):
+    """Remove placeholder switches and coerce values to the parser's types."""
+    kinds = {str(name).lower(): str(kind or "").lower()
+             for name, kind in (declared or {}).items()}
+    cleaned = []
+    index = 0
+    while index < len(args):
+        item = args[index]
+        if not isinstance(item, str) or not item.startswith("--"):
+            cleaned.append(item)
+            index += 1
+            continue
+        kind = kinds.get(item.lower(), "")
+        nxt = args[index + 1] if index + 1 < len(args) else None
+        is_bool = kind in ("bool", "boolean")
+        if is_bool:
+            cleaned.append(item)
+            if isinstance(nxt, str) and nxt.lower() in ("true", "false"):
+                cleaned.append(nxt)
+                index += 2
+            else:
+                index += 1
+            continue
+        if nxt is None or (isinstance(nxt, str) and nxt.startswith("--")):
+            # An optional scalar with no value is not a switch; omit it.
+            index += 1
+            continue
+        value = str(nxt)
+        if kind in ("int", "integer"):
+            value = "1" if value.lower() in ("true", "false", "[]") else value
+        elif kind in ("float", "double", "decimal", "money"):
+            value = "1" if value.lower() in ("true", "false", "[]") else value
+        elif value.lower() in ("true", "false") or value == "[]":
+            value = "value1"
+        cleaned.extend([item, value])
+        index += 2
+    # A start/end pair with the same date is not a valid interval.
+    def value_of(flag):
+        try:
+            return cleaned[cleaned.index(flag) + 1]
+        except (ValueError, IndexError):
+            return None
+    start = next((flag for flag in cleaned if any(
+        token in flag.lower() for token in ("start", "check-in", "from-date"))), None)
+    end = next((flag for flag in cleaned if any(
+        token in flag.lower() for token in ("end", "check-out", "to-date"))), None)
+    if start and end and value_of(start) == value_of(end):
+        try:
+            parsed = datetime.date.fromisoformat(str(value_of(end))[:10])
+            cleaned[cleaned.index(end) + 1] = (parsed + datetime.timedelta(days=1)).isoformat()
+        except (ValueError, IndexError):
+            pass
+    return cleaned
+
+
 def _args_from_flags(docs, flags, node=None, path=None):
     declared = {}
     required = set()
@@ -461,6 +518,11 @@ def main(argv=None):
         cli_path = prompt / "generated" / "cli.py"
         leaves = worker._leaf_entries(docs.get("components")) if cli_path.is_file() else []
         for number, (path, node) in enumerate(leaves, start=1):
+            declared = {
+                option["name"]: str(option.get("type") or "")
+                for option in (node.get("options") or [])
+                if isinstance(option, dict) and option.get("name")
+            }
             flags = _help_flags(cli_path, path)
             # An import/input leaf needs a real file, not the placeholder the
             # generic seeder supplies. Auto-generating `--file-path value1`
@@ -483,7 +545,7 @@ def main(argv=None):
                     else worker._cli_args(docs, node, 1))
             if str(path[-1]).lower() in ("delete", "remove") and flags:
                 args = _seed_args_from_flags(docs, flags, node)
-            variants = [list(path) + list(args)]
+            variants = [list(path) + _sanitize_cli_variant(list(args), declared)]
             if str(path[-1]).lower() in ("delete", "remove"):
                 key_args = []
                 for flag in flags:
@@ -497,7 +559,7 @@ def main(argv=None):
                             key_args = [option["name"], "1"]
                             break
                 if key_args:
-                    variants.append(list(path) + key_args)
+                    variants.append(list(path) + _sanitize_cli_variant(list(key_args), declared))
             # A boolean flag can be emitted either as a presence switch or as
             # a value-taking option. Add the value-taking spelling as a
             # fallback; the first variant remains the canonical one.
@@ -518,7 +580,7 @@ def main(argv=None):
                     value_variant.insert(
                         value_variant.index(item) + 1, "true")
             if value_variant != base:
-                variants.append(value_variant)
+                variants.append(_sanitize_cli_variant(value_variant, declared))
             overrides = {}
             verb = str(path[-1]).lower()
             state_value = {"confirm": "pending", "ship": "confirmed",

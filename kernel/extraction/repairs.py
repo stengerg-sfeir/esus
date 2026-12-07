@@ -2777,15 +2777,23 @@ def repair_required_create_parameters(holders, models, log=None):
             if base.endswith(suffix):
                 base = base[:-len(suffix)]
                 break
-        model = next((m for m in models if isinstance(m, dict)
-                      and normalize(m.get("name") or "") == base), None)
-        if model is None:
-            continue
         for method in holder.get("methods") or []:
             if not isinstance(method, dict):
                 continue
             from kernel.codegen import classify_crud
             if classify_crud(method.get("name") or "") != "create":
+                continue
+            method_key = normalize(method.get("name") or "")
+            model = next((m for m in models if isinstance(m, dict)
+                          and normalize(m.get("name") or "") == base), None)
+            if model is None:
+                candidates = [m for m in models if isinstance(m, dict)
+                              and normalize(m.get("name") or "")
+                              and normalize(m["name"]) in base]
+                by_method = [m for m in candidates
+                             if normalize(m.get("name") or "") in method_key]
+                model = (by_method or candidates or [None])[0]
+            if model is None:
                 continue
             params = method.get("params")
             if not isinstance(params, list):

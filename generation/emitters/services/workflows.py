@@ -94,6 +94,162 @@ def _service_update_status_body(ctx, service_name, method, params):
     ]
 
 
+def _service_create_from_fields_body(ctx, service_name, method, params, returns):
+    """Create through a repository when the method carries its writable fields."""
+    name = normalize(method.get("name") or "")
+    if not name.startswith(("add", "create", "new", "register")):
+        return None
+    mentions = [
+        (name.find(normalize(item)), item)
+        for item in ctx.get("entity_names") or []
+        if normalize(item) and normalize(item) in name
+    ]
+    mentions = [item for item in mentions if item[0] >= 0]
+    entity = min(mentions, key=lambda item: item[0])[1] if mentions else None
+    if entity is None:
+        entity = _entity_for_service(ctx, service_name)
+    if entity is None:
+        return None
+    model = model_of(ctx, entity)
+    repo = next((item for item in ctx.get("repositories") or []
+                 if isinstance(item, dict)
+                 and normalize(item.get("entity") or "") == normalize(entity)),
+                None)
+    create = next((item for item in (repo or {}).get("methods") or []
+                   if isinstance(item, dict)
+                   and codegen.classify_crud(item.get("name") or "") == "create"),
+                  None)
+    if model is None or repo is None or create is None:
+        return None
+    pk = primary_key_of(ctx, entity)
+    writable = {normalize(field.get("name")): field.get("name")
+                for field in model.get("fields") or []
+                if isinstance(field, dict) and field.get("name")
+                and not field.get("primary_key")}
+    required = {normalize(field.get("name"))
+                for field in model.get("fields") or []
+                if isinstance(field, dict) and field.get("name")
+                and not field.get("primary_key")
+                and not field.get("nullable")
+                and field.get("default") is None}
+    params_by_name = {normalize(raw): ident for raw, ident, _kind in params}
+    if not required <= set(params_by_name):
+        return None
+    args = []
+    for key, raw in writable.items():
+        if key in params_by_name:
+            args.append(f"{codegen.sanitize(raw, 'kw')}={params_by_name[key]}")
+    if not args:
+        return None
+    repo_cls = codegen.sanitize(repo.get("interface_name") or entity, "Repository")
+    lines = [
+        f"result = self._repos[{repo_cls!r}].{codegen.sanitize(create.get('name'), 'method')}({', '.join(args)})",
+    ]
+    if normalize(returns) in ("none", "nonetype", "void", ""):
+        lines.append("return None")
+    else:
+        lines.append("return result")
+    return lines
+
+
+def _service_natural_key_crud_body(ctx, service_name, method, params, returns):
+    """Update/delete by a documented unique field, resolving the real key.
+
+    `update_book(isbn, ...)` and `delete_product(sku)` carry the natural key
+    from the prompt; the repository writes by primary key. Read the entity,
+    find the row whose unique field equals the argument, then call the
+    repository with its key.
+    """
+    name = normalize(method.get("name") or "")
+    verb = next((item for item in ("update", "delete", "remove")
+                 if item in name), None)
+    if verb is None:
+        return None
+    entity = _entity_for_service(ctx, service_name)
+    if entity is None:
+        return None
+    model = model_of(ctx, entity)
+    repo = next((item for item in ctx.get("repositories") or []
+                 if isinstance(item, dict)
+                 and normalize(item.get("entity") or "") == normalize(entity)),
+                None)
+    if model is None or repo is None:
+        return None
+    params_by_name = {normalize(raw): ident for raw, ident, _kind in params}
+    unique = next(
+        (field for field in model.get("fields") or []
+         if isinstance(field, dict) and field.get("name")
+         and field.get("unique") and not field.get("primary_key")
+         and normalize(field["name"]) in params_by_name), None)
+    if unique is None:
+        by_match = re.search(
+            r"\bby\s+([A-Za-z_][A-Za-z0-9_]*)",
+            str(method.get("description") or ""), re.IGNORECASE)
+        if by_match:
+            wanted = normalize(by_match.group(1))
+            unique = next(
+                (field for field in model.get("fields") or []
+                 if isinstance(field, dict) and field.get("name")
+                 and normalize(field["name"]) == wanted
+                 and not field.get("primary_key")
+                 and normalize(field["name"]) in params_by_name), None)
+    if unique is None:
+        return None
+    unique_name = unique["name"]
+    key_ident = params_by_name[normalize(unique_name)]
+    pk = primary_key_of(ctx, entity)
+    repo_cls = codegen.sanitize(repo.get("interface_name") or entity, "Repository")
+    read_all = next((item.get("name") for item in repo.get("methods") or []
+                     if isinstance(item, dict)
+                     and normalize(item.get("name") or "") in (
+                         "readall", "listall")), None)
+    target = next((item.get("name") for item in repo.get("methods") or []
+                   if isinstance(item, dict)
+                   and codegen.classify_crud(item.get("name") or "") == (
+                       "update" if verb == "update" else "delete")), None)
+    if read_all is None or target is None:
+        return None
+    error = _registered_error(ctx, entity)
+    lines = [
+        f"records = self._repos[{repo_cls!r}].{codegen.sanitize(read_all, 'method')}()",
+        f"record = next((item for item in records if (item.get({unique_name!r}) "
+        f"if isinstance(item, dict) else getattr(item, {unique_name!r}, None)) "
+        f"== {key_ident}), None)",
+        "if record is None:",
+        f"    raise errors.{codegen.sanitize(error)}" if error
+        else "    raise ValueError('record not found')",
+        f"record_id = record.get({pk!r}) if isinstance(record, dict) else getattr(record, {pk!r})",
+    ]
+    fields = {normalize(item.get("name")): item.get("name")
+              for item in model.get("fields") or []
+              if isinstance(item, dict) and item.get("name")}
+    if verb == "update":
+        update = next((item for item in repo.get("methods") or []
+                       if isinstance(item, dict)
+                       and normalize(item.get("name") or "") == normalize(target)), None)
+        target_params = {
+            normalize(item.get("name")) for item in (update or {}).get("params") or []
+            if isinstance(item, dict) and item.get("name")
+        }
+        args = [f"{codegen.sanitize(pk, 'kw')}=record_id"]
+        for key, raw in fields.items():
+            if key == normalize(pk) or key == normalize(unique_name):
+                continue
+            if key in params_by_name and key in target_params:
+                args.append(f"{codegen.sanitize(raw, 'kw')}={params_by_name[key]}")
+        lines.append(
+            f"result = self._repos[{repo_cls!r}].{codegen.sanitize(target, 'method')}({', '.join(args)})")
+        if normalize(returns) in ("none", "nonetype", "void", ""):
+            lines.append("return None")
+        else:
+            lines.append("return result")
+    else:
+        lines.append(
+            f"self._repos[{repo_cls!r}].{codegen.sanitize(target, 'method')}({codegen.sanitize(pk, 'kw')}=record_id)")
+        lines.append("return True" if "bool" in normalize(returns) else "return None")
+    return lines
+
+
 def _service_field_update_body(ctx, service_name, method, params, returns):
     """Set one scalar field of an entity by key from a second parameter."""
     name = normalize(method.get("name") or "")
