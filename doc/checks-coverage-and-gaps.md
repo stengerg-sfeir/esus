@@ -4,7 +4,7 @@ This guide complements [How the ESUS agent works](how-the-agent-works.md). It ex
 
 ## The short answer
 
-It is not accurate to say that ESUS checks only whether its files are well formed. Some checks compare parts of the extracted design with the original requirements, others check whether related design documents agree, and the generator checks every body the model writes against the confirmed method contract. The generic runtime harness also runs every generated project against a real database. In the latest checked-in run (`main-3green3-20261201T190552Z`), **66/66 projects passed** with **0 generated stubs**; extraction classified **59 prompts successful, 7 for review and 0 failed**. The requirement trace in that run covers **328 clauses: 292 mapped/tested, 35 under-specified and 1 partial**. State effects and invalid preconditions are derived from confirmed contracts rather than prompt-specific fixtures.
+It is not accurate to say that ESUS checks only whether its files are well formed. Some checks compare parts of the extracted design with the original requirements, others check whether related design documents agree, and the generator checks every body the model writes against the confirmed method contract. The generic runtime harness also runs every generated project against a real database. In the latest complete run (`final-66`, 2026-12-07; see [latest-run.md](latest-run.md)), **66/66 projects passed** with **0 generated stubs**; extraction is **66/66 generatable after review/repair** (raw: 51 successful, 14 review, 1 not generatable). The requirement trace in that run covers **328 clauses: 308 mapped/tested and 20 under-specified**. State effects and invalid preconditions are derived from confirmed contracts rather than prompt-specific fixtures.
 
 Those checks cover specific cases. A clean result means **the checks ESUS knows how to make found no blocking problem**. It does not prove that ESUS captured every requirement or that the generated program behaves as the user intended.
 
@@ -71,7 +71,7 @@ These checks are structural. They do not prove that a body behaves correctly, wh
 | Agreement between design documents | They can catch selected contradictions and disconnected parts. |
 | Explicit CLI examples | They can catch some missing commands and flags when the examples use the formats they recognize. |
 | Free-form business requirements | They are not checked comprehensively against the extracted design. |
-| Generated behavior | The readiness probe does not run the generated program. `scripts/run_bench_acceptance.py` does: one fresh interpreter per project, CLI parsing, schema/store round-trips, CRUD, constraints, contract effects and data-driven CLI/semantic scenarios. Latest run (`main-3green3-20261201T190552Z`): 66/66 acceptance projects passed, 0 generated stubs. |
+| Generated behavior | The readiness probe does not run the generated program. `scripts/run_bench_acceptance.py` does: one fresh interpreter per project, CLI parsing, schema/store round-trips, CRUD, constraints, contract effects and data-driven CLI/semantic scenarios. Latest run (`final-66`, 2026-12-07): 66/66 acceptance projects passed, 0 generated stubs. |
 | Model-written bodies | Checked against the confirmed contract and the store's API; behavior is only verified on the paths an acceptance test runs. |
 
 ## Example: a uniqueness rule
@@ -87,13 +87,13 @@ But those checks do not prove that the generated program rejects a second produc
 Run:
 
 ```text
-python scripts/requirement_trace.py out/validation/runs/main-3green3-20261201T190552Z
+python scripts/requirement_trace.py /tmp/esus-metal/final-66/final-66
 ```
 
 or let the acceptance runner produce it:
 
 ```text
-python scripts/run_bench_acceptance.py out/validation/runs/main-3green3-20261201T190552Z
+python scripts/run_bench_acceptance.py /tmp/esus-metal/final-66/final-66
 ```
 
 The report separates four statuses:

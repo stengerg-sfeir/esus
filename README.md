@@ -35,18 +35,21 @@ Generated programs use SQLite through the standard library. CLI programs use `cl
 
 ## Status
 
-ESUS is an experimental research prototype. Current figures below come only from the latest checked-in validation run in `out`: `main-3green3-20261201T190552Z` (2026-12-01).
+ESUS is an experimental research prototype. Current figures below come from the latest complete validation run, `final-66` (2026-12-07); details and artefact paths are in [`doc/latest-run.md`](doc/latest-run.md).
 
 | Measure | Latest run |
 |---|---:|
 | Extraction prompts | 66 |
-| Extraction outcomes | 59 successful, 7 require review, 0 failed |
-| Acceptance projects | 66/66 passed |
-| Generated stubs | 0 |
-| Requirement coverage | 328 clauses: 292 mapped/tested, 35 under-specified, 1 partial |
-| Canonical prompt-derived verifier | 50/50 passed, 0 failed/unbound |
+| Extraction after review/repair | 66/66 generatable, 0 blockers |
+| Raw extraction outcomes | 51 successful, 14 review, 1 not generatable |
+| Generated projects | 66/66, 0 failures |
+| Acceptance projects | 66/66 passed, 0 stubs |
+| Acceptance checks | 3,815 passed, 0 failed, 4 skipped |
+| Requirement coverage | 328 clauses: 308 mapped/tested, 20 under-specified |
+| Canonical prompt-derived verifier | 77/77 passed, 0 failed/unbound |
+| Unit tests | 1,749 passed |
 
-The extraction and acceptance figures are separate stages: an extraction marked `review` is not counted as a successful extraction, even though its generated project can still pass the acceptance harness. The source of truth is `out/validation/runs/main-3green3-20261201T190552Z/` and `out/three-cycles-summary.json`. No unit-test total is published here because the latest run artefacts do not report one.
+The extraction and acceptance figures are separate stages: an extraction marked `review` is not counted as a successful first-pass extraction, even though its generated project can still pass the acceptance harness. The latest run root is `/tmp/esus-metal/final-66/final-66`; see [`doc/latest-run.md`](doc/latest-run.md) for the complete breakdown.
 
 The macOS chain report (2026-11-26) is historical; see [`doc/archive/final.md`](doc/archive/final.md). The active backlog and the current limitations are in [`doc/open-points.md`](doc/open-points.md) and [`doc/checks-coverage-and-gaps.md`](doc/checks-coverage-and-gaps.md).
 

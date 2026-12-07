@@ -1,30 +1,33 @@
 # ESUS active backlog
 
-Last updated: 2026-12-02
+Last updated: 2026-12-07
 
 ## Source of current metrics
 
-All current benchmark figures in this document come from the latest run stored
-under `out`: **`main-3green3-20261201T190552Z`**, finished
-2026-12-01. Do not combine it with earlier runs or archived snapshots.
+All current benchmark figures in this document come from the latest complete
+run, **`final-66`** (2026-12-07). See
+[`doc/latest-run.md`](latest-run.md) for the full breakdown and artefact paths.
+Do not combine it with earlier runs or archived snapshots.
 
 | Measurement | Latest run |
 |---|---:|
 | Extraction prompts | 66 |
-| Extraction outcomes | **59 successful, 7 review, 0 failed** |
+| Extraction after review/repair | **66/66 generatable, 0 blockers** |
+| Raw extraction outcomes | **51 successful, 14 review, 1 not generatable** |
+| Generation | **66/66, 0 failures** |
 | Acceptance projects | **66/66 passed** |
+| Acceptance checks | **3,815 passed, 0 failed, 4 skipped** |
 | Generated stubs | **0** |
-| Requirement coverage | **328 clauses: 292 mapped/tested, 35 under-specified, 1 partial** |
-| Canonical prompt-derived verifier | **50/50 passed, 0 failed/unbound** |
+| Requirement coverage | **328 clauses: 308 mapped/tested, 20 under-specified** |
+| Canonical prompt-derived verifier | **77/77 passed, 0 failed/unbound** |
+| Unit tests | **1,749 passed** |
 
 Extraction status and acceptance status are separate: a prompt requiring
-human review is not counted as a successful extraction, even though its
-generated project may pass the acceptance harness. The source artefacts are
-`out/validation/runs/main-3green3-20261201T190552Z/` and
-`out/three-cycles-summary.json`. The three-cycle summary records the same
-classification and acceptance outcome for each cycle; the canonical verifier
-result is 50/50. Unit-test totals are intentionally omitted because they are
-not reported by this latest run.
+review is not counted as a successful first-pass extraction, even though its
+generated project may pass the acceptance harness. The latest run root is
+`/tmp/esus-metal/final-66/final-66`; the acceptance summary is
+`acceptance-final6/summary.json`, and the verifier summaries are
+`oracle_report.json` and `oracle_report_merged.json`.
 
 This is the active backlog. The older list in
 [`doc/archive/open-points.md`](archive/open-points.md) is historical and may
@@ -47,7 +50,7 @@ the same model family currently writes both extraction and verifier intents.
 ### Reliability verdict
 
 On this 66-prompt benchmark, the generator is reliable under the acceptance
-suite, and all 50 canonical prompt-derived verifier cases pass. No confirmed behavioral
+suite, and all 77 canonical prompt-derived verifier cases pass. No confirmed behavioral
 failures remain. The verifier also detected real extraction and generation
 defects:
 
@@ -65,8 +68,8 @@ one:
 
 1. **Correlated blind spots** — extractor and verifier share weights and priors.
 2. **Acceptance is extraction-relative** — wrong extraction can still be green.
-3. **Prompt ambiguity** — 35 clauses remain under-specified in the latest trace and need a product decision before they can become confirmed tests.
-4. **Incomplete semantic coverage** — 35 clauses remain under-specified and 1 is partial in the latest trace.
+3. **Prompt ambiguity** — 20 clauses remain under-specified in the latest trace and need a product decision before they can become confirmed tests.
+4. **Incomplete semantic coverage** — 20 clauses remain under-specified in the latest trace.
 5. **No held-out/adversarial suite** — the 66 prompts are curated.
 6. **No mutation study** — detection of injected defects is not measured.
 7. **No formal specification** — cases are executable English
@@ -200,11 +203,11 @@ methods, errors, invariants, contracts, adapters and components, and reports:
 
 `scripts/run_bench_acceptance.py` now writes `coverage.json` and adds a
 separate `coverage` block to `summary.json`; the pass/fail verdict is
-unchanged. The latest report covers 328 clauses: 292 mapped/tested, 35 under-specified and 1 partial.
+unchanged. The latest report covers 328 clauses: 308 mapped/tested and 20 under-specified.
 
 **Regression tests:** `tests/test_requirement_trace.py`. The latest validation artefacts do not report a unit-test total.
 
-### 7b. ✅ Independent behavioral oracle (current run: 2026-12-01)
+### 7b. ✅ Independent behavioral oracle (current run: 2026-12-07)
 
 The prompt-derived verifier is a separate path beside acceptance. Its case
 builder reads the requirements rather than extracted architecture or generated
@@ -224,8 +227,10 @@ Relevant implementation:
 - `scripts/review_oracle.py` records human confirmation for assumptions and
   ambiguities; `scripts/review_queue.py` exposes pending cases.
 
-The latest canonical result, recorded in `out/three-cycles-summary.json`, is
-**50/50 passed, 0 failed and 0 unbound**. This is the only verifier result
+The latest canonical result, recorded in the `final-66` run, is
+**77/77 passed, 0 failed and 0 unbound**. The fresh case set executed 91
+cases: 77 passed, 14 under-specified, and 0 failed/unbound/case-defect.
+This is the only verifier result
 reported as current. Exploratory and retired case collections are not included
 in that figure. The report is useful behavioral evidence for its confirmed
 scenarios, not evidence that every requirement or edge case is covered.
@@ -256,7 +261,7 @@ preserved. In the latest run, acceptance reports **66/66 projects passed** and
 **0 generated stubs**. A project with a stub is reported as `incomplete`, not passed.
 
 This does not make the missing surface requirements disappear: the separate
-latest requirement trace reports **328 clauses: 292 mapped/tested, 35 under-specified and 1 partial**. The under-specified and partial clauses remain coverage gaps;
+latest requirement trace reports **328 clauses: 308 mapped/tested and 20 under-specified**. The under-specified clauses remain coverage gaps;
 a green harness is not treated as semantic proof.
 
 ### 9. ✅ Attended-review queue is explicit (done 2026-11-19)
@@ -357,7 +362,7 @@ Two verifier behavior findings were generator gaps, not case defects.
   row is written before the foreign-key target is removed.
 
 Both effects are derived from the requirements and data model; there is no
-prompt name or project-specific branch. Latest acceptance remains **66/66 projects passed, 0 stubs**; the latest canonical verifier reports **50/50 passed**.
+prompt name or project-specific branch. Latest acceptance remains **66/66 projects passed, 0 stubs**; the latest canonical verifier reports **77/77 passed**.
 
 The same pass now reads explicit transition evidence such as “starts in
 `pending` and can become `confirmed`, `shipped` or `cancelled`” when it
@@ -377,7 +382,7 @@ flag repairs after the first mechanical adapter derivation declines, then
 retries the derivation before asking the model. A synthetic test proves the
 repair → retry path (`AdapterRetryTests`).
 
-Current extraction classification is **59 successful / 7 review / 0 failed**. The latest run artefacts do not publish an aggregate performance breakdown, so historical token and timing figures are not repeated here.
+Raw extraction classification is **51 successful / 14 review / 1 not generatable**; after deterministic review/repair it is **66/66 generatable, 0 blockers**. The latest run artefacts do not publish an aggregate performance breakdown, so historical token and timing figures are not repeated here.
 
 The common remaining declines are "no CLI leaves", same-entity ambiguous
 create/read_all methods, a leaf verb with no matching method, and a flag that

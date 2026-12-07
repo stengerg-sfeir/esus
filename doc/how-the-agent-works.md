@@ -220,7 +220,7 @@ A clean readiness check does not run the program. The current generic harness
 does, across a whole generated tree:
 
 ```bash
-python3 scripts/run_bench_acceptance.py out/validation/runs/main-3green3-20261201T190552Z
+python3 scripts/run_bench_acceptance.py /tmp/esus-metal/final-66/final-66
 ```
 
 It runs one fresh interpreter per project, imports the generated package,
@@ -228,11 +228,13 @@ checks CLI parsing, schema/store round-trips, CRUD, unique and foreign-key
 constraints, contract effects and data-driven CLI and semantic scenarios. It
 never edits a generated module.
 
-Latest checked-in run (`main-3green3-20261201T190552Z`): **66/66 projects
-passed**, with **0 generated stubs**. This acceptance result is distinct from
-the extraction classification (**59 successful, 7 requiring review, 0 failed**).
-See `out/validation/runs/main-3green3-20261201T190552Z/acceptance/summary.json`
-for the acceptance detail.
+Latest complete run (`final-66`, 2026-12-07): **66/66 projects passed**,
+with **0 generated stubs** and **3,815/3,819 checks passed**. This acceptance
+result is distinct from the raw extraction classification (**51 successful,
+14 requiring review, 1 not generatable**), which becomes **66/66 generatable**
+after deterministic review/repair. See
+[`latest-run.md`](latest-run.md) and
+`/tmp/esus-metal/final-66/final-66/acceptance-final6/summary.json` for details.
 
 The generic harness above is the acceptance path; the older prompt-specific
 suites have been removed. A passing run still covers only the paths its
