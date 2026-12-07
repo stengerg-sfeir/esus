@@ -2875,17 +2875,27 @@ def repair_mapping_create_params(services, models, log=None):
                 name_hint = any(prefix.endswith(suffix) for suffix in
                                 ("data", "request", "input", "dto", "payload"))
                 type_text = str(param.get("type") or "").strip().lower()
-                # Only an actually untyped mapping can be expanded from the
-                # model. A named DTO (`OrderCreationData`) is a structured
-                # aggregate whose fields need not be that entity's columns.
-                if not (name_hint and type_text in (
-                        "dict", "dict[str, any]", "mapping", "object")):
-                    replacement.append(param)
-                    continue
                 for suffix in ("data", "request", "input", "dto", "payload"):
                     if prefix.endswith(suffix):
                         prefix = prefix[:-len(suffix)]
                         break
+                from kernel.codegen import classify_crud
+                is_create = classify_crud(method.get("name") or "") == "create"
+                # An untyped mapping is expanded from the model. A named
+                # create DTO such as `CustomerCreateRequest` is also the
+                # model's create payload when its type starts with the model
+                # name; without expansion the generated service accepts one
+                # opaque object and cannot forward the documented fields.
+                expand_dto = (
+                    name_hint and is_create and type_text
+                    and type_text.startswith(prefix)
+                    and any(token in type_text
+                            for token in ("request", "create", "dto")))
+                if not (name_hint and type_text in (
+                        "dict", "dict[str, any]", "mapping", "object")) \
+                        and not expand_dto:
+                    replacement.append(param)
+                    continue
                 model = models_by_name.get(prefix) or models_by_name.get(owner)
                 if model is None:
                     replacement.append(param)

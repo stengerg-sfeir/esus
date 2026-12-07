@@ -1243,7 +1243,9 @@ def _complete_order_items(setup, docs, case=None):
               for field in child.get("fields") or []
               if isinstance(field, dict) and field.get("name")}
     order_field = next((name for name in fields if name.endswith("orderid")), None)
-    product_field = next((name for name in fields if name.endswith("productid")), None)
+    product_field = "productid" if "productid" in fields else next(
+        (name for name in fields
+         if name.endswith("productid") and "order" not in name), None)
     quantity_field = next((name for name in fields
                            if name in ("quantity", "qty", "reservedstock")), None)
     if not order_field or not product_field or not quantity_field:
@@ -1251,60 +1253,62 @@ def _complete_order_items(setup, docs, case=None):
     existing = {normalize(step.get("entity") or "") for step in setup}
     if normalize(child["name"]) in existing:
         return setup
-    product_step = next((item for item in setup
-                         if "product" in normalize(item.get("entity") or "")),
-                        None)
-    expected_quantity = None
-    if case is not None and product_step is not None:
+    product_steps = [
+        item for item in setup
+        if normalize(item.get("entity") or "") == "product"
+    ]
+    state = (case.get("then") or {}).get("state") if case is not None else {}
+    state = state if isinstance(state, dict) else {}
+
+    def expected_quantity(product_step):
         current = next((value for key, value in
                         (product_step.get("values") or {}).items()
                         if normalize(key) in ("stockquantity", "stockqty",
                                               "quantity", "stock")), None)
-        state = (case.get("then") or {}).get("state") or {}
         for target, expected in state.items():
             alias, _, field = str(target).partition(".")
             if normalize(field) not in ("stockquantity", "stockqty",
                                         "quantity", "stock"):
                 continue
-            if alias and normalize(alias) != normalize(product_step.get("as") or ""):
+            if alias and normalize(alias) != normalize(
+                    product_step.get("as") or ""):
                 continue
-            if isinstance(current, (int, float)) and isinstance(expected, (int, float)):
-                expected_quantity = abs(int(expected - current))
-                break
+            if isinstance(current, (int, float)) and isinstance(
+                    expected, (int, float)):
+                return abs(int(expected - current))
+        return None
+
     additions = []
     for step in setup:
-        if "order" not in normalize(step.get("entity") or ""):
+        if normalize(step.get("entity") or "") != "order":
             continue
         values = step.get("values") or {}
         product_id = next((value for key, value in values.items()
                            if normalize(key) in ("productid", "product")), None)
         quantity = next((value for key, value in values.items()
-                         if normalize(key) in ("reservedstock", "quantity", "qty")), None)
-        if product_step is not None:
-            primary = next((field.get("name")
-                            for model in docs.get("models") or []
-                            if isinstance(model, dict)
-                            and model.get("name") == product_step.get("entity")
-                            for field in model.get("fields") or []
-                            if isinstance(field, dict)
-                            and field.get("primary_key")), None)
-            if primary is not None and product_id is not None:
-                values = product_step.setdefault("values", {})
-                if not any(normalize(key) == normalize(primary)
-                           for key in values):
-                    values[primary] = product_id
-            product_id = {"ref": f"{product_step.get('as')}.id"}
-        if quantity is None:
-            quantity = expected_quantity
-        if product_id is None or quantity is None:
-            continue
-        additions.append({
-            "entity": child["name"],
-            "as": "order_item",
-            "values": {fields[order_field]: {"ref": f"{step.get('as')}.id"},
-                       fields[product_field]: product_id,
-                       fields[quantity_field]: quantity},
-        })
+                         if normalize(key) in ("reservedstock", "quantity", "qty")),
+                        None)
+        candidates = []
+        if product_id is not None and quantity is not None:
+            candidates.append((product_id, quantity))
+        else:
+            for product_step in product_steps:
+                product_quantity = expected_quantity(product_step)
+                if product_quantity is None:
+                    continue
+                candidates.append((
+                    {"ref": f"{product_step.get('as')}.id"},
+                    product_quantity,
+                ))
+        for index, (line_product, line_quantity) in enumerate(candidates, start=1):
+            alias = "order_item" if index == 1 else f"order_item_{index}"
+            additions.append({
+                "entity": child["name"],
+                "as": alias,
+                "values": {fields[order_field]: {"ref": f"{step.get('as')}.id"},
+                           fields[product_field]: line_product,
+                           fields[quantity_field]: line_quantity},
+            })
     return list(setup) + additions
 
 
@@ -1789,6 +1793,22 @@ _STATE_ACTION_VALUES = {
 }
 
 
+def _has_exact_action(docs, action):
+    """True when a generated method is named exactly like the case action."""
+    wanted = normalize(action or "")
+    if not wanted:
+        return False
+    for group_key in ("services", "repos"):
+        for holder in docs.get(group_key) or []:
+            if not isinstance(holder, dict):
+                continue
+            for method in holder.get("methods") or []:
+                if isinstance(method, dict) \
+                        and normalize(method.get("name") or "") == wanted:
+                    return True
+    return False
+
+
 def _update_holder(docs, entity):
     """The repository/service update method for an entity, if any."""
     wanted = normalize(entity)
@@ -1825,6 +1845,11 @@ def _special_action_scenario(case, docs, setup):
     raw_action = str((case.get("when") or {}).get("action") or "").strip().lower()
     action = normalize(raw_action)
     if not action:
+        return None
+    if _has_exact_action(docs, action):
+        # A real cancel/approve/assign method carries the business effects;
+        # rewriting it into a generic status update silently drops stock
+        # restoration and hides that method from the verifier.
         return None
     models = _models(docs)
     aliases = {
@@ -3575,6 +3600,9 @@ def _scenario(case, setup, when, models=None, create_target=None,
         expect["fields"] = fields
     if isinstance(then.get("rows"), dict):
         rows = dict(then["rows"])
+        created_entity = (
+            normalize(create_target.get("entity") or "")
+            if isinstance(create_target, dict) else None)
         if models:
             setup_counts = {}
             for step in setup:
@@ -3594,6 +3622,12 @@ def _scenario(case, setup, when, models=None, create_target=None,
                 elif rows_as_result:
                     # A read/list result count is already the returned count,
                     # not a table delta from setup.
+                    canonical[entity] = count
+                elif created_entity and normalize(entity) == created_entity:
+                    # A create case states the number of new rows. Existing
+                    # same-entity setup rows (an overlapping reservation, a
+                    # customer already present) are the baseline, not part of
+                    # the expected delta.
                     canonical[entity] = count
                 else:
                     # The model states absolute row counts after the action;

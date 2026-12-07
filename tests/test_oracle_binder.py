@@ -731,6 +731,88 @@ class OracleBinderTests(unittest.TestCase):
         self.assertEqual(scenario["expect"]["fields"],
                          {"customer.customer_id": 1})
 
+    def test_a_real_cancel_method_is_not_rewritten_to_a_status_update(self):
+        docs = {
+            "models": [{"name": "Order", "fields": [
+                {"name": "order_id", "primary_key": True},
+                {"name": "status"}]}],
+            "services": [],
+            "repos": [{"interface_name": "OrderRepository", "methods": [
+                {"name": "cancel_order", "params": [
+                    {"name": "order_id", "type": "int"}]},
+                {"name": "update", "params": [
+                    {"name": "order_id", "type": "int"},
+                    {"name": "status", "type": "str"}]},
+            ]}],
+        }
+        scenario, reason = binder.bind_case(
+            case(when={"action": "cancel_order", "args": ["order.id"]},
+                 given={"order": {"status": "pending"}},
+                 then={"state": {"order.status": "cancelled"}}), docs)
+        self.assertIsNone(reason)
+        self.assertEqual(scenario["when"]["method"], "cancel_order")
+
+    def test_multiple_product_setup_creates_one_order_line_per_product(self):
+        docs = {
+            "models": [
+                {"name": "Order", "fields": [
+                    {"name": "order_id", "primary_key": True},
+                    {"name": "status"}]},
+                {"name": "Product", "fields": [
+                    {"name": "product_id", "primary_key": True},
+                    {"name": "stock_quantity"}]},
+                {"name": "OrderProduct", "fields": [
+                    {"name": "order_product_id", "primary_key": True},
+                    {"name": "order_id"}, {"name": "product_id"},
+                    {"name": "quantity"}]},
+            ],
+            "services": [],
+            "repos": [{"interface_name": "OrderRepository", "methods": [
+                {"name": "cancel_order", "params": [
+                    {"name": "order_id", "type": "int"}]},
+            ]}],
+        }
+        scenario, reason = binder.bind_case(
+            case(when={"action": "cancel_order", "args": ["order.id"]},
+                 given={"order": {"status": "pending"},
+                        "product_1": {"stock_quantity": 1},
+                        "product_2": {"stock_quantity": 2}},
+                 then={"state": {"order.status": "cancelled",
+                                 "product_1.stock_quantity": 8,
+                                 "product_2.stock_quantity": 9}}), docs)
+        self.assertIsNone(reason)
+        lines = [step for step in scenario["setup"]
+                 if step.get("entity") == "OrderProduct"]
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(
+            [line["values"]["product_id"]["ref"] for line in lines],
+            ["product_1.id", "product_2.id"])
+        self.assertEqual([line["values"]["quantity"] for line in lines],
+                         [7, 7])
+
+    def test_a_create_row_count_is_a_delta_despite_existing_rows(self):
+        docs = {
+            "models": [{"name": "Reservation", "fields": [
+                {"name": "id", "primary_key": True},
+                {"name": "room_id"}, {"name": "start_time"}]}],
+            "services": [{"service_name": "ReservationService", "methods": [{
+                "name": "create_reservation",
+                "params": [{"name": "room_id"},
+                           {"name": "start_time"}]}]}],
+            "repos": [],
+        }
+        scenario, reason = binder.bind_case(
+            case(when={"action": "create_reservation",
+                       "args": ["reservation.room_id",
+                                "reservation.start_time"]},
+                 given={"reservation": {"room_id": 1,
+                                        "start_time": "2024-01-01"},
+                        "reservation_2": {"room_id": 1,
+                                          "start_time": "2024-01-02"}},
+                 then={"rows": {"Reservation": 1}}), docs)
+        self.assertIsNone(reason)
+        self.assertEqual(scenario["expect"]["rows"], {"Reservation": 1})
+
     def test_an_undeclared_expected_field_is_unbound(self):
         docs = {
             "models": [{"name": "Product", "fields": [

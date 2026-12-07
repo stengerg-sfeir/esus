@@ -449,6 +449,48 @@ class ContractRepairTests(unittest.TestCase):
         self.assertEqual(bound, {"book", "member"})
 
 
+class MappingCreateParamRepairTests(unittest.TestCase):
+    def test_a_named_create_dto_is_expanded_from_its_model(self):
+        services = [{
+            "service_name": "CustomerLifecycleService",
+            "methods": [{
+                "name": "create_customer",
+                "params": [{"name": "customer_data",
+                            "type": "CustomerCreateRequest"}],
+                "return_type": "models.Customer",
+            }],
+        }]
+        models = [{
+            "name": "Customer",
+            "fields": [
+                {"name": "id", "type": "int", "primary_key": True},
+                {"name": "name", "type": "string"},
+                {"name": "email", "type": "string"},
+            ],
+        }]
+        repairs.repair_mapping_create_params(services, models)
+        params = services[0]["methods"][0]["params"]
+        self.assertEqual([param["name"] for param in params],
+                         ["name", "email"])
+
+    def test_a_named_dto_on_a_read_method_is_not_expanded(self):
+        services = [{
+            "service_name": "CustomerLifecycleService",
+            "methods": [{
+                "name": "validate_customer_creation",
+                "params": [{"name": "customer_data",
+                            "type": "CustomerCreateRequest"}],
+            }],
+        }]
+        models = [{
+            "name": "Customer",
+            "fields": [{"name": "name", "type": "string"}],
+        }]
+        repairs.repair_mapping_create_params(services, models)
+        params = services[0]["methods"][0]["params"]
+        self.assertEqual(params[0]["name"], "customer_data")
+
+
 class MappingFieldRepairTests(unittest.TestCase):
     def test_fields_outside_the_signature_move_into_the_mapping(self):
         services = [{"service_name": "CustomerRepository", "methods": [{
