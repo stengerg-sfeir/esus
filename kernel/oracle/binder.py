@@ -364,6 +364,21 @@ def _complete_id_args(method, args, setup, holder=None):
             step = aliases.get(base + "s")
         if step is not None:
             kwargs[param["name"]] = {"ref": f"{step.get('as')}.id"}
+    if isinstance(args, list):
+        params = [param.get("name") for param in method.get("params") or []
+                  if isinstance(param, dict) and param.get("name")]
+        for index, value in enumerate(args):
+            if not isinstance(value, dict) or not isinstance(
+                    value.get("ref"), str):
+                continue
+            alias, _, _field = value["ref"].partition(".")
+            if index >= len(params) or not normalize(
+                    params[index]).endswith("id"):
+                continue
+            base = normalize(params[index])[:-2]
+            if normalize(alias).startswith(base) or base.startswith(
+                    normalize(alias)):
+                args[index] = {"ref": f"{alias}.id"}
     if not kwargs:
         return args
     if isinstance(args, dict):
@@ -723,7 +738,14 @@ def _complete_update_args(method, args, setup, case=None):
     if key_base.endswith("id"):
         key_base = key_base[:-2]
     key_alias = aliases.get(key_base) or next(iter(aliases.values()), None)
-    if key_alias is not None:
+    lookup = None if normalize(key_name).endswith("id") else (
+        setup_fields.get(key_base) or setup_fields.get(normalize(key_name)))
+    if lookup is not None:
+        # A natural-key update (`update_product(sku, ...)`) must pass the
+        # seeded SKU, not the row's numeric id. A primary-key parameter keeps
+        # the alias reference because the store may assign a later id.
+        kwargs[key_name] = lookup[1]
+    elif key_alias is not None:
         kwargs[key_name] = {"ref": f"{key_alias.get('as')}.id"}
     elif isinstance(args, dict) and key_name in args:
         kwargs[key_name] = args[key_name]
@@ -1939,6 +1961,13 @@ def _special_action_scenario(case, docs, setup):
               if isinstance(param, dict) and param.get("name")]
     status_param = next((name for name in params
                          if normalize(name) in ("status", "state")), None)
+    status_value = _STATE_ACTION_VALUES[verb]
+    if status_param is None and verb == "complete":
+        status_param = next(
+            (name for name in params
+             if normalize(name) in ("iscompleted", "completed", "done")),
+            None)
+        status_value = True
     step = next((step for step in setup
                  if normalize(step.get("entity") or "") == normalize(entity)),
                 None)
@@ -1949,7 +1978,7 @@ def _special_action_scenario(case, docs, setup):
         "method": method.get("name"),
         "args": {
             params[0]: {"ref": f"{step.get('as')}.id"},
-            status_param: _STATE_ACTION_VALUES[verb],
+            status_param: status_value,
         },
     }
 
@@ -2054,6 +2083,34 @@ def _move_related_setup_fields(setup, docs):
     return setup
 
 
+def _expand_storage_capacity(setup, case):
+    """Give a synthetic storage parent enough room for the seeded stock.
+
+    A case about pricing or negative stock should reach that guard, not fail
+    first on a verifier-created storage location whose default capacity is 1.
+    """
+    expected = normalize((case.get("then") or {}).get("error") or "")
+    if expected and any(word in expected for word in
+                        ("capacity", "full", "overcapacity")):
+        return setup
+    stock = None
+    for step in setup:
+        values = step.get("values") or {}
+        for key, value in values.items():
+            if normalize(key) in ("stockquantity", "stockqty", "quantity") \
+                    and isinstance(value, (int, float)):
+                stock = max(stock or 0, int(value))
+    if not stock:
+        return setup
+    for step in setup:
+        values = step.setdefault("values", {})
+        for key, value in list(values.items()):
+            if normalize(key) in ("maximumcapacity", "capacity"):
+                if not isinstance(value, (int, float)) or value < stock:
+                    values[key] = stock
+    return setup
+
+
 def _satisfy_setup_invariants(setup, docs):
     """Make seeded rows satisfy simple numeric comparison invariants.
 
@@ -2155,8 +2212,7 @@ def _complete_setup_parents(setup, docs, case):
     generated-code finding. Expected-error cases are left untouched because
     the missing parent may be the behavior under test.
     """
-    if (case.get("then") or {}).get("error"):
-        return setup
+    expected_error = normalize((case.get("then") or {}).get("error") or "")
     models = {normalize(model.get("name")): model for model in docs.get("models") or []
               if isinstance(model, dict) and model.get("name")}
     present = {normalize(step.get("entity") or "") for step in setup}
@@ -2166,6 +2222,11 @@ def _complete_setup_parents(setup, docs, case):
     def add_parent(entity, depth=0, key_value=None):
         key = normalize(entity)
         if depth > 3:
+            return
+        if expected_error and (
+                f"{key}notfound" in expected_error
+                or f"missing{key}" in expected_error):
+            # The missing parent is the documented error under test.
             return
         model = models.get(key)
         if model is None:
@@ -2655,6 +2716,7 @@ def _method(docs, case):
     action = normalize(raw_action)
     if not action:
         return None, "case has no action"
+    action_words = _action_words(raw_action)
     service = case.get("when", {}).get("service")
     wanted_service = normalize(service) if service else None
     candidates = []
@@ -2717,6 +2779,15 @@ def _method(docs, case):
                     if normalize(item[1].get("name") or "").startswith(action)]
         if prefixed:
             candidates = prefixed
+    if len(candidates) > 1 and action_words:
+        worded = [
+            item for item in candidates
+            if all(word in normalize(
+                str(item[1].get("name") or "") + " " + str(item[0] or ""))
+                for word in action_words)
+        ]
+        if len(worded) == 1:
+            candidates = worded
     if not candidates or len(candidates) > 1:
         resolved = alignment.align_action(
             raw_action, case.get("source") or "",
@@ -3430,7 +3501,11 @@ def bind_case(case, docs):
     setup = _complete_borrow_records(setup, docs, case)
     setup = _complete_order_items(setup, docs, case)
     setup = _move_related_setup_fields(setup, docs)
-    setup = _satisfy_setup_invariants(setup, docs)
+    setup = _expand_storage_capacity(setup, case)
+    if not (case.get("then") or {}).get("error"):
+        # An expected error case deliberately keeps the invalid values that
+        # the guard must reject.
+        setup = _satisfy_setup_invariants(setup, docs)
     setup = _resolve_setup_fk_refs(setup, docs)
     setup = _complete_approval_quantity(case, docs, setup)
     setup = _order_setup(setup, docs)

@@ -731,6 +731,58 @@ class OracleBinderTests(unittest.TestCase):
         self.assertEqual(scenario["expect"]["fields"],
                          {"customer.customer_id": 1})
 
+    def test_a_natural_key_update_uses_the_seeded_key_value(self):
+        docs = {
+            "models": [{"name": "Product", "fields": [
+                {"name": "product_id", "primary_key": True},
+                {"name": "sku"}, {"name": "stock_quantity"}]}],
+            "services": [{"service_name": "ProductService", "methods": [{
+                "name": "update_product",
+                "params": [{"name": "sku"},
+                           {"name": "stock_quantity"}]}]}],
+            "repos": [],
+        }
+        scenario, reason = binder.bind_case(
+            case(when={"action": "update_product",
+                       "args": ["SKU001", "stock_quantity", 15]},
+                 given={"product": {"sku": "SKU001",
+                                    "stock_quantity": 10}},
+                 then={"state": {"product.stock_quantity": 15}}), docs)
+        self.assertIsNone(reason)
+        self.assertEqual(scenario["when"]["args"]["sku"], "SKU001")
+        self.assertEqual(scenario["when"]["args"]["stock_quantity"], 15)
+
+    def test_complete_action_maps_to_the_boolean_update_field(self):
+        docs = {
+            "models": [{"name": "Task", "fields": [
+                {"name": "id", "primary_key": True},
+                {"name": "description"},
+                {"name": "is_completed"}]}],
+            "services": [],
+            "repos": [{"interface_name": "TaskRepository", "methods": [{
+                "name": "update",
+                "params": [{"name": "id"},
+                           {"name": "is_completed"}]}]}],
+        }
+        scenario, reason = binder.bind_case(
+            case(when={"action": "complete_task", "args": ["task.id"]},
+                 given={"task": {"description": "read"}},
+                 then={"state": {}}), docs)
+        self.assertIsNone(reason)
+        self.assertEqual(scenario["when"]["method"], "update")
+        self.assertIs(scenario["when"]["args"]["is_completed"], True)
+
+    def test_an_expected_pricing_error_keeps_the_invalid_price(self):
+        setup = [
+            {"entity": "Wine", "as": "wine",
+             "values": {"cost_price": 15.0, "selling_price": 14.0,
+                        "stock_quantity": 10}},
+        ]
+        repaired = binder._expand_storage_capacity(
+            setup, {"then": {"error": "InvalidPricingException"}})
+        self.assertEqual(
+            repaired[0]["values"]["selling_price"], 14.0)
+
     def test_a_real_cancel_method_is_not_rewritten_to_a_status_update(self):
         docs = {
             "models": [{"name": "Order", "fields": [

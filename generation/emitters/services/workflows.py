@@ -176,7 +176,9 @@ def _service_natural_key_crud_body(ctx, service_name, method, params, returns):
     if model is None or repo is None:
         return None
     params_by_name = {normalize(raw): ident for raw, ident, _kind in params}
-    if normalize(primary_key_of(ctx, entity)) in params_by_name:
+    primary_key = normalize(primary_key_of(ctx, entity))
+    if primary_key in params_by_name \
+            or normalize(entity) + "id" in params_by_name:
         return None
     unique = next(
         (field for field in model.get("fields") or []

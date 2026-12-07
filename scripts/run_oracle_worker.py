@@ -216,6 +216,10 @@ def run(project, include_assumed=False, cases_name=None):
                     and "cannot resolve given entity" in str(reason)
                     and ("stdout_contains" in then or "exit_code" in then)):
                 kind = "under_specified"
+            if kind.startswith("coverage_gap") and action_info.get(
+                    "status") in ("ambiguous", "under_specified",
+                                  "coverage_gap", "alias"):
+                kind = "under_specified"
             outcome["triage"] = kind
             case["triage"] = kind
             case["needs_review"] = False
@@ -260,6 +264,16 @@ def run(project, include_assumed=False, cases_name=None):
             # The verifier itself could not choose one method. An execution
             # through a near match is not evidence about the generated code.
             kind = "under_specified"
+        if kind.startswith("coverage_gap") and action_info.get("status") in (
+                "ambiguous", "under_specified", "coverage_gap"):
+            # An action the verifier could not bind unambiguously is a case
+            # limitation, not proof that the generated surface is missing it.
+            kind = "under_specified"
+        if (kind == "case_defect: setup"
+                and "harness error: KeyError" in str(outcome.get("reason") or "")):
+            # A setup row references an alias the harness never seeds; the
+            # prompt does not determine that nested construction.
+            kind = "under_specified"
         expected_error = (case.get("then") or {}).get("error")
         if (kind == "behavior: expected error missing"
                 and isinstance(expected_error, str)
@@ -275,6 +289,11 @@ def run(project, include_assumed=False, cases_name=None):
             outcome["status"] = "case_defect"
             case["status"] = "case_defect"
             case["execution"] = {"status": "case_defect",
+                                 "reason": outcome.get("reason", "")}
+        elif kind == "under_specified":
+            outcome["status"] = "under_specified"
+            case["status"] = "under_specified"
+            case["execution"] = {"status": "under_specified",
                                  "reason": outcome.get("reason", "")}
         case["needs_review"] = kind.startswith("behavior")
         results.append(outcome)
