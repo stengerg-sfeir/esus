@@ -2573,6 +2573,13 @@ def _sort_method(docs, case):
     """The generated method that takes sort field/direction parameters."""
     raw = (case.get("when") or {}).get("args")
     values = raw if isinstance(raw, list) else [raw]
+    action = normalize((case.get("when") or {}).get("action") or "")
+    # A source sentence can mention sorting while describing a different
+    # operation (`CRUD operations and list products sorted by ...`). Only a
+    # read/list action can be the sort case; binding a create/update to
+    # `sort_products` turns a valid behavior check into a false failure.
+    if codegen.classify_crud(action) in ("create", "update", "delete"):
+        return None
     source = str(case.get("source") or "").lower()
     if "sort" not in source and not any(
             isinstance(value, str)

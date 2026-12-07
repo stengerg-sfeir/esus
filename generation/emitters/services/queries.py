@@ -438,6 +438,88 @@ def _service_search_multi_body(ctx, method, params, returns):
     return lines
 
 
+def _service_search_all_fields_body(ctx, method, params, returns):
+    """Search every declared text field when no repository finder covers it.
+
+    A product-search requirement does not necessarily name the searched
+    attribute (`search products` with a SKU in the fixture). The model fields
+    are still authoritative: a query matches any text field, while an
+    explicit parameter such as `category` filters its same-named field.
+    """
+    name = normalize(method.get("name") or "")
+    if "search" not in name or not params or "list" not in normalize(returns):
+        return None
+    words = {normalize(token) for token in
+             re.findall(r"[A-Za-z_][A-Za-z0-9_]*", returns or "")}
+    entity = next((item for item in ctx.get("entity_names") or []
+                   if normalize(item) in words), None)
+    if entity is None:
+        return None
+    model = model_of(ctx, entity)
+    repo = next((item for item in ctx.get("repositories") or []
+                 if isinstance(item, dict)
+                 and normalize(item.get("entity") or "") == normalize(entity)),
+                None)
+    read_all = next(
+        (item.get("name") for item in (repo or {}).get("methods") or []
+         if isinstance(item, dict)
+         and codegen.classify_crud(item.get("name") or "") == "read_all"),
+        None)
+    if model is None or repo is None or read_all is None:
+        return None
+    fields = {
+        normalize(field.get("name")): field.get("name")
+        for field in model.get("fields") or []
+        if isinstance(field, dict) and field.get("name")
+    }
+    text_fields = [
+        field.get("name") for field in model.get("fields") or []
+        if isinstance(field, dict) and field.get("name")
+        and str(field.get("type") or "").lower() in
+        ("str", "string", "text", "varchar")
+    ]
+    if not text_fields:
+        return None
+    mapped = []
+    for raw, ident, _kind in params:
+        key = normalize(raw)
+        if key in ("query", "searchterm", "keyword", "term", "text"):
+            mapped.append((ident, None))
+            continue
+        field = fields.get(key)
+        if field is None:
+            candidates = [raw_name for norm, raw_name in fields.items()
+                          if norm.endswith(key) or key.endswith(norm)]
+            if len(candidates) != 1:
+                return None
+            field = candidates[0]
+        mapped.append((ident, field))
+    repo_cls = codegen.sanitize(
+        repo.get("interface_name") or entity, "Repository")
+    lines = [
+        f"records = self._repos[{repo_cls!r}].{codegen.sanitize(read_all, 'method')}()",
+        "result = []",
+        "for record in records:",
+        "    row = record if isinstance(record, dict) else vars(record)",
+    ]
+    for ident, field in mapped:
+        if field is None:
+            checks = " or ".join(
+                f"({ident}.casefold() in str(row.get({name!r}) or '').casefold())"
+                for name in text_fields)
+            lines += [
+                f"    if {ident} is not None and not ({checks}):",
+                "        continue",
+            ]
+        else:
+            lines += [
+                f"    if {ident} is not None and str(row.get({field!r})) != str({ident}):",
+                "        continue",
+            ]
+    lines += ["    result.append(record)", "return result"]
+    return lines
+
+
 def _service_utilization_body(ctx, service_name, method, params, returns):
     """A percentage from a parent capacity and the sum of its children's stock."""
     if normalize(returns) not in ("float", "number", "decimal"):

@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from generation.emitters.services.queries import _service_search_all_fields_body
 from generation.emitters.services.workflows import (
     _service_field_read_body,
     _service_field_update_body,
@@ -127,6 +128,37 @@ class MechanicalServiceReadTests(unittest.TestCase):
         self.assertIn("OrderRepository", text)
         self.assertIn("OrderItemRepository", text)
         self.assertIn("return order_id", text)
+
+    def test_search_matches_every_declared_text_field(self):
+        ctx = {
+            "mappings": {},
+            "errors": [],
+            "entity_names": ["Product"],
+            "models": [{
+                "name": "Product",
+                "fields": [
+                    {"name": "product_id", "type": "int", "primary_key": True},
+                    {"name": "sku", "type": "string"},
+                    {"name": "name", "type": "string"},
+                    {"name": "category", "type": "string"},
+                ],
+            }],
+            "repositories": [{
+                "entity": "Product",
+                "interface_name": "ProductRepository",
+                "methods": [{"name": "read_all", "params": []}],
+            }],
+        }
+        body = _service_search_all_fields_body(
+            ctx, {"name": "search_products"},
+            [("query", "query", "str"), ("category", "category", "str")],
+            "list[Product]")
+        self.assertIsNotNone(body)
+        text = "\n".join(body)
+        self.assertIn("'sku'", text)
+        self.assertIn("'name'", text)
+        self.assertIn("category", text)
+        self.assertIn("casefold", text)
 
     def test_a_composite_service_name_does_not_pick_the_wrong_entity(self):
         ctx = order_context()

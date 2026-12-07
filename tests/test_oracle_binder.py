@@ -110,6 +110,38 @@ class OracleBinderTests(unittest.TestCase):
                                 {"sort_by": "name", "order": "asc"}),
             {"sort_by": "name", "direction": "asc"})
 
+    def test_a_create_case_does_not_bind_to_sort_because_the_source_mentions_it(self):
+        docs = {
+            "services": [],
+            "repos": [{
+                "interface_name": "ProductRepository",
+                "methods": [
+                    {"name": "create", "params": [
+                        {"name": "name", "type": "str"},
+                        {"name": "price", "type": "float"},
+                        {"name": "quantity", "type": "int"}]},
+                    {"name": "sort_products", "params": [
+                        {"name": "sort_by", "type": "str"},
+                        {"name": "direction", "type": "str"}]},
+                    {"name": "update", "params": [
+                        {"name": "product_id", "type": "int"},
+                        {"name": "price", "type": "float"}]},
+                ],
+            }],
+        }
+        bound, reason = binder._method(docs, case(
+            source="Provide CRUD operations and list products sorted by name.",
+            when={"action": "create_product",
+                  "args": ["Laptop", 999.99, 10]}))
+        self.assertIsNone(reason)
+        self.assertEqual(bound[1]["name"], "create")
+        bound, reason = binder._method(docs, case(
+            source="Provide CRUD operations and list products sorted by name.",
+            when={"action": "update_product",
+                  "args": ["Laptop", 1299.99]}))
+        self.assertIsNone(reason)
+        self.assertEqual(bound[1]["name"], "update")
+
     def test_a_parent_reference_maps_to_the_department_key(self):
         method = {"name": "read_all", "params": [
             {"name": "department_id", "type": "int"}]}
