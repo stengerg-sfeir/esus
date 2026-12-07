@@ -458,7 +458,9 @@ def _repo_count_by_field_body(ctx, entity, method):
         return None
     params = [item for item in method.get("params") or []
               if isinstance(item, dict) and item.get("name")]
-    if not params and "total" in name:
+    simple_int = normalize(method.get("return_type") or "") in (
+        "int", "integer")
+    if not params and ("total" in name or simple_int):
         return ["return len(self._store.select(self.ENTITY, []))"]
     if params and any(normalize(item["name"]) not in ("id", "key") for item in params):
         return None

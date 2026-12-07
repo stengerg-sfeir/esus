@@ -545,6 +545,7 @@ def main(argv=None):
                     else worker._cli_args(docs, node, 1))
             if str(path[-1]).lower() in ("delete", "remove") and flags:
                 args = _seed_args_from_flags(docs, flags, node)
+            args = _sanitize_cli_variant(list(args), declared)
             variants = [list(path) + _sanitize_cli_variant(list(args), declared)]
             if str(path[-1]).lower() in ("delete", "remove"):
                 key_args = []

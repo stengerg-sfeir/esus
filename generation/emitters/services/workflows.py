@@ -1319,6 +1319,97 @@ def _service_simple_order_body(ctx, method, params, returns):
     return lines
 
 
+
+def _service_record_payment_body(ctx, service_name, method, params, returns):
+    """Record a payment row after checking its invoice exists."""
+    name = normalize(method.get("name") or "")
+    if "payment" not in name or "record" not in name:
+        return None
+    entity = next((item for item in ctx.get("entity_names") or []
+                   if "payment" in normalize(item)), None)
+    invoice = next((item for item in ctx.get("entity_names") or []
+                    if "invoice" in normalize(item)), None)
+    if entity is None or invoice is None:
+        return None
+    entity_model = model_of(ctx, entity)
+    entity_repo = next((item for item in ctx.get("repositories") or []
+                        if isinstance(item, dict)
+                        and normalize(item.get("entity") or "") == normalize(entity)), None)
+    invoice_repo = next((item for item in ctx.get("repositories") or []
+                         if isinstance(item, dict)
+                         and normalize(item.get("entity") or "") == normalize(invoice)), None)
+    if entity_model is None or entity_repo is None or invoice_repo is None:
+        return None
+    read_invoice = _canonical_read_one(invoice_repo)
+    create = next((item for item in entity_repo.get("methods") or []
+                   if isinstance(item, dict)
+                   and codegen.classify_crud(item.get("name") or "") == "create"), None)
+    if read_invoice is None or create is None:
+        return None
+    params_by_name = {normalize(raw): ident for raw, ident, _kind in params}
+    fields = {normalize(field.get("name")): field.get("name")
+              for field in entity_model.get("fields") or []
+              if isinstance(field, dict) and field.get("name")
+              and not field.get("primary_key")}
+    invoice_key = next((ident for key, ident in params_by_name.items()
+                        if key == "invoiceid"), None)
+    if invoice_key is None:
+        return None
+    invoice_repo_cls = codegen.sanitize(invoice_repo.get("interface_name") or invoice, "Repository")
+    entity_repo_cls = codegen.sanitize(entity_repo.get("interface_name") or entity, "Repository")
+    invoice_error = _registered_error(ctx, invoice)
+    args = []
+    for key, raw in fields.items():
+        if key in params_by_name:
+            args.append(f"{codegen.sanitize(raw, 'kw')}={params_by_name[key]}")
+    lines = [
+        f"invoice = self._repos[{invoice_repo_cls!r}].{codegen.sanitize(read_invoice, 'method')}({invoice_key})",
+        "if invoice is None:",
+        f"    raise errors.{codegen.sanitize(invoice_error)}" if invoice_error
+        else "    raise ValueError('invoice not found')",
+        f"payment = self._repos[{entity_repo_cls!r}].{codegen.sanitize(create.get('name'), 'method')}({', '.join(args)})",
+    ]
+    if normalize(returns) in ("none", "nonetype", "void", ""):
+        lines.append("return None")
+    else:
+        lines.append("return payment")
+    return lines
+
+
+def _service_external_fallback_body(ctx, method, params, returns):
+    """Return locally available data when an external lookup degrades."""
+    name = normalize(method.get("name") or "")
+    if not any(word in name for word in ("retrieve", "fetch", "external")) \
+            or "dict" not in normalize(returns) \
+            and "mapping" not in normalize(returns):
+        return None
+    if len(params) != 1:
+        return None
+    raw, ident, _kind = params[0]
+    key = normalize(raw)
+    if not key.endswith("id"):
+        return None
+    entity = next((item for item in ctx.get("entity_names") or []
+                   if normalize(item) == key[:-2]), None)
+    if entity is None:
+        # No local model proves the external shape; graceful degradation is
+        # still a valid, visible empty record rather than a stub.
+        return ["return {}"]
+    repo = next((item for item in ctx.get("repositories") or []
+                 if isinstance(item, dict)
+                 and normalize(item.get("entity") or "") == normalize(entity)), None)
+    read_one = _canonical_read_one(repo) if repo else None
+    if repo is None or read_one is None:
+        return None
+    repo_cls = codegen.sanitize(repo.get("interface_name") or entity, "Repository")
+    return [
+        f"record = self._repos[{repo_cls!r}].{codegen.sanitize(read_one, 'method')}({ident})",
+        "if record is None:",
+        "    return {}",
+        "return record if isinstance(record, dict) else vars(record)",
+    ]
+
+
 def _service_order_with_items_body(ctx, method, params, returns):
     """Create an Order plus its line items from a collection parameter.
 

@@ -3334,6 +3334,15 @@ def ungrounded_methods(services, repositories, models, requirements,
             return
         model = model_for(holder)
         if model is None:
+            candidates = [
+                m for m in models or []
+                if isinstance(m, dict) and m.get("name")
+                and (normalize(m["name"]) in normalize(holder or "")
+                     or normalize(m["name"]) in normalize(name))
+            ]
+            if len(candidates) == 1:
+                model = candidates[0]
+        if model is None:
             # A composite service such as BorrowingReportService has no
             # entity to strip from its name; a return type naming no declared
             # model (`BookBorrowReport`) is still an ungrounded invention.
@@ -3355,6 +3364,31 @@ def ungrounded_methods(services, repositories, models, requirements,
                   if isinstance(field, dict) and field.get("name")}
         if not fields:
             return
+        if normalize(name) in model_by_name or normalize(name).endswith(
+                ("repository", "service")):
+            reasons[key] = "method name is an entity/repository, not an operation"
+            return
+        method_norm = normalize(name)
+        if method_norm.startswith(("set", "update", "change")) \
+                and len(method.get("params") or []) == 2:
+            value_param = next(
+                (str(param.get("name")) for param in method.get("params") or []
+                 if isinstance(param, dict) and param.get("name")
+                 and not normalize(param["name"]).endswith("id")), None)
+            if value_param:
+                tokens = [token for token in re.split(
+                    r"[^a-z0-9]+", normalize(value_param)) if len(token) >= 3]
+                fields = {
+                    normalize(field.get("name"))
+                    for field in model.get("fields") or []
+                    if isinstance(field, dict) and field.get("name")
+                }
+                if not any(token in field_name
+                           for token in tokens for field_name in fields):
+                    reasons[key] = (
+                        f"state parameter {value_param!r} names no "
+                        f"{model.get('name')} field")
+                    return
         # A due/overdue/deadline method needs a date/deadline field, or an
         # explicit temporal statement in the prompt. Otherwise the method
         # invents a capability the model cannot support.
@@ -3693,6 +3727,23 @@ def _natural_key_crud_contract(record, services, models):
         None)
     if method is None:
         return False
+    params_list = [str(param.get("name")) for param in method.get("params") or []
+                   if isinstance(param, dict) and param.get("name")]
+    if method_name.startswith(("set", "update", "change")) \
+            and len(params_list) == 2:
+        value_params = [name for name in params_list
+                        if not normalize(name).endswith("id")]
+        if value_params:
+            value_tokens = {
+                token for token in re.split(r"[^a-z0-9]+",
+                                            normalize(value_params[0]))
+                if len(token) >= 3
+            }
+            for effect in record.get("effects") or []:
+                target = str(effect.get("target") or "")
+                field = normalize(target.split(".", 1)[-1])
+                if any(token in field for token in value_tokens):
+                    return True
     params = {normalize(param.get("name")) for param in method.get("params") or []
               if isinstance(param, dict) and param.get("name")}
     entity = next(
@@ -6178,6 +6229,63 @@ def _expose_prose_file_action(components, services, adapters, models,
                   f"{group.get('name')} {verb}")
 
 
+def repair_cross_entity_adapters(components, adapters, services, log=None):
+    """Drop a one-word verb command whose adapter targets another entity.
+
+    `Book search` must not silently execute `BorrowRecordRepository.find...`.
+    Nested paths such as `expense category list` are excluded: the noun there
+    is part of the path, not a single-command noun.
+    """
+    if not isinstance(components, dict) or not isinstance(adapters, list):
+        return adapters
+    from kernel.codegen import bind_commands, strip_role_suffix
+    from kernel.consistency.checks_surface import COMMAND_VERB_STEMS
+    invocation = (components.get("facade") or {}).get("invocation") or {}
+    bindings, _ = bind_commands(adapters, invocation, COMMAND_VERB_STEMS)
+    by_action = {
+        adapter.get("action_name"): adapter for adapter in adapters
+        if isinstance(adapter, dict) and adapter.get("action_name")
+    }
+    drop_actions = set()
+    for (command, sub), binding in bindings.items():
+        if not binding or not sub or " " in str(sub).strip():
+            continue
+        action = binding[0]
+        adapter = by_action.get(action)
+        if not isinstance(adapter, dict):
+            continue
+        target = str(adapter.get("target_service") or "")
+        if not normalize(target).endswith("repository"):
+            continue
+        entity = strip_role_suffix(target)
+        noun = normalize(command)
+        if noun and noun not in normalize(entity) \
+                and normalize(entity) not in noun:
+            drop_actions.add(action)
+            if log is not None:
+                log.write(
+                    f"[ok] step adapters: dropped {command} {sub} — target "
+                    f"{target} belongs to {entity}")
+    if not drop_actions:
+        return adapters
+    adapters[:] = [adapter for adapter in adapters
+                   if not isinstance(adapter, dict)
+                   or adapter.get("action_name") not in drop_actions]
+    commands = invocation.get("commands") if isinstance(invocation, dict) else []
+    for command in commands or []:
+        if not isinstance(command, dict):
+            continue
+        command["subcommands"] = [
+            sub for sub in command.get("subcommands") or []
+            if not (isinstance(sub, dict)
+                    and isinstance(sub.get("name"), str)
+                    and " " not in sub["name"]
+                    and bindings.get((command.get("name"), sub["name"]), (None,))[0]
+                    in drop_actions)
+        ]
+    return adapters
+
+
 def repair_capability_adapters(components, services, adapters, models,
                                requirements, log=None, persistence_ports=None):
     """Give capability actions a method and expose import when prose asks for it.
@@ -7746,7 +7854,7 @@ def repair_adapter_missing_params(adapters, services, models, log=None):
         if method is None:
             continue
         from kernel.codegen import classify_crud
-        if classify_crud(method.get("name") or "") != "create":
+        if classify_crud(method.get("name") or "") not in ("create", "update"):
             continue
         holder = adapter.get("target_service")
         base = normalize(holder or "")

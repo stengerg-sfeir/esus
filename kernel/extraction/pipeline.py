@@ -1332,6 +1332,12 @@ class Pipeline:
             self.documents.get(INTERACTION_ADAPTERS),
             self.log,
         )
+        repairs.repair_cross_entity_adapters(
+            self.documents.get(COMPONENTS),
+            self.documents.get(INTERACTION_ADAPTERS),
+            self.documents.get(SERVICE_CONTRACTS),
+            self.log,
+        )
         # Step E's reader repair ran before the adapter/grounding pass could
         # remove a duplicate state service. Re-run it on the final contracts so
         # a not-found error still has its reader after that pruning.

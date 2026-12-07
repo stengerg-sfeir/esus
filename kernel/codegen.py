@@ -780,6 +780,14 @@ def _best_adapter(adapters, verb_stems, command, sub, unmapped, options=()):
         command_words = _word_tokens(command)
         if command_words and command_words <= words:
             score += 4
+        action_words = _word_tokens(
+            str(adapter.get("action_name") or "") + " "
+            + str(adapter.get("target_method") or ""))
+        if command_words and all(
+                any(word == value or word == value.rstrip("s")
+                    or value == word.rstrip("s") for value in action_words)
+                for word in command_words):
+            score += 4
         # A service named exactly after the command's entity (`TagRepository`
         # for `Tag add`) outranks one that merely contains the token
         # (`PostTagRepository`, whose relation also mentions `tag`).
