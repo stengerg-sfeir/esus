@@ -1320,6 +1320,109 @@ def _service_simple_order_body(ctx, method, params, returns):
 
 
 
+def _service_order_report_body(ctx, method, params, returns):
+    """Report an order from the fields its models actually declare."""
+    name = normalize(method.get("name") or "")
+    if "report" not in name or "order" not in name \
+            or "dict" not in normalize(returns):
+        return None
+    entities = ctx.get("entity_names") or []
+    order = next((item for item in entities if normalize(item) == "order"),
+                 None)
+    lines_entity = next(
+        (item for item in entities if normalize(item) == "orderline")
+        or (item for item in entities if "orderline" in normalize(item)),
+        None)
+    if order is None or lines_entity is None:
+        return None
+    order_repo = next((item for item in ctx.get("repositories") or []
+                        if isinstance(item, dict)
+                        and normalize(item.get("entity") or "") == normalize(order)), None)
+    lines_repo = next((item for item in ctx.get("repositories") or []
+                        if isinstance(item, dict)
+                        and normalize(item.get("entity") or "") == normalize(lines_entity)), None)
+    if order_repo is None or lines_repo is None:
+        return None
+    read_order = _canonical_read_one(order_repo)
+    order_key = next(
+        (ident for raw, ident, _kind in params
+         if normalize(raw) in ("orderid", normalize(primary_key_of(ctx, order)))),
+        None)
+    if read_order is None or order_key is None:
+        return None
+    line_read = next(
+        (item for item in lines_repo.get("methods") or []
+         if isinstance(item, dict)
+         and normalize(item.get("name") or "").startswith(("readall", "listall",
+                                                              "find", "get"))),
+        None)
+    if line_read is None:
+        return None
+    order_model = model_of(ctx, order) or {}
+    lines_model = model_of(ctx, lines_entity) or {}
+    order_fields = [field.get("name") for field in order_model.get("fields") or []
+                    if isinstance(field, dict) and field.get("name")]
+    line_fields = {normalize(field.get("name"))
+                   for field in lines_model.get("fields") or []
+                   if isinstance(field, dict) and field.get("name")}
+    quantity = next((field for field in lines_model.get("fields") or []
+                     if isinstance(field, dict)
+                     and normalize(field.get("name") or "") == "quantity"), None)
+    unit_price = next((field for field in lines_model.get("fields") or []
+                       if isinstance(field, dict)
+                       and normalize(field.get("name") or "") in
+                       ("unitprice", "price")), None)
+    if quantity is None:
+        return None
+    order_pk = primary_key_of(ctx, order)
+    lines_param = next(
+        (name for name in (line_read.get("params") or [])
+         if isinstance(name, dict)
+         and normalize(name.get("name") or "") in
+         ("orderid", normalize(order_pk))),
+        None)
+    lines_call = codegen.sanitize(line_read.get("name"), "method")
+    order_repo_cls = codegen.sanitize(
+        order_repo.get("interface_name") or order, "Repository")
+    lines_repo_cls = codegen.sanitize(
+        lines_repo.get("interface_name") or lines_entity, "Repository")
+    order_error = _registered_error(ctx, order) or "ValueError"
+    if lines_param:
+        lines_expr = (
+            f"self._repos[{lines_repo_cls!r}].{lines_call}"
+            f"({codegen.sanitize(lines_param.get('name'), 'kw')}={order_key})")
+    else:
+        lines_expr = (
+            f"[line for line in self._repos[{lines_repo_cls!r}].{lines_call}() "
+            f"if getattr(line, {order_pk!r}, None) == getattr(order, {order_pk!r}, None)]")
+    body = [
+        f"order = self._repos[{order_repo_cls!r}].{codegen.sanitize(read_order, 'method')}({order_key})",
+        "if order is None:",
+        f"    raise errors.{codegen.sanitize(order_error)}",
+        f"order_lines = {lines_expr}",
+        "if order_lines is None:",
+        "    order_lines = []",
+    ]
+    if quantity is not None and unit_price is not None:
+        body.append(
+            "total_quantity = sum((getattr(line, "
+            f"{quantity['name']!r}, 0) or 0) for line in order_lines)")
+        body.append(
+            "total_spent = sum((getattr(line, "
+            f"{quantity['name']!r}, 0) or 0) * (getattr(line, "
+            f"{unit_price['name']!r}, 0) or 0) for line in order_lines)")
+    else:
+        body.append("total_quantity = 0")
+        body.append("total_spent = 0")
+    fields_expr = ", ".join(
+        f"{field!r}: getattr(order, {field!r}, None)" for field in order_fields)
+    body.append(f"report = {{{fields_expr}}}")
+    body.append("report['total_quantity'] = total_quantity")
+    body.append("report['total_spent'] = total_spent")
+    body.append("return report")
+    return body
+
+
 def _service_record_payment_body(ctx, service_name, method, params, returns):
     """Record a payment row after checking its invoice exists."""
     name = normalize(method.get("name") or "")

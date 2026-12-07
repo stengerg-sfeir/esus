@@ -213,8 +213,15 @@ def _seed_args_from_flags(docs, flags, node=None):
                     break
             if found is not None:
                 break
-        if found is not None:
-            args.append(_seed_arg_value(found))
+        if found is None:
+            # A synthetic key such as `--line-id` maps to a repository `id`
+            # through the adapter, so no model field carries its spelling.
+            # The parser type is still authoritative for a usable fixture.
+            found = {
+                "name": key,
+                "type": str((declared.get(flag) or {}).get("type") or ""),
+            }
+        args.append(_seed_arg_value(found))
     kinds = {name: str(option.get("type") or "")
              for name, option in declared.items()
              if isinstance(option, dict)}
@@ -242,6 +249,47 @@ def _structured_target_flag(docs, flag):
                 return True
     return False
 
+
+
+def _adapter_required_flags(docs, path, flags):
+    """Flags the bound adapter requires even when the surface marks them optional."""
+    invocation = (
+        ((docs.get("components") or {}).get("facade") or {})
+        .get("invocation") or {}
+    )
+    if not isinstance(invocation, dict) or not flags:
+        return []
+    from kernel.codegen import bind_commands, bind_field
+    from kernel.consistency.checks_surface import COMMAND_VERB_STEMS
+
+    bindings, _ = bind_commands(
+        docs.get("adapters") or [], invocation, COMMAND_VERB_STEMS)
+    if len(path) == 2:
+        key = (path[0], path[1])
+    else:
+        key = (path[0], " ".join(path[1:]))
+    binding = bindings.get(key)
+    if not binding:
+        return []
+    action = binding[0]
+    adapter = next(
+        (item for item in docs.get("adapters") or []
+         if isinstance(item, dict) and item.get("action_name") == action),
+        None)
+    if adapter is None:
+        return []
+    dests = [str(flag).lstrip("-") for flag in flags]
+    required = []
+    for field in adapter.get("input_fields") or []:
+        if not isinstance(field, dict) or not field.get("required"):
+            continue
+        field_name = field.get("field_name") or field.get("target_param")
+        if not field_name:
+            continue
+        flag = bind_field(dests, field_name)
+        if flag and f"--{flag}" in flags:
+            required.append(f"--{flag}")
+    return required
 
 
 def _sanitize_cli_variant(args, declared):
@@ -299,9 +347,9 @@ def _sanitize_cli_variant(args, declared):
     return cleaned
 
 
-def _args_from_flags(docs, flags, node=None, path=None):
+def _args_from_flags(docs, flags, node=None, path=None, required_extra=()):
     declared = {}
-    required = set()
+    required = set(required_extra)
     for option in (node or {}).get("options") or []:
         if isinstance(option, dict) and isinstance(option.get("name"), str):
             declared[option["name"]] = str(option.get("type") or "")
@@ -541,8 +589,10 @@ def main(argv=None):
             if any(worker.normalize(str(flag).lstrip("-")).endswith(
                     ("data", "request", "payload", "dto")) for flag in flags):
                 continue
-            args = (_args_from_flags(docs, flags, node, path) if flags
-                    else worker._cli_args(docs, node, 1))
+            adapter_required = _adapter_required_flags(docs, path, flags)
+            args = (_args_from_flags(
+                docs, flags, node, path, adapter_required) if flags
+                else worker._cli_args(docs, node, 1))
             if str(path[-1]).lower() in ("delete", "remove") and flags:
                 args = _seed_args_from_flags(docs, flags, node)
             args = _sanitize_cli_variant(list(args), declared)

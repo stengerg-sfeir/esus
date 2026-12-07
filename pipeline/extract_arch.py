@@ -602,7 +602,7 @@ def repair_existing(output_dir):
         repairs.repair_adapter_field_names(adapters, services, models, log)
         repairs.repair_create_adapter_fields(adapters, services, models, log)
         repairs.repair_adapter_missing_params(
-            adapters, services, models, log)
+            adapters, services, models, log, repositories=repositories)
         adapters = repairs.repair_duplicate_adapters(adapters, log)
         adapters = repairs.repair_duplicate_action_adapters(adapters, log)
         documents[pipeline_module.INTERACTION_ADAPTERS] = adapters

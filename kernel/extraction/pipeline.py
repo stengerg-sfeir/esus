@@ -1169,11 +1169,14 @@ class Pipeline:
             self.documents.get(INTERACTION_ADAPTERS), self.log)
         self.documents[INTERACTION_ADAPTERS] = repairs.repair_duplicate_action_adapters(
             self.documents.get(INTERACTION_ADAPTERS), self.log)
+        ports = self.documents.get(PERSISTENCE_PORTS)
         repairs.repair_adapter_missing_params(
             self.documents.get(INTERACTION_ADAPTERS),
             self.documents.get(SERVICE_CONTRACTS),
             self.documents.get(DATA_MODELS),
             self.log,
+            repositories=(ports.get("repositories")
+                          if isinstance(ports, dict) else None),
         )
         # An adapter assembling an undeclared model field (`author_id` into a
         # `Book` with no such field) fails at construction no matter what the

@@ -2795,6 +2795,19 @@ def repair_required_create_parameters(holders, models, log=None):
                 model = (by_method or candidates or [None])[0]
             if model is None:
                 continue
+            # A service can host a create for another entity
+            # (`CustomerService.create_order`). The return type names the
+            # created model, so its required fields — not the service name's
+            # model — define the method parameters.
+            returned = [
+                candidate for candidate in models
+                if isinstance(candidate, dict) and candidate.get("name")
+                and normalize(candidate["name"]) in normalize(
+                    str(method.get("return_type") or ""))
+                and normalize(candidate["name"]) in method_key
+            ]
+            if len(returned) == 1:
+                model = returned[0]
             params = method.get("params")
             if not isinstance(params, list):
                 continue
@@ -3369,6 +3382,14 @@ def ungrounded_methods(services, repositories, models, requirements,
             reasons[key] = "method name is an entity/repository, not an operation"
             return
         method_norm = normalize(name)
+        if method_norm in ("cancelorder", "confirmorder") \
+                and normalize(model.get("name")) not in ("order", "orderline") \
+                and "status" not in fields \
+                and not any("order" in field_name for field_name in fields):
+            reasons[key] = (
+                f"order action on {model.get('name')}, which has no order or "
+                "status field")
+            return
         if method_norm.startswith(("set", "update", "change")) \
                 and len(method.get("params") or []) == 2:
             value_param = next(
@@ -3566,6 +3587,16 @@ def repair_ungrounded_methods(documents, requirements, intentions=None, log=None
                 continue
         matches.append(match)
     documents["pattern_matches"] = matches
+    contracts_doc = documents.get("method_contracts")
+    if isinstance(contracts_doc, dict):
+        contracts_doc = dict(contracts_doc)
+        contracts_doc["method_contracts"] = [
+            contract for contract in contracts_doc.get("method_contracts") or []
+            if not (isinstance(contract, dict)
+                    and (normalize(contract.get("holder")),
+                         normalize(contract.get("method"))) in dropped)
+        ]
+        documents["method_contracts"] = contracts_doc
     if log is not None:
         for holder, method, reason in drops:
             log.write(f"[ok] step grounding: dropped {holder}.{method} — {reason}")
@@ -7824,7 +7855,8 @@ def repair_duplicate_action_adapters(adapters, log=None):
     return kept
 
 
-def repair_adapter_missing_params(adapters, services, models, log=None):
+def repair_adapter_missing_params(adapters, services, models, log=None,
+                                  repositories=None):
     """Expose a required method parameter the adapter never mapped.
 
     A custom create such as `create_audit_log` can gain a required `timestamp`
@@ -7836,7 +7868,8 @@ def repair_adapter_missing_params(adapters, services, models, log=None):
     """
     if not isinstance(adapters, list) or not isinstance(services, list):
         return adapters
-    index = _service_method_index(services)
+    index = _service_method_index(
+        list(services) + list(repositories or ()))
     model_fields = {}
     for model in models or ():
         if not isinstance(model, dict) or not isinstance(model.get("name"), str):
@@ -7853,15 +7886,50 @@ def repair_adapter_missing_params(adapters, services, models, log=None):
         method = _resolve_adapter_method(adapter, index)
         if method is None:
             continue
-        from kernel.codegen import classify_crud
-        if classify_crud(method.get("name") or "") not in ("create", "update"):
-            continue
         holder = adapter.get("target_service")
         base = normalize(holder or "")
         for suffix in ("repository", "service"):
             if base.endswith(suffix):
                 base = base[:-len(suffix)]
                 break
+        method_params = {
+            normalize(param.get("name")): param.get("name")
+            for param in method.get("params") or []
+            if isinstance(param, dict) and param.get("name")
+        }
+        retargeted = []
+        for field_entry in adapter.get("input_fields") or []:
+            if not isinstance(field_entry, dict):
+                continue
+            field_name = normalize(field_entry.get("field_name") or "")
+            if not field_name:
+                continue
+            match = method_params.get(field_name)
+            if match is not None:
+                if field_entry.get("target_param") != match:
+                    field_entry["target_param"] = match
+                    retargeted.append(f"{field_entry.get('field_name')}->{match}")
+                continue
+            # `line_id`/`document_id` name the record itself even though the
+            # repository primary key is plain `id`. Do not pass them through
+            # as method parameters; bind them to the identity field.
+            if "id" in method_params and field_name.endswith("id"):
+                prefix = field_name[:-2]
+                if prefix and (base == prefix or base.endswith(prefix)):
+                    field_entry["target_param"] = "id"
+                    field_entry["lookup_entity"] = (
+                        field_entry.get("lookup_entity")
+                        or adapter.get("target_entity")
+                        or base)
+                    field_entry["transform"] = "LOOKUP_ID"
+                    retargeted.append(f"{field_entry.get('field_name')}->id")
+        if retargeted and log is not None:
+            log.write(
+                f"[ok] step adapters: retargeted {adapter.get('action_name')} "
+                f"field(s) {', '.join(retargeted[:6])}")
+        from kernel.codegen import classify_crud
+        if classify_crud(method.get("name") or "") not in ("create", "update"):
+            continue
         fields = model_fields.get(base) or {}
         if not fields:
             continue
@@ -7951,7 +8019,14 @@ def repair_missing_adapter_flags(components, adapters, services, models, log):
                 continue
             if not field_entry.get("required"):
                 continue
-            if bind_field(dests, field_name) is not None:
+            # A primary-key field named simply `id` is not supplied by
+            # `--category-id`: containment would hide the missing key and the
+            # update would search on the wrong field. Only an exact `--id`
+            # flag satisfies it.
+            if normalize(field_name) == "id":
+                if "id" in {normalize(dest) for dest in dests}:
+                    continue
+            elif bind_field(dests, field_name) is not None:
                 continue
             option_type = _option_type(ptypes.get(normalize(field_name)))
             option = {
