@@ -737,7 +737,22 @@ def _complete_update_args(method, args, setup, case=None):
     key_base = normalize(key_name)
     if key_base.endswith("id"):
         key_base = key_base[:-2]
-    key_alias = aliases.get(key_base) or next(iter(aliases.values()), None)
+    action_words = _action_words(
+        (case or {}).get("when", {}).get("action") or "")
+    exact_aliases = [
+        step for step in setup
+        if normalize(step.get("entity") or "") in action_words
+    ]
+    matching_aliases = exact_aliases or [
+        step for step in setup
+        if any(word and word in normalize(step.get("entity") or "")
+               for word in action_words)
+    ]
+    key_alias = (
+        matching_aliases[0] if len(matching_aliases) == 1 else None
+    ) or aliases.get(key_base) or next(
+        (step for step in setup if not step.get("synthetic")),
+        next(iter(aliases.values()), None))
     lookup = None if normalize(key_name).endswith("id") else (
         setup_fields.get(key_base) or setup_fields.get(normalize(key_name)))
     if lookup is not None:
@@ -750,13 +765,21 @@ def _complete_update_args(method, args, setup, case=None):
     elif isinstance(args, dict) and key_name in args:
         kwargs[key_name] = args[key_name]
 
+    key_values = (key_alias or {}).get("values") or {}
     for name in non_key:
         key = normalize(name)
         setup_key = key
         if setup_key not in setup_fields:
             setup_key = next((alias for alias, target in param_keys.items()
                               if target == name and alias in setup_fields), "")
-        if setup_key in setup_fields:
+        if key in {normalize(raw) for raw in key_values}:
+            kwargs[name] = next(
+                value for raw, value in key_values.items()
+                if normalize(raw) == key)
+        elif setup_key in setup_fields and len({
+                normalize(step.get("entity") or "") for step in setup
+                if any(normalize(raw) == setup_key
+                       for raw in (step.get("values") or {}))}) <= 1:
             kwargs[name] = setup_fields[setup_key][1]
         elif key.endswith("id"):
             step = aliases.get(key[:-2])

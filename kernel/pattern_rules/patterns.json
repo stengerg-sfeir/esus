@@ -116,9 +116,15 @@
             "borrowstatus": true,
             "isavailable": false,
             "available": false
+          },
+          "return": {
+            "availablestatus": true,
+            "isavailable": true,
+            "available": true,
+            "status": "returned"
           }
         },
-        "always_without_adapter": ["cancel", "confirm", "ship"]
+        "always_without_adapter": ["cancel", "confirm", "ship", "return"]
       }
     },
     {

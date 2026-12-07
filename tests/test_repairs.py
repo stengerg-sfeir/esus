@@ -449,6 +449,41 @@ class ContractRepairTests(unittest.TestCase):
         self.assertEqual(bound, {"book", "member"})
 
 
+class ProseSurfaceRepairTests(unittest.TestCase):
+    def test_return_without_the_noun_still_adds_the_repository_action(self):
+        services = [{"service_name": "BookRepository", "methods": []}]
+        models = [{"name": "Book", "fields": [
+            {"name": "book_id", "type": "int", "primary_key": True},
+            {"name": "available_status", "type": "bool"},
+        ]}]
+        requirements = (
+            "A book can be borrowed by members. When it is returned, it "
+            "should become available again."
+        )
+        repairs.repair_prose_state_actions(services, models, requirements)
+        names = [method["name"] for method in services[0]["methods"]]
+        self.assertIn("return_book", names)
+
+    def test_a_prose_update_method_exposes_repository_fields(self):
+        services = [{"service_name": "InventoryService", "methods": []}]
+        models = [{"name": "Product", "fields": [
+            {"name": "id", "type": "int", "primary_key": True},
+            {"name": "sku", "type": "str"},
+            {"name": "price_cents", "type": "int"},
+        ]}]
+        requirements = (
+            "**InventoryService** — business logic:\n"
+            "  - update_product(id, data): updates a product's fields\n"
+        )
+        repairs.repair_named_service_methods(
+            services, models, [], requirements)
+        method = next(
+            item for item in services[0]["methods"]
+            if item["name"] == "update_product")
+        self.assertEqual([param["name"] for param in method["params"]],
+                         ["id", "sku", "price_cents"])
+
+
 class MappingCreateParamRepairTests(unittest.TestCase):
     def test_a_named_create_dto_is_expanded_from_its_model(self):
         services = [{

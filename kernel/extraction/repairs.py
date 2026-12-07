@@ -5180,6 +5180,19 @@ def repair_named_service_methods(services, models, errors, requirements,
             continue
         param_names = _service_method_params(signature, entity) \
             if verb in ("add", "create", "new") or signature else []
+        if verb == "update" and entity is not None:
+            # `update_product(id, data)` names a DTO in prose, but the
+            # repository update is field-addressed. Expose those fields so the
+            # wrapper can forward them instead of passing an opaque `data`.
+            param_names = [
+                {"name": field["name"],
+                 "type": _PORT_TYPES.get(
+                     str(field.get("type") or "").strip().lower(),
+                     field.get("type") or "str"),
+                 "status": _field_status(field)}
+                for field in entity.get("fields") or []
+                if isinstance(field, dict) and field.get("name")
+            ]
         returns = "None"
         if entity is not None:
             if verb in ("add", "create", "new", "get", "read") \
@@ -5593,11 +5606,21 @@ def repair_prose_state_actions(services, models, requirements, log=None,
         declared = _declared_method_names(services)
         for verb, mapping in actions.items():
             forms = forms_by_verb.get(verb) or rf"\b{verb}(?:s|ed|ing)?\b"
-            if not any(
+            sentence_match = any(
+                re.search(forms, sentence, re.IGNORECASE)
+                and (entity_key in normalize(sentence)
+                     or entity_key.rstrip("s") in normalize(sentence))
+                for sentence in sentences)
+            if not sentence_match and verb in (
+                    "return", "cancel", "confirm", "ship") \
+                    and entity_key in normalize(text):
+                # A lifecycle sentence often omits the noun it refers to
+                # (`When it is returned...`); the prompt still names the
+                # entity and the verb in the same requirement block.
+                sentence_match = any(
                     re.search(forms, sentence, re.IGNORECASE)
-                    and (entity_key in normalize(sentence)
-                         or entity_key.rstrip("s") in normalize(sentence))
-                    for sentence in sentences):
+                    for sentence in sentences)
+            if not sentence_match:
                 continue
             field = next((name for name in mapping if name in fields), None)
             if field is None:
