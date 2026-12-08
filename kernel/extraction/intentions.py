@@ -39,13 +39,9 @@ def _supporting_source(text, verb, obj, qualifier=""):
     return text.strip()
 
 
-def apply_canonical_intentions(raw_intentions, payload, requirements, log=None):
-    """Validate the normalizer output and keep only grounded records.
-
-    The model may choose the canonical wording, but it cannot invent a source
-    span, a verb, or an object. This is deliberately a validator, not a second
-    planner: the records are evidence for later capability planning.
-    """
+def validate_canonical_intentions(raw_intentions, payload, requirements,
+                                   log=None):
+    """Return `(grounded_records, rejected_records)`."""
     if isinstance(payload, list):
         records = payload
     elif isinstance(payload, dict):
@@ -55,37 +51,40 @@ def apply_canonical_intentions(raw_intentions, payload, requirements, log=None):
     if not isinstance(records, list):
         if log is not None:
             log.write("[!] canonical intentions: no usable record list")
-        return []
+        return [], [{"reason": "no usable record list"}]
     text = str(requirements or "")
     canonical = []
+    rejected = []
     seen = set()
     for item in records:
         if not isinstance(item, dict):
+            rejected.append({"reason": "record is not an object"})
             continue
         source = str(item.get("source") or "").strip()
         verb = str(item.get("verb") or "").strip()
         obj = str(item.get("object") or "").strip()
         qualifier = str(item.get("qualifier") or "").strip()
         if not source or not verb or not obj:
+            rejected.append({
+                "verb": verb, "object": obj, "source": source,
+                "reason": "missing verb, object or source"})
             continue
         grounded = source if source in text else None
         if grounded is None or not _supported(verb, _tokens(grounded)) \
                 or not _supported(obj, _tokens(grounded)):
             grounded = _supporting_source(text, verb, obj, qualifier)
         if grounded is None:
-            if log is not None:
-                log.write(
-                    f"[!] canonical intentions: no prompt span supports "
-                    f"{verb!r}/{obj!r}")
+            rejected.append({
+                "verb": verb, "object": obj, "source": source,
+                "reason": "no exact prompt span supports verb/object"})
             continue
         source = grounded
         source_tokens = _tokens(source)
         if not _supported(verb, source_tokens) or not _supported(
                 obj, source_tokens):
-            if log is not None:
-                log.write(
-                    f"[!] canonical intentions: verb/object not in source: "
-                    f"{verb!r}, {obj!r}")
+            rejected.append({
+                "verb": verb, "object": obj, "source": source,
+                "reason": "verb or object is not present in the source span"})
             continue
         if qualifier and not _supported(qualifier, source_tokens):
             qualifier = ""
@@ -101,7 +100,19 @@ def apply_canonical_intentions(raw_intentions, payload, requirements, log=None):
             "source": source,
         })
     if log is not None:
+        for item in rejected:
+            log.write(
+                f"[!] canonical intentions: rejected "
+                f"{item.get('verb')!r}/{item.get('object')!r} — "
+                f"{item.get('reason')}")
         log.write(
             f"[ok] canonical intentions: {len(canonical)} grounded record(s) "
             f"from {len(raw_intentions or [])} raw intention(s)")
+    return canonical, rejected
+
+
+def apply_canonical_intentions(raw_intentions, payload, requirements, log=None):
+    """Validate the normalizer output and keep only grounded records."""
+    canonical, _rejected = validate_canonical_intentions(
+        raw_intentions, payload, requirements, log)
     return canonical

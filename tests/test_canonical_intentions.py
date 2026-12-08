@@ -48,6 +48,27 @@ class CanonicalIntentionTests(unittest.TestCase):
             "Staff manage rooms.")
         self.assertEqual(records, [])
 
+    def test_validation_reports_rejected_records(self):
+        records, rejected = intentions.validate_canonical_intentions(
+            ["manage rooms"],
+            {"canonical_intentions": [{
+                "verb": "delete", "object": "rooms",
+                "source": "Staff manage rooms."}]},
+            "Staff manage rooms.")
+        self.assertEqual(records, [])
+        self.assertEqual(len(rejected), 1)
+        self.assertIn("verb/object", rejected[0]["reason"])
+
+    def test_repair_prompt_contains_feedback_and_previous_answer(self):
+        prompt = prompts.canonical_intentions(
+            "Staff manage rooms.",
+            ["manage rooms"],
+            feedback=[{"reason": "verb not in source", "verb": "delete",
+                       "object": "rooms", "source": "Staff manage rooms."}],
+            previous={"canonical_intentions": [{"verb": "delete"}]})
+        self.assertIn("Previous invalid answer", prompt)
+        self.assertIn("verb not in source", prompt)
+
     def test_canonical_grammar_and_prompt_are_wired(self):
         self.assertEqual(grammar_check.check(
             grammar_open.canonical_intentions()), [])

@@ -417,8 +417,29 @@ class Pipeline:
             prompts.canonical_intentions(requirements, body),
             grammar_open.canonical_intentions(),
         )
-        self.documents[CANONICAL_INTENTIONS] = intentions.apply_canonical_intentions(
+        records, rejected = intentions.validate_canonical_intentions(
             body, payload, requirements, self.log)
+        if rejected or len(records) < len(body):
+            repair = self._generate(
+                CANONICAL_INTENTIONS,
+                prompts.canonical_intentions(
+                    requirements, body, feedback=rejected, previous=payload),
+                grammar_open.canonical_intentions(),
+                store=False,
+            )
+            repaired, repair_rejected = intentions.validate_canonical_intentions(
+                body, repair, requirements, self.log)
+            if len(repaired) > len(records):
+                records = repaired
+                rejected = repair_rejected
+                self.log.write(
+                    f"[ok] canonical intentions: repair recovered "
+                    f"{len(records)} record(s)")
+            else:
+                self.log.write(
+                    "[!] canonical intentions: repair did not improve the "
+                    "grounded record set")
+        self.documents[CANONICAL_INTENTIONS] = records
 
     def _step_data_models(self, requirements):
         """Step B: the one step nothing constrains, so it is shown A's phrases.

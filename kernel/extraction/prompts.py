@@ -5,6 +5,7 @@ The block is produced from the previous step's output by
 grammar, so the prompt and the grammar always agree about which names exist.
 """
 
+import json
 import os
 
 from kernel.extraction.ordering import name_key
@@ -360,7 +361,7 @@ def intentions(requirements):
     return _prompt(INTENTIONS_SYSTEM, requirements)
 
 
-def canonical_intentions(requirements, intentions):
+def canonical_intentions(requirements, intentions, feedback=(), previous=None):
     """Normalize prose intentions without making a planning decision."""
     system = (
         "You normalize business intentions. Return JSON only. You do not choose "
@@ -387,6 +388,15 @@ def canonical_intentions(requirements, intentions):
         "Requirements:",
         requirements,
         "",
+        *(("Previous invalid answer:",
+           json.dumps(previous, ensure_ascii=False, sort_keys=True),
+           "The previous answer was rejected:",
+           *(f"- {item.get('reason')}: {item.get('verb')!r} / "
+             f"{item.get('object')!r} / {item.get('source')!r}"
+             for item in feedback or ()),
+           "Fix every rejected record and return the complete set again.",
+           "")
+          if feedback else ()),
         'Output strictly in English as JSON: {"canonical_intentions": ['
         '{"id": "I1", "verb": "...", "object": "...", '
         '"qualifier": "...", "source": "exact requirements span"}]}.',
