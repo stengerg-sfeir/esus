@@ -8,7 +8,6 @@ the requirements.
 from __future__ import annotations
 
 import os
-import re
 from functools import lru_cache
 
 from kernel.consistency.naming import normalize
@@ -35,18 +34,34 @@ def _nlp():
             f"spaCy model {_MODEL_NAME!r} is not installed") from error
 
 
+@lru_cache(maxsize=256)
+def _doc(text):
+    return _nlp()(str(text or ""))
+
+
 def _content_tokens(text):
     return {
-        normalize(token)
-        for token in re.findall(r"[A-Za-z0-9]+", str(text or ""))
-        if normalize(token)
+        normalize(token.lemma_.lower() or token.lower_)
+        for token in _doc(text)
+        if not token.is_space and not token.is_punct
+        and normalize(token.lemma_.lower() or token.lower_)
     }
+
+
+def content_tokens(text):
+    """Public lemma/token set used by intent grounding checks."""
+    return _content_tokens(text)
+
+
+def sentences(text):
+    """Exact prompt sentences from spaCy, without a regex splitter."""
+    return [sent.text.strip() for sent in _doc(text).sents if sent.text.strip()]
 
 
 def parse_requirements(requirements):
     """Return deterministic sentence records with verb/object candidates."""
-    doc = _nlp()(str(requirements or ""))
-    sentences = []
+    doc = _doc(requirements)
+    records = []
     for sent in doc.sents:
         verbs = []
         objects = []
@@ -59,12 +74,12 @@ def parse_requirements(requirements):
                 value = token.text.lower()
                 if value not in objects:
                     objects.append(value)
-        sentences.append({
+        records.append({
             "source": sent.text.strip(),
             "verbs": verbs,
             "objects": objects,
         })
-    return sentences
+    return records
 
 
 def candidates_for_intentions(requirements, raw_intentions):

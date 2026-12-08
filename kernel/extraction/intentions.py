@@ -2,17 +2,12 @@
 
 from __future__ import annotations
 
-import re
-
 from kernel.consistency.naming import normalize
+from kernel.extraction import linguistics
 
 
 def _tokens(text):
-    return {
-        normalize(token)
-        for token in re.findall(r"[A-Za-z0-9]+", str(text or ""))
-        if normalize(token)
-    }
+    return linguistics.content_tokens(text)
 
 
 def _supported(value, source_tokens):
@@ -25,12 +20,7 @@ def _supporting_source(text, verb, obj, qualifier=""):
     wanted = _tokens(verb) | _tokens(obj) | _tokens(qualifier)
     if not wanted or not wanted <= _tokens(text):
         return None
-    sentences = [
-        part.strip()
-        for part in re.split(r"(?<=[.!?])\s+|\n+", text)
-        if part.strip()
-    ]
-    for sentence in sentences:
+    for sentence in linguistics.sentences(text):
         if wanted <= _tokens(sentence):
             return sentence
     # The intent may span two adjacent sentences ("hotel" in the first,
