@@ -26,7 +26,7 @@ class CanonicalIntentionTests(unittest.TestCase):
             ["manage rooms"], payload, requirements)
         self.assertEqual(len(records), 1)
         self.assertEqual(records[0]["verb"], "manage")
-        self.assertEqual(records[0]["object"], "rooms")
+        self.assertEqual(records[0]["object"], "room")
         self.assertEqual(records[0]["id"], "I1")
 
     def test_a_paraphrased_source_is_replaced_by_an_exact_prompt_span(self):

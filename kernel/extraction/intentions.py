@@ -83,12 +83,21 @@ def validate_canonical_intentions(raw_intentions, payload, requirements,
             continue
         seen.add(key)
         canonical.append({
-            "id": f"I{len(canonical) + 1}",
-            "verb": verb,
-            "object": obj,
-            "qualifier": qualifier,
+            "verb": linguistics.canonical_phrase(verb),
+            "object": linguistics.canonical_phrase(obj),
+            "qualifier": linguistics.canonical_phrase(qualifier),
             "source": source,
         })
+    canonical.sort(
+        key=lambda item: (
+            normalize(item["verb"]),
+            normalize(item["object"]),
+            normalize(item["qualifier"]),
+            item["source"],
+        )
+    )
+    for index, item in enumerate(canonical, start=1):
+        item["id"] = f"I{index}"
     if log is not None:
         for item in rejected:
             log.write(

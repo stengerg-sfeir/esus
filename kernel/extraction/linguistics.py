@@ -110,6 +110,16 @@ def candidates_for_intentions(requirements, raw_intentions):
     return records
 
 
+def canonical_phrase(text):
+    """Normalize a canonical verb/object/qualifier with spaCy lemmas."""
+    words = [
+        token.lemma_.lower() or token.lower_
+        for token in _doc(text)
+        if not token.is_space and not token.is_punct
+    ]
+    return " ".join(words)
+
+
 def candidate_block(records):
     """Render candidates in the normalizer prompt."""
     lines = []
