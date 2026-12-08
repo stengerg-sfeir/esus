@@ -28,6 +28,7 @@ from kernel.extraction import (
     grammar_open,
     grammar_persistence,
     intentions,
+    linguistics,
     interfaces,
     mappings,
     prompts,
@@ -62,6 +63,7 @@ RETRY_TEMPERATURE = 0.35
 # Document keys, which are also the top-level JSON keys the checker reads.
 INTENTIONS = "intentions"
 CANONICAL_INTENTIONS = "canonical_intentions"
+INTENT_CANDIDATES = "intent_candidates"
 DATA_MODELS = "data_models"
 ERRORS = "errors"
 INVARIANTS = "invariants"
@@ -412,9 +414,13 @@ class Pipeline:
         )
         if not isinstance(body, list):
             return
+        candidates = linguistics.candidates_for_intentions(requirements, body)
+        self.documents[INTENT_CANDIDATES] = candidates
+        candidate_text = linguistics.candidate_block(candidates)
         payload = self._generate(
             CANONICAL_INTENTIONS,
-            prompts.canonical_intentions(requirements, body),
+            prompts.canonical_intentions(
+                requirements, body, candidate_text=candidate_text),
             grammar_open.canonical_intentions(),
         )
         records, rejected = intentions.validate_canonical_intentions(
@@ -423,7 +429,8 @@ class Pipeline:
             repair = self._generate(
                 CANONICAL_INTENTIONS,
                 prompts.canonical_intentions(
-                    requirements, body, feedback=rejected, previous=payload),
+                    requirements, body, feedback=rejected, previous=payload,
+                    candidate_text=candidate_text),
                 grammar_open.canonical_intentions(),
                 store=False,
             )

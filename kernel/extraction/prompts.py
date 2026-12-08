@@ -361,7 +361,8 @@ def intentions(requirements):
     return _prompt(INTENTIONS_SYSTEM, requirements)
 
 
-def canonical_intentions(requirements, intentions, feedback=(), previous=None):
+def canonical_intentions(requirements, intentions, feedback=(), previous=None,
+                         candidate_text=""):
     """Normalize prose intentions without making a planning decision."""
     system = (
         "You normalize business intentions. Return JSON only. You do not choose "
@@ -388,6 +389,9 @@ def canonical_intentions(requirements, intentions, feedback=(), previous=None):
         "Requirements:",
         requirements,
         "",
+        *((("Linguistic candidates (choose only from these):",
+            candidate_text, "")
+           if candidate_text else ())),
         *(("Previous invalid answer:",
            json.dumps(previous, ensure_ascii=False, sort_keys=True),
            "The previous answer was rejected:",
