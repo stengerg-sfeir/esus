@@ -360,6 +360,40 @@ def intentions(requirements):
     return _prompt(INTENTIONS_SYSTEM, requirements)
 
 
+def canonical_intentions(requirements, intentions):
+    """Normalize prose intentions without making a planning decision."""
+    system = (
+        "You normalize business intentions. Return JSON only. You do not choose "
+        "services, repositories, capabilities or implementation."
+    )
+    lines = [
+        "For every raw intention, return one canonical record.",
+        "The raw intentions are paraphrases and are NEVER valid sources. "
+        "`source` must be copied exactly, character for character, from the "
+        "REQUIREMENTS below; do not paraphrase it.",
+        "`verb` and `object` must use words present in that source span. Do not "
+        "add synonyms, attributes, quality goals or details. A qualifier is "
+        "optional and must also be copied from the source.",
+        "Do not choose an abstract verb such as prevent, allow, ensure or manage "
+        "unless it literally occurs in the source. For a prohibition, use the "
+        "action verb from the source and put the restriction in the qualifier.",
+        "Merge duplicate records. Keep one record per distinct action/object.",
+        "Use the requirements' terminology; do not replace a domain word with "
+        "a nearby synonym.",
+        "",
+        "Raw intentions:",
+        *(f"- {text}" for text in intentions or ()),
+        "",
+        "Requirements:",
+        requirements,
+        "",
+        'Output strictly in English as JSON: {"canonical_intentions": ['
+        '{"id": "I1", "verb": "...", "object": "...", '
+        '"qualifier": "...", "source": "exact requirements span"}]}.',
+    ]
+    return _chat_prompt(system, "\n".join(lines))
+
+
 def data_models(requirements, names=None):
     return _prompt(DATA_MODELS_SYSTEM, requirements, names)
 

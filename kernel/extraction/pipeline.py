@@ -27,6 +27,7 @@ from kernel.extraction import (
     grammar_components,
     grammar_open,
     grammar_persistence,
+    intentions,
     interfaces,
     mappings,
     prompts,
@@ -60,6 +61,7 @@ RETRY_TEMPERATURE = 0.35
 
 # Document keys, which are also the top-level JSON keys the checker reads.
 INTENTIONS = "intentions"
+CANONICAL_INTENTIONS = "canonical_intentions"
 DATA_MODELS = "data_models"
 ERRORS = "errors"
 INVARIANTS = "invariants"
@@ -403,11 +405,20 @@ class Pipeline:
         return vocabulary.services_from(self.documents.get(SERVICE_CONTRACTS))
 
     def _step_intentions(self, requirements):
-        self._generate(
+        body = self._generate(
             INTENTIONS,
             prompts.intentions(requirements),
             grammar_open.phrase_list(INTENTIONS),
         )
+        if not isinstance(body, list):
+            return
+        payload = self._generate(
+            CANONICAL_INTENTIONS,
+            prompts.canonical_intentions(requirements, body),
+            grammar_open.canonical_intentions(),
+        )
+        self.documents[CANONICAL_INTENTIONS] = intentions.apply_canonical_intentions(
+            body, payload, requirements, self.log)
 
     def _step_data_models(self, requirements):
         """Step B: the one step nothing constrains, so it is shown A's phrases.

@@ -28,6 +28,7 @@ REQUIREMENTS_NAME = "requirements.txt"
 # behind, or the checker would report on a document this run never wrote.
 DOCUMENT_NAMES = (
     "intentions",
+    "canonical_intentions",
     "capability_plan",
     "invariants",
     "data_models",

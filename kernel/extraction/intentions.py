@@ -1,0 +1,107 @@
+"""Canonical intention records with deterministic grounding checks."""
+
+from __future__ import annotations
+
+import re
+
+from kernel.consistency.naming import normalize
+
+
+def _tokens(text):
+    return {
+        normalize(token)
+        for token in re.findall(r"[A-Za-z0-9]+", str(text or ""))
+        if normalize(token)
+    }
+
+
+def _supported(value, source_tokens):
+    wanted = _tokens(value)
+    return bool(wanted) and wanted <= source_tokens
+
+
+def _supporting_source(text, verb, obj, qualifier=""):
+    """The shortest exact prompt span containing the record's own words."""
+    wanted = _tokens(verb) | _tokens(obj) | _tokens(qualifier)
+    if not wanted or not wanted <= _tokens(text):
+        return None
+    sentences = [
+        part.strip()
+        for part in re.split(r"(?<=[.!?])\s+|\n+", text)
+        if part.strip()
+    ]
+    for sentence in sentences:
+        if wanted <= _tokens(sentence):
+            return sentence
+    # The intent may span two adjacent sentences ("hotel" in the first,
+    # "rooms" in the second). The complete requirements are still an exact,
+    # prompt-grounded span.
+    return text.strip()
+
+
+def apply_canonical_intentions(raw_intentions, payload, requirements, log=None):
+    """Validate the normalizer output and keep only grounded records.
+
+    The model may choose the canonical wording, but it cannot invent a source
+    span, a verb, or an object. This is deliberately a validator, not a second
+    planner: the records are evidence for later capability planning.
+    """
+    if isinstance(payload, list):
+        records = payload
+    elif isinstance(payload, dict):
+        records = payload.get("canonical_intentions")
+    else:
+        records = None
+    if not isinstance(records, list):
+        if log is not None:
+            log.write("[!] canonical intentions: no usable record list")
+        return []
+    text = str(requirements or "")
+    canonical = []
+    seen = set()
+    for item in records:
+        if not isinstance(item, dict):
+            continue
+        source = str(item.get("source") or "").strip()
+        verb = str(item.get("verb") or "").strip()
+        obj = str(item.get("object") or "").strip()
+        qualifier = str(item.get("qualifier") or "").strip()
+        if not source or not verb or not obj:
+            continue
+        grounded = source if source in text else None
+        if grounded is None or not _supported(verb, _tokens(grounded)) \
+                or not _supported(obj, _tokens(grounded)):
+            grounded = _supporting_source(text, verb, obj, qualifier)
+        if grounded is None:
+            if log is not None:
+                log.write(
+                    f"[!] canonical intentions: no prompt span supports "
+                    f"{verb!r}/{obj!r}")
+            continue
+        source = grounded
+        source_tokens = _tokens(source)
+        if not _supported(verb, source_tokens) or not _supported(
+                obj, source_tokens):
+            if log is not None:
+                log.write(
+                    f"[!] canonical intentions: verb/object not in source: "
+                    f"{verb!r}, {obj!r}")
+            continue
+        if qualifier and not _supported(qualifier, source_tokens):
+            qualifier = ""
+        key = (normalize(verb), normalize(obj), normalize(qualifier))
+        if key in seen:
+            continue
+        seen.add(key)
+        canonical.append({
+            "id": f"I{len(canonical) + 1}",
+            "verb": verb,
+            "object": obj,
+            "qualifier": qualifier,
+            "source": source,
+        })
+    if log is not None:
+        log.write(
+            f"[ok] canonical intentions: {len(canonical)} grounded record(s) "
+            f"from {len(raw_intentions or [])} raw intention(s)")
+    return canonical

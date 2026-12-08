@@ -33,6 +33,7 @@ CORE_DOCUMENTS = (
     "pattern_matches",
 )
 OPTIONAL_DOCUMENTS = (
+    "canonical_intentions",
     "capability_plan",
     "interaction_adapters",
     "persistence_ports",
@@ -42,6 +43,7 @@ DOCUMENT_NAMES = CORE_DOCUMENTS + OPTIONAL_DOCUMENTS
 
 LIST_DOCUMENTS = (
     "intentions",
+    "canonical_intentions",
     "invariants",
     "data_models",
     "errors",

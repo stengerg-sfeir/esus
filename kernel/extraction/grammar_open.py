@@ -658,6 +658,25 @@ def phrase_list(document_key, maximum=40):
     )
 
 
+def canonical_intentions(maximum=40):
+    """Step A2: prompt-grounded canonical intent records."""
+    return grammar(
+        [
+            rule("root", json_object([
+                ("canonical_intentions", "canonical-intent-list")])),
+            rule("canonical-intent-list",
+                 json_list("canonical-intent", 0, maximum)),
+            rule("canonical-intent", json_object([
+                ("id", "identifier"),
+                ("verb", "string"),
+                ("object", "string"),
+                ("qualifier", "string"),
+                ("source", "string"),
+            ])),
+        ]
+    )
+
+
 # Step C's two kinds of invariant. "rule" constrains behaviour — it relates two
 # fields, holds only in one state, or bounds an aggregate — and is worth
 # classifying into a kernel pattern. "schema" restates a field's own declaration
