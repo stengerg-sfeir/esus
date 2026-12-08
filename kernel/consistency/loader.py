@@ -33,6 +33,7 @@ CORE_DOCUMENTS = (
     "pattern_matches",
 )
 OPTIONAL_DOCUMENTS = (
+    "capability_plan",
     "interaction_adapters",
     "persistence_ports",
     "technical_concerns",

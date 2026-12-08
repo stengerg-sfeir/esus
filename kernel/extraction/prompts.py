@@ -38,7 +38,11 @@ INTENTIONS_HEADING = (
 )
 
 INTENTIONS_SYSTEM = (
-    "Extract core intentions (use cases/services). Do not list details. "
+    "Extract core intentions (use cases/services) from the requirements. "
+    "Every intention must be grounded in words or a clause of the requirements; "
+    "do not add properties, attributes, quality goals or implementation details "
+    "that the requirements do not state. Keep one intention per use case and "
+    "use the requirements' domain verbs and nouns consistently. "
     'Output in English as JSON: {"intentions": []}.'
 )
 ERRORS_SYSTEM = (
@@ -552,6 +556,11 @@ def capability_plan(intentions, commands, entities):
         "capability is valid when it is a real business decision, not merely "
         "technical input checking.",
         "",
+        "Do not make plain create/read/update/delete persistence a capability. "
+        "Those actions belong to the repository or the CLI adapter; only "
+        "business policy, validation, coordination or a non-trivial query is "
+        "a capability.",
+        "",
         "Technical concerns are NOT capabilities. Put atomicity, database "
         "transactions, input-shape validation, persistence and error-mapping "
         "concerns in technical_concerns; they are implemented by the "
@@ -628,6 +637,10 @@ def capability_services(capabilities, responsibilities, repositories, entities,
         "First choose the smallest set of cohesive services. Several "
         "capabilities should share one service when they belong to the same "
         "lifecycle or business boundary; do not create one service per capability.",
+        "A service must own at least one non-CRUD responsibility. Do not create "
+        "<Entity>Service merely to mirror repository create/read/update/delete; "
+        "those capabilities belong to non_service_capabilities with owner "
+        "repository.",
         "Then assign every capability exactly once, either to a service or to "
         "non_service_capabilities with owner repository, none or unknown.",
         "",

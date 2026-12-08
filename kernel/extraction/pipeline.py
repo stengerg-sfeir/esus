@@ -749,7 +749,7 @@ class Pipeline:
                         entity_names,
                     ),
                     grammar_open.capability_plan(),
-                    store=False,
+                    store=True,
                 )
                 capabilities = (
                     capability_payload.get("capabilities")

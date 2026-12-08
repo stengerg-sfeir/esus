@@ -417,6 +417,24 @@ class ServicePlanTests(unittest.TestCase):
         self.assertIn("responsibility", text)
         self.assertNotIn('"evidence"', text)
 
+    def test_intention_prompt_requires_prompt_grounding(self):
+        prompt = prompts.intentions("Manage hotel bookings and prevent overlap.")
+        self.assertIn("grounded in words or a clause", prompt)
+        self.assertIn("do not add properties", prompt)
+
+    def test_capability_prompt_forbids_crud_passthrough(self):
+        plan_prompt = prompts.capability_plan(
+            ["Manage bookings"], ("booking add",), ["Booking"])
+        self.assertIn("Do not make plain create/read/update/delete", plan_prompt)
+        services_prompt = prompts.capability_services(
+            [{"id": "C1", "capability": "Manage bookings"}],
+            [{"id": "R1", "capability": "C1",
+              "responsibility": "Manage bookings", "kind": "business_capability"}],
+            ["BookingRepository: create, read_one, read_all, update, delete"],
+            ["Booking"], ("booking add",))
+        self.assertIn("must own at least one non-CRUD", services_prompt)
+        self.assertIn("non_service_capabilities", services_prompt)
+
     def test_plan_prompt_contains_repositories_intentions_and_commands(self):
         prompt = prompts.service_plan(
             ("BookRepository",),
