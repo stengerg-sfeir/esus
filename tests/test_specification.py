@@ -1,0 +1,85 @@
+"""The deterministic clause inventory is stable, exact and representative."""
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from kernel.extraction import specification  # noqa: E402
+
+CASES = ROOT / "tests" / "fixtures" / "specification_cases.json"
+
+
+class SpecificationInventoryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.cases = json.loads(CASES.read_text(encoding="utf-8"))
+
+    def test_the_case_matrix_covers_the_three_review_families(self):
+        self.assertEqual(
+            set(self.cases),
+            {"under_specified", "ambiguous", "contradictory"})
+        for category, paths in self.cases.items():
+            self.assertGreaterEqual(len(paths), 3, category)
+            for relative in paths:
+                self.assertTrue((ROOT / relative).is_file(), relative)
+        # Contradictions deliberately include an OOD prompt as well as
+        # in-distribution validation prompts.
+        self.assertTrue(any("zeroshot" in path
+                            for path in self.cases["contradictory"]))
+        self.assertTrue(any("validation" in path
+                            for path in self.cases["contradictory"]))
+
+    def test_inventory_is_deterministic_and_exact(self):
+        for category, paths in self.cases.items():
+            for relative in paths:
+                text = (ROOT / relative).read_text(encoding="utf-8")
+                first = specification.audit(text)
+                second = specification.audit(text)
+                self.assertEqual(first, second, f"{category}: {relative}")
+                self.assertTrue(first["structural_only"])
+                self.assertEqual(first["coverage"]["ratio"], 1.0)
+                ids = [clause["id"] for clause in first["clauses"]]
+                self.assertEqual(ids, [f"R{i}" for i in range(1, len(ids) + 1)])
+                for clause in first["clauses"]:
+                    self.assertTrue(clause["source"])
+                    self.assertIn(clause["source"], text)
+                    self.assertIn(clause["status"],
+                                  {"complete", "partial", "unresolved"})
+
+    def test_contradictory_prompt_54_is_split_on_its_contrast(self):
+        text = (ROOT / "prompts/validation/prompt_54.txt").read_text(
+            encoding="utf-8")
+        clauses = specification.audit(text)["clauses"]
+        sources = [clause["source"] for clause in clauses]
+        self.assertTrue(any("must always end after it starts" in source
+                            for source in sources))
+        self.assertTrue(any("must also support appointments" in source
+                            for source in sources))
+
+    def test_noun_lists_are_not_split_into_fake_clauses(self):
+        text = (ROOT / "prompts/validation/prompt_51.txt").read_text(
+            encoding="utf-8")
+        clauses = specification.audit(text)["clauses"]
+        self.assertFalse(any(clause["source"] == "SKU."
+                             for clause in clauses))
+        self.assertTrue(any("unique SKU" in clause["source"]
+                            for clause in clauses))
+
+    def test_a_structurally_complete_vague_clause_stays_honest(self):
+        # prompt_41 is under-specified semantically.  The structural inventory
+        # must not pretend it has detected that: it only fixes the clause and
+        # leaves semantic sufficiency to the review layer.
+        text = (ROOT / "prompts/validation/prompt_41.txt").read_text(
+            encoding="utf-8")
+        audit = specification.audit(text)
+        self.assertTrue(audit["structural_only"])
+        self.assertTrue(any("manage books and members" in clause["source"]
+                            for clause in audit["clauses"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

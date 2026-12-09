@@ -41,6 +41,11 @@ def _doc(text):
     return _nlp()(str(text or ""))
 
 
+def document(text):
+    """Public spaCy document access for deterministic clause segmentation."""
+    return _doc(text)
+
+
 def _content_tokens(text):
     tokens = set()
     for token in _doc(text):

@@ -29,6 +29,7 @@ REQUIREMENTS_NAME = "requirements.txt"
 DOCUMENT_NAMES = (
     "intentions",
     "intent_candidates",
+    "specification_audit",
     "canonical_intentions",
     "capability_plan",
     "invariants",

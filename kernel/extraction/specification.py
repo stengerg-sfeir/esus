@@ -1,0 +1,139 @@
+"""Deterministic clause inventory for the specification layer.
+
+The inventory is deliberately structural.  It does not try to decide whether a
+requirement is semantically sufficient, ambiguous or contradictory; those are
+review questions.  What it fixes is the set of units every later stage must
+refer to: an exact source span, a stable ``R`` id, and the syntactic slots that
+are visibly present or absent.
+
+This is the anchor the prose pipeline lacked: two backends can phrase an
+intention differently, but they cannot invent a different clause inventory for
+the same requirements.
+"""
+
+from __future__ import annotations
+
+from kernel.extraction import linguistics
+
+_NOUN_POS = frozenset({"NOUN", "PROPN", "NUM"})
+_FINITE_TAGS = frozenset({"VB", "VBZ", "VBD", "VBP"})
+_TRAILING = " \t\r\n,;:"
+
+
+def _has_predicate(tokens):
+    return any(token.pos_ in ("VERB", "AUX") for token in tokens)
+
+
+def _finite_head(token):
+    return (token.pos_ == "VERB" and token.tag_ in _FINITE_TAGS)
+
+
+def _split_sentence(sent):
+    """Split coordinated independent clauses without a regex sentence splitter.
+
+    A coordination is a boundary only when both sides carry a predicate.  That
+    keeps `books and members` and `pending, confirmed, shipped or cancelled`
+    together, while separating `... end after it starts, but the application
+    must also support ...`.
+    """
+    tokens = list(sent)
+    cuts = []
+    for index, token in enumerate(tokens):
+        if token.pos_ != "CCONJ" or token.dep_ != "cc":
+            continue
+        left = tokens[:index]
+        right = tokens[index + 1:]
+        if not left or not right:
+            continue
+        if not _finite_head(token.head):
+            continue
+        if not _has_predicate(left) or not _has_predicate(right):
+            continue
+        if (left[-1].pos_ in _NOUN_POS
+                and right[0].pos_ in _NOUN_POS):
+            continue
+        cut = token.idx - sent.start_char
+        if 0 < cut < len(sent.text):
+            cuts.append(cut)
+    if not cuts:
+        return [sent.text.strip()]
+    boundaries = [0] + sorted(set(cuts)) + [len(sent.text)]
+    clauses = []
+    for start, end in zip(boundaries, boundaries[1:]):
+        text = sent.text[start:end].strip(_TRAILING)
+        for conjunction in ("and ", "but ", "or "):
+            if text.lower().startswith(conjunction):
+                text = text[len(conjunction):].lstrip()
+                break
+        if text:
+            clauses.append(text)
+    return clauses
+
+
+def _clause(identifier, source, sentence):
+    parsed = linguistics.parse_requirements(source)
+    record = parsed[0] if parsed else {"objects": [], "qualifiers": []}
+    actions = sorted(linguistics.actions(source))
+    objects = list(record.get("objects") or ())
+    qualifiers = list(record.get("qualifiers") or ())
+    if actions:
+        kind = "capability"
+    elif objects or qualifiers:
+        kind = "constraint"
+    else:
+        kind = "context"
+
+    missing = []
+    if kind == "capability" and not objects:
+        missing.append("object")
+    elif kind == "context":
+        missing.extend(("action", "object"))
+    status = "unresolved" if kind == "context" else (
+        "partial" if missing else "complete")
+    return {
+        "id": identifier,
+        "source": source,
+        "sentence": sentence,
+        "kind": kind,
+        "actions": actions,
+        "objects": objects,
+        "qualifiers": qualifiers,
+        "missing": missing,
+        "status": status,
+    }
+
+
+def audit(requirements):
+    """Return the deterministic clause inventory and its structural coverage.
+
+    ``structural_only`` is important: a complete structural status is not a
+    claim that the requirement is sufficient.  Semantic sufficiency,
+    ambiguity and contradictions are review questions layered on top of these
+    stable clause ids.
+    """
+    text = str(requirements or "")
+    clauses = []
+    for sentence in linguistics.document(text).sents:
+        source_sentence = sentence.text.strip()
+        for source in _split_sentence(sentence):
+            clauses.append(_clause(
+                f"R{len(clauses) + 1}", source, source_sentence))
+    return {
+        "clauses": clauses,
+        "coverage": {
+            "clauses": len(clauses),
+            "covered": len(clauses),
+            "ratio": 1.0 if clauses else 0.0,
+        },
+        "structural_only": True,
+    }
+
+
+def clause_ids(inventory):
+    """The stable clause ids of an inventory, in order."""
+    if not isinstance(inventory, dict):
+        return ()
+    return tuple(
+        item.get("id") for item in inventory.get("clauses") or ()
+        if isinstance(item, dict) and item.get("id")
+    )

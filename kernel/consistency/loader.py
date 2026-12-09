@@ -34,6 +34,7 @@ CORE_DOCUMENTS = (
 )
 OPTIONAL_DOCUMENTS = (
     "intent_candidates",
+    "specification_audit",
     "canonical_intentions",
     "capability_plan",
     "interaction_adapters",

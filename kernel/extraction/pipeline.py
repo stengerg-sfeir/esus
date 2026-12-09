@@ -40,6 +40,7 @@ from kernel.extraction import (
     schema_invariants,
     service_contracts,
     service_plan,
+    specification,
     surface_completion,
     uniqueness,
     vocabulary,
@@ -65,6 +66,7 @@ RETRY_TEMPERATURE = 0.35
 INTENTIONS = "intentions"
 CANONICAL_INTENTIONS = "canonical_intentions"
 INTENT_CANDIDATES = "intent_candidates"
+SPECIFICATION_AUDIT = "specification_audit"
 DATA_MODELS = "data_models"
 ERRORS = "errors"
 INVARIANTS = "invariants"
@@ -408,6 +410,15 @@ class Pipeline:
         return vocabulary.services_from(self.documents.get(SERVICE_CONTRACTS))
 
     def _step_intentions(self, requirements):
+        audit = specification.audit(requirements)
+        self.documents[SPECIFICATION_AUDIT] = audit
+        gaps = [
+            clause["id"] for clause in audit["clauses"]
+            if clause.get("status") != "complete"
+        ]
+        self.log.write(
+            f"[ok] specification: {audit['coverage']['clauses']} deterministic "
+            f"clause(s); structural gaps: {', '.join(gaps) or 'none'}")
         body = self._generate(
             INTENTIONS,
             prompts.intentions(requirements),
