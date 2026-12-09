@@ -380,11 +380,14 @@ def canonical_intentions(requirements, intentions, feedback=(), previous=None,
         "unless it literally occurs in the source. For a prohibition, use the "
         "action verb from the source and put the restriction in the qualifier.",
         "Merge duplicate records. Keep one record per distinct action/object.",
+        "Every raw intention id from the candidate block must appear in "
+        "`raw_ids` of at least one canonical record; do not silently drop an "
+        "intention. A merged record lists every raw id it represents.",
         "Use the requirements' terminology; do not replace a domain word with "
         "a nearby synonym.",
         "",
         "Raw intentions:",
-        *(f"- {text}" for text in intentions or ()),
+        *(f"A{index}: {text}" for index, text in enumerate(intentions or (), 1)),
         "",
         "Requirements:",
         requirements,
@@ -395,14 +398,17 @@ def canonical_intentions(requirements, intentions, feedback=(), previous=None,
         *(("Previous invalid answer:",
            json.dumps(previous, ensure_ascii=False, sort_keys=True),
            "The previous answer was rejected:",
-           *(f"- {item.get('reason')}: {item.get('verb')!r} / "
-             f"{item.get('object')!r} / {item.get('source')!r}"
+           *(f"- {item.get('reason')}: "
+             f"{item.get('raw') or item.get('source') or ''}"
+             + (f" ({item.get('verb')!r}/{item.get('object')!r})"
+                if item.get('verb') is not None or
+                item.get('object') is not None else "")
              for item in feedback or ()),
            "Fix every rejected record and return the complete set again.",
            "")
           if feedback else ()),
         'Output strictly in English as JSON: {"canonical_intentions": ['
-        '{"id": "I1", "verb": "...", "object": "...", '
+        '{"id": "I1", "raw_ids": ["A1"], "verb": "...", "object": "...", '
         '"qualifier": "...", "source": "exact requirements span"}]}.',
     ]
     return _chat_prompt(system, "\n".join(lines))

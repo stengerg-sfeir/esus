@@ -14,12 +14,15 @@ class CanonicalIntentionTests(unittest.TestCase):
         requirements = "Staff should manage rooms and prevent double booking."
         payload = {
             "canonical_intentions": [
-                {"id": "I1", "verb": "manage", "object": "rooms",
-                 "qualifier": "", "source": "Staff should manage rooms"},
-                {"id": "I2", "verb": "delete", "object": "rooms",
-                 "qualifier": "", "source": "Staff should manage rooms"},
-                {"id": "I3", "verb": "manage", "object": "rooms",
-                 "qualifier": "", "source": "Staff should manage rooms"},
+                {"id": "I1", "raw_ids": ["A1"], "verb": "manage",
+                 "object": "rooms", "qualifier": "",
+                 "source": "Staff should manage rooms"},
+                {"id": "I2", "raw_ids": ["A1"], "verb": "delete",
+                 "object": "rooms", "qualifier": "",
+                 "source": "Staff should manage rooms"},
+                {"id": "I3", "raw_ids": ["A1"], "verb": "manage",
+                 "object": "rooms", "qualifier": "",
+                 "source": "Staff should manage rooms"},
             ],
         }
         records = intentions.apply_canonical_intentions(
@@ -33,7 +36,7 @@ class CanonicalIntentionTests(unittest.TestCase):
         records = intentions.apply_canonical_intentions(
             ["manage rooms"],
             {"canonical_intentions": [{
-                "verb": "manage", "object": "rooms",
+                "raw_ids": ["A1"], "verb": "manage", "object": "rooms",
                 "source": "Staff should manage rooms"}]},
             "Staff manage rooms.")
         self.assertEqual(len(records), 1)
@@ -43,7 +46,7 @@ class CanonicalIntentionTests(unittest.TestCase):
         records = intentions.apply_canonical_intentions(
             ["manage rooms"],
             {"canonical_intentions": [{
-                "verb": "delete", "object": "rooms",
+                "raw_ids": ["A1"], "verb": "delete", "object": "rooms",
                 "source": "Staff manage rooms."}]},
             "Staff manage rooms.")
         self.assertEqual(records, [])
@@ -52,12 +55,22 @@ class CanonicalIntentionTests(unittest.TestCase):
         records, rejected = intentions.validate_canonical_intentions(
             ["manage rooms"],
             {"canonical_intentions": [{
-                "verb": "delete", "object": "rooms",
+                "raw_ids": ["A1"], "verb": "delete", "object": "rooms",
                 "source": "Staff manage rooms."}]},
             "Staff manage rooms.")
         self.assertEqual(records, [])
-        self.assertEqual(len(rejected), 1)
-        self.assertIn("verb/object", rejected[0]["reason"])
+        self.assertTrue(rejected)
+        self.assertTrue(any("verb/object" in item["reason"] for item in rejected))
+
+    def test_an_uncovered_raw_intention_is_reported(self):
+        records, rejected = intentions.validate_canonical_intentions(
+            ["manage rooms", "prevent overlap"],
+            {"canonical_intentions": [{
+                "raw_ids": ["A1"], "verb": "manage", "object": "rooms",
+                "source": "Staff manage rooms."}]},
+            "Staff manage rooms and prevent overlap.")
+        self.assertEqual(len(records), 1)
+        self.assertTrue(any(item.get("raw_id") == "A2" for item in rejected))
 
     def test_repair_prompt_contains_feedback_and_previous_answer(self):
         prompt = prompts.canonical_intentions(

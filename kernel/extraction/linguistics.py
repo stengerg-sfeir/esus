@@ -86,7 +86,7 @@ def candidates_for_intentions(requirements, raw_intentions):
     """Map each raw intention to a source sentence and its candidate words."""
     sentences = parse_requirements(requirements)
     records = []
-    for raw in raw_intentions or ():
+    for index, raw in enumerate(raw_intentions or (), start=1):
         words = _content_tokens(raw)
         best = None
         best_score = 0
@@ -102,6 +102,7 @@ def candidates_for_intentions(requirements, raw_intentions):
         objects = list(best["objects"]) if best is not None and best_score else [
             obj for sentence in sentences for obj in sentence["objects"]]
         records.append({
+            "id": f"A{index}",
             "raw": raw,
             "source": source,
             "verbs": sorted(set(verbs)),
@@ -125,7 +126,7 @@ def candidate_block(records):
     lines = []
     for record in records or ():
         lines.extend([
-            f"- Raw intention: {record['raw']}",
+            f"- {record.get('id', '?')}: {record['raw']}",
             f"  Source span: {record['source']}",
             f"  Verb candidates: {', '.join(record['verbs']) or '(none)'}",
             f"  Object candidates: {', '.join(record['objects']) or '(none)'}",

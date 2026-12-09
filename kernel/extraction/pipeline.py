@@ -425,7 +425,15 @@ class Pipeline:
         )
         records, rejected = intentions.validate_canonical_intentions(
             body, payload, requirements, self.log)
-        if rejected or len(records) < len(body):
+
+        def covered(record_list):
+            return {
+                raw_id
+                for record in record_list
+                for raw_id in record.get("raw_ids") or ()
+            }
+
+        if rejected or len(covered(records)) < len(body):
             repair = self._generate(
                 CANONICAL_INTENTIONS,
                 prompts.canonical_intentions(
@@ -436,16 +444,17 @@ class Pipeline:
             )
             repaired, repair_rejected = intentions.validate_canonical_intentions(
                 body, repair, requirements, self.log)
-            if len(repaired) > len(records):
+            if (len(covered(repaired)), len(repaired)) > (
+                    len(covered(records)), len(records)):
                 records = repaired
                 rejected = repair_rejected
                 self.log.write(
                     f"[ok] canonical intentions: repair recovered "
-                    f"{len(records)} record(s)")
+                    f"{len(covered(records))}/{len(body)} raw intention(s)")
             else:
                 self.log.write(
                     "[!] canonical intentions: repair did not improve the "
-                    "grounded record set")
+                    "raw-intention coverage")
         self.documents[CANONICAL_INTENTIONS] = records
 
     def _step_data_models(self, requirements):

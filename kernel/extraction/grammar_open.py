@@ -668,6 +668,7 @@ def canonical_intentions(maximum=40):
                  json_list("canonical-intent", 0, maximum)),
             rule("canonical-intent", json_object([
                 ("id", "identifier"),
+                ("raw_ids", json_list("identifier", 1, 40)),
                 ("verb", "string"),
                 ("object", "string"),
                 ("qualifier", "string"),
