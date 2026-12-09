@@ -31,6 +31,7 @@ from kernel.extraction import (
     linguistics,
     interfaces,
     mappings,
+    ordering,
     prompts,
     repairs,
     repository_contracts,
@@ -414,6 +415,11 @@ class Pipeline:
         )
         if not isinstance(body, list):
             return
+        # IDs in canonical intentions must refer to the same ordered list
+        # that is written to intentions.json; otherwise a file-based reviewer
+        # sees A6 on a different sentence than the planner used.
+        body = ordering.canonicalize(INTENTIONS, body)
+        self.documents[INTENTIONS] = body
         candidates = linguistics.candidates_for_intentions(requirements, body)
         self.documents[INTENT_CANDIDATES] = candidates
         candidate_text = linguistics.candidate_block(candidates)
