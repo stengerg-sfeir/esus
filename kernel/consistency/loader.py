@@ -35,6 +35,7 @@ CORE_DOCUMENTS = (
 OPTIONAL_DOCUMENTS = (
     "intent_candidates",
     "specification_audit",
+    "spec_questions",
     "canonical_intentions",
     "capability_plan",
     "interaction_adapters",
@@ -46,6 +47,7 @@ DOCUMENT_NAMES = CORE_DOCUMENTS + OPTIONAL_DOCUMENTS
 LIST_DOCUMENTS = (
     "intentions",
     "intent_candidates",
+    "spec_questions",
     "canonical_intentions",
     "invariants",
     "data_models",

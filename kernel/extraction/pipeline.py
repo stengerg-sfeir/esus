@@ -41,6 +41,7 @@ from kernel.extraction import (
     service_contracts,
     service_plan,
     specification,
+    spec_review,
     surface_completion,
     uniqueness,
     vocabulary,
@@ -67,6 +68,7 @@ INTENTIONS = "intentions"
 CANONICAL_INTENTIONS = "canonical_intentions"
 INTENT_CANDIDATES = "intent_candidates"
 SPECIFICATION_AUDIT = "specification_audit"
+SPECIFICATION_QUESTIONS = "spec_questions"
 DATA_MODELS = "data_models"
 ERRORS = "errors"
 INVARIANTS = "invariants"
@@ -419,6 +421,19 @@ class Pipeline:
         self.log.write(
             f"[ok] specification: {audit['coverage']['clauses']} deterministic "
             f"clause(s); structural gaps: {', '.join(gaps) or 'none'}")
+        question_payload = self._generate(
+            SPECIFICATION_QUESTIONS,
+            prompts.specification_questions(audit["clauses"], requirements),
+            grammar_open.specification_questions(),
+            store=True,
+        )
+        questions, _question_rejected = spec_review.validate_questions(
+            question_payload, audit, requirements, self.log)
+        self.documents[SPECIFICATION_QUESTIONS] = questions
+        if questions:
+            self.log.write(
+                f"[!] specification review: {len(questions)} question(s) "
+                "need a human before planner decisions")
         body = self._generate(
             INTENTIONS,
             prompts.intentions(requirements),

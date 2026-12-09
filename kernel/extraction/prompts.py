@@ -361,6 +361,86 @@ def intentions(requirements):
     return _prompt(INTENTIONS_SYSTEM, requirements)
 
 
+def specification_questions(clauses, requirements):
+    """Ask the model to propose review questions, never to resolve them."""
+    system = (
+        "You review a fixed clause inventory of software requirements. "
+        "Return JSON only. You do not rewrite the requirements and you do not "
+        "choose an interpretation."
+    )
+    lines = [
+        "Propose a human review question only when the answer changes the "
+        "implementation, capabilities, responsibilities or services.",
+        "Walk the clause list one by one. A clause can have a verb and an "
+        "object and still be semantically incomplete.",
+        "Use only the supplied clause ids. Never invent a clause or a "
+        "requirement.",
+        "",
+        "For a capability, ask what the action must actually do when the "
+        "requirement gives only a broad action or outcome: which operations, "
+        "fields, state changes, rules, or failure behavior are required? "
+        "Do not assume standard CRUD or a lifecycle that the requirements do "
+        "not state.",
+        "A clause such as 'manage X', 'handle X', 'support X', 'keep track of "
+        "X' or 'make it easy to X' is not sufficient just because it has a "
+        "verb and an object. Ask a missing question when an implementation "
+        "would have to invent those details.",
+        "A requirement that only lists business nouns without behavior is "
+        "normally missing information, not a set of capabilities.",
+        "Ask for the minimum missing decision that changes the capability "
+        "graph, assignment or lifecycle. Do not ask for field lists, data "
+        "types, validation details, error messages, storage schemas, SQL, UI "
+        "layout, pagination, ordering, module structure, naming, or code "
+        "quality: a normal implementation can choose those without changing "
+        "the architecture.",
+        "Do not ask a question whose answer is already stated in another "
+        "clause. Combine duplicates into one question.",
+        "Pay special attention to a universal constraint paired with an "
+        "exception or permission: unique plus 'multiple may share the same "
+        "value', always plus 'may be equal', never plus 'may', or cannot plus "
+        "'enable'. If both sides are explicit, ask a contradiction question "
+        "citing every conflicting clause.",
+        "An explicit rule is not missing just because it leaves the detection "
+        "algorithm, transaction mechanism or implementation open. Do not ask "
+        "how to detect or enforce a rule that the requirements already state.",
+        "Ask what business outcome or rule is required, not how to implement "
+        "it. Ask at most one focused question per semantic gap; do not bundle "
+        "five sub-questions into one string.",
+        "",
+        "Question kinds:",
+        "- missing: the clause lacks information needed for a coherent design. "
+        "The answer will be new information or an explicit assumption.",
+        "- ambiguity: two or more grounded readings are possible and lead to "
+        "different designs. Provide at least two options.",
+        "- contradiction: two or more clauses cannot both hold. Cite every "
+        "conflicting clause and do not decide which one wins.",
+        "",
+        "Do not ask about naming, style, technology choices, or details a "
+        "normal implementation can choose. Do not use WordNet hypernyms to "
+        "erase a specific business term.",
+        "Every option source must be an exact span from the requirements, or "
+        "empty. An ambiguity option must describe an interpretation, not just a "
+        "synonym of another option.",
+        "",
+        "Clauses:",
+        *(
+            f"- {clause.get('id')} [{clause.get('kind')}/"
+            f"{clause.get('status')}]: {clause.get('source')}"
+            for clause in clauses or () if isinstance(clause, dict)
+        ),
+        "",
+        "Requirements:",
+        requirements,
+        "",
+        'Output strictly in English as JSON: {"spec_questions": ['
+        '{"id": "Q1", "kind": "missing|ambiguity|contradiction", '
+        '"clause_ids": ["R1"], "question": "...", "evidence": "...", '
+        '"options": [{"id": "C1", "label": "...", '
+        '"source": "exact requirements span", "impact": "..."}]}]}.',
+    ]
+    return _chat_prompt(system, "\n".join(lines))
+
+
 def canonical_intentions(requirements, intentions, feedback=(), previous=None,
                          candidate_text="", intention_ids=None):
     """Normalize prose intentions without making a planning decision."""

@@ -18,6 +18,14 @@ from kernel.extraction import linguistics
 _NOUN_POS = frozenset({"NOUN", "PROPN", "NUM"})
 _FINITE_TAGS = frozenset({"VB", "VBZ", "VBD", "VBP"})
 _TRAILING = " \t\r\n,;:"
+_BOOTSTRAP_ACTIONS = frozenset({"build", "create", "make"})
+_BOOTSTRAP_OBJECTS = frozenset({
+    "app", "application", "program", "service", "system", "tool",
+})
+_QUALITY_WORDS = frozenset({
+    "clean", "clear", "correct", "easy", "maintain", "maintainable",
+    "modular", "modularity", "robust", "secure", "security",
+})
 
 
 def _has_predicate(tokens):
@@ -25,7 +33,8 @@ def _has_predicate(tokens):
 
 
 def _finite_head(token):
-    return (token.pos_ == "VERB" and token.tag_ in _FINITE_TAGS)
+    return (token.pos_ in ("VERB", "AUX")
+            and token.tag_ in _FINITE_TAGS)
 
 
 def _split_sentence(sent):
@@ -76,7 +85,19 @@ def _clause(identifier, source, sentence):
     actions = sorted(linguistics.actions(source))
     objects = list(record.get("objects") or ())
     qualifiers = list(record.get("qualifiers") or ())
-    if actions:
+    lower_source = source.lower()
+    negated = any(
+        token.text.lower() in ("not", "never", "cannot", "without")
+        for token in linguistics.document(source)
+    )
+    if (actions and set(actions) & _BOOTSTRAP_ACTIONS
+            and set(objects) & _BOOTSTRAP_OBJECTS):
+        kind = "context"
+    elif any(word in lower_source for word in _QUALITY_WORDS):
+        kind = "quality"
+    elif negated:
+        kind = "constraint"
+    elif actions:
         kind = "capability"
     elif objects or qualifiers:
         kind = "constraint"
@@ -86,9 +107,9 @@ def _clause(identifier, source, sentence):
     missing = []
     if kind == "capability" and not objects:
         missing.append("object")
-    elif kind == "context":
+    elif kind == "context" and not actions and not objects:
         missing.extend(("action", "object"))
-    status = "unresolved" if kind == "context" else (
+    status = "unresolved" if missing and kind == "context" else (
         "partial" if missing else "complete")
     return {
         "id": identifier,

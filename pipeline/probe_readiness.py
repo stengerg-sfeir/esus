@@ -107,8 +107,23 @@ def check_prompt(name, path):
     blockers.extend(create_field_findings(path))
     blockers.extend(contract_record_findings(path))
     blockers.extend(open_review_findings(path))
+    blockers.extend(specification_review_findings(path))
     blockers.sort(key=lambda f: (f.rule, f.message))
     return blockers, risks, report
+
+
+def specification_review_findings(path):
+    """Open specification questions block generation until arbitrated."""
+    import reviews.review_spec as review_spec
+
+    questions = review_spec.collect_questions(path)
+    if not questions:
+        return []
+    return [Finding(
+        "warning", "open_human_review",
+        f"{len(questions)} unanswered specification question(s); run the "
+        "specification review before generation",
+    )]
 
 
 def generation_surface_findings(path):

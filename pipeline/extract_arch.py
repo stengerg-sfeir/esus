@@ -301,7 +301,7 @@ def write_extraction_metrics(output_dir, results):
 
 def chat_flow(output_dir, out_fn=print, tie_runner=None, alias_runner=None,
               surface_runner=None, slot_runner=None, contract_runner=None,
-              unique_runner=None):
+              unique_runner=None, spec_runner=None):
     """Probe, ask, re-probe: the attended tail of an extraction run.
 
     Runs the probe over `output_dir`; when ties need a human, runs the tie
@@ -322,9 +322,17 @@ def chat_flow(output_dir, out_fn=print, tie_runner=None, alias_runner=None,
     import reviews.review_aliases as review_aliases
     import reviews.review_contracts as review_contracts
     import reviews.review_slots as review_slots
+    import reviews.review_spec as review_spec
     import reviews.review_surface as review_surface
     import reviews.review_ties as review_ties
     import reviews.review_uniqueness as review_uniqueness
+
+    specification_questions = review_spec.collect_questions(str(output_dir))
+    if specification_questions:
+        out_fn(
+            f"{len(specification_questions)} specification question(s) need a "
+            f"human — starting the specification review")
+        (spec_runner or review_spec.run_review)(str(output_dir))
 
     unique_questions, _ = review_uniqueness.collect_questions(str(output_dir))
     if unique_questions:

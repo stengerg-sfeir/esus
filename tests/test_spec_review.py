@@ -109,6 +109,98 @@ class SpecificationReviewTests(unittest.TestCase):
             loaded = spec_review.load_spec_decisions(directory)
         self.assertEqual(loaded, [decision])
 
+    def test_the_question_key_ignores_model_wording_and_numbering(self):
+        first = spec_review.question(
+            "Q1", "ambiguity", ["R2"], "manage bookings?",
+            options=[{"id": "C1", "label": "one"},
+                     {"id": "C2", "label": "two"}])
+        second = spec_review.question(
+            "Q9", "ambiguity", ["R2"], "another wording?",
+            options=[{"id": "C1", "label": "one"},
+                     {"id": "C2", "label": "two"}])
+        self.assertEqual(first["key"], second["key"])
+        decision = spec_review.decision(
+            first, "C1", requirements_text=REQUIREMENTS)
+        applied = spec_review.apply_spec_decisions(
+            [second], [decision], requirements_text=REQUIREMENTS)
+        self.assertEqual(applied[0]["answer"], "C1")
+
+    def test_validator_rejects_unknown_clause_and_ungrounded_option(self):
+        inventory = {"clauses": [{
+            "id": "R1", "source": "Staff manage bookings.",
+            "kind": "capability", "status": "complete"}]}
+        payload = {"review_questions": [
+            {"id": "Q1", "kind": "ambiguity", "clause_ids": ["R9"],
+             "question": "bad clause",
+             "options": [{"id": "C1", "label": "a"},
+                         {"id": "C2", "label": "b"}]},
+            {"id": "Q2", "kind": "ambiguity", "clause_ids": ["R1"],
+             "question": "bad source",
+             "options": [
+                 {"id": "C1", "label": "a", "source": "invented"},
+                 {"id": "C2", "label": "b",
+                  "source": "Staff manage bookings."}]},
+        ]}
+        questions, rejected = spec_review.validate_questions(
+            payload, inventory, "Staff manage bookings.")
+        self.assertEqual(questions, [])
+        reasons = " ".join(item.get("reason", "") for item in rejected)
+        self.assertIn("unknown clause", reasons)
+        self.assertIn("exact requirements span", reasons)
+        self.assertIn("two distinct grounded options", reasons)
+
+    def test_context_and_quality_clauses_do_not_trigger_design_questions(self):
+        inventory = {"clauses": [
+            {"id": "R1", "source": "Create an application for managing books.",
+             "kind": "context", "status": "complete"},
+            {"id": "R2", "source": "Keep the application easy to maintain.",
+             "kind": "quality", "status": "complete"},
+        ]}
+        payload = {"spec_questions": [{
+            "id": "Q1", "kind": "missing", "clause_ids": ["R1"],
+            "question": "which fields?"}]}
+        questions, rejected = spec_review.validate_questions(
+            payload, inventory, "Create an application for managing books. "
+            "Keep the application easy to maintain.")
+        self.assertEqual(questions, [])
+        self.assertTrue(any("context or quality" in item["reason"]
+                            for item in rejected))
+
+    def test_validator_accepts_the_three_kinds_and_stabilises_ids(self):
+        inventory = {"clauses": [
+            {"id": "R1", "source": "Staff manage bookings.",
+             "kind": "capability", "status": "complete"},
+            {"id": "R2", "source": "A booking must end after it starts.",
+             "kind": "capability", "status": "complete"},
+            {"id": "R3", "source": "A booking may start and end together.",
+             "kind": "capability", "status": "complete"},
+        ]}
+        payload = {"review_questions": [
+            {"id": "Q9", "kind": "ambiguity", "clause_ids": ["R1"],
+             "question": "manage booking?",
+             "options": [{"id": "C1", "label": "manage",
+                          "source": "Staff manage bookings."},
+                         {"id": "C2", "label": "create/cancel",
+                          "source": "Staff manage bookings."}]},
+            {"id": "Q3", "kind": "contradiction",
+             "clause_ids": ["R2", "R3"],
+             "question": "end rule conflicts",
+             "evidence": "R2 vs R3"},
+            {"id": "Q4", "kind": "missing", "clause_ids": ["R1"],
+             "question": "which lifecycle?"},
+        ]}
+        questions, rejected = spec_review.validate_questions(
+            payload, inventory,
+            "Staff manage bookings. A booking must end after it starts. "
+            "A booking may start and end together.")
+        self.assertEqual(len(questions), 3)
+        self.assertEqual([item["id"] for item in questions],
+                         ["Q1", "Q2", "Q3"])
+        self.assertEqual(
+            [item["kind"] for item in questions],
+            ["ambiguity", "missing", "contradiction"])
+        self.assertEqual(rejected, [])
+
 
 if __name__ == "__main__":
     unittest.main()

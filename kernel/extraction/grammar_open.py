@@ -658,6 +658,34 @@ def phrase_list(document_key, maximum=40):
     )
 
 
+def specification_questions(maximum=40):
+    """Stage A0: questions that need a human decision, never their answers."""
+    return grammar(
+        [
+            rule("root", json_object([
+                ("spec_questions", "review-question-list")])),
+            rule("review-question-list",
+                 json_list("review-question", 0, maximum)),
+            rule("review-question", json_object([
+                ("id", "identifier"),
+                ("kind", "review-question-kind"),
+                ("clause_ids", json_list("identifier", 1, 6)),
+                ("question", "string"),
+                ("evidence", "string"),
+                ("options", json_list("review-option", 0, 8)),
+            ])),
+            rule("review-question-kind", _enum(
+                "missing", "ambiguity", "contradiction")),
+            rule("review-option", json_object([
+                ("id", "identifier"),
+                ("label", "string"),
+                ("source", "string"),
+                ("impact", "string"),
+            ])),
+        ]
+    )
+
+
 def canonical_intentions(maximum=40):
     """Step A2: prompt-grounded canonical intent records."""
     return grammar(

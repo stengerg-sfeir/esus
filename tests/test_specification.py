@@ -8,7 +8,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from kernel.extraction import specification  # noqa: E402
+from kernel.extraction import (  # noqa: E402
+    grammar_check,
+    grammar_open,
+    prompts,
+    specification,
+)
 
 CASES = ROOT / "tests" / "fixtures" / "specification_cases.json"
 
@@ -60,6 +65,31 @@ class SpecificationInventoryTests(unittest.TestCase):
         self.assertTrue(any("must also support appointments" in source
                             for source in sources))
 
+    def test_a_prohibition_is_separated_from_the_capability_it_limits(self):
+        text = (ROOT / "prompts/validation/prompt_45.txt").read_text(
+            encoding="utf-8")
+        clauses = specification.audit(text)["clauses"]
+        self.assertTrue(any(
+            clause["kind"] == "capability"
+            and "manage rooms, guests and bookings" in clause["source"]
+            for clause in clauses))
+        self.assertTrue(any(
+            clause["kind"] == "constraint"
+            and "should not accidentally book" in clause["source"]
+            for clause in clauses))
+
+    def test_bootstrap_and_quality_clauses_are_not_capabilities(self):
+        text = (ROOT / "prompts/validation/prompt_41.txt").read_text(
+            encoding="utf-8")
+        clauses = specification.audit(text)["clauses"]
+        self.assertTrue(any(clause["kind"] == "context"
+                            for clause in clauses))
+        text = (ROOT / "prompts/validation/prompt_59.txt").read_text(
+            encoding="utf-8")
+        clauses = specification.audit(text)["clauses"]
+        self.assertTrue(any(clause["kind"] == "quality"
+                            for clause in clauses))
+
     def test_noun_lists_are_not_split_into_fake_clauses(self):
         text = (ROOT / "prompts/validation/prompt_51.txt").read_text(
             encoding="utf-8")
@@ -68,6 +98,18 @@ class SpecificationInventoryTests(unittest.TestCase):
                              for clause in clauses))
         self.assertTrue(any("unique SKU" in clause["source"]
                             for clause in clauses))
+
+    def test_the_question_prompt_is_grounded_in_clause_ids(self):
+        text = (ROOT / "prompts/validation/prompt_54.txt").read_text(
+            encoding="utf-8")
+        clauses = specification.audit(text)["clauses"]
+        prompt = prompts.specification_questions(clauses, text)
+        self.assertIn("R1", prompt)
+        self.assertIn("contradiction", prompt)
+        self.assertIn("do not decide which one wins", prompt)
+        self.assertIn("exact span", prompt)
+        self.assertEqual(
+            grammar_check.check(grammar_open.specification_questions()), [])
 
     def test_a_structurally_complete_vague_clause_stays_honest(self):
         # prompt_41 is under-specified semantically.  The structural inventory

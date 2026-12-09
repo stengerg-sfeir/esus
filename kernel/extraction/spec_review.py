@@ -27,6 +27,11 @@ QUESTION_KINDS = frozenset({"missing", "ambiguity", "contradiction"})
 USER = "user"
 
 
+def question_key(kind, clause_ids):
+    """Stable identity independent of the model's chosen question wording."""
+    return f"{kind}:" + ",".join(str(value) for value in clause_ids)
+
+
 def question(identifier, kind, clause_ids, prompt, options=(), evidence=""):
     """Build one review question with stable ids and grounded options.
 
@@ -56,10 +61,12 @@ def question(identifier, kind, clause_ids, prompt, options=(), evidence=""):
         })
     if kind == "ambiguity" and len(normalized_options) < 2:
         raise ValueError("an ambiguity question needs at least two options")
+    normalized_ids = sorted(str(value) for value in clause_ids)
     return {
         "id": identifier.strip(),
+        "key": question_key(kind, normalized_ids),
         "kind": kind,
-        "clause_ids": [str(value) for value in clause_ids],
+        "clause_ids": normalized_ids,
         "question": str(prompt or ""),
         "options": normalized_options,
         "evidence": str(evidence or ""),
@@ -122,6 +129,8 @@ def decision(question_record, chosen, rationale="", decided_by=USER,
             f"chosen option {chosen_text!r} is not one of {sorted(options)!r}")
     return {
         "question_id": identifier,
+        "question_key": question_record.get("key") or question_key(
+            question_record.get("kind"), question_record.get("clause_ids") or ()),
         "kind": question_record.get("kind"),
         "clause_ids": list(question_record.get("clause_ids") or ()),
         "chosen": chosen_text,
@@ -130,6 +139,145 @@ def decision(question_record, chosen, rationale="", decided_by=USER,
         "decided_by": decided_by,
         "requirements_sha": requirements_sha(requirements_text),
     }
+
+
+def validate_questions(payload, inventory, requirements, log=None):
+    """Validate a model's review questions against the fixed clause inventory.
+
+    A question may only name known ``R`` ids.  Ambiguities need two candidates,
+    contradictions need two clauses, and every option that cites a source must
+    cite an exact fragment of the requirements.  Question wording may vary
+    between backends; the stable ``question_key`` is the kind plus the sorted
+    clause ids, not the wording.
+    """
+    clauses = (inventory.get("clauses") if isinstance(inventory, dict) else ())
+    by_id = {
+        clause.get("id"): clause for clause in clauses or ()
+        if isinstance(clause, dict) and clause.get("id")
+    }
+    if isinstance(payload, dict):
+        records = payload.get("spec_questions")
+        if records is None:
+            records = payload.get("review_questions")
+    else:
+        records = payload
+    if not isinstance(records, list):
+        if log is not None:
+            log.write("[!] specification questions: no usable review_questions list")
+        return [], [{"reason": "no usable review_questions list"}]
+    accepted = []
+    by_key = {}
+    rejected = []
+    text = str(requirements or "")
+    for item in records:
+        if not isinstance(item, dict):
+            rejected.append({"reason": "question is not an object"})
+            continue
+        kind = str(item.get("kind") or "").strip()
+        clause_ids = [
+            str(value).strip() for value in item.get("clause_ids") or ()
+            if str(value).strip()
+        ]
+        clause_ids = sorted(set(clause_ids))
+        prompt = str(item.get("question") or "").strip()
+        if kind not in QUESTION_KINDS:
+            rejected.append({"reason": f"unknown question kind {kind!r}"})
+            continue
+        if not clause_ids or any(value not in by_id for value in clause_ids):
+            rejected.append({
+                "clause_ids": clause_ids,
+                "reason": "question names an unknown clause id",
+            })
+            continue
+        if not prompt:
+            rejected.append({"clause_ids": clause_ids,
+                             "reason": "question is empty"})
+            continue
+        if kind == "contradiction" and len(clause_ids) < 2:
+            rejected.append({
+                "clause_ids": clause_ids,
+                "reason": "a contradiction needs at least two clauses",
+            })
+            continue
+        clause_kinds = {
+            by_id[clause_id].get("kind") for clause_id in clause_ids
+        }
+        if clause_kinds <= {"context", "quality"}:
+            rejected.append({
+                "clause_ids": clause_ids,
+                "reason": "context or quality clauses do not need design arbitration",
+            })
+            continue
+        if kind == "missing" and clause_kinds <= {"constraint", "context", "quality"}:
+            rejected.append({
+                "clause_ids": clause_ids,
+                "reason": "an explicit constraint does not need a missing-detail question",
+            })
+            continue
+        options = []
+        for raw_option in item.get("options") or ():
+            if not isinstance(raw_option, dict):
+                continue
+            option = {
+                "id": str(raw_option.get("id") or "").strip(),
+                "label": str(raw_option.get("label") or "").strip(),
+                "source": str(raw_option.get("source") or "").strip(),
+                "impact": str(raw_option.get("impact") or "").strip(),
+            }
+            if not option["id"] or not option["label"]:
+                continue
+            if option["source"] and option["source"] not in text:
+                rejected.append({
+                    "clause_ids": clause_ids,
+                    "option": option["id"],
+                    "reason": "option source is not an exact requirements span",
+                })
+                continue
+            if not option["source"]:
+                option["source"] = by_id[clause_ids[0]].get("source", "")
+            options.append(option)
+        if kind == "ambiguity" and len({
+                option["label"] for option in options}) < 2:
+            rejected.append({
+                "clause_ids": clause_ids,
+                "reason": "an ambiguity needs two distinct grounded options",
+            })
+            continue
+        key = question_key(kind, clause_ids)
+        if key in by_key:
+            existing = by_key[key]
+            known = {option["label"] for option in existing["options"]}
+            existing["options"].extend(
+                option for option in options
+                if option["label"] not in known)
+            continue
+        record = question(
+            f"Q{len(by_key) + 1}", kind, clause_ids, prompt,
+            options=options,
+            evidence=str(item.get("evidence") or ""),
+        )
+        by_key[key] = record
+    accepted = sorted(
+        by_key.values(),
+        key=lambda item: (
+            min(
+                (list(by_id).index(clause_id)
+                 for clause_id in item["clause_ids"]),
+                default=0),
+            item["kind"],
+            item["key"],
+        ),
+    )
+    for index, item in enumerate(accepted, start=1):
+        item["id"] = f"Q{index}"
+    if log is not None:
+        for item in rejected:
+            log.write(
+                f"[!] specification questions: rejected "
+                f"{item.get('clause_ids') or '?'} — {item.get('reason')}")
+        log.write(
+            f"[ok] specification questions: {len(accepted)} valid question(s)")
+    return accepted, rejected
 
 
 def load_spec_decisions(output_dir):
@@ -168,23 +316,28 @@ def apply_spec_decisions(questions, decisions, requirements_text=None, log=None)
     for record in decisions or ():
         if not isinstance(record, dict):
             continue
+        question_key_value = record.get("question_key")
         question_id = record.get("question_id")
-        if not isinstance(question_id, str) or not question_id:
+        identifier = question_key_value or question_id
+        if not isinstance(identifier, str) or not identifier:
             continue
         stamped = record.get("requirements_sha")
         if current is not None and stamped != current:
             if log is not None:
                 log.write(
-                    f"[!] specification review: decision for {question_id} "
+                    f"[!] specification review: decision for {identifier} "
                     "predates a prompt change — reopened")
             continue
-        chosen[question_id] = record
+        chosen[identifier] = record
+        if isinstance(question_id, str) and question_id:
+            chosen.setdefault(question_id, record)
     applied = []
     for item in questions or ():
         if not isinstance(item, dict):
             applied.append(item)
             continue
-        record = chosen.get(item.get("id"))
+        identifier = item.get("key") or item.get("id")
+        record = chosen.get(identifier)
         if record is None:
             applied.append(dict(item))
             continue
