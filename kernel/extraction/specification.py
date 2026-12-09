@@ -32,9 +32,30 @@ def _has_predicate(tokens):
     return any(token.pos_ in ("VERB", "AUX") for token in tokens)
 
 
+def _subject_near_start(tokens, limit=2):
+    """A subject in the first two tokens, for `but the application ...`."""
+    return any(
+        token.dep_ in ("nsubj", "nsubjpass", "csubj", "expl")
+        and _finite_head(token.head)
+        for token in tokens[:limit]
+    )
+
+
+def _starts_with_finite_verb(tokens):
+    return bool(tokens) and (
+        tokens[0].tag_ in _FINITE_TAGS or tokens[0].pos_ == "AUX")
+
+
 def _finite_head(token):
-    return (token.pos_ in ("VERB", "AUX")
-            and token.tag_ in _FINITE_TAGS)
+    if token.pos_ in ("VERB", "AUX") and token.tag_ in _FINITE_TAGS:
+        return True
+    if token.pos_ == "VERB":
+        return any(
+            child.dep_ in ("aux", "auxpass")
+            and child.tag_ in _FINITE_TAGS
+            for child in token.children
+        )
+    return False
 
 
 def _split_sentence(sent):
@@ -58,8 +79,28 @@ def _split_sentence(sent):
             continue
         if not _has_predicate(left) or not _has_predicate(right):
             continue
+        if not (_starts_with_finite_verb(right)
+                or _subject_near_start(right)):
+            continue
         if (left[-1].pos_ in _NOUN_POS
                 and right[0].pos_ in _NOUN_POS):
+            continue
+        cut = token.idx - sent.start_char
+        if 0 < cut < len(sent.text):
+            cuts.append(cut)
+    # Comma/semicolon-separated independent clauses ("Customers can have
+    # orders, orders contain products, ...").  A list of nouns or verbs has no
+    # second subject, so it stays one clause.
+    for index, token in enumerate(tokens):
+        if token.text not in (",", ";"):
+            continue
+        left = tokens[:index]
+        right = tokens[index + 1:]
+        if not left or not right:
+            continue
+        if not _has_predicate(left) or not _has_predicate(right):
+            continue
+        if not _subject_near_start(right):
             continue
         cut = token.idx - sent.start_char
         if 0 < cut < len(sent.text):

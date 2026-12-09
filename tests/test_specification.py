@@ -65,6 +65,24 @@ class SpecificationInventoryTests(unittest.TestCase):
         self.assertTrue(any("must also support appointments" in source
                             for source in sources))
 
+    def test_comma_separated_independent_clauses_are_split(self):
+        text = (ROOT / "prompts/validation/prompt_56.txt").read_text(
+            encoding="utf-8")
+        sources = [clause["source"]
+                   for clause in specification.audit(text)["clauses"]]
+        self.assertIn("orders contain products", sources)
+        self.assertIn("products have stock quantities", sources)
+        self.assertIn("orders can be cancelled", sources)
+        self.assertIn("cancelling an order must restore its product quantities",
+                      sources)
+
+    def test_coordinated_passive_actions_keep_their_shared_object(self):
+        text = (ROOT / "prompts/validation/prompt_56.txt").read_text(
+            encoding="utf-8")
+        sources = [clause["source"]
+                   for clause in specification.audit(text)["clauses"]]
+        self.assertIn("products can be searched and filtered", sources)
+
     def test_a_prohibition_is_separated_from_the_capability_it_limits(self):
         text = (ROOT / "prompts/validation/prompt_45.txt").read_text(
             encoding="utf-8")
