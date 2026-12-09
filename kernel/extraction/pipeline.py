@@ -19,6 +19,7 @@ from kernel.consistency.report import Report
 from kernel.extraction import (
     adapters_mechanical,
     classification,
+    clause_intentions as clause_intents,
     command_lines,
     components_completion,
     dedupe,
@@ -69,6 +70,7 @@ CANONICAL_INTENTIONS = "canonical_intentions"
 INTENT_CANDIDATES = "intent_candidates"
 SPECIFICATION_AUDIT = "specification_audit"
 SPECIFICATION_QUESTIONS = "spec_questions"
+CLAUSE_INTENTIONS = "clause_intentions"
 DATA_MODELS = "data_models"
 ERRORS = "errors"
 INVARIANTS = "invariants"
@@ -411,6 +413,26 @@ class Pipeline:
     def _services(self):
         return vocabulary.services_from(self.documents.get(SERVICE_CONTRACTS))
 
+    def _capability_intentions(self):
+        """Stable inputs for capability discovery, with raw prose as fallback."""
+        records = self.documents.get(CLAUSE_INTENTIONS) or ()
+        if records:
+            return [
+                f"{record.get('clause_id')}: {record.get('verb')} "
+                f"{record.get('object')}"
+                + (f" ({record.get('qualifier')})"
+                   if record.get("qualifier") else "")
+                for record in records if isinstance(record, dict)
+            ]
+        audit = self.documents.get(SPECIFICATION_AUDIT) or {}
+        clauses = audit.get("clauses") if isinstance(audit, dict) else ()
+        if clauses:
+            return [
+                f"{clause.get('id')}: {clause.get('source')}"
+                for clause in clauses if isinstance(clause, dict)
+            ]
+        return list(self.documents.get(INTENTIONS) or ())
+
     def _step_intentions(self, requirements):
         audit = specification.audit(requirements)
         self.documents[SPECIFICATION_AUDIT] = audit
@@ -434,6 +456,68 @@ class Pipeline:
             self.log.write(
                 f"[!] specification review: {len(questions)} question(s) "
                 "need a human before planner decisions")
+        clause_candidates = clause_intents.candidates(audit)
+        if clause_candidates:
+            clause_payload = self._generate(
+                CLAUSE_INTENTIONS,
+                prompts.clause_intentions(
+                    audit["clauses"],
+                    candidate_text=linguistics.candidate_block(
+                        clause_candidates)),
+                grammar_open.clause_intentions(),
+                store=True,
+            )
+            clause_records, clause_rejected = (
+                clause_intents.validate_clause_intentions(
+                    audit, clause_payload, requirements, self.log))
+            # Repair missing clauses one at a time; a whole-set repair lets
+            # the model repeat the same cross-clause merge that caused the
+            # miss.
+            covered = {
+                record.get("clause_id") for record in clause_records
+            }
+            for clause in audit["clauses"]:
+                clause_id = clause.get("id")
+                if (clause.get("kind") not in ("capability", "constraint")
+                        or clause_id in covered):
+                    continue
+                focused_inventory = {"clauses": [clause]}
+                focused_candidates = clause_intents.candidates(
+                    focused_inventory)
+                focused_payload = self._generate(
+                    CLAUSE_INTENTIONS,
+                    prompts.clause_intentions(
+                        [clause],
+                        candidate_text=linguistics.candidate_block(
+                            focused_candidates)),
+                    grammar_open.clause_intentions(),
+                    store=False,
+                )
+                repaired, _rejected = (
+                    clause_intents.validate_clause_intentions(
+                        focused_inventory, focused_payload, requirements,
+                        self.log))
+                if repaired:
+                    clause_records.extend(repaired)
+                    clause_records = clause_intents.canonicalize_records(
+                        audit, clause_records)
+                    covered.update(
+                        record.get("clause_id") for record in repaired)
+                    self.log.write(
+                        f"[ok] clause intentions: focused repair recovered "
+                        f"{clause_id}")
+                else:
+                    self.log.write(
+                        f"[!] clause intentions: {clause_id} remains "
+                        "uncovered")
+            self.documents[CLAUSE_INTENTIONS] = (
+                clause_intents.canonicalize_records(audit, clause_records))
+            self.log.write(
+                f"[ok] clause intentions: "
+                f"{len(self.documents[CLAUSE_INTENTIONS])} record(s); "
+                f"coverage {clause_intents.coverage(audit, clause_records)}")
+        else:
+            self.documents[CLAUSE_INTENTIONS] = []
         body = self._generate(
             INTENTIONS,
             prompts.intentions(requirements),
@@ -849,10 +933,11 @@ class Pipeline:
             self.documents.get(COMPONENTS))
         if plan is not None:
             if SERVICE_PLAN_LLM and self.llm is not None:
+                capability_intentions = self._capability_intentions()
                 capability_payload = self._generate(
                     "capability_plan",
                     prompts.capability_plan(
-                        self.documents.get(INTENTIONS) or (),
+                        capability_intentions,
                         command_leaves,
                         entity_names,
                     ),
@@ -872,7 +957,7 @@ class Pipeline:
                         "responsibilities",
                         prompts.capability_responsibilities(
                             capabilities,
-                            self.documents.get(INTENTIONS) or (),
+                            capability_intentions,
                             command_leaves,
                             entity_names,
                         ),

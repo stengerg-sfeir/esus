@@ -31,6 +31,7 @@ DOCUMENT_NAMES = (
     "intent_candidates",
     "specification_audit",
     "spec_questions",
+    "clause_intentions",
     "canonical_intentions",
     "capability_plan",
     "invariants",

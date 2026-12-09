@@ -658,6 +658,26 @@ def phrase_list(document_key, maximum=40):
     )
 
 
+def clause_intentions(maximum=80):
+    """Canonical records anchored to the deterministic clause inventory."""
+    return grammar(
+        [
+            rule("root", json_object([
+                ("clause_intentions", "clause-intent-list")])),
+            rule("clause-intent-list",
+                 json_list("clause-intent", 0, maximum)),
+            rule("clause-intent", json_object([
+                ("id", "identifier"),
+                ("clause_id", "identifier"),
+                ("verb", "string"),
+                ("object", "string"),
+                ("qualifier", "string"),
+                ("source", "string"),
+            ])),
+        ]
+    )
+
+
 def specification_questions(maximum=40):
     """Stage A0: questions that need a human decision, never their answers."""
     return grammar(

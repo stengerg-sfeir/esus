@@ -441,6 +441,54 @@ def specification_questions(clauses, requirements):
     return _chat_prompt(system, "\n".join(lines))
 
 
+def clause_intentions(clauses, candidate_text="", feedback=(), previous=None):
+    """Normalize the fixed clause inventory, never discover or merge clauses."""
+    system = (
+        "You normalize a fixed inventory of specification clauses. Return JSON "
+        "only. You do not add, remove, split or merge clause ids."
+    )
+    lines = [
+        "For every actionable clause below, return at least one canonical "
+        "record and use its exact `clause_id`.",
+        "A clause may contain several independent actions; return several "
+        "records with the same clause_id. Never merge two different clause "
+        "ids into one record.",
+        "`source` must be copied exactly from that clause's source, character "
+        "for character. Do not use another clause's source.",
+        "`verb` and `object` must use words present in the clause source. A "
+        "qualifier is optional and must also be copied from the source.",
+        "Do not invent a capability, rule or object that the clause does not "
+        "state. Do not assume standard CRUD or a lifecycle.",
+        "The candidate block is a source vocabulary and verb/object hint, not "
+        "a new requirements list.",
+        "",
+        "Actionable clauses:",
+        *(
+            f"- {clause.get('id')}: {clause.get('source')}"
+            for clause in clauses or () if isinstance(clause, dict)
+            and clause.get("kind") in ("capability", "constraint")
+        ),
+        "",
+        *((("Candidates (source spans and hints):",
+            candidate_text, "")
+           if candidate_text else ())),
+        *(("Previous invalid answer:",
+           json.dumps(previous, ensure_ascii=False, sort_keys=True),
+           "The previous answer was rejected:",
+           *(f"- {item.get('reason')}: "
+             f"{item.get('clause_id') or '?'} / "
+             f"{item.get('verb')!r} / {item.get('object')!r}"
+             for item in feedback or ()),
+           "Fix every rejected record and return the complete set again.",
+           "")
+          if feedback else ()),
+        'Output strictly in English as JSON: {"clause_intentions": ['
+        '{"id": "I1", "clause_id": "R1", "verb": "...", "object": "...", '
+        '"qualifier": "...", "source": "exact clause source"}]}.',
+    ]
+    return _chat_prompt(system, "\n".join(lines))
+
+
 def canonical_intentions(requirements, intentions, feedback=(), previous=None,
                          candidate_text="", intention_ids=None):
     """Normalize prose intentions without making a planning decision."""
