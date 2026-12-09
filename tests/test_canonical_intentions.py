@@ -6,7 +6,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from kernel.extraction import grammar_check, grammar_open, intentions, prompts
+from kernel.extraction import (
+    grammar_check,
+    grammar_open,
+    intentions,
+    linguistics,
+    prompts,
+)
 
 
 class CanonicalIntentionTests(unittest.TestCase):
@@ -71,6 +77,73 @@ class CanonicalIntentionTests(unittest.TestCase):
             "Staff manage rooms and prevent overlap.")
         self.assertEqual(len(records), 1)
         self.assertTrue(any(item.get("raw_id") == "A2" for item in rejected))
+
+    def test_distinct_raw_intentions_must_not_share_a_record(self):
+        records, rejected = intentions.validate_canonical_intentions(
+            ["manage bookings", "manage guests", "manage hotel rooms"],
+            {"canonical_intentions": [{
+                "raw_ids": ["A1", "A2", "A3"], "verb": "manage",
+                "object": "room",
+                "source": "Staff manage hotel rooms."}]},
+            "Staff manage bookings, guests and hotel rooms.")
+        self.assertEqual(records, [])
+        self.assertTrue(any(
+            "merged distinct" in item["reason"] for item in rejected))
+
+    def test_object_must_appear_in_the_raw_intention(self):
+        records, rejected = intentions.validate_canonical_intentions(
+            ["manage bookings", "manage guests"],
+            {"canonical_intentions": [
+                {"raw_ids": ["A1"], "verb": "manage", "object": "booking",
+                 "source": "Staff manage bookings, guests and hotel rooms."},
+                {"raw_ids": ["A2"], "verb": "manage", "object": "room",
+                 "source": "Staff manage bookings, guests and hotel rooms."},
+            ]},
+            "Staff manage bookings, guests and hotel rooms.")
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["raw_ids"], ["A1"])
+        self.assertTrue(any(
+            "not present in the raw" in item["reason"] for item in rejected))
+
+    def test_exact_duplicate_raw_texts_may_share_a_record(self):
+        records, rejected = intentions.validate_canonical_intentions(
+            ["manage rooms", "manage rooms"],
+            {"canonical_intentions": [{
+                "raw_ids": ["A1", "A2"], "verb": "manage", "object": "rooms",
+                "source": "Staff manage rooms."}]},
+            "Staff manage rooms.")
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["raw_ids"], ["A1", "A2"])
+        self.assertFalse(any(item.get("raw_id") for item in rejected))
+
+    def test_a_raw_intention_cannot_be_covered_twice(self):
+        records, rejected = intentions.validate_canonical_intentions(
+            ["manage rooms"],
+            {"canonical_intentions": [
+                {"raw_ids": ["A1"], "verb": "manage", "object": "rooms",
+                 "source": "Staff manage rooms."},
+                {"raw_ids": ["A1"], "verb": "manage", "object": "room",
+                 "source": "Staff manage rooms."},
+            ]},
+            "Staff manage rooms.")
+        self.assertEqual(len(records), 1)
+        self.assertTrue(any(
+            "already covered" in item["reason"] for item in rejected))
+
+    def test_source_only_fallback_keeps_sparse_capabilities_grounded(self):
+        requirements = (
+            "Create a simple Python application for managing orders. It should "
+            "support customers, products, stock, orders and reporting."
+        )
+        raw = "Manage customer records in the application."
+        candidates = linguistics.candidates_for_intentions(
+            requirements, [raw])
+        record = intentions.grounded_fallback(
+            "A1", raw, requirements, candidates)
+        self.assertIsNotNone(record)
+        self.assertEqual(record["verb"], "support")
+        self.assertEqual(record["object"], "customer")
+        self.assertIn("customers", record["source"])
 
     def test_repair_prompt_contains_feedback_and_previous_answer(self):
         prompt = prompts.canonical_intentions(

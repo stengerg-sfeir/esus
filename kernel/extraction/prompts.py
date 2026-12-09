@@ -362,14 +362,17 @@ def intentions(requirements):
 
 
 def canonical_intentions(requirements, intentions, feedback=(), previous=None,
-                         candidate_text=""):
+                         candidate_text="", intention_ids=None):
     """Normalize prose intentions without making a planning decision."""
     system = (
         "You normalize business intentions. Return JSON only. You do not choose "
         "services, repositories, capabilities or implementation."
     )
+    raw_ids = list(intention_ids or ())
+    if not raw_ids:
+        raw_ids = [f"A{index}" for index in range(1, len(intentions or ()) + 1)]
     lines = [
-        "For every raw intention, return one canonical record.",
+        "For every raw intention, return exactly one canonical record.",
         "The raw intentions are paraphrases and are NEVER valid sources. "
         "`source` must be copied exactly, character for character, from the "
         "REQUIREMENTS below; do not paraphrase it.",
@@ -379,20 +382,24 @@ def canonical_intentions(requirements, intentions, feedback=(), previous=None,
         "Do not choose an abstract verb such as prevent, allow, ensure or manage "
         "unless it literally occurs in the source. For a prohibition, use the "
         "action verb from the source and put the restriction in the qualifier.",
-        "Merge duplicate records. Keep one record per distinct action/object.",
-        "Every raw intention id from the candidate block must appear in "
-        "`raw_ids` of at least one canonical record; do not silently drop an "
-        "intention. A merged record lists every raw id it represents.",
+        "Do not merge different raw intentions. Each record's `raw_ids` must "
+        "normally contain exactly one id. Only raw intentions with identical "
+        "text may share a record.",
+        "The object must occur in the raw intention as well as in the source. "
+        "Do not generalize bookings, guests and rooms into one object.",
+        "Every raw intention id must appear exactly once across all `raw_ids` "
+        "lists. Do not silently drop an intention and do not reuse an id.",
         "Use the requirements' terminology; do not replace a domain word with "
         "a nearby synonym.",
         "",
         "Raw intentions:",
-        *(f"A{index}: {text}" for index, text in enumerate(intentions or (), 1)),
+        *((f"{raw_id}: {text}" for raw_id, text
+           in zip(raw_ids, intentions or ()))),
         "",
         "Requirements:",
         requirements,
         "",
-        *((("Linguistic candidates (choose only from these):",
+        *((("Linguistic candidates (source spans and hints):",
             candidate_text, "")
            if candidate_text else ())),
         *(("Previous invalid answer:",
@@ -404,7 +411,7 @@ def canonical_intentions(requirements, intentions, feedback=(), previous=None,
                 if item.get('verb') is not None or
                 item.get('object') is not None else "")
              for item in feedback or ()),
-           "Fix every rejected record and return the complete set again.",
+           "Fix the answer and return the complete set again.",
            "")
           if feedback else ()),
         'Output strictly in English as JSON: {"canonical_intentions": ['

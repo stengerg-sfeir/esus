@@ -26,6 +26,52 @@ class LinguisticCandidateTests(unittest.TestCase):
         self.assertNotIn("prevent", candidates[0]["verbs"])
         self.assertIn("room", candidates[0]["objects"])
 
+    def test_delete_search_list_and_update_choose_the_action_sentence(self):
+        requirements = (
+            "Create a Python 3.12 library management application. The "
+            "application manages books with title, author, ISBN and "
+            "publication year. Users can create, list, update, search and "
+            "delete books. The ISBN must be unique. Persist the data in SQLite."
+        )
+        raws = [
+            "Delete a book from the library.",
+            "List all books in the library.",
+            "Search for books by title, author, ISBN, or publication year.",
+            "Update book details such as title, author, ISBN, or year.",
+        ]
+        candidates = linguistics.candidates_for_intentions(
+            requirements, raws)
+        for candidate, action in zip(
+                candidates, ["delete", "list", "search", "update"]):
+            self.assertIn(action, candidate["source"])
+            self.assertIn(action, candidate["verbs"])
+
+    def test_a_combined_span_supplies_action_and_attributes(self):
+        requirements = (
+            "The application manages books with title, author, ISBN and "
+            "publication year. Users can create, list, update, search and "
+            "delete books."
+        )
+        candidate = linguistics.candidates_for_intentions(
+            requirements,
+            ["Search for books by title, author, ISBN, or publication year."],
+        )[0]
+        self.assertTrue(any(
+            "search" in source and "title" in source
+            for source in candidate["sources"]))
+        block = linguistics.candidate_block([candidate])
+        self.assertIn("Source span (preferred)", block)
+        self.assertIn("Source span (additional)", block)
+
+    def test_a_constraint_offers_its_modal_and_qualifier(self):
+        candidate = linguistics.candidates_for_intentions(
+            "The ISBN must be unique.",
+            ["Ensure that ISBN values are unique."],
+        )[0]
+        self.assertIn("must", candidate["verbs"])
+        self.assertIn("isbn", candidate["objects"])
+        self.assertIn("unique", candidate["qualifiers"])
+
     def test_candidate_block_is_readable_by_the_normalizer(self):
         block = linguistics.candidate_block([{
             "raw": "manage rooms",

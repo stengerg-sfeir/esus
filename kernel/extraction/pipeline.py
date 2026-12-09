@@ -431,6 +431,9 @@ class Pipeline:
         )
         records, rejected = intentions.validate_canonical_intentions(
             body, payload, requirements, self.log)
+        raw_by_id = {
+            f"A{index}": text for index, text in enumerate(body, 1)
+        }
 
         def covered(record_list):
             return {
@@ -439,29 +442,54 @@ class Pipeline:
                 for raw_id in record.get("raw_ids") or ()
             }
 
-        if rejected or len(covered(records)) < len(body):
-            repair = self._generate(
+        # Repair each uncovered raw intention on its own.  A repair of the
+        # complete set lets the model repeat the same merge or abstraction that
+        # caused the miss; one raw intention and one id make the target exact.
+        unresolved = []
+        for raw_id, raw_text in raw_by_id.items():
+            if raw_id in covered(records):
+                continue
+            focused_candidates = [
+                candidate for candidate in candidates
+                if candidate.get("id") == raw_id
+            ]
+            focused = self._generate(
                 CANONICAL_INTENTIONS,
                 prompts.canonical_intentions(
-                    requirements, body, feedback=rejected, previous=payload,
-                    candidate_text=candidate_text),
+                    requirements, [raw_text], intention_ids=[raw_id],
+                    candidate_text=linguistics.candidate_block(
+                        focused_candidates)),
                 grammar_open.canonical_intentions(),
                 store=False,
             )
-            repaired, repair_rejected = intentions.validate_canonical_intentions(
-                body, repair, requirements, self.log)
-            if (len(covered(repaired)), len(repaired)) > (
-                    len(covered(records)), len(records)):
-                records = repaired
-                rejected = repair_rejected
+            repaired, repair_rejected = (
+                intentions.validate_canonical_intentions(
+                    {raw_id: raw_text}, focused, requirements, self.log))
+            if not repaired:
+                fallback = intentions.grounded_fallback(
+                    raw_id, raw_text, requirements, focused_candidates)
+                if fallback is not None:
+                    repaired = [fallback]
+                    self.log.write(
+                        f"[ok] canonical intentions: {raw_id} recovered by "
+                        "the source-only fallback")
+            if repaired:
+                records.extend(repaired)
+                records = intentions.canonicalize_records(records)
                 self.log.write(
-                    f"[ok] canonical intentions: repair recovered "
-                    f"{len(covered(records))}/{len(body)} raw intention(s)")
+                    f"[ok] canonical intentions: focused repair recovered "
+                    f"{raw_id}")
             else:
+                unresolved.append(raw_id)
                 self.log.write(
-                    "[!] canonical intentions: repair did not improve the "
-                    "raw-intention coverage")
-        self.documents[CANONICAL_INTENTIONS] = records
+                    f"[!] canonical intentions: {raw_id} remains unresolved "
+                    f"after focused repair")
+        self.documents[CANONICAL_INTENTIONS] = intentions.canonicalize_records(
+            records)
+        if unresolved:
+            self.log.write(
+                "[!] canonical intentions: unresolved raw intention(s): "
+                + ", ".join(unresolved))
 
     def _step_data_models(self, requirements):
         """Step B: the one step nothing constrains, so it is shown A's phrases.
