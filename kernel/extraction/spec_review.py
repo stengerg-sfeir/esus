@@ -214,6 +214,15 @@ def validate_questions(payload, inventory, requirements, log=None):
                 "reason": "an explicit constraint does not need a missing-detail question",
             })
             continue
+        if kind == "contradiction" and clause_kinds == {
+                "capability", "constraint"}:
+            rejected.append({
+                "clause_ids": clause_ids,
+                "reason": (
+                    "a rule limiting a capability is not a contradiction; "
+                    "ask the capability question instead"),
+            })
+            continue
         options = []
         for raw_option in item.get("options") or ():
             if not isinstance(raw_option, dict):

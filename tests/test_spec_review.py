@@ -149,6 +149,24 @@ class SpecificationReviewTests(unittest.TestCase):
         self.assertIn("exact requirements span", reasons)
         self.assertIn("two distinct grounded options", reasons)
 
+    def test_a_rule_limiting_a_capability_is_not_a_contradiction(self):
+        inventory = {"clauses": [
+            {"id": "R1", "source": "Staff manage bookings.",
+             "kind": "capability", "status": "complete"},
+            {"id": "R2", "source": "Staff must not book a room twice.",
+             "kind": "constraint", "status": "complete"},
+        ]}
+        payload = {"spec_questions": [{
+            "id": "Q1", "kind": "contradiction",
+            "clause_ids": ["R1", "R2"],
+            "question": "Is managing bookings incompatible with the rule?"}]}
+        questions, rejected = spec_review.validate_questions(
+            payload, inventory,
+            "Staff manage bookings. Staff must not book a room twice.")
+        self.assertEqual(questions, [])
+        self.assertTrue(any("rule limiting a capability" in item["reason"]
+                            for item in rejected))
+
     def test_context_and_quality_clauses_do_not_trigger_design_questions(self):
         inventory = {"clauses": [
             {"id": "R1", "source": "Create an application for managing books.",
