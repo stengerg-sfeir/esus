@@ -24,7 +24,8 @@ _BOOTSTRAP_OBJECTS = frozenset({
 })
 _QUALITY_WORDS = frozenset({
     "clean", "clear", "correct", "easy", "maintain", "maintainable",
-    "modular", "modularity", "robust", "secure", "security",
+    "modular", "modularity", "module", "modules", "robust", "secure",
+    "security",
 })
 
 

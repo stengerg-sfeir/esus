@@ -8,7 +8,8 @@ actionable clause is covered exactly once.
 
 from __future__ import annotations
 
-from kernel.extraction import specification
+from kernel.consistency.naming import normalize as name_normalize
+from kernel.extraction import linguistics, specification
 
 
 def _clauses(inventory):
@@ -37,6 +38,92 @@ def _ids(value):
         if text and text not in values:
             values.append(text)
     return values
+
+
+def _object_terms(source):
+    parsed = linguistics.parse_requirements(source)
+    record = parsed[0] if parsed else {}
+    return {
+        name_normalize(value)
+        for value in record.get("objects") or ()
+        if name_normalize(value)
+    }
+
+
+def _capability_components(inventory):
+    """Group capability clauses that share a salient object.
+
+    This is deterministic and intentionally conservative: only clauses already
+    classified as capabilities participate.  Constraints and quality clauses
+    keep their technical/excluded classification.
+    """
+    clauses = [
+        clause for clause in inventory.get("clauses") or ()
+        if isinstance(clause, dict) and clause.get("kind") == "capability"
+    ]
+    parent = {clause["id"]: clause["id"] for clause in clauses}
+
+    def find(value):
+        while parent[value] != value:
+            parent[value] = parent[parent[value]]
+            value = parent[value]
+        return value
+
+    def union(left, right):
+        left_root, right_root = find(left), find(right)
+        if left_root != right_root:
+            parent[right_root] = left_root
+
+    terms = {
+        clause["id"]: _object_terms(clause.get("source") or "")
+        for clause in clauses
+    }
+    for index, left in enumerate(clauses):
+        for right in clauses[index + 1:]:
+            if terms[left["id"]] & terms[right["id"]]:
+                union(left["id"], right["id"])
+    groups = {}
+    for clause in clauses:
+        groups.setdefault(find(clause["id"]), []).append(clause["id"])
+    return {
+        clause_id: tuple(sorted(component, key=lambda value: (
+            list(parent).index(value), value)))
+        for component in groups.values()
+        for clause_id in component
+    }
+
+
+def _canonical_label(clause_ids, clauses):
+    """The capability label is a deterministic view of its clauses.
+
+    Keeping the model's prose here would preserve the backend difference the
+    clause layer just removed.  The source text is exact, stable, and already
+    the authority for the capability.
+    """
+    sources = [
+        str(clauses[clause_id].get("source") or "")
+        for clause_id in clause_ids if clause_id in clauses
+    ]
+    return " | ".join(source for source in sources if source)
+
+
+def _canonicalize_groups(capabilities):
+    """Merge/split capability records so one component has one record."""
+    grouped = {}
+    for record in capabilities:
+        component = record.get("_component")
+        if component is None:
+            component = tuple(record["clause_ids"])
+        existing = grouped.get(component)
+        if existing is None:
+            grouped[component] = {
+                **record,
+                "clause_ids": list(record["clause_ids"]),
+            }
+        else:
+            existing["clause_ids"] = sorted(
+                set(existing["clause_ids"]) | set(record["clause_ids"]))
+    return list(grouped.values())
 
 
 def normalize(payload, inventory, log=None):
@@ -152,6 +239,26 @@ def normalize(payload, inventory, log=None):
         clause_id: index
         for index, clause_id in enumerate(clauses)
     }
+
+    components = _capability_components(inventory)
+    split = []
+    for record in capabilities:
+        by_component = {}
+        for clause_id in record["clause_ids"]:
+            component = components.get(clause_id, (clause_id,))
+            by_component.setdefault(component, []).append(clause_id)
+        for component, clause_ids in by_component.items():
+            split.append({
+                **record,
+                "clause_ids": sorted(clause_ids),
+                "_component": component,
+            })
+    capabilities = _canonicalize_groups(split)
+    for record in capabilities:
+        record.pop("_component", None)
+        record["capability"] = _canonical_label(
+            record["clause_ids"], clauses)
+        record["evidence"] = "clauses: " + ", ".join(record["clause_ids"])
 
     def first_clause(record):
         return min(

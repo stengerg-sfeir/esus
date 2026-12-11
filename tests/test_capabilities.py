@@ -72,6 +72,45 @@ class CapabilityPlanTests(unittest.TestCase):
         self.assertTrue(any("already covered" in issue for issue in issues))
         self.assertEqual(normalized["coverage"]["missing"], ["R2", "R4"])
 
+    def test_capabilities_are_grouped_by_shared_objects(self):
+        local = {"clauses": [
+            {"id": "R1", "source": "Manage books.",
+             "kind": "capability", "status": "complete"},
+            {"id": "R2", "source": "Search books.",
+             "kind": "capability", "status": "complete"},
+            {"id": "R3", "source": "Manage orders.",
+             "kind": "capability", "status": "complete"},
+        ]}
+        body = {"capabilities": [
+            {"id": "C1", "clause_ids": ["R1"],
+             "capability": "manage books", "evidence": ""},
+            {"id": "C2", "clause_ids": ["R2"],
+             "capability": "search books", "evidence": ""},
+            {"id": "C3", "clause_ids": ["R3"],
+             "capability": "manage orders", "evidence": ""},
+        ]}
+        normalized, issues = capabilities.normalize(body, local)
+        self.assertEqual(issues, [])
+        self.assertEqual(
+            [item["clause_ids"] for item in normalized["capabilities"]],
+            [["R1", "R2"], ["R3"]])
+
+    def test_a_capability_spanning_two_components_is_split(self):
+        local = {"clauses": [
+            {"id": "R1", "source": "Manage books.",
+             "kind": "capability", "status": "complete"},
+            {"id": "R2", "source": "Manage orders.",
+             "kind": "capability", "status": "complete"},
+        ]}
+        body = {"capabilities": [{
+            "id": "C1", "clause_ids": ["R1", "R2"],
+            "capability": "manage resources", "evidence": ""}]}
+        normalized, issues = capabilities.normalize(body, local)
+        self.assertEqual(issues, [])
+        self.assertEqual(
+            [item["clause_ids"] for item in normalized["capabilities"]],
+            [["R1"], ["R2"]])
+
     def test_prompt_and_grammar_require_clause_ids(self):
         prompt = prompts.capability_plan(
             ["R1: manage booking"], ["book"], ["Booking"])
