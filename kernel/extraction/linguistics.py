@@ -313,10 +313,43 @@ def candidates_for_intentions(requirements, raw_intentions):
     return records
 
 
+@lru_cache(maxsize=1)
+def _wordnet():
+    """The optional nominal morphology source, or None when unavailable."""
+    try:
+        from nltk.corpus import wordnet
+        wordnet.morphy("taxes", "n")
+    except (ImportError, LookupError, OSError):
+        return None
+    return wordnet
+
+
+def _canonical_token(token):
+    lemma = token.lemma_.lower() or token.lower_
+    if token.pos_ not in ("NOUN", "PROPN"):
+        return lemma
+    surface = token.text.lower()
+    wordnet = _wordnet()
+    if wordnet is not None:
+        base = wordnet.morphy(surface, "n")
+        # WordNet returns the surface itself when it has no better analysis.
+        # In that case spaCy's lemma still handles regular plurals (`rooms`),
+        # while a real correction (`taxes -> tax`) wins over it.
+        if base and base != surface:
+            return base
+    return lemma
+
+
 def canonical_phrase(text):
-    """Normalize a canonical verb/object/qualifier with spaCy lemmas."""
+    """Normalize a canonical verb/object/qualifier.
+
+    Verbs and adjectives use spaCy lemmas.  Nouns prefer WordNet's nominal
+    morphology because spaCy's tagger can lemmatize a plural as a different
+    valid word (`taxes -> taxis`).  The source surface remains the fallback
+    when WordNet is unavailable.
+    """
     words = [
-        token.lemma_.lower() or token.lower_
+        _canonical_token(token)
         for token in _doc(text)
         if not token.is_space and not token.is_punct
     ]

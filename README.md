@@ -60,7 +60,12 @@ A clean acceptance run is not a proof of semantic correctness. The benchmark is 
 ### Prerequisites
 
 - Python 3.12+ (tested with 3.14)
-- `numpy`
+- `numpy`, `spacy` and `nltk`
+- The spaCy model `en_core_web_sm`, and NLTK WordNet data for nominal morphology:
+  ```bash
+  python3 -m spacy download en_core_web_sm
+  python3 -m nltk.downloader wordnet
+  ```
 - A local model:
   - `llama-server` from [llama.cpp](https://github.com/ggml-org/llama.cpp), with `Qwen3-4B-Instruct-2507-Q4_K_M.gguf`, or
   - `llama-cpp-python` to load a GGUF directly.
@@ -74,7 +79,7 @@ cd esus
 
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install numpy
+python3 -m pip install numpy spacy nltk
 
 # Optional: only needed for --model /path/to/model.gguf
 python3 -m pip install llama-cpp-python

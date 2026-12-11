@@ -72,6 +72,13 @@ class LinguisticCandidateTests(unittest.TestCase):
         self.assertIn("isbn", candidate["objects"])
         self.assertIn("unique", candidate["qualifiers"])
 
+    def test_nominal_morphology_does_not_turn_taxes_into_taxis(self):
+        if linguistics._wordnet() is None:
+            self.skipTest("WordNet data is not installed")
+        self.assertEqual(linguistics.canonical_phrase("taxes"), "tax")
+        self.assertEqual(linguistics.canonical_phrase("taxis"), "taxi")
+        self.assertEqual(linguistics.canonical_phrase("rooms"), "room")
+
     def test_candidate_block_is_readable_by_the_normalizer(self):
         block = linguistics.candidate_block([{
             "raw": "manage rooms",
