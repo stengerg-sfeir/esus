@@ -760,6 +760,9 @@ def capability_plan(intentions, commands, entities, actionable_ids=(),
         "transactions, input-shape validation, persistence and error-mapping "
         "concerns in technical_concerns with the clause ids they serve; they "
         "are implemented by the transaction/CLI/error layers, not by a service.",
+        "A clause whose kind is constraint must be a technical concern, never "
+        "a capability and never an excluded clause. A constraint is a policy "
+        "or validation rule.",
         "The only actionable clause ids are: "
         + (", ".join(ids) if ids else "(none)")
         + ". Never cite a context/quality clause id.",
@@ -829,9 +832,13 @@ def capability_responsibilities(capabilities, intentions, commands, entities):
 
 
 def capability_services(capabilities, responsibilities, repositories, entities,
-                        commands, explicit_names=()):
+                        commands, explicit_names=(), feedback=(), previous=None):
     """Stage C: choose the service set first, then assign capabilities."""
     explicit = tuple(name for name in explicit_names or () if name)
+    capability_ids = [
+        item.get("id") for item in capabilities or ()
+        if isinstance(item, dict) and item.get("id")
+    ]
     explicit_line = (
         ["The intentions explicitly name these services: "
          + ", ".join(explicit)
@@ -855,6 +862,18 @@ def capability_services(capabilities, responsibilities, repositories, entities,
         "repository.",
         "Then assign every capability exactly once, either to a service or to "
         "non_service_capabilities with owner repository, none or unknown.",
+        "The only valid capability ids are: "
+        + (", ".join(capability_ids) if capability_ids else "(none)")
+        + ". Never emit any other id.",
+        "",
+        *(("Previous invalid service plan:",
+           json.dumps(previous, ensure_ascii=False, sort_keys=True),
+           "It was rejected because:",
+           *(f"- {item}" for item in feedback or ()),
+           "Return the complete plan again, assigning every valid capability "
+           "exactly once.",
+           "")
+          if feedback else ()),
         "",
         "A service may have several root entities and must give a non-empty "
         "root_entities list and a rationale. Do not force <Entity>Service names. "

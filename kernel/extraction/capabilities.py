@@ -140,7 +140,7 @@ def normalize(payload, inventory, log=None):
     issues = []
     seen = set()
 
-    def clause_ids_for(record, label):
+    def clause_ids_for(record, label, allowed):
         clause_ids = _ids(record.get("clause_ids"))
         if not clause_ids:
             issues.append(f"{label}: missing clause_ids")
@@ -151,10 +151,11 @@ def normalize(payload, inventory, log=None):
             return []
         invalid = [
             value for value in clause_ids
-            if clauses[value].get("kind") not in ("capability", "constraint")
+            if clauses[value].get("kind") not in allowed
         ]
         if invalid:
-            issues.append(f"{label}: non-actionable clause_ids {invalid!r}")
+            issues.append(
+                f"{label}: clause_ids with invalid kind {invalid!r}")
             return []
         repeated = [value for value in clause_ids if value in seen]
         if repeated:
@@ -168,7 +169,8 @@ def normalize(payload, inventory, log=None):
         if not isinstance(record, dict):
             continue
         text = str(record.get("capability") or "").strip()
-        clause_ids = clause_ids_for(record, f"capability {record.get('id')}")
+        clause_ids = clause_ids_for(
+            record, f"capability {record.get('id')}", {"capability"})
         if not text or not clause_ids:
             if not text:
                 issues.append(f"capability {record.get('id')}: empty text")
@@ -187,7 +189,8 @@ def normalize(payload, inventory, log=None):
             continue
         text = str(record.get("concern") or "").strip()
         clause_ids = clause_ids_for(
-            record, f"technical concern {record.get('id')}")
+            record, f"technical concern {record.get('id')}",
+            {"capability", "constraint"})
         if not text or not clause_ids:
             if not text:
                 issues.append(
@@ -234,6 +237,41 @@ def normalize(payload, inventory, log=None):
             "owner": owner,
             "reason": reason,
         })
+
+    # A constraint is a technical/policy concern, never a capability.  If the
+    # model put it in excluded_clauses, make the classification deterministic:
+    # constraints become technical concerns, while non-constraint exclusions
+    # (CRUD/quality) remain exclusions.
+    constraint_ids = {
+        clause_id for clause_id, clause in clauses.items()
+        if clause.get("kind") == "constraint"
+    }
+    converted = []
+    remaining_excluded = []
+    for record in excluded:
+        constrained = [
+            value for value in record["clause_ids"]
+            if value in constraint_ids
+        ]
+        rest = [
+            value for value in record["clause_ids"]
+            if value not in constraint_ids
+        ]
+        if constrained:
+            converted.append({
+                "id": None,
+                "clause_ids": constrained,
+                "concern": " | ".join(
+                    clauses[value].get("source") or ""
+                    for value in constrained),
+                "kind": "validation",
+                "evidence": "constraint clause(s)",
+                "handled_by": "business policy",
+            })
+        if rest:
+            remaining_excluded.append({**record, "clause_ids": rest})
+    technical.extend(converted)
+    excluded = remaining_excluded
 
     order = {
         clause_id: index

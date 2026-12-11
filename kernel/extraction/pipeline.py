@@ -1037,9 +1037,49 @@ class Pipeline:
                         store=True,
                     )
                     if decisions is not None:
-                        decisions["coverage"] = (
-                            service_plan.assignment_coverage(
-                                capabilities, decisions))
+                        coverage = service_plan.assignment_coverage(
+                            capabilities, decisions)
+                        coverage_issues = (
+                            list(coverage["missing"])
+                            + list(coverage["duplicates"])
+                            + list(coverage["invalid"])
+                        )
+                        if coverage_issues:
+                            repaired = self._generate(
+                                CAPABILITY_SERVICES,
+                                prompts.capability_services(
+                                    capabilities,
+                                    responsibilities,
+                                    repositories,
+                                    entity_names,
+                                    command_leaves,
+                                    explicit_names,
+                                    feedback=coverage_issues,
+                                    previous=decisions,
+                                ),
+                                grammar_open.capability_services(),
+                                store=False,
+                            )
+                            if isinstance(repaired, dict):
+                                repaired_coverage = (
+                                    service_plan.assignment_coverage(
+                                        capabilities, repaired))
+                                repaired_issues = (
+                                    len(repaired_coverage["missing"])
+                                    + len(repaired_coverage["duplicates"])
+                                    + len(repaired_coverage["invalid"])
+                                )
+                                if repaired_issues < len(coverage_issues):
+                                    decisions = repaired
+                                    coverage = repaired_coverage
+                                    self.log.write(
+                                        "[ok] capability services: repair "
+                                        "improved capability coverage")
+                                else:
+                                    self.log.write(
+                                        "[!] capability services: repair did "
+                                        "not improve capability coverage")
+                        decisions["coverage"] = coverage
                         self.documents[CAPABILITY_SERVICES] = decisions
                         plan = service_plan.apply_capability_services(
                             plan,

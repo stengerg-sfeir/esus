@@ -111,6 +111,30 @@ class CapabilityPlanTests(unittest.TestCase):
             [item["clause_ids"] for item in normalized["capabilities"]],
             [["R1"], ["R2"]])
 
+    def test_constraints_are_technical_not_capabilities_or_exclusions(self):
+        body = {
+            "capabilities": [{
+                "id": "C1", "clause_ids": ["R1"],
+                "capability": "manage bookings", "evidence": ""}],
+            "technical_concerns": [],
+            "excluded_clauses": [{
+                "clause_ids": ["R2"], "owner": "technical",
+                "reason": "rule"}],
+        }
+        normalized, issues = capabilities.normalize(body, inventory())
+        self.assertEqual(normalized["excluded_clauses"], [])
+        self.assertTrue(any(item["clause_ids"] == ["R2"]
+                            for item in normalized["technical_concerns"]))
+        self.assertEqual(normalized["technical_concerns"][0]["kind"],
+                         "validation")
+        self.assertEqual(normalized["coverage"]["missing"], ["R4"])
+
+        body["capabilities"][0]["clause_ids"] = ["R1", "R2"]
+        normalized, issues = capabilities.normalize(body, inventory())
+        self.assertEqual(normalized["capabilities"], [])
+        self.assertTrue(any("invalid kind" in issue for issue in issues))
+        self.assertEqual(normalized["coverage"]["missing"], ["R1", "R4"])
+
     def test_prompt_and_grammar_require_clause_ids(self):
         prompt = prompts.capability_plan(
             ["R1: manage booking"], ["book"], ["Booking"])
