@@ -1,0 +1,116 @@
+"""Conservative cross-platform parity gate for validation runs.
+
+A successful run on one backend is not evidence that the prompt is stable.  The
+gate compares the stable specification artifacts and the validation verdict of
+Mac and CUDA.  Any mismatch is a parity failure, never a success.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+
+def _read(path, key):
+    try:
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return payload.get(key) if isinstance(payload, dict) else payload
+
+
+def _metrics(prompt_dir):
+    try:
+        payload = json.loads(
+            (Path(prompt_dir) / "metrics.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def _rules(metrics):
+    summary = metrics.get("summary") if isinstance(metrics, dict) else {}
+    return tuple(sorted(
+        item.get("rule") for item in (summary or {}).get("rules") or ()
+        if isinstance(item, dict) and item.get("rule")
+    ))
+
+
+def signature(prompt_dir):
+    """The platform-independent portion of a prompt's extracted spec."""
+    root = Path(prompt_dir)
+    clauses = _read(root / "clause_intentions.json", "clause_intentions") or []
+    plan = _read(root / "capability_plan.json", "capability_plan") or {}
+    responsibilities = _read(
+        root / "responsibilities.json", "responsibilities") or {}
+    services = _read(
+        root / "capability_services.json", "capability_services") or {}
+    return {
+        "clauses": [
+            [item.get("clause_id"), item.get("verb"),
+             item.get("object"), item.get("qualifier")]
+            for item in clauses if isinstance(item, dict)
+        ],
+        "capabilities": [
+            [list(item.get("clause_ids") or ()), item.get("capability")]
+            for item in (plan.get("capabilities") or ())
+            if isinstance(item, dict)
+        ],
+        "technical": [
+            [list(item.get("clause_ids") or ()), item.get("concern")]
+            for item in (plan.get("technical_concerns") or ())
+            if isinstance(item, dict)
+        ],
+        "excluded": [
+            [list(item.get("clause_ids") or ()), item.get("owner")]
+            for item in (plan.get("excluded_clauses") or ())
+            if isinstance(item, dict)
+        ],
+        "responsibility_coverage": responsibilities.get("coverage"),
+        "service_coverage": services.get("coverage"),
+    }
+
+
+def compare_prompt(mac_dir, pod_dir):
+    mac_metrics = _metrics(mac_dir)
+    pod_metrics = _metrics(pod_dir)
+    mac_status = mac_metrics.get("classification")
+    pod_status = pod_metrics.get("classification")
+    structural_equal = signature(mac_dir) == signature(pod_dir)
+    blocker_equal = _rules(mac_metrics) == _rules(pod_metrics)
+    if not structural_equal:
+        verdict = "parity_mismatch"
+        reason = "stable specification artifacts differ"
+    elif mac_status != pod_status:
+        verdict = "parity_mismatch"
+        reason = f"verdict differs: {mac_status!r} vs {pod_status!r}"
+    elif not blocker_equal:
+        verdict = "parity_mismatch"
+        reason = "blocker classes differ"
+    elif mac_status == "successful":
+        verdict = "parity_success"
+        reason = "same spec, same successful verdict"
+    else:
+        verdict = "parity_review"
+        reason = "same spec and same non-success verdict"
+    return {
+        "verdict": verdict,
+        "reason": reason,
+        "mac": mac_status,
+        "pod": pod_status,
+        "structural_equal": structural_equal,
+        "blockers_equal": blocker_equal,
+    }
+
+
+def compare_runs(mac_root, pod_root):
+    mac_root, pod_root = Path(mac_root), Path(pod_root)
+    names = sorted({
+        path.name for path in mac_root.iterdir() if path.is_dir()
+    } & {
+        path.name for path in pod_root.iterdir() if path.is_dir()
+    })
+    return {
+        name: compare_prompt(mac_root / name, pod_root / name)
+        for name in names
+    }
