@@ -109,6 +109,8 @@ def check_prompt(name, path):
     blockers.extend(open_review_findings(path))
     blockers.extend(specification_review_findings(path))
     blockers.extend(capability_coverage_findings(path))
+    blockers.extend(responsibility_coverage_findings(path))
+    blockers.extend(service_assignment_findings(path))
     blockers.sort(key=lambda f: (f.rule, f.message))
     return blockers, risks, report
 
@@ -143,6 +145,40 @@ def capability_coverage_findings(path):
         "warning", "open_human_review",
         f"{len(missing)} actionable clause(s) have no capability owner: "
         f"{', '.join(missing)}; repair the capability plan before generation",
+    )]
+
+
+def responsibility_coverage_findings(path):
+    documents = load_documents(path, Report("probe"))
+    body = documents.get("responsibilities")
+    coverage = body.get("coverage") if isinstance(body, dict) else None
+    if not isinstance(coverage, dict):
+        return []
+    missing = [value for value in coverage.get("missing") or () if value]
+    if not missing:
+        return []
+    return [Finding(
+        "warning", "open_human_review",
+        f"{len(missing)} capability(ies) have no responsibility: "
+        f"{', '.join(missing)}; review responsibilities before generation",
+    )]
+
+
+def service_assignment_findings(path):
+    documents = load_documents(path, Report("probe"))
+    body = documents.get("capability_services")
+    coverage = body.get("coverage") if isinstance(body, dict) else None
+    if not isinstance(coverage, dict):
+        return []
+    issues = list(coverage.get("missing") or ())
+    issues.extend(coverage.get("duplicates") or ())
+    issues.extend(coverage.get("invalid") or ())
+    if not issues:
+        return []
+    return [Finding(
+        "warning", "open_human_review",
+        "capability service assignment has uncovered/duplicate/invalid "
+        f"capability(ies): {', '.join(str(item) for item in issues)}",
     )]
 
 

@@ -283,6 +283,48 @@ def apply_service_decisions(plan, responsibilities, decisions, entities,
     )
 
 
+def assignment_coverage(capabilities, payload):
+    """Measure whether service/non-service decisions assign every capability once."""
+    capability_ids = [
+        item.get("id") for item in capabilities or ()
+        if isinstance(item, dict) and item.get("id")
+    ]
+    expected = set(capability_ids)
+    seen = set()
+    duplicates = []
+    invalid = []
+    for service in (payload.get("services") if isinstance(payload, dict) else ()) or ():
+        if not isinstance(service, dict):
+            continue
+        for capability in service.get("capabilities") or ():
+            capability = str(capability).strip()
+            if capability not in expected:
+                invalid.append(capability)
+            elif capability in seen:
+                duplicates.append(capability)
+            else:
+                seen.add(capability)
+    for item in (payload.get("non_service_capabilities")
+                 if isinstance(payload, dict) else ()) or ():
+        if not isinstance(item, dict):
+            continue
+        capability = str(item.get("capability") or "").strip()
+        if capability not in expected:
+            invalid.append(capability)
+        elif capability in seen:
+            duplicates.append(capability)
+        else:
+            seen.add(capability)
+    return {
+        "expected": len(expected),
+        "covered": len(expected & seen),
+        "missing": sorted(expected - seen),
+        "duplicates": sorted(set(duplicates)),
+        "invalid": sorted(set(invalid)),
+        "ratio": (len(expected & seen) / len(expected)) if expected else 1.0,
+    }
+
+
 def apply_capability_services(plan, capabilities, responsibilities, payload,
                               entities, log=None):
     """Add a service set chosen before capability assignment."""

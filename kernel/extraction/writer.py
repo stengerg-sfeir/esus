@@ -34,6 +34,8 @@ DOCUMENT_NAMES = (
     "clause_intentions",
     "canonical_intentions",
     "capability_plan",
+    "responsibilities",
+    "capability_services",
     "invariants",
     "data_models",
     "components",

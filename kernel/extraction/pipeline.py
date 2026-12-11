@@ -37,6 +37,7 @@ from kernel.extraction import (
     prompts,
     repairs,
     repository_contracts,
+    responsibilities as responsibility_ops,
     return_types,
     runner,
     schema_invariants,
@@ -72,6 +73,8 @@ INTENT_CANDIDATES = "intent_candidates"
 SPECIFICATION_AUDIT = "specification_audit"
 SPECIFICATION_QUESTIONS = "spec_questions"
 CLAUSE_INTENTIONS = "clause_intentions"
+RESPONSIBILITIES = "responsibilities"
+CAPABILITY_SERVICES = "capability_services"
 DATA_MODELS = "data_models"
 ERRORS = "errors"
 INVARIANTS = "invariants"
@@ -996,8 +999,8 @@ class Pipeline:
                     capabilities = None
                 responsibilities = None
                 if capabilities is not None:
-                    responsibilities = self._generate(
-                        "responsibilities",
+                    responsibility_body = self._generate(
+                        RESPONSIBILITIES,
                         prompts.capability_responsibilities(
                             capabilities,
                             capability_intentions,
@@ -1005,8 +1008,13 @@ class Pipeline:
                             entity_names,
                         ),
                         grammar_open.capability_responsibilities(),
-                        store=False,
+                        store=True,
                     )
+                    responsibility_body, _responsibility_issues = (
+                        responsibility_ops.normalize(
+                            responsibility_body, capabilities, self.log))
+                    self.documents[RESPONSIBILITIES] = responsibility_body
+                    responsibilities = responsibility_body["responsibilities"]
                 decisions = None
                 if capabilities is not None and responsibilities is not None:
                     repositories = [
@@ -1016,7 +1024,7 @@ class Pipeline:
                     explicit_names = service_plan.explicit_service_names(
                         self.documents.get(INTENTIONS) or ())
                     decisions = self._generate(
-                        "capability_services",
+                        CAPABILITY_SERVICES,
                         prompts.capability_services(
                             capabilities,
                             responsibilities,
@@ -1026,9 +1034,13 @@ class Pipeline:
                             explicit_names,
                         ),
                         grammar_open.capability_services(),
-                        store=False,
+                        store=True,
                     )
                     if decisions is not None:
+                        decisions["coverage"] = (
+                            service_plan.assignment_coverage(
+                                capabilities, decisions))
+                        self.documents[CAPABILITY_SERVICES] = decisions
                         plan = service_plan.apply_capability_services(
                             plan,
                             capabilities,

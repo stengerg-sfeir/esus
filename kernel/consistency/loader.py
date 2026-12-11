@@ -39,6 +39,8 @@ OPTIONAL_DOCUMENTS = (
     "clause_intentions",
     "canonical_intentions",
     "capability_plan",
+    "responsibilities",
+    "capability_services",
     "interaction_adapters",
     "persistence_ports",
     "technical_concerns",
