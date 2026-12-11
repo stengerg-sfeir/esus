@@ -129,6 +129,23 @@ class ClauseIntentionTests(unittest.TestCase):
         self.assertEqual(
             clause_intentions.coverage(local, records)["actions_missing"], 0)
 
+    def test_qualifier_is_derived_from_the_source_not_the_model(self):
+        source = "Each post belongs to one author."
+        local = {"clauses": [{
+            "id": "R1", "source": source,
+            "kind": "capability", "status": "complete"}]}
+        payload = {"clause_intentions": [
+            {"clause_id": "R1", "verb": "belong", "object": "post",
+             "qualifier": "one", "source": source},
+            {"clause_id": "R1", "verb": "belong", "object": "post",
+             "qualifier": "to one author", "source": source},
+        ]}
+        records, rejected = clause_intentions.validate_clause_intentions(
+            local, payload, source)
+        self.assertEqual(rejected, [])
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["qualifier"], "to one author")
+
     def test_repair_duplicates_are_removed(self):
         records = clause_intentions.canonicalize_records(inventory(), [
             {"clause_id": "R1", "verb": "search", "object": "booking",

@@ -128,7 +128,6 @@ def validate_clause_intentions(inventory, payload, requirements, log=None):
         source = str(item.get("source") or "").strip()
         verb = str(item.get("verb") or "").strip()
         obj = str(item.get("object") or "").strip()
-        qualifier = str(item.get("qualifier") or "").strip()
         if not verb or not obj:
             rejected.append({
                 "clause_id": clause_id,
@@ -159,12 +158,9 @@ def validate_clause_intentions(inventory, payload, requirements, log=None):
         if _supported(verb, _tokens(clause_source)) \
                 and _supported(obj, _tokens(clause_source)):
             grounded = clause_source
-        source_tokens = _tokens(grounded)
-        if qualifier and not _supported(qualifier, source_tokens):
-            qualifier = ""
         verb = linguistics.canonical_phrase(verb)
         obj = linguistics.canonical_phrase(obj)
-        qualifier = linguistics.canonical_phrase(qualifier)
+        qualifier = specification.clause_qualifier(grounded)
         key = (clause_id, normalize(verb), normalize(obj),
                normalize(qualifier))
         if key in seen:

@@ -126,6 +126,39 @@ _AUX_LEMMAS = frozenset({
 })
 
 
+def clause_qualifier(source):
+    """A deterministic qualifier phrase derived from the clause source.
+
+    The normalizer's own qualifier wording is useful prose, but it is not a
+    stable identity: one backend says `one`, another `to one author`.  This
+    function keeps the modifiers and prepositional phrases in source order so
+    the canonical qualifier is a function of the requirements, not of the
+    backend.
+    """
+    doc = linguistics.document(source)
+    used = set()
+    chunks = []
+    for token in doc:
+        if token.dep_ != "prep":
+            continue
+        indices = {item.i for item in token.subtree}
+        if indices & used:
+            continue
+        chunks.append((
+            token.i,
+            " ".join(item.text for item in token.subtree),
+        ))
+        used.update(indices)
+    for token in doc:
+        if token.i in used:
+            continue
+        if token.dep_ in ("advmod", "acomp", "attr", "neg"):
+            chunks.append((token.i, token.text))
+            used.add(token.i)
+    phrase = " ".join(text for _index, text in sorted(chunks))
+    return linguistics.canonical_phrase(phrase)
+
+
 def clause_actions(source):
     """Top-level lexical actions of one clause.
 
