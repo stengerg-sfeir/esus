@@ -1037,6 +1037,8 @@ class Pipeline:
                         store=True,
                     )
                     if decisions is not None:
+                        decisions = service_plan.normalize_assignments(
+                            capabilities, decisions, self.log)
                         coverage = service_plan.assignment_coverage(
                             capabilities, decisions)
                         coverage_issues = (
@@ -1061,6 +1063,8 @@ class Pipeline:
                                 store=False,
                             )
                             if isinstance(repaired, dict):
+                                repaired = service_plan.normalize_assignments(
+                                    capabilities, repaired, self.log)
                                 repaired_coverage = (
                                     service_plan.assignment_coverage(
                                         capabilities, repaired))

@@ -283,6 +283,71 @@ def apply_service_decisions(plan, responsibilities, decisions, entities,
     )
 
 
+def normalize_assignments(capabilities, payload, log=None):
+    """Give every capability exactly one owner.
+
+    A service owner wins over a non-service owner when the model emits both.
+    Multiple services are resolved by the lexicographically first service name,
+    which keeps the result independent of model emission order.
+    """
+    if not isinstance(payload, dict):
+        return payload
+    capability_ids = {
+        item.get("id") for item in capabilities or ()
+        if isinstance(item, dict) and item.get("id")
+    }
+    service_candidates = {}
+    service_records = []
+    for service in payload.get("services") or ():
+        if not isinstance(service, dict):
+            continue
+        name = _name(service.get("service_name"))
+        caps = [
+            str(value).strip() for value in service.get("capabilities") or ()
+            if str(value).strip() in capability_ids
+        ]
+        if not name or not caps:
+            continue
+        service_records.append((service, name, list(dict.fromkeys(caps))))
+        for capability in caps:
+            service_candidates.setdefault(capability, []).append(name)
+    chosen = {
+        capability: sorted(names, key=name_key)[0]
+        for capability, names in service_candidates.items()
+    }
+    cleaned_services = []
+    for service, name, caps in service_records:
+        kept = [cap for cap in caps if chosen.get(cap) == name]
+        if kept:
+            cleaned_services.append({**service, "capabilities": kept})
+    non_service = []
+    seen = set()
+    for item in payload.get("non_service_capabilities") or ():
+        if not isinstance(item, dict):
+            continue
+        capability = str(item.get("capability") or "").strip()
+        if capability not in capability_ids or capability in seen:
+            continue
+        seen.add(capability)
+        if capability not in chosen:
+            non_service.append(item)
+    result = {
+        **payload,
+        "services": cleaned_services,
+        "non_service_capabilities": non_service,
+    }
+    if log is not None:
+        duplicates = [
+            capability for capability in capability_ids
+            if len(service_candidates.get(capability, ())) > 1
+        ]
+        if duplicates:
+            log.write(
+                "[ok] capability services: resolved duplicate owners for "
+                + ", ".join(sorted(duplicates)))
+    return result
+
+
 def assignment_coverage(capabilities, payload):
     """Measure whether service/non-service decisions assign every capability once."""
     capability_ids = [
