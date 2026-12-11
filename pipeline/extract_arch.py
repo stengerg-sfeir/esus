@@ -38,6 +38,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from kernel.extraction import adapters_mechanical
+from kernel.extraction import downstream
 from kernel.extraction import generation_plans
 from kernel.extraction import mappings
 from kernel.extraction import pipeline as pipeline_module
@@ -698,6 +699,15 @@ def repair_existing(output_dir):
         # Save after the repaired documents are written: stamping now would
         # bind the sidecar to the pre-repair architecture, and the next load
         # would discard it as predated.
+    downstream_decisions = downstream.load_decisions(
+        str(directory), requirements)
+    if downstream_decisions:
+        contracts = downstream.apply_contracts(
+            contracts, downstream_decisions)
+        documents[pipeline_module.PATTERN_MATCHES] = (
+            downstream.apply_patterns(
+                documents.get(pipeline_module.PATTERN_MATCHES),
+                downstream_decisions))
     if isinstance(components, dict):
         decisions = load_surface_decisions(directory)
         if decisions:
