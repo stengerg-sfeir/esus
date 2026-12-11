@@ -89,6 +89,55 @@ class ClauseIntentionTests(unittest.TestCase):
                             and "not covered" in item["reason"]
                             for item in rejected))
 
+    def test_every_top_level_action_in_a_clause_must_be_covered(self):
+        source = "Products can be searched and filtered."
+        local = {"clauses": [{
+            "id": "R1", "source": source,
+            "kind": "capability", "status": "complete"}]}
+        partial = {"clause_intentions": [{
+            "clause_id": "R1", "verb": "search", "object": "product",
+            "qualifier": "", "source": source}]}
+        records, rejected = clause_intentions.validate_clause_intentions(
+            local, partial, source)
+        self.assertTrue(any("filter" in item["reason"]
+                            for item in rejected))
+        self.assertEqual(
+            clause_intentions.coverage(local, records)["actions_missing"], 1)
+        complete = {"clause_intentions": [
+            {"clause_id": "R1", "verb": "search", "object": "product",
+             "qualifier": "", "source": source},
+            {"clause_id": "R1", "verb": "filter", "object": "product",
+             "qualifier": "", "source": source},
+        ]}
+        records, rejected = clause_intentions.validate_clause_intentions(
+            local, complete, source)
+        self.assertEqual(rejected, [])
+        self.assertEqual(
+            clause_intentions.coverage(local, records)["action_ratio"], 1.0)
+
+    def test_a_subordinate_verb_is_not_a_separate_action(self):
+        source = "A booking must end after it starts."
+        local = {"clauses": [{
+            "id": "R1", "source": source,
+            "kind": "constraint", "status": "complete"}]}
+        payload = {"clause_intentions": [{
+            "clause_id": "R1", "verb": "end", "object": "booking",
+            "qualifier": "after it starts", "source": source}]}
+        records, rejected = clause_intentions.validate_clause_intentions(
+            local, payload, source)
+        self.assertEqual(rejected, [])
+        self.assertEqual(
+            clause_intentions.coverage(local, records)["actions_missing"], 0)
+
+    def test_repair_duplicates_are_removed(self):
+        records = clause_intentions.canonicalize_records(inventory(), [
+            {"clause_id": "R1", "verb": "search", "object": "booking",
+             "qualifier": "", "source": "Staff manage bookings."},
+            {"clause_id": "R1", "verb": "search", "object": "booking",
+             "qualifier": "", "source": "Staff manage bookings."},
+        ])
+        self.assertEqual(len(records), 1)
+
     def test_grammar_and_prompt_are_wired(self):
         self.assertEqual(
             grammar_check.check(grammar_open.clause_intentions()), [])

@@ -120,6 +120,33 @@ def _split_sentence(sent):
     return clauses
 
 
+_AUX_LEMMAS = frozenset({
+    "be", "do", "can", "could", "may", "might", "must",
+    "shall", "should", "will", "would", "to",
+})
+
+
+def clause_actions(source):
+    """Top-level lexical actions of one clause.
+
+    Subordinate verbs (`after it starts`) are qualifiers of the main action,
+    not separate capabilities.  Coordinated top-level verbs (`searched and
+    filtered`) remain distinct actions and must each be represented.
+    """
+    actions = []
+    for token in linguistics.document(source):
+        if token.pos_ not in ("VERB", "AUX"):
+            continue
+        lemma = token.lemma_.lower() or token.lower_
+        if lemma in _AUX_LEMMAS:
+            continue
+        if token.dep_ not in ("ROOT", "conj", "xcomp", "ccomp"):
+            continue
+        if lemma not in actions:
+            actions.append(lemma)
+    return sorted(actions)
+
+
 def _clause(identifier, source, sentence):
     parsed = linguistics.parse_requirements(source)
     record = parsed[0] if parsed else {"objects": [], "qualifiers": []}

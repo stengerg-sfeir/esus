@@ -9,7 +9,7 @@ record cannot leave its clause and two different clauses cannot be merged.
 from __future__ import annotations
 
 from kernel.consistency.naming import normalize
-from kernel.extraction import linguistics
+from kernel.extraction import linguistics, specification
 from kernel.extraction.intentions import _supported
 
 
@@ -29,7 +29,7 @@ def candidates(inventory):
         source = clause.get("source") or ""
         parsed = linguistics.parse_requirements(source)
         record = parsed[0] if parsed else {"objects": [], "qualifiers": []}
-        actions = sorted(linguistics.actions(source))
+        actions = specification.clause_actions(source)
         if not actions:
             actions = sorted(set(record.get("verbs") or ()))
         records.append({
@@ -53,10 +53,26 @@ def _clause_order(inventory):
 
 
 def canonicalize_records(inventory, records):
-    """Stable order and ids for clause-keyed records."""
+    """Stable, de-duplicated order and ids for clause-keyed records."""
     order = _clause_order(inventory)
+    unique = []
+    seen = set()
+    for item in records or ():
+        if not isinstance(item, dict):
+            continue
+        key = (
+            item.get("clause_id"),
+            normalize(item.get("verb")),
+            normalize(item.get("object")),
+            normalize(item.get("qualifier")),
+            item.get("source"),
+        )
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(item)
     canonical = sorted(
-        records,
+        unique,
         key=lambda item: (
             order.get(item.get("clause_id"), 10**9),
             normalize(item.get("verb")),
@@ -162,6 +178,27 @@ def validate_clause_intentions(inventory, payload, requirements, log=None):
             "source": grounded,
         })
         covered.add(clause_id)
+    verbs_by_clause = {}
+    for record in accepted:
+        verbs_by_clause.setdefault(record["clause_id"], set()).add(
+            normalize(record["verb"]))
+    for clause_id in sorted(expected):
+        clause = clauses[clause_id]
+        expected_actions = {
+            normalize(linguistics.canonical_phrase(action))
+            for action in specification.clause_actions(
+                clause.get("source") or "")
+        }
+        missing_actions = expected_actions - verbs_by_clause.get(clause_id, set())
+        if missing_actions:
+            rejected.append({
+                "clause_id": clause_id,
+                "source": clause.get("source"),
+                "reason": (
+                    "clause actions are not covered: "
+                    + ", ".join(sorted(missing_actions))),
+            })
+            covered.discard(clause_id)
     canonical = canonicalize_records(inventory, accepted)
     for clause_id in sorted(expected - covered):
         clause = clauses[clause_id]
@@ -181,6 +218,30 @@ def validate_clause_intentions(inventory, payload, requirements, log=None):
     return canonical, rejected
 
 
+def action_gaps(inventory, records):
+    """Clauses whose top-level actions are not all represented."""
+    verbs = {}
+    for record in records or ():
+        if isinstance(record, dict) and record.get("clause_id"):
+            verbs.setdefault(record["clause_id"], set()).add(
+                normalize(record.get("verb")))
+    gaps = {}
+    for clause in inventory.get("clauses") or ():
+        if not isinstance(clause, dict):
+            continue
+        if clause.get("kind") not in ("capability", "constraint"):
+            continue
+        expected = {
+            normalize(linguistics.canonical_phrase(action))
+            for action in specification.clause_actions(
+                clause.get("source") or "")
+        }
+        missing = expected - verbs.get(clause.get("id"), set())
+        if missing:
+            gaps[clause.get("id")] = sorted(missing)
+    return gaps
+
+
 def coverage(inventory, records):
     expected = {
         clause.get("id") for clause in inventory.get("clauses") or ()
@@ -191,10 +252,27 @@ def coverage(inventory, records):
         item.get("clause_id") for item in records or ()
         if isinstance(item, dict) and item.get("clause_id")
     }
+    gaps = action_gaps(inventory, records)
+    expected_actions = 0
+    missing_actions = 0
+    for clause in inventory.get("clauses") or ():
+        if not isinstance(clause, dict):
+            continue
+        if clause.get("kind") not in ("capability", "constraint"):
+            continue
+        expected_actions += len(specification.clause_actions(
+            clause.get("source") or ""))
+        missing_actions += len(gaps.get(clause.get("id"), ()))
     return {
         "expected": len(expected),
         "covered": len(expected & covered),
         "ratio": (len(expected & covered) / len(expected)) if expected else 1.0,
+        "actions_expected": expected_actions,
+        "actions_missing": missing_actions,
+        "action_ratio": (
+            (expected_actions - missing_actions) / expected_actions
+            if expected_actions else 1.0
+        ),
     }
 
 

@@ -476,10 +476,12 @@ class Pipeline:
             covered = {
                 record.get("clause_id") for record in clause_records
             }
+            gaps = clause_intents.action_gaps(audit, clause_records)
             for clause in audit["clauses"]:
                 clause_id = clause.get("id")
-                if (clause.get("kind") not in ("capability", "constraint")
-                        or clause_id in covered):
+                if clause.get("kind") not in ("capability", "constraint"):
+                    continue
+                if clause_id in covered and clause_id not in gaps:
                     continue
                 focused_inventory = {"clauses": [clause]}
                 focused_candidates = clause_intents.candidates(
