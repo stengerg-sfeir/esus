@@ -342,6 +342,7 @@ def capability_plan():
                 json_object([
                     ("capabilities", "capability-list"),
                     ("technical_concerns", "technical-concern-list"),
+                    ("excluded_clauses", "excluded-clause-list"),
                 ]),
             ),
             rule("capability-list", json_list("capability", 0, 20)),
@@ -349,6 +350,7 @@ def capability_plan():
                 "capability",
                 json_object([
                     ("id", "identifier"),
+                    ("clause_ids", json_list("identifier", 1, 12)),
                     ("capability", "string"),
                     ("evidence", "string"),
                 ]),
@@ -358,6 +360,7 @@ def capability_plan():
                 "technical-concern",
                 json_object([
                     ("id", "identifier"),
+                    ("clause_ids", json_list("identifier", 1, 12)),
                     ("concern", "string"),
                     ("kind", "technical-kind"),
                     ("evidence", "string"),
@@ -367,6 +370,15 @@ def capability_plan():
             rule("technical-kind", _enum(
                 "transaction", "validation", "error_handling",
                 "persistence", "other")),
+            rule("excluded-clause-list",
+                 json_list("excluded-clause", 0, 40)),
+            rule("excluded-clause", json_object([
+                ("clause_ids", json_list("identifier", 1, 12)),
+                ("owner", "excluded-owner"),
+                ("reason", "string"),
+            ])),
+            rule("excluded-owner", _enum(
+                "repository", "technical", "none", "unknown")),
         ]
     )
 

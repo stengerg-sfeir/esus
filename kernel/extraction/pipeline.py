@@ -18,6 +18,7 @@ from kernel.consistency.checks_surface import check_flag_coverage, check_surface
 from kernel.consistency.report import Report
 from kernel.extraction import (
     adapters_mechanical,
+    capabilities as capability_ops,
     classification,
     clause_intentions as clause_intents,
     command_lines,
@@ -936,23 +937,63 @@ class Pipeline:
         if plan is not None:
             if SERVICE_PLAN_LLM and self.llm is not None:
                 capability_intentions = self._capability_intentions()
-                capability_payload = self._generate(
+                audit = self.documents.get(SPECIFICATION_AUDIT) or {}
+                actionable_ids = [
+                    clause.get("id") for clause in audit.get("clauses") or ()
+                    if isinstance(clause, dict)
+                    and clause.get("kind") in ("capability", "constraint")
+                ]
+                first_payload = self._generate(
                     "capability_plan",
                     prompts.capability_plan(
                         capability_intentions,
                         command_leaves,
                         entity_names,
+                        actionable_ids=actionable_ids,
                     ),
                     grammar_open.capability_plan(),
                     store=True,
                 )
-                capabilities = (
-                    capability_payload.get("capabilities")
-                    if isinstance(capability_payload, dict) else None
-                )
-                if isinstance(capability_payload, dict):
+                capability_payload = first_payload
+                if isinstance(first_payload, dict):
+                    capability_payload, capability_issues = (
+                        capability_ops.normalize(
+                            first_payload, audit, self.log))
+                    if (capability_issues
+                            or capability_payload["coverage"]["ratio"] < 1.0):
+                        repaired = self._generate(
+                            "capability_plan",
+                            prompts.capability_plan(
+                                capability_intentions,
+                                command_leaves,
+                                entity_names,
+                                actionable_ids=actionable_ids,
+                                feedback=capability_issues,
+                                previous=first_payload,
+                            ),
+                            grammar_open.capability_plan(),
+                            store=False,
+                        )
+                        if isinstance(repaired, dict):
+                            repaired, repaired_issues = capability_ops.normalize(
+                                repaired, audit, self.log)
+                            if repaired["coverage"]["ratio"] > \
+                                    capability_payload["coverage"]["ratio"]:
+                                capability_payload = repaired
+                                capability_issues = repaired_issues
+                                self.log.write(
+                                    "[ok] capability plan: repair improved "
+                                    "clause coverage")
+                            else:
+                                self.log.write(
+                                    "[!] capability plan: repair did not improve "
+                                    "clause coverage")
+                    self.documents["capability_plan"] = capability_payload
+                    capabilities = capability_payload.get("capabilities")
                     self.documents[TECHNICAL_CONCERNS] = (
                         capability_payload.get("technical_concerns") or [])
+                else:
+                    capabilities = None
                 responsibilities = None
                 if capabilities is not None:
                     responsibilities = self._generate(

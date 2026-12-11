@@ -108,6 +108,7 @@ def check_prompt(name, path):
     blockers.extend(contract_record_findings(path))
     blockers.extend(open_review_findings(path))
     blockers.extend(specification_review_findings(path))
+    blockers.extend(capability_coverage_findings(path))
     blockers.sort(key=lambda f: (f.rule, f.message))
     return blockers, risks, report
 
@@ -123,6 +124,25 @@ def specification_review_findings(path):
         "warning", "open_human_review",
         f"{len(questions)} unanswered specification question(s); run the "
         "specification review before generation",
+    )]
+
+
+def capability_coverage_findings(path):
+    """A capability plan that leaves an actionable clause uncovered is not ready."""
+    documents = load_documents(path, Report("probe"))
+    plan = documents.get("capability_plan")
+    if not isinstance(plan, dict):
+        return []
+    coverage = plan.get("coverage")
+    if not isinstance(coverage, dict):
+        return []
+    missing = [value for value in coverage.get("missing") or () if value]
+    if not missing:
+        return []
+    return [Finding(
+        "warning", "open_human_review",
+        f"{len(missing)} actionable clause(s) have no capability owner: "
+        f"{', '.join(missing)}; repair the capability plan before generation",
     )]
 
 

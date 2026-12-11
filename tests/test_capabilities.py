@@ -1,0 +1,88 @@
+"""Capabilities are normalized against actionable R clauses."""
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from kernel.extraction import capabilities, grammar_check, grammar_open, prompts  # noqa: E402
+
+
+def inventory():
+    return {"clauses": [
+        {"id": "R1", "source": "Staff manage bookings.",
+         "kind": "capability", "status": "complete"},
+        {"id": "R2", "source": "The ISBN must be unique.",
+         "kind": "constraint", "status": "complete"},
+        {"id": "R3", "source": "Keep the application easy to maintain.",
+         "kind": "quality", "status": "complete"},
+        {"id": "R4", "source": "Persist bookings in SQLite.",
+         "kind": "capability", "status": "complete"},
+    ]}
+
+
+class CapabilityPlanTests(unittest.TestCase):
+    def test_every_actionable_clause_is_covered_exactly_once(self):
+        body = {
+            "capabilities": [{
+                "id": "C9", "clause_ids": ["R1"],
+                "capability": "manage bookings", "evidence": "R1"}],
+            "technical_concerns": [{
+                "id": "T4", "clause_ids": ["R4"],
+                "concern": "persist bookings", "kind": "persistence",
+                "evidence": "R4", "handled_by": "repository"}],
+            "excluded_clauses": [{
+                "clause_ids": ["R2"], "owner": "repository",
+                "reason": "database uniqueness constraint"}],
+        }
+        normalized, issues = capabilities.normalize(body, inventory())
+        self.assertEqual(issues, [])
+        self.assertEqual(normalized["coverage"]["ratio"], 1.0)
+        self.assertEqual(normalized["capabilities"][0]["id"], "C1")
+        self.assertEqual(
+            normalized["technical_concerns"][0]["id"], "T1")
+
+    def test_unknown_or_missing_clause_ids_are_rejected(self):
+        body = {
+            "capabilities": [{
+                "id": "C1", "clause_ids": ["R99"],
+                "capability": "invented", "evidence": ""}],
+            "technical_concerns": [],
+            "excluded_clauses": [],
+        }
+        normalized, issues = capabilities.normalize(body, inventory())
+        self.assertEqual(normalized["capabilities"], [])
+        self.assertTrue(any("unknown clause_ids" in issue for issue in issues))
+        self.assertEqual(normalized["coverage"]["missing"], ["R1", "R2", "R4"])
+
+    def test_duplicate_clause_coverage_is_reported(self):
+        body = {
+            "capabilities": [
+                {"id": "C1", "clause_ids": ["R1"],
+                 "capability": "manage bookings", "evidence": "R1"},
+                {"id": "C2", "clause_ids": ["R1"],
+                 "capability": "cancel bookings", "evidence": "R1"},
+            ],
+            "technical_concerns": [],
+            "excluded_clauses": [],
+        }
+        normalized, issues = capabilities.normalize(body, inventory())
+        self.assertEqual(len(normalized["capabilities"]), 1)
+        self.assertTrue(any("already covered" in issue for issue in issues))
+        self.assertEqual(normalized["coverage"]["missing"], ["R2", "R4"])
+
+    def test_prompt_and_grammar_require_clause_ids(self):
+        prompt = prompts.capability_plan(
+            ["R1: manage booking"], ["book"], ["Booking"])
+        self.assertIn("clause_ids", prompt)
+        self.assertIn("exactly once", prompt)
+        self.assertIn("excluded_clauses", prompt)
+        self.assertEqual(grammar_check.check(grammar_open.capability_plan()), [])
+        grammar = grammar_open.capability_plan()
+        self.assertIn("clause_ids", grammar)
+        self.assertIn("excluded-clause", grammar)
+
+
+if __name__ == "__main__":
+    unittest.main()

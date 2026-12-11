@@ -732,28 +732,47 @@ def service_block(vocabulary):
     return f"{NAMES_HEADING}\nServices:\n{vocabulary.service_block()}"
 
 
-def capability_plan(intentions, commands, entities):
+def capability_plan(intentions, commands, entities, actionable_ids=(),
+                    feedback=(), previous=None):
     """Stage A: coarse business capabilities, before responsibilities/services."""
     system = (
         "You extract stable business capabilities from intentions, commands "
         "and entities. Return JSON only. Do not name a service or a repository."
     )
+    ids = [str(value) for value in actionable_ids or () if str(value).strip()]
     lines = [
         "A capability is a cohesive business ability, not a method or a "
         "single CRUD action. Group related intentions/actions into one capability.",
+        "Every capability and technical concern must cite one or more "
+        "actionable clause ids from the intentions list below. Every "
+        "actionable clause must be covered exactly once by a capability, a "
+        "technical concern, or excluded_clauses. Never invent a clause id.",
         "A capability may span several entities. A validation or policy "
         "capability is valid when it is a real business decision, not merely "
         "technical input checking.",
         "",
         "Do not make plain create/read/update/delete persistence a capability. "
-        "Those actions belong to the repository or the CLI adapter; only "
-        "business policy, validation, coordination or a non-trivial query is "
-        "a capability.",
+        "Those actions belong to the repository or the CLI adapter; put their "
+        "clauses in excluded_clauses with owner repository. Use excluded_clauses "
+        "with owner none/technical for non-actionable quality or context.",
         "",
         "Technical concerns are NOT capabilities. Put atomicity, database "
         "transactions, input-shape validation, persistence and error-mapping "
-        "concerns in technical_concerns; they are implemented by the "
-        "transaction/CLI/error layers, not by a service.",
+        "concerns in technical_concerns with the clause ids they serve; they "
+        "are implemented by the transaction/CLI/error layers, not by a service.",
+        "The only actionable clause ids are: "
+        + (", ".join(ids) if ids else "(none)")
+        + ". Never cite a context/quality clause id.",
+        "A clause must not appear in both technical_concerns and excluded_clauses.",
+        "",
+        *(("Previous invalid capability plan:",
+           json.dumps(previous, ensure_ascii=False, sort_keys=True),
+           "It was rejected because:",
+           *(f"- {item}" for item in feedback or ()),
+           "Return the complete plan again, covering every actionable clause "
+           "exactly once.",
+           "")
+          if feedback else ()),
         "",
         "Intentions:",
         *(f"{index}. {text}" for index, text in enumerate(intentions or (), 1)),
@@ -765,11 +784,15 @@ def capability_plan(intentions, commands, entities):
         *(f"- {entity}" for entity in entities or ()),
         "",
         'Output strictly in English as JSON: {"capability_plan": {'
-        '"capabilities": [{"id": "C1", "capability": "...", '
-        '"evidence": "..."}], '
-        '"technical_concerns": [{"id": "T1", "concern": "...", '
+        '"capabilities": [{"id": "C1", "clause_ids": ["R1", "R2"], '
+        '"capability": "...", "evidence": "..."}], '
+        '"technical_concerns": [{"id": "T1", "clause_ids": ["R3"], '
+        '"concern": "...", '
         '"kind": "transaction|validation|error_handling|persistence|other", '
-        '"evidence": "...", "handled_by": "..."}]}}.',
+        '"evidence": "...", "handled_by": "..."}], '
+        '"excluded_clauses": [{"clause_ids": ["R4"], '
+        '"owner": "repository|technical|none|unknown", '
+        '"reason": "..."}]}}.',
     ]
     return _chat_prompt(system, "\n".join(lines))
 
