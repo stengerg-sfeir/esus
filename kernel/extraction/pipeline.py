@@ -437,6 +437,18 @@ class Pipeline:
             ]
         return list(self.documents.get(INTENTIONS) or ())
 
+    def _stable_intention_sources(self):
+        """Clause sources for explicit names; raw intentions are only a fallback."""
+        audit = self.documents.get(SPECIFICATION_AUDIT) or {}
+        clauses = audit.get("clauses") if isinstance(audit, dict) else ()
+        sources = [
+            clause.get("source") for clause in clauses
+            if isinstance(clause, dict) and clause.get("source")
+        ]
+        if sources:
+            return sources
+        return list(self.documents.get(INTENTIONS) or ())
+
     def _step_intentions(self, requirements):
         audit = specification.audit(requirements)
         self.documents[SPECIFICATION_AUDIT] = audit
@@ -1099,7 +1111,7 @@ class Pipeline:
                     "intention service names"
                 )
             plan = service_plan.apply_explicit_services(
-                plan, self.documents.get(INTENTIONS) or (), log=self.log,
+                plan, self._stable_intention_sources(), log=self.log,
             )
         service_names = plan.names if plan is not None else ()
         plan_block = prompts.service_plan_block(
