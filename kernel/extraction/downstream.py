@@ -17,7 +17,7 @@ from kernel.extraction.decisions import requirements_sha
 
 DOWNSTREAM_DECISIONS_NAME = "downstream_decisions.json"
 DOWNSTREAM_DECISIONS_KEY = "downstream_decisions"
-KINDS = ("method_contract", "pattern_match")
+KINDS = ("method_contract", "method_slot", "pattern_match")
 
 
 def contract_key(record):
@@ -143,6 +143,28 @@ def apply_contracts(contracts, decisions):
         else:
             result.append(record)
     return normalize_contracts(result)
+
+
+def apply_slots(records, decisions):
+    """Overlay frozen slot answers on a method-slots list."""
+    frozen = {
+        item["key"]: item.get("value")
+        for item in decisions or ()
+        if item.get("kind") == "method_slot"
+    }
+    by_key = {}
+    for raw in records or ():
+        if not isinstance(raw, dict):
+            continue
+        key = contract_key(raw)
+        if not key:
+            continue
+        value = frozen.get(key)
+        by_key[key] = dict(value) if isinstance(value, dict) else dict(raw)
+    for key, value in frozen.items():
+        if key not in by_key and isinstance(value, dict):
+            by_key[key] = dict(value)
+    return [by_key[key] for key in sorted(by_key)]
 
 
 def apply_patterns(matches, decisions):

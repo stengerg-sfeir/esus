@@ -39,6 +39,7 @@ from kernel import pattern_rules  # noqa: E402
 from kernel.consistency.loader import load_requirements  # noqa: E402
 from kernel.consistency.naming import normalize  # noqa: E402
 from kernel.extraction import contracts as contract_rules  # noqa: E402
+from kernel.extraction import downstream  # noqa: E402
 from kernel.extraction.decisions import requirements_sha  # noqa: E402
 
 DATE_TYPES = ("date", "datetime")
@@ -1247,6 +1248,8 @@ def collect_contracts(output_dir):
     files = generator.render_program(ctx, stats)
     existing, _dropped = contract_rules.load_method_contracts(
         output_dir, requirements)
+    existing = downstream.apply_contracts(
+        existing, downstream.load_decisions(output_dir, requirements))
     decided = {(record.get("holder"), record.get("method"))
                for record in existing}
     services = {}
@@ -1830,6 +1833,13 @@ def run_review(output_dir, input_fn=input, out_fn=print):
         records.append(record)
         answered += 1
     contract_rules.save_method_contracts(output_dir, records)
+    requirements = load_requirements(output_dir)
+    decisions = downstream.load_decisions(output_dir, requirements)
+    for record in records:
+        decisions = downstream.freeze(
+            output_dir, decisions, "method_contract",
+            downstream.contract_key(record), record,
+            requirements_text=requirements)
     out_fn(f"answered {answered} of {len(proposals)}; contracts in "
            f"{contract_rules.METHOD_CONTRACTS_NAME}")
     return len(proposals), answered

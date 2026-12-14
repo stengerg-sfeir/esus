@@ -32,6 +32,7 @@ import pipeline.generator as generator  # noqa: E402
 from kernel import codegen  # noqa: E402
 from kernel.consistency.loader import load_requirements  # noqa: E402
 from kernel.consistency.naming import normalize  # noqa: E402
+from kernel.extraction import downstream
 from kernel.extraction.decisions import requirements_sha
 from kernel.extraction.provenance import current_provenance, provenance_matches, stamp_payload  # noqa: E402
 
@@ -59,7 +60,10 @@ def load_method_slots(output_dir):
     if not provenance_matches(payload, current_provenance(output_dir)):
         return []
     records = payload.get(generator.METHOD_SLOTS_KEY)
-    return [item for item in records] if isinstance(records, list) else []
+    records = [item for item in records] if isinstance(records, list) else []
+    requirements = load_requirements(output_dir)
+    return downstream.apply_slots(
+        records, downstream.load_decisions(output_dir, requirements))
 
 
 def save_method_slots(output_dir, records):
@@ -539,6 +543,14 @@ def run_review(output_dir, input_fn=input, out_fn=print):
         records.append(record)
         answered += 1
     save_method_slots(output_dir, records)
+    requirements = load_requirements(output_dir)
+    decisions = downstream.load_decisions(output_dir, requirements)
+    for record in records:
+        key = downstream.contract_key(record)
+        if key:
+            decisions = downstream.freeze(
+                output_dir, decisions, "method_slot", key, record,
+                requirements_text=requirements)
     out_fn(f"answered {answered} of {len(questions)}; slots in {generator.METHOD_SLOTS_NAME}")
     return len(questions), answered
 
