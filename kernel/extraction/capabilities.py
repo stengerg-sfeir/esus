@@ -164,24 +164,102 @@ def normalize(payload, inventory, log=None):
             return []
         return clause_ids
 
+    # A mixed capability/constraint record must not erase its valid capability
+    # and its constraints.  Split the record deterministically: keep the
+    # capability-kind ids in the capability, and route the remaining actionable
+    # ids to the concern/exclusion stages that own them.
+    declared_technical = set()
+    for record in body.get("technical_concerns") or ():
+        if isinstance(record, dict):
+            declared_technical.update(_ids(record.get("clause_ids")))
+    declared_excluded = set()
+    for record in body.get("excluded_clauses") or ():
+        if isinstance(record, dict):
+            declared_excluded.update(
+                _ids(record.get("clause_ids") or record.get("clause_id")))
+    rescued_technical = []
+    rescued_excluded = []
+
     capabilities = []
     for record in body.get("capabilities") or ():
         if not isinstance(record, dict):
             continue
+        label = f"capability {record.get('id')}"
         text = str(record.get("capability") or "").strip()
-        clause_ids = clause_ids_for(
-            record, f"capability {record.get('id')}", {"capability"})
-        if not text or not clause_ids:
-            if not text:
-                issues.append(f"capability {record.get('id')}: empty text")
+        raw_ids = _ids(record.get("clause_ids"))
+        if not raw_ids:
+            issues.append(f"{label}: missing clause_ids")
             continue
-        seen.update(clause_ids)
+        unknown = [value for value in raw_ids if value not in clauses]
+        if unknown:
+            issues.append(f"{label}: unknown clause_ids {unknown!r}")
+            raw_ids = [value for value in raw_ids if value in clauses]
+        capability_ids = [
+            value for value in raw_ids
+            if clauses[value].get("kind") == "capability"
+        ]
+        constraints = [
+            value for value in raw_ids
+            if clauses[value].get("kind") == "constraint"
+        ]
+        other_invalid = [
+            value for value in raw_ids
+            if value not in capability_ids and value not in constraints
+        ]
+        repeated = [value for value in capability_ids if value in seen]
+        if repeated:
+            issues.append(f"{label}: clause ids already covered {repeated!r}")
+            capability_ids = [
+                value for value in capability_ids if value not in seen
+            ]
+        if constraints:
+            new_constraints = [
+                value for value in constraints
+                if value not in declared_technical
+                and value not in declared_excluded
+                and value not in seen
+            ]
+            if new_constraints:
+                rescued_technical.append({
+                    "id": None,
+                    "clause_ids": new_constraints,
+                    "concern": " | ".join(
+                        clauses[value].get("source") or ""
+                        for value in new_constraints),
+                    "kind": "validation",
+                    "evidence": "constraint clause(s) split from capability",
+                    "handled_by": "business policy",
+                })
+        if other_invalid:
+            new_excluded = [
+                value for value in other_invalid
+                if value not in declared_excluded and value not in seen
+            ]
+            if new_excluded:
+                rescued_excluded.append({
+                    "clause_ids": new_excluded,
+                    "owner": "none",
+                    "reason": "non-actionable clause split from capability",
+                })
+        if not text:
+            issues.append(f"{label}: empty text")
+        if not capability_ids:
+            continue
+        seen.update(capability_ids)
         capabilities.append({
             "id": record.get("id"),
-            "clause_ids": clause_ids,
+            "clause_ids": capability_ids,
             "capability": text,
             "evidence": str(record.get("evidence") or ""),
         })
+
+    body = dict(body)
+    if rescued_technical:
+        body["technical_concerns"] = list(
+            body.get("technical_concerns") or ()) + rescued_technical
+    if rescued_excluded:
+        body["excluded_clauses"] = list(
+            body.get("excluded_clauses") or ()) + rescued_excluded
 
     technical = []
     for record in body.get("technical_concerns") or ():

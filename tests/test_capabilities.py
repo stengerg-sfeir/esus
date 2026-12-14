@@ -131,9 +131,33 @@ class CapabilityPlanTests(unittest.TestCase):
 
         body["capabilities"][0]["clause_ids"] = ["R1", "R2"]
         normalized, issues = capabilities.normalize(body, inventory())
-        self.assertEqual(normalized["capabilities"], [])
-        self.assertTrue(any("invalid kind" in issue for issue in issues))
-        self.assertEqual(normalized["coverage"]["missing"], ["R1", "R4"])
+        self.assertEqual(
+            [item["clause_ids"] for item in normalized["capabilities"]],
+            [["R1"]])
+        self.assertEqual(
+            [item["clause_ids"] for item in normalized["technical_concerns"]],
+            [["R2"]])
+        self.assertFalse(any("invalid kind" in issue for issue in issues))
+        self.assertEqual(normalized["coverage"]["missing"], ["R4"])
+
+    def test_mixed_capability_and_constraints_are_split_not_lost(self):
+        body = {
+            "capabilities": [{
+                "id": "C1", "clause_ids": ["R1", "R2"],
+                "capability": "manage bookings", "evidence": ""}],
+            "technical_concerns": [],
+            "excluded_clauses": [],
+        }
+        normalized, issues = capabilities.normalize(body, inventory())
+        self.assertFalse(any("invalid kind" in issue for issue in issues))
+        self.assertFalse(any("empty text" in issue for issue in issues))
+        self.assertEqual(
+            [item["clause_ids"] for item in normalized["capabilities"]],
+            [["R1"]])
+        self.assertEqual(
+            [item["clause_ids"] for item in normalized["technical_concerns"]],
+            [["R2"]])
+        self.assertEqual(normalized["coverage"]["missing"], ["R4"])
 
     def test_technical_labels_and_context_exclusions_are_source_derived(self):
         local = {"clauses": [

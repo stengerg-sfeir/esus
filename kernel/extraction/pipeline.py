@@ -419,11 +419,19 @@ class Pipeline:
 
     def _capability_intentions(self):
         """Stable inputs for capability discovery, with raw prose as fallback."""
+        audit = self.documents.get(SPECIFICATION_AUDIT) or {}
+        clauses = audit.get("clauses") if isinstance(audit, dict) else ()
+        kinds = {
+            clause.get("id"): clause.get("kind")
+            for clause in clauses or ()
+            if isinstance(clause, dict) and clause.get("id")
+        }
         records = self.documents.get(CLAUSE_INTENTIONS) or ()
         if records:
             return [
-                f"{record.get('clause_id')}: {record.get('verb')} "
-                f"{record.get('object')}"
+                f"{record.get('clause_id')} "
+                f"[{kinds.get(record.get('clause_id'), 'unknown')}]: "
+                f"{record.get('verb')} {record.get('object')}"
                 + (f" ({record.get('qualifier')})"
                    if record.get("qualifier") else "")
                 for record in records if isinstance(record, dict)
@@ -432,7 +440,8 @@ class Pipeline:
         clauses = audit.get("clauses") if isinstance(audit, dict) else ()
         if clauses:
             return [
-                f"{clause.get('id')}: {clause.get('source')}"
+                f"{clause.get('id')} [{clause.get('kind')}]: "
+                f"{clause.get('source')}"
                 for clause in clauses if isinstance(clause, dict)
             ]
         return list(self.documents.get(INTENTIONS) or ())

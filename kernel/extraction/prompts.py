@@ -763,6 +763,12 @@ def capability_plan(intentions, commands, entities, actionable_ids=(),
         "A clause whose kind is constraint must be a technical concern, never "
         "a capability and never an excluded clause. A constraint is a policy "
         "or validation rule.",
+        "The intention lines below include each clause kind. Use only "
+        "[capability] ids in capabilities; use [constraint] ids in "
+        "technical_concerns. Never mix a constraint id into a capability.",
+        "If a previous capability mixed a capability id with constraint ids, "
+        "split it: keep only the capability id in capabilities and put every "
+        "constraint id in technical_concerns.",
         "The only actionable clause ids are: "
         + (", ".join(ids) if ids else "(none)")
         + ". Never cite a context/quality clause id.",
