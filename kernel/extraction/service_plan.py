@@ -283,7 +283,139 @@ def apply_service_decisions(plan, responsibilities, decisions, entities,
     )
 
 
-def normalize_assignments(capabilities, payload, log=None):
+def _term_variants(value):
+    """Normalized forms of a name and its common plural spelling."""
+    base = normalize(value)
+    if not base:
+        return set()
+    values = {base}
+    if base.endswith("ies") and len(base) > 3:
+        values.add(base[:-3] + "y")
+    elif base.endswith("es") and len(base) > 2:
+        values.add(base[:-2])
+    elif base.endswith("s") and len(base) > 1:
+        values.add(base[:-1])
+    return values
+
+
+def _inventory_clauses(inventory):
+    if isinstance(inventory, dict) and "specification_audit" in inventory:
+        inventory = inventory.get("specification_audit") or {}
+    records = inventory.get("clauses") if isinstance(inventory, dict) else ()
+    return {
+        record.get("id"): record
+        for record in records or ()
+        if isinstance(record, dict) and record.get("id")
+    }
+
+
+def mechanical_capabilities(capabilities, inventory, data_models, components,
+                            responsibilities):
+    """Capabilities whose whole content is repository CRUD/query/data shape.
+
+    The action vocabulary comes from the extracted command surface and its
+    CRUD operations, not from a hand-written verb list.  A clause that only
+    lists fields of one entity is data shape.  A capability carrying a
+    validation responsibility is deliberately kept as a service candidate:
+    it may encode a real policy.
+    """
+    clauses = _inventory_clauses(inventory)
+    comp = _components(components)
+    models = data_models
+    if isinstance(models, dict):
+        models = models.get("data_models") or ()
+    entity_variants = {}
+    field_terms = set()
+    for model in _dicts(models):
+        name = _name(model.get("name"))
+        if not name:
+            continue
+        entity_variants[name] = _term_variants(name)
+        for field in _dicts(model.get("fields")):
+            field_name = _name(field.get("name"))
+            if field_name:
+                field_terms.update(_term_variants(field_name))
+    for item in _dicts(comp.get("crud_services")):
+        name = _name(item.get("entity"))
+        if name:
+            entity_variants.setdefault(name, _term_variants(name))
+    if not entity_variants:
+        return ()
+
+    mechanical_actions = set()
+    for item in _dicts(comp.get("crud_services")):
+        for operation in item.get("operations") or ():
+            mechanical_actions.update(_term_variants(operation))
+    facade = comp.get("facade")
+    invocation = facade.get("invocation") if isinstance(facade, dict) else {}
+    commands = _dicts(invocation.get("commands")
+                      if isinstance(invocation, dict) else ())
+    entity_terms = set().union(*entity_variants.values())
+    field_and_key_terms = field_terms | entity_terms | {"id"}
+    for command in commands:
+        root = normalize(command.get("name"))
+        if root not in entity_terms:
+            continue
+        for subcommand in _dicts(command.get("subcommands")):
+            options = [
+                normalize(option.get("name"))
+                for option in _dicts(subcommand.get("options"))
+                if _name(option.get("name"))
+            ]
+            if all(option in field_and_key_terms or not option
+                   for option in options):
+                name = _name(subcommand.get("name"))
+                if name:
+                    mechanical_actions.add(normalize(name))
+
+    def clause_is_mechanical(clause):
+        actions = set()
+        for action in clause.get("actions") or ():
+            actions.update(_term_variants(action))
+        if actions and actions <= mechanical_actions:
+            return True
+        objects = set()
+        for value in clause.get("objects") or ():
+            objects.update(_term_variants(value))
+        field_hits = objects & field_terms
+        entity_hits = {
+            name for name, variants in entity_variants.items()
+            if objects & variants
+        }
+        if len(entity_hits) != 1:
+            return False
+        # A single-entity clause that names one of that entity's fields and
+        # no other entity is a data/query shape.  This covers a search clause
+        # even when the stage's surface is still the flat CRUD plan and has
+        # not yet been expanded into its command/subcommand form.
+        return bool(field_hits)
+
+    validation_caps = {
+        str(item.get("capability") or "").strip()
+        for item in responsibilities or ()
+        if isinstance(item, dict)
+        and str(item.get("kind") or "").strip() == "validation"
+    }
+    mechanical = set()
+    for capability in capabilities or ():
+        if not isinstance(capability, dict):
+            continue
+        identifier = str(capability.get("id") or "").strip()
+        clause_ids = [
+            str(value).strip() for value in capability.get("clause_ids") or ()
+            if str(value).strip()
+        ]
+        if (not identifier or identifier in validation_caps or not clause_ids):
+            continue
+        if all(
+                clause_id in clauses
+                and clause_is_mechanical(clauses[clause_id])
+                for clause_id in clause_ids):
+            mechanical.add(identifier)
+    return tuple(sorted(mechanical, key=name_key))
+
+
+def normalize_assignments(capabilities, payload, log=None, mechanical_ids=()):
     """Give every capability exactly one owner.
 
     A service owner wins over a non-service owner when the model emits both.
@@ -292,6 +424,9 @@ def normalize_assignments(capabilities, payload, log=None):
     """
     if not isinstance(payload, dict):
         return payload
+    mechanical = {
+        str(value).strip() for value in mechanical_ids or () if str(value).strip()
+    }
     capability_ids = {
         item.get("id") for item in capabilities or ()
         if isinstance(item, dict) and item.get("id")
@@ -316,10 +451,13 @@ def normalize_assignments(capabilities, payload, log=None):
         for capability, names in service_candidates.items()
     }
     cleaned_services = []
+    moved_mechanical = []
     for service, name, caps in service_records:
         kept = [cap for cap in caps if chosen.get(cap) == name]
-        if kept:
-            cleaned_services.append({**service, "capabilities": kept})
+        business = [cap for cap in kept if cap not in mechanical]
+        moved_mechanical.extend(cap for cap in kept if cap in mechanical)
+        if business:
+            cleaned_services.append({**service, "capabilities": business})
     non_service = []
     seen = set()
     for item in payload.get("non_service_capabilities") or ():
@@ -331,6 +469,18 @@ def normalize_assignments(capabilities, payload, log=None):
         seen.add(capability)
         if capability not in chosen:
             non_service.append(item)
+    for capability in moved_mechanical:
+        if capability in seen:
+            continue
+        seen.add(capability)
+        non_service.append({
+            "capability": capability,
+            "owner": "repository",
+            "rationale": (
+                "Mechanical CRUD/query/data capability: a repository operation "
+                "or the data model owns it, so it cannot justify a service."
+            ),
+        })
     result = {
         **payload,
         "services": cleaned_services,
@@ -345,6 +495,10 @@ def normalize_assignments(capabilities, payload, log=None):
             log.write(
                 "[ok] capability services: resolved duplicate owners for "
                 + ", ".join(sorted(duplicates)))
+        if moved_mechanical:
+            log.write(
+                "[ok] capability services: moved mechanical capabilities to "
+                "repository: " + ", ".join(sorted(set(moved_mechanical))))
     return result
 
 

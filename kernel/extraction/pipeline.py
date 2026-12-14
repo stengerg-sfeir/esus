@@ -1057,9 +1057,18 @@ class Pipeline:
                         grammar_open.capability_services(),
                         store=True,
                     )
+                    mechanical_ids = ()
                     if decisions is not None:
+                        mechanical_ids = service_plan.mechanical_capabilities(
+                            capabilities,
+                            audit,
+                            self.documents.get(DATA_MODELS),
+                            self.documents.get(COMPONENTS),
+                            responsibilities,
+                        )
                         decisions = service_plan.normalize_assignments(
-                            capabilities, decisions, self.log)
+                            capabilities, decisions, self.log,
+                            mechanical_ids=mechanical_ids)
                         coverage = service_plan.assignment_coverage(
                             capabilities, decisions)
                         coverage_issues = (
@@ -1085,7 +1094,8 @@ class Pipeline:
                             )
                             if isinstance(repaired, dict):
                                 repaired = service_plan.normalize_assignments(
-                                    capabilities, repaired, self.log)
+                                    capabilities, repaired, self.log,
+                                    mechanical_ids=mechanical_ids)
                                 repaired_coverage = (
                                     service_plan.assignment_coverage(
                                         capabilities, repaired))

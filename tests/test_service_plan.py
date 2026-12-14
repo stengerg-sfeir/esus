@@ -217,6 +217,96 @@ class ServicePlanTests(unittest.TestCase):
         self.assertIn("stock restoration", plan.reason("OrderService"))
         self.assertNotIn("ListService", plan.names)
 
+    def test_mechanical_crud_and_query_capability_cannot_form_a_service(self):
+        inventory = {"clauses": [
+            {"id": "R1", "kind": "capability", "actions": ["create"],
+             "objects": ["book", "books"]},
+            {"id": "R2", "kind": "capability", "actions": ["search"],
+             "objects": ["book", "books", "title"]},
+        ]}
+        components = {
+            "crud_services": [{"entity": "Book", "operations": OPERATIONS}],
+            "facade": {"invocation": {"commands": [{
+                "name": "Book",
+                "subcommands": [
+                    {"name": "add", "options": [
+                        {"name": "--title"}]},
+                    {"name": "search", "options": [
+                        {"name": "--title"}]},
+                ],
+            }]}},
+        }
+        models = [{"name": "Book", "fields": [
+            {"name": "id"}, {"name": "title"}]}]
+        capabilities = [{"id": "C1", "clause_ids": ["R1", "R2"],
+                         "capability": "manage books"}]
+        responsibilities = [{"id": "R1", "capability": "C1",
+                             "responsibility": "create and search books",
+                             "kind": "business_capability"}]
+        mechanical = service_plan.mechanical_capabilities(
+            capabilities, inventory, models, components, responsibilities)
+        self.assertEqual(mechanical, ("C1",))
+        payload = {
+            "services": [{
+                "service_name": "BookService",
+                "root_entities": ["Book"],
+                "rationale": "manage books",
+                "capabilities": ["C1"],
+            }],
+            "non_service_capabilities": [],
+        }
+        decisions = service_plan.normalize_assignments(
+            capabilities, payload, mechanical_ids=mechanical)
+        self.assertEqual(decisions["services"], [])
+        self.assertEqual(
+            decisions["non_service_capabilities"][0]["capability"], "C1")
+        coverage = service_plan.assignment_coverage(
+            capabilities, decisions)
+        self.assertEqual(coverage["ratio"], 1.0)
+
+    def test_attribute_only_capability_is_mechanical(self):
+        inventory = {"clauses": [{
+            "id": "R1", "kind": "capability", "actions": ["have"],
+            "objects": ["employee", "name", "email", "age"],
+        }]}
+        components = {
+            "crud_services": [{"entity": "Employee",
+                               "operations": OPERATIONS}],
+            "facade": {"invocation": {"commands": []}},
+        }
+        models = [{"name": "Employee", "fields": [
+            {"name": "id"}, {"name": "name"}, {"name": "email"},
+            {"name": "age"}]}]
+        capabilities = [{"id": "C1", "clause_ids": ["R1"],
+                         "capability": "employee data"}]
+        responsibilities = [{"id": "R1", "capability": "C1",
+                             "responsibility": "an employee has fields",
+                             "kind": "business_capability"}]
+        self.assertEqual(
+            service_plan.mechanical_capabilities(
+                capabilities, inventory, models, components, responsibilities),
+            ("C1",))
+
+    def test_validation_keeps_a_business_service_candidate(self):
+        inventory = {"clauses": [{
+            "id": "R1", "kind": "capability", "actions": ["create"],
+            "objects": ["book"],
+        }]}
+        components = {
+            "crud_services": [{"entity": "Book", "operations": OPERATIONS}],
+            "facade": {"invocation": {"commands": []}},
+        }
+        models = [{"name": "Book", "fields": [{"name": "id"}]}]
+        capabilities = [{"id": "C1", "clause_ids": ["R1"],
+                         "capability": "manage books"}]
+        responsibilities = [{"id": "R1", "capability": "C1",
+                             "responsibility": "ensure ISBN is unique",
+                             "kind": "validation"}]
+        self.assertEqual(
+            service_plan.mechanical_capabilities(
+                capabilities, inventory, models, components, responsibilities),
+            ())
+
     def test_a_validation_capability_can_be_a_service(self):
         base = service_plan.derive(
             [{"name": "Order", "fields": [{"name": "id", "primary_key": True}]}],
