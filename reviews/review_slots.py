@@ -48,19 +48,18 @@ DATE_NAME_HINTS = ("date", "month", "year", "day", "time", "created",
 
 
 def load_method_slots(output_dir):
-    """The recorded slot answers, or [] when there are none."""
+    """Recorded slot answers plus frozen downstream decisions."""
+    records = []
     try:
         with open(os.path.join(output_dir, generator.METHOD_SLOTS_NAME),
                   encoding="utf-8") as handle:
             payload = json.load(handle)
     except (OSError, ValueError):
-        return []
-    if not isinstance(payload, dict):
-        return []
-    if not provenance_matches(payload, current_provenance(output_dir)):
-        return []
-    records = payload.get(generator.METHOD_SLOTS_KEY)
-    records = [item for item in records] if isinstance(records, list) else []
+        payload = None
+    if isinstance(payload, dict) and provenance_matches(
+            payload, current_provenance(output_dir)):
+        raw = payload.get(generator.METHOD_SLOTS_KEY)
+        records = [item for item in raw] if isinstance(raw, list) else []
     requirements = load_requirements(output_dir)
     return downstream.apply_slots(
         records, downstream.load_decisions(output_dir, requirements))

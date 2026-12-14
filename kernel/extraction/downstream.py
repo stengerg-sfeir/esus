@@ -132,6 +132,7 @@ def apply_contracts(contracts, decisions):
         if item.get("kind") == "method_contract"
     }
     result = []
+    seen = set()
     for raw in contracts or ():
         record = normalize_contract(raw)
         if record is None:
@@ -139,9 +140,14 @@ def apply_contracts(contracts, decisions):
         key = contract_key(record)
         value = frozen.get(key)
         if isinstance(value, dict):
-            result.append(normalize_contract(value) or record)
-        else:
-            result.append(record)
+            record = normalize_contract(value) or record
+        result.append(record)
+        seen.add(key)
+    for key, value in frozen.items():
+        if key not in seen and isinstance(value, dict):
+            record = normalize_contract(value)
+            if record is not None:
+                result.append(record)
     return normalize_contracts(result)
 
 
