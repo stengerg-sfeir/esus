@@ -440,7 +440,7 @@ class Pipeline:
     def _stable_intention_sources(self):
         """Clause sources for explicit names; raw intentions are only a fallback."""
         audit = self.documents.get(SPECIFICATION_AUDIT) or {}
-        clauses = audit.get("clauses") if isinstance(audit, dict) else ()
+        clauses = (audit.get("clauses") if isinstance(audit, dict) else ()) or ()
         sources = [
             clause.get("source") for clause in clauses
             if isinstance(clause, dict) and clause.get("source")
