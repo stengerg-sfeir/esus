@@ -892,6 +892,17 @@ def run(args):
             f"{triage_result.answer}; running the architecture steps"
         )
 
+    # A frozen method contract names the canonical service holder.  Feed it
+    # back into the service plan so a model that picks a longer synonym
+    # (`OrderProductAndProductService`) cannot orphan the decision.
+    frozen = downstream.load_decisions(str(output_dir), requirements)
+    preferred_service_names = sorted({
+        str((item.get("value") or {}).get("holder") or "").strip()
+        for item in frozen
+        if item.get("kind") == "method_contract"
+        and isinstance(item.get("value"), dict)
+        and str((item.get("value") or {}).get("holder") or "").strip()
+    })
     # Step F reads last-token logits from the extractor's own context, so the
     # GGUF is loaded once. The high-level `logprobs` API would need a second
     # `logits_all=True` context; `_next_token_logprobs` avoids that.
@@ -899,6 +910,7 @@ def run(args):
         extractor,
         log=log,
         progress_fn=lambda name, summary: print(f"{name}: {summary}"),
+        preferred_service_names=preferred_service_names,
     )
     pipeline.documents.update(preloaded)
     documents = pipeline.run(requirements, start=start)

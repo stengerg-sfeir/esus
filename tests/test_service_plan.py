@@ -264,6 +264,23 @@ class ServicePlanTests(unittest.TestCase):
             capabilities, decisions)
         self.assertEqual(coverage["ratio"], 1.0)
 
+    def test_frozen_service_holder_canonicalizes_a_single_service(self):
+        capabilities = [{"id": "C1", "capability": "order product lifecycle"}]
+        payload = {
+            "services": [{
+                "service_name": "OrderProductAndProductService",
+                "root_entities": ["OrderProduct", "Product"],
+                "rationale": "order product lifecycle",
+                "capabilities": ["C1"],
+            }],
+            "non_service_capabilities": [],
+        }
+        decisions = service_plan.normalize_assignments(
+            capabilities, payload,
+            preferred_names=("OrderProductService",))
+        self.assertEqual(
+            decisions["services"][0]["service_name"], "OrderProductService")
+
     def test_attribute_only_capability_is_mechanical(self):
         inventory = {"clauses": [{
             "id": "R1", "kind": "capability", "actions": ["have"],

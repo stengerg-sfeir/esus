@@ -39,18 +39,34 @@ def _rules(metrics):
 def signature(prompt_dir):
     """The platform-independent portion of a prompt's extracted spec."""
     root = Path(prompt_dir)
-    clauses = _read(root / "clause_intentions.json", "clause_intentions") or []
+    audit = _read(root / "specification_audit.json", "specification_audit") or {}
+    deterministic = audit.get("clauses") if isinstance(audit, dict) else None
+    if deterministic:
+        clauses = [
+            [
+                item.get("id"), item.get("kind"), item.get("source"),
+                list(item.get("actions") or ()),
+                list(item.get("objects") or ()),
+            ]
+            for item in deterministic if isinstance(item, dict)
+        ]
+    else:
+        # Older archives predate the deterministic audit; keep their
+        # clause-intention signature readable.
+        clauses = [
+            [item.get("clause_id"), item.get("verb"),
+             item.get("object"), item.get("qualifier")]
+            for item in _read(
+                root / "clause_intentions.json", "clause_intentions") or []
+            if isinstance(item, dict)
+        ]
     plan = _read(root / "capability_plan.json", "capability_plan") or {}
     responsibilities = _read(
         root / "responsibilities.json", "responsibilities") or {}
     services = _read(
         root / "capability_services.json", "capability_services") or {}
     return {
-        "clauses": [
-            [item.get("clause_id"), item.get("verb"),
-             item.get("object"), item.get("qualifier")]
-            for item in clauses if isinstance(item, dict)
-        ],
+        "clauses": clauses,
         "capabilities": [
             [list(item.get("clause_ids") or ()), item.get("capability")]
             for item in (plan.get("capabilities") or ())

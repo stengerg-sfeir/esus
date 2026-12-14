@@ -351,6 +351,83 @@ def normalize(payload, inventory, log=None):
     technical.extend(converted)
     excluded = remaining_excluded
 
+    # Plain CRUD is a repository instruction, never a business capability and
+    # never a technical concern.  Move every clause that explicitly names CRUD
+    # to the repository exclusion, splitting it out of a mixed record.
+    crud_ids = {
+        clause_id for clause_id, clause in clauses.items()
+        if "crud" in {
+            name_normalize(value)
+            for value in clause.get("objects") or ()
+        }
+    }
+    if crud_ids:
+        already_excluded = {
+            value for record in excluded for value in record["clause_ids"]
+        }
+        moved_crud = set()
+
+        def move_crud(removed):
+            new = [
+                value for value in removed
+                if value not in already_excluded
+                and value not in moved_crud
+            ]
+            if new:
+                moved_crud.update(new)
+                excluded.append({
+                    "clause_ids": new,
+                    "owner": "repository",
+                    "reason": "CRUD operations belong to the repository",
+                })
+
+        remaining = []
+        for record in capabilities:
+            kept = [
+                value for value in record["clause_ids"]
+                if value not in crud_ids
+            ]
+            removed = [
+                value for value in record["clause_ids"]
+                if value in crud_ids
+            ]
+            move_crud(removed)
+            if kept:
+                remaining.append({**record, "clause_ids": kept})
+        capabilities = remaining
+        remaining_technical = []
+        for record in technical:
+            kept = [
+                value for value in record["clause_ids"]
+                if value not in crud_ids
+            ]
+            removed = [
+                value for value in record["clause_ids"]
+                if value in crud_ids
+            ]
+            move_crud(removed)
+            if kept:
+                remaining_technical.append({**record, "clause_ids": kept})
+        technical = remaining_technical
+
+    # Context and quality clauses are never actionable.  Keep their exclusion
+    # representation deterministic across backends instead of depending on
+    # whether a model happened to emit an `excluded_clauses` entry for them.
+    excluded_ids = {
+        value for record in excluded for value in record["clause_ids"]
+    }
+    for clause_id, clause in clauses.items():
+        if clause.get("kind") not in ("context", "quality"):
+            continue
+        if clause_id in seen or clause_id in excluded_ids:
+            continue
+        excluded.append({
+            "clause_ids": [clause_id],
+            "owner": "none",
+            "reason": "non-actionable context or quality clause",
+        })
+        seen.add(clause_id)
+
     order = {
         clause_id: index
         for index, clause_id in enumerate(clauses)

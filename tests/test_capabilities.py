@@ -122,7 +122,9 @@ class CapabilityPlanTests(unittest.TestCase):
                 "reason": "rule"}],
         }
         normalized, issues = capabilities.normalize(body, inventory())
-        self.assertEqual(normalized["excluded_clauses"], [])
+        self.assertEqual(
+            [item["clause_ids"] for item in normalized["excluded_clauses"]],
+            [["R3"]])
         self.assertTrue(any(item["clause_ids"] == ["R2"]
                             for item in normalized["technical_concerns"]))
         self.assertEqual(normalized["technical_concerns"][0]["kind"],
@@ -158,6 +160,34 @@ class CapabilityPlanTests(unittest.TestCase):
             [item["clause_ids"] for item in normalized["technical_concerns"]],
             [["R2"]])
         self.assertEqual(normalized["coverage"]["missing"], ["R4"])
+
+    def test_a_crud_capability_becomes_a_repository_exclusion(self):
+        local = {"clauses": [
+            {"id": "R1", "source": "Manage products.",
+             "kind": "capability", "status": "complete"},
+            {"id": "R2", "source": "Provide CRUD operations.",
+             "kind": "capability", "status": "complete"},
+        ]}
+        body = {
+            "capabilities": [{
+                "id": "C1", "clause_ids": ["R1"],
+                "capability": "manage products", "evidence": ""}],
+            "technical_concerns": [{
+                "id": "T1", "clause_ids": ["R2"],
+                "concern": "CRUD", "kind": "persistence",
+                "evidence": "", "handled_by": "repository"}],
+            "excluded_clauses": [],
+        }
+        # The clause text alone is not enough; the deterministic inventory
+        # object marks it as CRUD.
+        local["clauses"][1]["objects"] = ["crud", "operation"]
+        normalized, _issues = capabilities.normalize(body, local)
+        self.assertEqual(
+            normalized["technical_concerns"], [])
+        self.assertEqual(
+            normalized["excluded_clauses"][0]["clause_ids"], ["R2"])
+        self.assertEqual(
+            normalized["excluded_clauses"][0]["owner"], "repository")
 
     def test_technical_labels_and_context_exclusions_are_source_derived(self):
         local = {"clauses": [

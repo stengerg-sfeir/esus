@@ -415,23 +415,29 @@ def mechanical_capabilities(capabilities, inventory, data_models, components,
     return tuple(sorted(mechanical, key=name_key))
 
 
-def normalize_assignments(capabilities, payload, log=None, mechanical_ids=()):
+def normalize_assignments(capabilities, payload, log=None, mechanical_ids=(),
+                          preferred_names=()):
     """Give every capability exactly one owner.
 
     A service owner wins over a non-service owner when the model emits both.
     Multiple services are resolved by the lexicographically first service name,
-    which keeps the result independent of model emission order.
+    which keeps the result independent of model emission order.  When a frozen
+    decision carries the only service holder for a single-service prompt, that
+    holder is the canonical name, so downstream decisions keep applying.
     """
     if not isinstance(payload, dict):
         return payload
     mechanical = {
         str(value).strip() for value in mechanical_ids or () if str(value).strip()
     }
+    preferred = tuple(
+        str(value).strip() for value in preferred_names or ()
+        if str(value).strip().endswith("Service")
+    )
     capability_ids = {
         item.get("id") for item in capabilities or ()
         if isinstance(item, dict) and item.get("id")
     }
-    service_candidates = {}
     service_records = []
     for service in payload.get("services") or ():
         if not isinstance(service, dict):
@@ -444,6 +450,13 @@ def normalize_assignments(capabilities, payload, log=None, mechanical_ids=()):
         if not name or not caps:
             continue
         service_records.append((service, name, list(dict.fromkeys(caps))))
+    if len(service_records) == 1 and len(preferred) == 1:
+        service, name, caps = service_records[0]
+        if name != preferred[0]:
+            service_records = [({**service, "service_name": preferred[0]},
+                                preferred[0], caps)]
+    service_candidates = {}
+    for _service, name, caps in service_records:
         for capability in caps:
             service_candidates.setdefault(capability, []).append(name)
     chosen = {
