@@ -135,6 +135,30 @@ class CapabilityPlanTests(unittest.TestCase):
         self.assertTrue(any("invalid kind" in issue for issue in issues))
         self.assertEqual(normalized["coverage"]["missing"], ["R1", "R4"])
 
+    def test_technical_labels_and_context_exclusions_are_source_derived(self):
+        local = {"clauses": [
+            {"id": "R1", "source": "Create an application.",
+             "kind": "context", "status": "complete"},
+            {"id": "R2", "source": "The ISBN must be unique.",
+             "kind": "constraint", "status": "complete"},
+        ]}
+        body = {
+            "capabilities": [],
+            "technical_concerns": [{
+                "id": "T1", "clause_ids": ["R2"],
+                "concern": "model wording", "kind": "validation",
+                "evidence": "", "handled_by": "policy"}],
+            "excluded_clauses": [{
+                "clause_ids": ["R1"], "owner": "technical",
+                "reason": "context"}],
+        }
+        normalized, _issues = capabilities.normalize(body, local)
+        self.assertEqual(
+            normalized["technical_concerns"][0]["concern"],
+            "The ISBN must be unique.")
+        self.assertEqual(
+            normalized["excluded_clauses"][0]["owner"], "none")
+
     def test_prompt_and_grammar_require_clause_ids(self):
         prompt = prompts.capability_plan(
             ["R1: manage booking"], ["book"], ["Booking"])

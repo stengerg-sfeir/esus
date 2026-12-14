@@ -298,6 +298,17 @@ def normalize(payload, inventory, log=None):
             record["clause_ids"], clauses)
         record["evidence"] = "clauses: " + ", ".join(record["clause_ids"])
 
+    for record in technical:
+        record["concern"] = _canonical_label(
+            record["clause_ids"], clauses)
+    for record in excluded:
+        kinds = {
+            clauses[value].get("kind")
+            for value in record["clause_ids"] if value in clauses
+        }
+        if kinds and kinds <= {"context", "quality"}:
+            record["owner"] = "none"
+
     def first_clause(record):
         return min(
             (order.get(value, 10**9) for value in record["clause_ids"]),
