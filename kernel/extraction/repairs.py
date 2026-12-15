@@ -3216,7 +3216,11 @@ def prune_unreferenced_service_methods(services, adapters, log=None):
     for service in services or ():
         if not isinstance(service, dict):
             continue
-        holder = normalize(service.get("service_name") or "")
+        service_name = str(service.get("service_name") or "")
+        if not service_name.endswith("Service"):
+            kept.append(service)
+            continue
+        holder = normalize(service_name)
         methods = []
         for method in service.get("methods") or ():
             if not isinstance(method, dict):
@@ -3226,7 +3230,7 @@ def prune_unreferenced_service_methods(services, adapters, log=None):
                 if log is not None:
                     log.write(
                         "[ok] step contracts: pruned unreferenced service "
-                        f"method {service.get('service_name')}.{method.get('name')}")
+                        f"method {service_name}.{method.get('name')}")
                 continue
             methods.append(method)
         if methods:
@@ -3235,6 +3239,40 @@ def prune_unreferenced_service_methods(services, adapters, log=None):
         log.write(
             f"[ok] step contracts: pruned {removed} unreferenced service "
             "method(s)")
+    return kept
+
+
+def prune_orphan_contract_patterns(matches, services, repositories=(), log=None):
+    """Drop pattern entries whose contract holder/method was pruned."""
+    known = set()
+    for service in list(services or ()) + list(repositories or ()):
+        if not isinstance(service, dict):
+            continue
+        holder = normalize(
+            service.get("service_name")
+            or service.get("interface_name")
+            or service.get("entity")
+            or "")
+        for method in service.get("methods") or ():
+            if isinstance(method, dict) and method.get("name"):
+                known.add((holder, normalize(method.get("name") or "")))
+    kept = []
+    removed = 0
+    for entry in matches or ():
+        if not isinstance(entry, dict):
+            kept.append(entry)
+            continue
+        source = str(entry.get("source") or "")
+        if source.startswith("contract:"):
+            holder, separator, method = source[len("contract:"):].partition(".")
+            if separator and (
+                    normalize(holder), normalize(method)) not in known:
+                removed += 1
+                continue
+        kept.append(entry)
+    if log is not None and removed:
+        log.write(
+            f"[ok] step patterns: pruned {removed} orphan contract pattern(s)")
     return kept
 
 

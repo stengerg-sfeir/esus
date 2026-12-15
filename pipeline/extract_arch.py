@@ -675,6 +675,14 @@ def repair_existing(output_dir):
         services,
         documents.get(pipeline_module.INTERACTION_ADAPTERS), log)
     documents[pipeline_module.SERVICE_CONTRACTS] = services
+    ports_snapshot = documents.get(pipeline_module.PERSISTENCE_PORTS)
+    repository_snapshot = (
+        ports_snapshot.get("repositories")
+        if isinstance(ports_snapshot, dict) else ()) or ()
+    documents[pipeline_module.PATTERN_MATCHES] = (
+        repairs.prune_orphan_contract_patterns(
+            documents.get(pipeline_module.PATTERN_MATCHES),
+            services, repository_snapshot, log))
     repairs.repair_delegation_signatures(
         services, documents.get(pipeline_module.PERSISTENCE_PORTS), log)
     # A capability method was copied into the persistence port when the two
