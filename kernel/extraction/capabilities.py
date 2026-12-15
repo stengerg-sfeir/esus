@@ -82,6 +82,18 @@ def _capability_components(inventory):
         for right in clauses[index + 1:]:
             if terms[left["id"]] & terms[right["id"]]:
                 union(left["id"], right["id"])
+    # A clause split inside one sentence is a continuation, not an
+    # independent capability.  Join it to the preceding capability clause
+    # from the same sentence before component grouping.
+    previous_by_sentence = {}
+    for clause in clauses:
+        source = str(clause.get("source") or "")
+        sentence = str(clause.get("sentence") or source)
+        previous = previous_by_sentence.get(sentence)
+        if (previous and source and source != sentence
+                and sentence.find(source) > 0):
+            union(previous, clause["id"])
+        previous_by_sentence[sentence] = clause["id"]
     groups = {}
     for clause in clauses:
         groups.setdefault(find(clause["id"]), []).append(clause["id"])

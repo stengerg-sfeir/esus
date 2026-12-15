@@ -95,6 +95,29 @@ class CapabilityPlanTests(unittest.TestCase):
             [item["clause_ids"] for item in normalized["capabilities"]],
             [["R1", "R2"], ["R3"]])
 
+    def test_a_sentence_continuation_joins_the_previous_capability(self):
+        local = {"clauses": [
+            {"id": "R4", "source": "Deleting a project is a soft delete: "
+             "the project remains in the database",
+             "sentence": "Deleting a project is a soft delete: the project "
+             "remains in the database but is no longer returned by listing.",
+             "kind": "capability", "status": "complete"},
+            {"id": "R5", "source": "is no longer returned by listing.",
+             "sentence": "Deleting a project is a soft delete: the project "
+             "remains in the database but is no longer returned by listing.",
+             "kind": "capability", "status": "complete"},
+        ]}
+        body = {"capabilities": [
+            {"id": "C1", "clause_ids": ["R4"],
+             "capability": "soft delete", "evidence": ""},
+            {"id": "C2", "clause_ids": ["R5"],
+             "capability": "listing", "evidence": ""},
+        ]}
+        normalized, _issues = capabilities.normalize(body, local)
+        self.assertEqual(
+            [item["clause_ids"] for item in normalized["capabilities"]],
+            [["R4", "R5"]])
+
     def test_a_capability_spanning_two_components_is_split(self):
         local = {"clauses": [
             {"id": "R1", "source": "Manage books.",
