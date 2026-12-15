@@ -422,6 +422,50 @@ def normalize(payload, inventory, log=None):
                 remaining_technical.append({**record, "clause_ids": kept})
         technical = remaining_technical
 
+    # Persistence is a technical concern, never a business capability.  A
+    # clause that names persistence explicitly is moved out of capabilities
+    # even when a model classified it as one.
+    persistence_ids = {
+        clause_id for clause_id, clause in clauses.items()
+        if "persistence" in {
+            name_normalize(value)
+            for value in clause.get("objects") or ()
+        }
+    }
+    if persistence_ids:
+        already_technical = {
+            value for record in technical for value in record["clause_ids"]
+        }
+        already_excluded = {
+            value for record in excluded for value in record["clause_ids"]
+        }
+        moved_persistence = []
+        remaining = []
+        for record in capabilities:
+            kept = [
+                value for value in record["clause_ids"]
+                if value not in persistence_ids
+            ]
+            removed = [
+                value for value in record["clause_ids"]
+                if value in persistence_ids
+                and value not in already_technical
+                and value not in already_excluded
+            ]
+            if kept:
+                remaining.append({**record, "clause_ids": kept})
+            moved_persistence.extend(removed)
+        capabilities = remaining
+        for clause_id in moved_persistence:
+            technical.append({
+                "id": None,
+                "clause_ids": [clause_id],
+                "concern": str(clauses[clause_id].get("source") or ""),
+                "kind": "persistence",
+                "evidence": "persistence clause",
+                "handled_by": "repository",
+            })
+
     # Context and quality clauses are never actionable.  Keep their exclusion
     # representation deterministic across backends instead of depending on
     # whether a model happened to emit an `excluded_clauses` entry for them.

@@ -95,6 +95,29 @@ class CapabilityPlanTests(unittest.TestCase):
             [item["clause_ids"] for item in normalized["capabilities"]],
             [["R1", "R2"], ["R3"]])
 
+    def test_persistence_is_moved_to_a_technical_concern(self):
+        local = {"clauses": [
+            {"id": "R1", "source": "Manage customers.",
+             "kind": "capability", "status": "complete"},
+            {"id": "R2", "source": "Use SQLite persistence.",
+             "kind": "capability", "status": "complete",
+             "objects": ["persistence"]},
+        ]}
+        body = {"capabilities": [
+            {"id": "C1", "clause_ids": ["R1"],
+             "capability": "manage customers", "evidence": ""},
+            {"id": "C2", "clause_ids": ["R2"],
+             "capability": "persist customers", "evidence": ""},
+        ]}
+        normalized, _issues = capabilities.normalize(body, local)
+        self.assertEqual(
+            [item["clause_ids"] for item in normalized["capabilities"]],
+            [["R1"]])
+        self.assertEqual(
+            normalized["technical_concerns"][0]["clause_ids"], ["R2"])
+        self.assertEqual(
+            normalized["technical_concerns"][0]["kind"], "persistence")
+
     def test_a_sentence_continuation_joins_the_previous_capability(self):
         local = {"clauses": [
             {"id": "R4", "source": "Deleting a project is a soft delete: "
