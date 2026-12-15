@@ -363,6 +363,78 @@ def normalize(payload, inventory, log=None):
     technical.extend(converted)
     excluded = remaining_excluded
 
+    # A model may put the continuation of a capability sentence in
+    # excluded_clauses/technical_concerns while another backend keeps it in
+    # the capability.  A continuation clause belongs to the preceding
+    # capability in the same sentence; move it back deterministically.
+    continuation = {}
+    previous_by_sentence = {}
+    for clause_id, clause in clauses.items():
+        if clause.get("kind") != "capability":
+            continue
+        source = str(clause.get("source") or "")
+        sentence = str(clause.get("sentence") or source)
+        previous = previous_by_sentence.get(sentence)
+        if (previous and source and source != sentence
+                and sentence.find(source) > 0):
+            continuation[clause_id] = previous
+        previous_by_sentence[sentence] = clause_id
+    capability_by_clause = {
+        value: record for record in capabilities
+        for value in record["clause_ids"]
+    }
+    for clause_id, previous in continuation.items():
+        if clause_id in capability_by_clause:
+            continue
+        target = capability_by_clause.get(previous)
+        if target is None:
+            continue
+        moved = False
+        cleaned_excluded = []
+        for record in excluded:
+            if clause_id in record["clause_ids"] and not moved:
+                target["clause_ids"].append(clause_id)
+                target["clause_ids"] = sorted(
+                    set(target["clause_ids"]),
+                    key=lambda value: list(clauses).index(value)
+                    if value in clauses else 10**9,
+                )
+                capability_by_clause[clause_id] = target
+                moved = True
+                record = {
+                    **record,
+                    "clause_ids": [
+                        value for value in record["clause_ids"]
+                        if value != clause_id
+                    ],
+                }
+                if not record["clause_ids"]:
+                    continue
+            cleaned_excluded.append(record)
+        excluded = cleaned_excluded
+        cleaned_technical = []
+        for record in technical:
+            if clause_id in record["clause_ids"] and not moved:
+                target["clause_ids"].append(clause_id)
+                target["clause_ids"] = sorted(
+                    set(target["clause_ids"]),
+                    key=lambda value: list(clauses).index(value)
+                    if value in clauses else 10**9,
+                )
+                capability_by_clause[clause_id] = target
+                moved = True
+                record = {
+                    **record,
+                    "clause_ids": [
+                        value for value in record["clause_ids"]
+                        if value != clause_id
+                    ],
+                }
+                if not record["clause_ids"]:
+                    continue
+            cleaned_technical.append(record)
+        technical = cleaned_technical
+
     # Plain CRUD is a repository instruction, never a business capability and
     # never a technical concern.  Move every clause that explicitly names CRUD
     # to the repository exclusion, splitting it out of a mixed record.

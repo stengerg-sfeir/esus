@@ -118,6 +118,32 @@ class CapabilityPlanTests(unittest.TestCase):
         self.assertEqual(
             normalized["technical_concerns"][0]["kind"], "persistence")
 
+    def test_a_continuation_excluded_by_the_model_returns_to_its_capability(self):
+        sentence = ("An order starts pending and can become confirmed, "
+                    "shipped or cancelled.")
+        local = {"clauses": [
+            {"id": "R2", "source": "An order starts pending",
+             "sentence": sentence, "kind": "capability", "status": "complete",
+             "objects": ["order", "state"]},
+            {"id": "R3", "source": "can become confirmed, shipped or cancelled",
+             "sentence": sentence, "kind": "capability", "status": "complete",
+             "objects": ["order", "state"]},
+        ]}
+        body = {
+            "capabilities": [{
+                "id": "C1", "clause_ids": ["R2"],
+                "capability": "order lifecycle", "evidence": ""}],
+            "excluded_clauses": [{
+                "clause_ids": ["R3"], "owner": "technical",
+                "reason": "state transition"}],
+            "technical_concerns": [],
+        }
+        normalized, _issues = capabilities.normalize(body, local)
+        self.assertEqual(
+            [item["clause_ids"] for item in normalized["capabilities"]],
+            [["R2", "R3"]])
+        self.assertEqual(normalized["excluded_clauses"], [])
+
     def test_a_sentence_continuation_joins_the_previous_capability(self):
         local = {"clauses": [
             {"id": "R4", "source": "Deleting a project is a soft delete: "
