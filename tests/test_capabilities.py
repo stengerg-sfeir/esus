@@ -118,6 +118,36 @@ class CapabilityPlanTests(unittest.TestCase):
         self.assertEqual(
             normalized["technical_concerns"][0]["kind"], "persistence")
 
+    def test_transaction_and_rollback_clauses_are_technical_concerns(self):
+        local = {"clauses": [
+            {"id": "R1", "source": "Create an order with lines.",
+             "sentence": "Create an order with lines.",
+             "kind": "capability", "status": "complete",
+             "objects": ["order"]},
+            {"id": "R2", "source": "The update must fail as a single transaction.",
+             "sentence": "The update must fail as a single transaction.",
+             "kind": "capability", "status": "complete",
+             "objects": ["transaction"]},
+            {"id": "R3", "source": "If any line is invalid, no order remains.",
+             "sentence": "If any line is invalid, no order remains.",
+             "kind": "capability", "status": "complete",
+             "objects": ["order"]},
+        ]}
+        body = {"capabilities": [
+            {"id": "C1", "clause_ids": ["R1", "R2", "R3"],
+             "capability": "order creation", "evidence": ""}],
+            "technical_concerns": [], "excluded_clauses": []}
+        normalized, _issues = capabilities.normalize(body, local)
+        self.assertEqual(
+            [item["clause_ids"] for item in normalized["capabilities"]],
+            [["R1"]])
+        self.assertEqual(
+            [item["kind"] for item in normalized["technical_concerns"]],
+            ["transaction", "validation"])
+        self.assertEqual(
+            [item["clause_ids"] for item in normalized["technical_concerns"]],
+            [["R2"], ["R3"]])
+
     def test_a_continuation_excluded_by_the_model_returns_to_its_capability(self):
         sentence = ("An order starts pending and can become confirmed, "
                     "shipped or cancelled.")
