@@ -238,9 +238,23 @@ def audit(requirements):
     clauses = []
     for sentence in linguistics.document(text).sents:
         source_sentence = sentence.text.strip()
+        previous = None
         for source in _split_sentence(sentence):
-            clauses.append(_clause(
-                f"R{len(clauses) + 1}", source, source_sentence))
+            clause = _clause(
+                f"R{len(clauses) + 1}", source, source_sentence)
+            # A continuation clause shares the subject of the preceding clause
+            # in the same sentence.  Its lexical subject is not repeated, so
+            # inherit the object instead of asking a false missing-object
+            # question.
+            if (previous is not None
+                    and clause["kind"] == "capability"
+                    and clause["missing"] == ["object"]
+                    and previous.get("objects")):
+                clause["objects"] = list(previous["objects"])
+                clause["missing"] = []
+                clause["status"] = "complete"
+            clauses.append(clause)
+            previous = clause
     return {
         "clauses": clauses,
         "coverage": {

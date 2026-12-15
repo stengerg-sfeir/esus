@@ -96,6 +96,16 @@ class SpecificationInventoryTests(unittest.TestCase):
             and "should not accidentally book" in clause["source"]
             for clause in clauses))
 
+    def test_a_shared_subject_continuation_inherits_its_object(self):
+        text = (ROOT / "prompts/validation/prompt_32.txt").read_text(
+            encoding="utf-8")
+        clauses = specification.audit(text)["clauses"]
+        continuation = next(
+            clause for clause in clauses
+            if "become" in clause["source"] and "confirmed" in clause["source"])
+        self.assertEqual(continuation["status"], "complete")
+        self.assertIn("order", continuation["objects"])
+
     def test_bootstrap_and_quality_clauses_are_not_capabilities(self):
         text = (ROOT / "prompts/validation/prompt_41.txt").read_text(
             encoding="utf-8")
