@@ -450,11 +450,6 @@ def normalize_assignments(capabilities, payload, log=None, mechanical_ids=(),
         if not name or not caps:
             continue
         service_records.append((service, name, list(dict.fromkeys(caps))))
-    if len(service_records) == 1 and len(preferred) == 1:
-        service, name, caps = service_records[0]
-        if name != preferred[0]:
-            service_records = [({**service, "service_name": preferred[0]},
-                                preferred[0], caps)]
     service_candidates = {}
     for _service, name, caps in service_records:
         for capability in caps:
@@ -471,6 +466,10 @@ def normalize_assignments(capabilities, payload, log=None, mechanical_ids=(),
         moved_mechanical.extend(cap for cap in kept if cap in mechanical)
         if business:
             cleaned_services.append({**service, "capabilities": business})
+    if len(cleaned_services) == 1 and len(preferred) == 1:
+        service = cleaned_services[0]
+        if service.get("service_name") != preferred[0]:
+            cleaned_services = [{**service, "service_name": preferred[0]}]
     non_service = []
     seen = set()
     for item in payload.get("non_service_capabilities") or ():

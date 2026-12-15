@@ -3198,6 +3198,46 @@ def repair_orphan_capability_methods(services, adapters, log=None):
     return kept
 
 
+def prune_unreferenced_service_methods(services, adapters, log=None):
+    """Keep only service methods an interaction adapter can reach.
+
+    The contract generator is free to propose helper methods, but a service
+    method with no command/adapter target is an unreachable stub.  Keeping it
+    creates method-contract review questions and platform drift; pruning it
+    makes the service surface follow the command surface.
+    """
+    targets = {
+        (normalize(item.get("target_service") or ""),
+         normalize(item.get("target_method") or ""))
+        for item in adapters or () if isinstance(item, dict)
+    }
+    kept = []
+    removed = 0
+    for service in services or ():
+        if not isinstance(service, dict):
+            continue
+        holder = normalize(service.get("service_name") or "")
+        methods = []
+        for method in service.get("methods") or ():
+            if not isinstance(method, dict):
+                continue
+            if (holder, normalize(method.get("name") or "")) not in targets:
+                removed += 1
+                if log is not None:
+                    log.write(
+                        "[ok] step contracts: pruned unreferenced service "
+                        f"method {service.get('service_name')}.{method.get('name')}")
+                continue
+            methods.append(method)
+        if methods:
+            kept.append({**service, "methods": methods})
+    if log is not None and removed:
+        log.write(
+            f"[ok] step contracts: pruned {removed} unreferenced service "
+            "method(s)")
+    return kept
+
+
 def repair_paginated_patterns(matches, services, repositories, log=None):
     """Classify a page-parameter read from its signature, not its DTO shape.
 

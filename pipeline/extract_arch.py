@@ -671,6 +671,9 @@ def repair_existing(output_dir):
     services = repairs.repair_orphan_capability_methods(
         documents.get(pipeline_module.SERVICE_CONTRACTS),
         documents.get(pipeline_module.INTERACTION_ADAPTERS), log)
+    services = repairs.prune_unreferenced_service_methods(
+        services,
+        documents.get(pipeline_module.INTERACTION_ADAPTERS), log)
     documents[pipeline_module.SERVICE_CONTRACTS] = services
     repairs.repair_delegation_signatures(
         services, documents.get(pipeline_module.PERSISTENCE_PORTS), log)
