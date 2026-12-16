@@ -2793,11 +2793,14 @@ def repair_required_create_parameters(holders, models, log=None):
             model = next((m for m in models if isinstance(m, dict)
                           and normalize(m.get("name") or "") == base), None)
             if model is None:
+                by_method = [
+                    m for m in models if isinstance(m, dict)
+                    and normalize(m.get("name") or "")
+                    and normalize(m["name"]) in method_key
+                ]
                 candidates = [m for m in models if isinstance(m, dict)
                               and normalize(m.get("name") or "")
                               and normalize(m["name"]) in base]
-                by_method = [m for m in candidates
-                             if normalize(m.get("name") or "") in method_key]
                 model = (by_method or candidates or [None])[0]
             if model is None:
                 continue

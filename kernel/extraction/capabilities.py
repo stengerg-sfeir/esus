@@ -501,6 +501,38 @@ def normalize(payload, inventory, log=None):
         capability_by_clause[parent] = record
         capability_by_clause[child] = record
 
+    # A partial capability clause with no object is a numbered-list fragment
+    # (for example `2.` from a requirements list), not a capability.  Exclude
+    # it deterministically instead of letting a model create empty C2/C3 items.
+    incomplete_ids = {
+        clause_id for clause_id, clause in clauses.items()
+        if clause.get("kind") == "capability"
+        and clause.get("status") != "complete"
+    }
+    if incomplete_ids:
+        def strip_incomplete(records):
+            kept = []
+            for record in records:
+                remaining = [
+                    value for value in record["clause_ids"]
+                    if value not in incomplete_ids
+                ]
+                if remaining:
+                    kept.append({**record, "clause_ids": remaining})
+            return kept
+
+        capabilities = strip_incomplete(capabilities)
+        technical = strip_incomplete(technical)
+        excluded = strip_incomplete(excluded)
+        excluded.append({
+            "clause_ids": sorted(
+                incomplete_ids,
+                key=lambda value: list(clauses).index(value)
+                if value in clauses else 10**9),
+            "owner": "none",
+            "reason": "non-actionable incomplete capability clause",
+        })
+
     # Plain CRUD is a repository instruction, never a business capability and
     # never a technical concern.  Move every clause that explicitly names CRUD
     # to the repository exclusion, splitting it out of a mixed record.
@@ -567,9 +599,11 @@ def normalize(payload, inventory, log=None):
     for clause_id, clause in clauses.items():
         source = str(clause.get("source") or "")
         sentence = str(clause.get("sentence") or source)
+        lowered_source = source.lower()
         if "transaction" in sentence.lower():
             atomic_ids[clause_id] = "transaction"
-        elif source.lstrip().lower().startswith("if "):
+        elif (source.lstrip().lower().startswith("if ")
+              or "otherwise raise" in lowered_source):
             atomic_ids[clause_id] = "validation"
     if atomic_ids:
         def remove_atomic(records):
