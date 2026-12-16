@@ -113,3 +113,21 @@ Evidence:
 - `out/validation/runs/fix12-pod/fix12-pod.tar.gz`
 
 `ood_03_lab_reagents` remains the intentional non-generatable OOD case with differing blocker classes.
+
+## Audit-fix rerun — commit `c7b5a582`
+
+After the linguistic/owner fixes, two requested batches were rerun:
+
+- `prompt_01`–`prompt_10`: 10/10 Mac successful, 10/10 pod successful, 10 parity_success.
+- `prompt_50`–`prompt_60`:
+  - Mac: 8 successful, 3 review (`prompt_56`, `prompt_59`, `prompt_60`);
+  - pod: 9 successful, 2 review (`prompt_59`, `prompt_60`);
+  - parity: 8 `parity_success`, 2 `parity_review` (`prompt_59`, `prompt_60`), 1 mismatch (`prompt_56`).
+
+The new behavior is intentional: conflicting service owners for `C1` are no longer resolved by lexical tie-break. The model gave `C1` to multiple genuinely different services (`OrderProductService` / `ProductService` etc. on 56, multiple services on 59/60), so `capability_services.coverage.duplicates` now exposes `C1` for human decision. This is the audit-E behavior working as designed; the prompts need service-owner decisions rather than another silent rule.
+
+Artifacts:
+
+- `out/validation/runs/audit-fix-run-parity.json`
+- `out/validation/runs/audit-fix-run-mac/audit-fix-run-mac.tar.gz`
+- `out/validation/runs/audit-fix-run-pod/audit-fix-run-pod.tar.gz`
