@@ -94,3 +94,22 @@ This is the intended non-generatable OOD case. The only parity mismatch is the b
 - Pod outputs: `out/validation/runs/final-run-pod/pod-a`
 - Per-batch summaries: `/tmp/esus-metal/final-run-20261216/mac-batch1..6-summary.json`, `mac-ood-summary.json`, and the equivalent `pod-batch1..6-summary.json`, `pod-ood-summary.json` under `out/validation/runs/final-run-pod/`.
 - Full parity result: `out/validation/runs/final-run-2026-12-16-parity.json` (see next archive step).
+
+## Resolution follow-up — issues 1 and 2 fixed
+
+Code commit: `abede77c` (`planner: keep atomic multi-entity creation as business service`), plus a refreshed prompt-52 decision file containing both final method holders (`BorrowingRecordRepository.return_book` and `BorrowRecordRepository.markBookAsReturned`) and the existing spec decisions.
+
+Targeted re-run under `abede77c`, both platforms:
+
+```text
+prompt_34: Mac successful, pod successful -> parity_success
+prompt_52: Mac successful, pod successful -> parity_success
+```
+
+Evidence:
+
+- `out/validation/runs/fix12-2026-12-16-parity.json`
+- `out/validation/runs/fix12-mac/fix12-mac.tar.gz`
+- `out/validation/runs/fix12-pod/fix12-pod.tar.gz`
+
+`ood_03_lab_reagents` remains the intentional non-generatable OOD case with differing blocker classes.
