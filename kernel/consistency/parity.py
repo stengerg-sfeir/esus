@@ -77,11 +77,12 @@ def signature(prompt_dir):
             for item in (plan.get("technical_concerns") or ())
             if isinstance(item, dict)
         ],
-        "excluded": [
-            [list(item.get("clause_ids") or ()), item.get("owner")]
+        "excluded": sorted(
+            [str(clause_id), item.get("owner")]
             for item in (plan.get("excluded_clauses") or ())
             if isinstance(item, dict)
-        ],
+            for clause_id in (item.get("clause_ids") or ())
+        ),
         "responsibility_coverage": responsibilities.get("coverage"),
         "service_coverage": services.get("coverage"),
     }

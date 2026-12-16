@@ -435,6 +435,72 @@ def normalize(payload, inventory, log=None):
             cleaned_technical.append(record)
         technical = cleaned_technical
 
+    # If a continuation clause is kept as a capability, its parent clause in
+    # the same sentence belongs to the same capability even when the model
+    # placed the parent in excluded/technical.
+    for child, parent in continuation.items():
+        target = capability_by_clause.get(child)
+        if target is None or parent in capability_by_clause:
+            continue
+        moved = False
+        for field in ("excluded", "technical"):
+            records = excluded if field == "excluded" else technical
+            kept = []
+            for record in records:
+                if parent in record["clause_ids"] and not moved:
+                    target["clause_ids"].append(parent)
+                    target["clause_ids"] = sorted(
+                        set(target["clause_ids"]),
+                        key=lambda value: list(clauses).index(value)
+                        if value in clauses else 10**9,
+                    )
+                    capability_by_clause[parent] = target
+                    moved = True
+                    record = {
+                        **record,
+                        "clause_ids": [
+                            value for value in record["clause_ids"]
+                            if value != parent
+                        ],
+                    }
+                    if not record["clause_ids"]:
+                        continue
+                kept.append(record)
+            if field == "excluded":
+                excluded = kept
+            else:
+                technical = kept
+
+    for child, parent in continuation.items():
+        if (clauses.get(parent, {}).get("kind") != "capability"
+                or clauses.get(child, {}).get("kind") != "capability"):
+            continue
+        if parent in capability_by_clause or child in capability_by_clause:
+            continue
+        for field in ("excluded", "technical"):
+            records = excluded if field == "excluded" else technical
+            kept = []
+            for record in records:
+                remaining = [
+                    value for value in record["clause_ids"]
+                    if value not in (parent, child)
+                ]
+                if remaining:
+                    kept.append({**record, "clause_ids": remaining})
+            if field == "excluded":
+                excluded = kept
+            else:
+                technical = kept
+        record = {
+            "id": None,
+            "clause_ids": [parent, child],
+            "capability": "",
+            "evidence": "sentence continuation",
+        }
+        capabilities.append(record)
+        capability_by_clause[parent] = record
+        capability_by_clause[child] = record
+
     # Plain CRUD is a repository instruction, never a business capability and
     # never a technical concern.  Move every clause that explicitly names CRUD
     # to the repository exclusion, splitting it out of a mixed record.
@@ -549,32 +615,26 @@ def normalize(payload, inventory, log=None):
             name_normalize(value)
             for value in clause.get("objects") or ()
         }
+        or "between executions" in str(clause.get("source") or "").lower()
     }
     if persistence_ids:
-        already_technical = {
-            value for record in technical for value in record["clause_ids"]
-        }
-        already_excluded = {
-            value for record in excluded for value in record["clause_ids"]
-        }
-        moved_persistence = []
-        remaining = []
-        for record in capabilities:
-            kept = [
-                value for value in record["clause_ids"]
-                if value not in persistence_ids
-            ]
-            removed = [
-                value for value in record["clause_ids"]
-                if value in persistence_ids
-                and value not in already_technical
-                and value not in already_excluded
-            ]
-            if kept:
-                remaining.append({**record, "clause_ids": kept})
-            moved_persistence.extend(removed)
-        capabilities = remaining
-        for clause_id in moved_persistence:
+        def strip_persistence(records):
+            kept = []
+            for record in records:
+                remaining = [
+                    value for value in record["clause_ids"]
+                    if value not in persistence_ids
+                ]
+                if remaining:
+                    kept.append({**record, "clause_ids": remaining})
+            return kept
+
+        capabilities = strip_persistence(capabilities)
+        technical = strip_persistence(technical)
+        excluded = strip_persistence(excluded)
+        for clause_id in sorted(
+                persistence_ids,
+                key=lambda value: list(clauses).index(value)):
             technical.append({
                 "id": None,
                 "clause_ids": [clause_id],
