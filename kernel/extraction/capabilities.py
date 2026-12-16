@@ -532,6 +532,7 @@ def normalize(payload, inventory, log=None):
             "owner": "none",
             "reason": "non-actionable incomplete capability clause",
         })
+        seen.update(incomplete_ids)
 
     # Plain CRUD is a repository instruction, never a business capability and
     # never a technical concern.  Move every clause that explicitly names CRUD
