@@ -641,6 +641,8 @@ def repair_existing(output_dir):
         repairs.repair_adapter_surface_fields(components, adapters, log)
         repairs.repair_unbacked_flat_commands(
             components, services, adapters, log)
+        repairs.repair_unbacked_subcommands(
+            components, services, requirements, log)
         documents[pipeline_module.COMPONENTS] = components
         documents[pipeline_module.INTERACTION_ADAPTERS] = adapters
         if isinstance(ports, dict):

@@ -1661,6 +1661,12 @@ class Pipeline:
             self.documents.get(INTERACTION_ADAPTERS),
             self.log,
         )
+        repairs.repair_unbacked_subcommands(
+            self.documents.get(COMPONENTS),
+            self.documents.get(SERVICE_CONTRACTS),
+            requirements,
+            self.log,
+        )
         repairs.repair_cross_entity_adapters(
             self.documents.get(COMPONENTS),
             self.documents.get(INTERACTION_ADAPTERS),

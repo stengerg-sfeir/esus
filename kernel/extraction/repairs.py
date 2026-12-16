@@ -474,11 +474,17 @@ def _is_natural_key_reader(name):
 
 def _reader_error(entity, errors):
     """The registered not-found error naming this entity, or None."""
-    wanted = {
-        normalize(f"{entity}NotFoundError"),
-        normalize(f"{entity}NotFoundException"),
-        normalize(f"Missing{entity}Error"),
-    }
+    candidates = [str(entity)]
+    parts = re.findall(r"[A-Z][a-z0-9]*", str(entity))
+    for index in range(1, len(parts)):
+        candidates.append("".join(parts[index:]))
+    wanted = set()
+    for candidate in candidates:
+        wanted.update({
+            normalize(f"{candidate}NotFoundError"),
+            normalize(f"{candidate}NotFoundException"),
+            normalize(f"Missing{candidate}Error"),
+        })
     return next(
         (item.get("name") for item in errors or []
          if isinstance(item, dict) and item.get("name")
@@ -6877,6 +6883,56 @@ def repair_unbacked_flat_commands(components, services, adapters, log=None):
             log.write(
                 f"[ok] step components: dropped flat command(s) with no "
                 f"method behind them: {', '.join(removed[:8])}")
+    return components
+
+
+def repair_unbacked_subcommands(components, services, requirements="", log=None):
+    """Drop a subcommand no service method can serve and no requirement names.
+
+    A model occasionally invents a leaf verb (``Sale cancel``) beside valid
+    CRUD commands; leaving it reports `unbacked_command` forever.  Keep a
+    subcommand whose verb is named in the requirements or whose stem matches a
+    declared method.
+    """
+    if not isinstance(components, dict):
+        return components
+    from kernel.consistency.checks_surface import _path_stems, _served_by_stems
+    facade = components.get("facade")
+    invocation = facade.get("invocation") if isinstance(facade, dict) else None
+    commands = invocation.get("commands") if isinstance(invocation, dict) else None
+    if not isinstance(commands, list):
+        return components
+    methods = [
+        normalize(method.get("name"))
+        for service in services or () if isinstance(service, dict)
+        for method in service.get("methods") or ()
+        if isinstance(method, dict) and method.get("name")
+    ]
+    lowered = str(requirements or "").lower()
+    removed = []
+    for command in commands:
+        if not isinstance(command, dict):
+            continue
+        subs = command.get("subcommands")
+        if not isinstance(subs, list):
+            continue
+        kept = []
+        for sub in subs:
+            if not isinstance(sub, dict) or not isinstance(sub.get("name"), str):
+                kept.append(sub)
+                continue
+            verb = sub["name"].strip()
+            stems = _path_stems(verb)
+            if (_served_by_stems(stems, methods)
+                    or verb.lower() in lowered):
+                kept.append(sub)
+                continue
+            removed.append(f"{command.get('name')} {verb}")
+        command["subcommands"] = kept
+    if removed and log is not None:
+        log.write(
+            "[ok] step components: dropped unbacked subcommand(s): "
+            + ", ".join(removed[:8]))
     return components
 
 
