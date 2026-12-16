@@ -372,6 +372,11 @@ def mechanical_capabilities(capabilities, inventory, data_models, components,
         actions = set()
         for action in clause.get("actions") or ():
             actions.update(_term_variants(action))
+        source = str(clause.get("source") or "").lower()
+        # Multi-entity atomic creation is a business transaction, not a
+        # mechanical repository wrapper even when its verbs are CRUD-like.
+        if "atomically" in source and "create" in actions:
+            return False
         if actions and actions <= mechanical_actions:
             return True
         objects = set()
