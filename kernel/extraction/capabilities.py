@@ -593,54 +593,6 @@ def normalize(payload, inventory, log=None):
                 remaining_technical.append({**record, "clause_ids": kept})
         technical = remaining_technical
 
-    # Atomic/transactional clauses and explicit rollback conditions are
-    # technical concerns.  Normalize them on both backends before the service
-    # layer sees a capability, even when a model put one in capabilities.
-    atomic_ids = {}
-    for clause_id, clause in clauses.items():
-        source = str(clause.get("source") or "")
-        sentence = str(clause.get("sentence") or source)
-        lowered_source = source.lower()
-        if "transaction" in sentence.lower():
-            atomic_ids[clause_id] = "transaction"
-        elif (source.lstrip().lower().startswith("if ")
-              or "otherwise raise" in lowered_source):
-            atomic_ids[clause_id] = "validation"
-    if atomic_ids:
-        def remove_atomic(records):
-            kept_records = []
-            for record in records:
-                remaining = [
-                    value for value in record["clause_ids"]
-                    if value not in atomic_ids
-                ]
-                if remaining:
-                    kept_records.append({**record, "clause_ids": remaining})
-            return kept_records
-
-        capabilities = remove_atomic(capabilities)
-        technical = remove_atomic(technical)
-        excluded = remove_atomic(excluded)
-        by_kind = {}
-        for clause_id, kind in atomic_ids.items():
-            by_kind.setdefault(kind, []).append(clause_id)
-        for kind, clause_ids in sorted(by_kind.items()):
-            clause_ids = sorted(
-                clause_ids,
-                key=lambda value: list(clauses).index(value)
-                if value in clauses else 10**9,
-            )
-            technical.append({
-                "id": None,
-                "clause_ids": clause_ids,
-                "concern": " | ".join(
-                    str(clauses[value].get("source") or "")
-                    for value in clause_ids if value in clauses),
-                "kind": kind,
-                "evidence": "atomic/rollback clause",
-                "handled_by": "transaction layer",
-            })
-
     # Persistence is a technical concern, never a business capability.  A
     # clause that names persistence explicitly is moved out of capabilities
     # even when a model classified it as one.

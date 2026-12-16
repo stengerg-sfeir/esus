@@ -459,14 +459,25 @@ def normalize_assignments(capabilities, payload, log=None, mechanical_ids=(),
     for _service, name, caps in service_records:
         for capability in caps:
             service_candidates.setdefault(capability, []).append(name)
-    chosen = {
-        capability: sorted(names, key=name_key)[0]
-        for capability, names in service_candidates.items()
-    }
+    chosen = {}
+    ambiguous_owners = []
+    for capability, names in service_candidates.items():
+        normalized = {normalize(name) for name in names}
+        if len(normalized) == 1:
+            chosen[capability] = sorted(names, key=name_key)[0]
+        else:
+            # Different services claiming one capability are a semantic
+            # ambiguity, not an ordering detail.  Keep every claimant so
+            # coverage reports the duplicate and the attended review can
+            # choose the owner; never pick one by lexical name.
+            ambiguous_owners.append(capability)
     cleaned_services = []
     moved_mechanical = []
     for service, name, caps in service_records:
-        kept = [cap for cap in caps if chosen.get(cap) == name]
+        kept = [
+            cap for cap in caps
+            if cap in ambiguous_owners or chosen.get(cap) == name
+        ]
         business = [cap for cap in kept if cap not in mechanical]
         moved_mechanical.extend(cap for cap in kept if cap in mechanical)
         if business:
@@ -504,14 +515,11 @@ def normalize_assignments(capabilities, payload, log=None, mechanical_ids=(),
         "non_service_capabilities": non_service,
     }
     if log is not None:
-        duplicates = [
-            capability for capability in capability_ids
-            if len(service_candidates.get(capability, ())) > 1
-        ]
-        if duplicates:
+        if ambiguous_owners:
             log.write(
-                "[ok] capability services: resolved duplicate owners for "
-                + ", ".join(sorted(duplicates)))
+                "[!] capability services: ambiguous service owners for "
+                + ", ".join(sorted(ambiguous_owners))
+            )
         if moved_mechanical:
             log.write(
                 "[ok] capability services: moved mechanical capabilities to "

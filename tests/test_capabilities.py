@@ -118,7 +118,7 @@ class CapabilityPlanTests(unittest.TestCase):
         self.assertEqual(
             normalized["technical_concerns"][0]["kind"], "persistence")
 
-    def test_transaction_and_rollback_clauses_are_technical_concerns(self):
+    def test_business_transaction_and_conditional_clauses_are_not_auto_technical(self):
         local = {"clauses": [
             {"id": "R1", "source": "Create an order with lines.",
              "sentence": "Create an order with lines.",
@@ -139,14 +139,10 @@ class CapabilityPlanTests(unittest.TestCase):
             "technical_concerns": [], "excluded_clauses": []}
         normalized, _issues = capabilities.normalize(body, local)
         self.assertEqual(
-            [item["clause_ids"] for item in normalized["capabilities"]],
-            [["R1"]])
-        self.assertEqual(
-            [item["kind"] for item in normalized["technical_concerns"]],
-            ["transaction", "validation"])
-        self.assertEqual(
-            [item["clause_ids"] for item in normalized["technical_concerns"]],
-            [["R2"], ["R3"]])
+            sorted(value for item in normalized["capabilities"]
+                   for value in item["clause_ids"]),
+            ["R1", "R2", "R3"])
+        self.assertEqual(normalized["technical_concerns"], [])
 
     def test_a_continuation_excluded_by_the_model_returns_to_its_capability(self):
         sentence = ("An order starts pending and can become confirmed, "

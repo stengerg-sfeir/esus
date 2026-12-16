@@ -23,10 +23,32 @@ _BOOTSTRAP_OBJECTS = frozenset({
     "app", "application", "program", "service", "system", "tool",
 })
 _QUALITY_WORDS = frozenset({
-    "clean", "clear", "correct", "easy", "maintain", "maintainable",
-    "modular", "modularity", "module", "modules", "robust", "secure",
-    "security",
+    "clean", "clear", "correct", "easy", "maintain", "maintainability",
+    "maintainable", "modular", "modularity", "module", "modules", "robust",
+    "secure", "security",
 })
+
+
+def _is_quality_clause(source):
+    """Recognize quality prose without treating a verb as an adjective.
+
+    A substring test classified ``maintain inventory`` and ``clear the cache``
+    as quality prose.  The lexical token must be an adjective/adverb (or a
+    quality noun), never the verb itself.
+    """
+    doc = linguistics.document(source)
+    for token in doc:
+        lemma = (token.lemma_ or token.text).lower()
+        surface = token.text.lower()
+        if lemma not in _QUALITY_WORDS and surface not in _QUALITY_WORDS:
+            continue
+        if token.pos_ in ("ADJ", "ADV"):
+            return True
+        if token.pos_ == "NOUN" and lemma in {
+                "maintainability", "modularity", "module", "modules",
+                "security", "clarity", "correctness"}:
+            return True
+    return False
 
 
 def _has_predicate(tokens):
@@ -45,6 +67,14 @@ def _subject_near_start(tokens, limit=2):
 def _starts_with_finite_verb(tokens):
     return bool(tokens) and (
         tokens[0].tag_ in _FINITE_TAGS or tokens[0].pos_ == "AUX")
+
+
+def _has_explicit_subject(source):
+    """Whether the clause names its own subject (not a bare continuation)."""
+    return any(
+        token.dep_ in ("nsubj", "nsubjpass", "csubj", "expl")
+        for token in linguistics.document(source)
+    )
 
 
 def _finite_head(token):
@@ -184,10 +214,9 @@ def clause_actions(source):
 def _clause(identifier, source, sentence):
     parsed = linguistics.parse_requirements(source)
     record = parsed[0] if parsed else {"objects": [], "qualifiers": []}
-    actions = sorted(linguistics.actions(source))
+    actions = clause_actions(source)
     objects = list(record.get("objects") or ())
     qualifiers = list(record.get("qualifiers") or ())
-    lower_source = source.lower()
     negated = any(
         token.text.lower() in ("not", "never", "cannot", "without")
         for token in linguistics.document(source)
@@ -195,7 +224,7 @@ def _clause(identifier, source, sentence):
     if (actions and set(actions) & _BOOTSTRAP_ACTIONS
             and set(objects) & _BOOTSTRAP_OBJECTS):
         kind = "context"
-    elif any(word in lower_source for word in _QUALITY_WORDS):
+    elif _is_quality_clause(source):
         kind = "quality"
     elif negated:
         kind = "constraint"
@@ -249,7 +278,8 @@ def audit(requirements):
             if (previous is not None
                     and clause["kind"] == "capability"
                     and clause["missing"] == ["object"]
-                    and previous.get("objects")):
+                    and previous.get("objects")
+                    and not _has_explicit_subject(source)):
                 clause["objects"] = list(previous["objects"])
                 clause["missing"] = []
                 clause["status"] = "complete"

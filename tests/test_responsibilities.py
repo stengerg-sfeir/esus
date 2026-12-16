@@ -42,7 +42,7 @@ class ResponsibilityTests(unittest.TestCase):
         self.assertEqual(body["coverage"]["missing"], ["C1", "C2"])
         self.assertTrue(any("unknown capability" in issue for issue in issues))
 
-    def test_duplicate_service_and_non_service_owners_are_resolved(self):
+    def test_conflicting_service_owners_remain_an_ambiguity(self):
         capabilities = [
             {"id": "C1", "capability": "one"},
             {"id": "C2", "capability": "two"},
@@ -56,12 +56,14 @@ class ResponsibilityTests(unittest.TestCase):
                 {"capability": "C1", "owner": "repository"},
             ],
         })
-        self.assertEqual(body["services"], [{
-            "service_name": "AService", "capabilities": ["C1", "C2"]}])
-        self.assertEqual(body["non_service_capabilities"], [])
+        self.assertEqual(
+            [service["service_name"] for service in body["services"]],
+            ["ZService", "AService"])
+        self.assertTrue(all(
+            "C1" in service["capabilities"] for service in body["services"]))
         coverage = service_plan.assignment_coverage(capabilities, body)
         self.assertEqual(coverage["ratio"], 1.0)
-        self.assertEqual(coverage["duplicates"], [])
+        self.assertIn("C1", coverage["duplicates"])
 
     def test_service_assignment_coverage(self):
         capabilities = [

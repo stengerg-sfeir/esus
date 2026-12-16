@@ -96,6 +96,27 @@ class SpecificationInventoryTests(unittest.TestCase):
             and "should not accidentally book" in clause["source"]
             for clause in clauses))
 
+    def test_quality_words_do_not_erase_business_verbs(self):
+        for text in (
+                "Administrators can maintain inventory records.",
+                "Users can clear the cache."):
+            clauses = specification.audit(text)["clauses"]
+            self.assertEqual(clauses[0]["kind"], "capability")
+
+    def test_a_clause_with_a_new_explicit_subject_does_not_inherit_objects(self):
+        clauses = specification.audit(
+            "Members can borrow books, and librarians can delete.")["clauses"]
+        self.assertEqual(len(clauses), 2)
+        self.assertNotIn("books", clauses[1]["objects"])
+        self.assertNotIn("book", clauses[1]["objects"])
+        self.assertEqual(clauses[1]["status"], "complete")
+
+    def test_subordinate_verbs_are_not_top_level_clause_actions(self):
+        actions = specification.clause_actions(
+            "An appointment must always end after it starts")
+        self.assertIn("end", actions)
+        self.assertNotIn("start", actions)
+
     def test_a_shared_subject_continuation_inherits_its_object(self):
         text = (ROOT / "prompts/validation/prompt_32.txt").read_text(
             encoding="utf-8")
