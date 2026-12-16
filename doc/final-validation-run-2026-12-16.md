@@ -1,0 +1,96 @@
+# Final regression run — 2026-12-16
+
+Code under test: branch `feat/planner-stability-20261208`, commit `fb044e2a`.
+Unit tests: **1 834 OK**.
+Run: 6 validation batches of 10 prompts + 1 OOD batch of 6 prompts, on Mac and CUDA pod, with the per-platform frozen decisions seeded before each batch.
+
+No batch was stopped on first failure; all 66 prompts were executed.
+
+## Result summary
+
+| Scope | Mac | Pod | Parity gate |
+|---|---:|---:|---:|
+| Validation 01–60 | 59 successful, 1 review | 58 successful, 2 review | 58 parity_success, 1 parity_review, 1 mismatch |
+| OOD 01–06 | 5 successful, 1 not_generatable | 5 successful, 1 not_generatable | 5 parity_success, 1 mismatch |
+| Total 66 | 64 successful, 1 review, 1 failed | 63 successful, 2 review, 1 failed | 63 parity_success, 1 parity_review, 2 parity_mismatch |
+
+## Batches
+
+| Batch | Prompts | Mac outcomes | Pod outcomes | Parity issues |
+|---|---|---|---|---|
+| 1 | 01–10 | 10 successful | 10 successful | none |
+| 2 | 11–20 | 10 successful | 10 successful | none |
+| 3 | 21–30 | 10 successful | 10 successful | none |
+| 4 | 31–40 | 10 successful | 9 successful, 1 review | `prompt_34` mismatch |
+| 5 | 41–50 | 10 successful | 10 successful | none |
+| 6 | 51–60 | 9 successful, 1 review | 9 successful, 1 review | `prompt_52` parity_review |
+| OOD | 01–06 | 5 successful, 1 not_generatable | 5 successful, 1 not_generatable | `ood_03` mismatch |
+
+## Issues to review
+
+### 1. `prompt_34` — Mac successful, pod review
+
+Pod blocker:
+
+```text
+capability service assignment has uncovered/duplicate/invalid capability(ies): C1
+```
+
+Pod `capability_services.coverage` is 0/1 with `services: []`; Mac has `OrderService` covering `C1`.
+
+Parity:
+
+```text
+verdict = parity_mismatch
+reason = stable specification artifacts differ
+```
+
+This is a service-assignment divergence after the final planner repairs, not a missing capability: both capability plans cover `R2`, and both exclude/technicalize the other clauses consistently. Review the service decision/assignment path for this prompt.
+
+### 2. `prompt_52` — both review, parity_review
+
+Both sides have one unanswered method contract:
+
+```text
+Mac: BorrowingRecordRepository.return_book
+Pod: BorrowRecordRepository.markBookAsReturned
+```
+
+Parity:
+
+```text
+verdict = parity_review
+reason = same spec and same non-success verdict
+```
+
+The seeded method-contract decisions used the earlier holders/method names; the final code generated different holder/method names. This needs a fresh decision or a holder/method canonicalization rule.
+
+### 3. `ood_03_lab_reagents` — both non-generatable, parity_mismatch
+
+Both sides are `not_generatable`; the structure/spec is equal, but the blocker classes differ.
+
+Mac (4 blockers):
+
+```text
+R2 has no capability owner
+C2 has no responsibility
+1 unanswered pattern slot
+interaction_adapters: storageunitdelete.unit_id looks up unknown entity 'Unit'
+```
+
+Pod (3 blockers):
+
+```text
+R2 has no capability owner
+C2 has no responsibility
+interaction_adapters: remove_reagent_batch_from_storage_unit.batch_id looks up unknown entity 'Batch'
+```
+
+This is the intended non-generatable OOD case. The only parity mismatch is the blocker classes (Mac additionally has the `Unit` unknown-reference and a pattern-slot blocker). No decisions were seeded to force it to success.
+
+## Artifacts
+
+- Mac outputs: `/tmp/esus-metal/final-run-20261216/mac/mac-a`
+- Pod outputs: `out/validation/runs/final-run-pod/pod-a`
+- Per-batch summaries: `/tmp/esus-metal/final-run-20261216/mac-batch1..6-summary.json`, `mac-ood-summary.json`, and the equivalent `pod-batch1..6-summary.json`, `pod-ood-summary.json` under `out/validation/runs/final-run-pod/`.
+- Full parity result: `out/validation/runs/final-run-2026-12-16-parity.json` (see next archive step).
