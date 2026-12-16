@@ -916,6 +916,11 @@ def run(args):
         and isinstance(item.get("value"), dict)
         and str((item.get("value") or {}).get("holder") or "").strip()
     })
+    service_owner_decisions = [
+        item.get("value") for item in frozen
+        if item.get("kind") == "service_owner"
+        and isinstance(item.get("value"), dict)
+    ]
     # Step F reads last-token logits from the extractor's own context, so the
     # GGUF is loaded once. The high-level `logprobs` API would need a second
     # `logits_all=True` context; `_next_token_logprobs` avoids that.
@@ -924,6 +929,7 @@ def run(args):
         log=log,
         progress_fn=lambda name, summary: print(f"{name}: {summary}"),
         preferred_service_names=preferred_service_names,
+        service_owner_decisions=service_owner_decisions,
     )
     pipeline.documents.update(preloaded)
     documents = pipeline.run(requirements, start=start)

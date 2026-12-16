@@ -163,9 +163,11 @@ class Pipeline:
     """Runs steps A–H over one set of requirements."""
 
     def __init__(self, llm, classifier=None, log=None, classifier_factory=None,
-                 progress_fn=None, preferred_service_names=()):
+                 progress_fn=None, preferred_service_names=(),
+                 service_owner_decisions=()):
         self.llm = llm
         self.preferred_service_names = tuple(preferred_service_names or ())
+        self.service_owner_decisions = tuple(service_owner_decisions or ())
         # `progress_fn(name, summary)` runs after each step with one line
         # describing what the step produced (`components: 9 command(s)`).
         # The run log already narrates repairs and retries; this is the
@@ -1070,7 +1072,8 @@ class Pipeline:
                         decisions = service_plan.normalize_assignments(
                             capabilities, decisions, self.log,
                             mechanical_ids=mechanical_ids,
-                            preferred_names=self.preferred_service_names)
+                            preferred_names=self.preferred_service_names,
+                            owner_decisions=self.service_owner_decisions)
                         coverage = service_plan.assignment_coverage(
                             capabilities, decisions)
                         coverage_issues = (
@@ -1098,7 +1101,8 @@ class Pipeline:
                                 repaired = service_plan.normalize_assignments(
                                     capabilities, repaired, self.log,
                                     mechanical_ids=mechanical_ids,
-                                    preferred_names=self.preferred_service_names)
+                                    preferred_names=self.preferred_service_names,
+                                    owner_decisions=self.service_owner_decisions)
                                 repaired_coverage = (
                                     service_plan.assignment_coverage(
                                         capabilities, repaired))

@@ -42,6 +42,37 @@ class ResponsibilityTests(unittest.TestCase):
         self.assertEqual(body["coverage"]["missing"], ["C1", "C2"])
         self.assertTrue(any("unknown capability" in issue for issue in issues))
 
+    def test_human_service_owner_decision_replaces_competing_proposals(self):
+        capabilities = [{"id": "C1", "capability": "order product lifecycle"}]
+        payload = {
+            "services": [
+                {"service_name": "ProductService", "root_entities": ["Product"],
+                 "rationale": "product", "capabilities": ["C1"]},
+                {"service_name": "OrderProductService",
+                 "root_entities": ["OrderProduct"], "rationale": "order product",
+                 "capabilities": ["C1"]},
+            ],
+            "non_service_capabilities": [
+                {"capability": "C1", "owner": "repository", "rationale": "crud"}],
+        }
+        owner = {
+            "capability": "C1", "owner": "service",
+            "service_name": "OrderProductService",
+            "root_entities": ["Order", "Product"],
+            "rationale": "human decision",
+        }
+        decisions = service_plan.normalize_assignments(
+            capabilities, payload, owner_decisions=[owner])
+        self.assertEqual(
+            [(item["service_name"], item["capabilities"])
+             for item in decisions["services"]],
+            [("OrderProductService", ["C1"])])
+        self.assertEqual(decisions["services"][0]["root_entities"],
+                         ["Order", "Product"])
+        self.assertEqual(decisions["non_service_capabilities"], [])
+        self.assertEqual(
+            service_plan.assignment_coverage(capabilities, decisions)["ratio"], 1.0)
+
     def test_conflicting_service_owners_remain_an_ambiguity(self):
         capabilities = [
             {"id": "C1", "capability": "one"},

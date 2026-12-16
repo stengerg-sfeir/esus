@@ -17,7 +17,7 @@ from kernel.extraction.decisions import requirements_sha
 
 DOWNSTREAM_DECISIONS_NAME = "downstream_decisions.json"
 DOWNSTREAM_DECISIONS_KEY = "downstream_decisions"
-KINDS = ("method_contract", "method_slot", "pattern_match")
+KINDS = ("method_contract", "method_slot", "pattern_match", "service_owner")
 
 
 def contract_key(record):

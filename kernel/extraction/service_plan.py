@@ -420,8 +420,84 @@ def mechanical_capabilities(capabilities, inventory, data_models, components,
     return tuple(sorted(mechanical, key=name_key))
 
 
+def apply_owner_decisions(capabilities, payload, decisions):
+    """Apply frozen human service-owner decisions before normalizing ties.
+
+    A decision names one capability and its canonical service owner (roots,
+    rationale and service name); every competing proposal for that capability
+    is removed first, so the frozen choice is never left as a duplicate.
+    """
+    if not isinstance(payload, dict) or not decisions:
+        return payload
+    capability_ids = {
+        str(item.get("id") or "").strip()
+        for item in capabilities or ()
+        if isinstance(item, dict) and item.get("id")
+    }
+    services = []
+    for service in payload.get("services") or ():
+        if not isinstance(service, dict):
+            continue
+        services.append({
+            **service,
+            "capabilities": list(service.get("capabilities") or ()),
+        })
+    non_service = [
+        dict(item) for item in payload.get("non_service_capabilities") or ()
+        if isinstance(item, dict)
+    ]
+    for decision in decisions or ():
+        if not isinstance(decision, dict):
+            continue
+        capability = str(decision.get("capability") or "").strip()
+        if not capability or capability not in capability_ids:
+            continue
+        owner = str(decision.get("owner") or "service").strip().lower()
+        service_name = _name(decision.get("service_name"))
+        for service in services:
+            service["capabilities"] = [
+                value for value in service.get("capabilities") or ()
+                if str(value).strip() != capability
+            ]
+        services = [
+            service for service in services if service.get("capabilities")
+        ]
+        non_service = [
+            item for item in non_service
+            if str(item.get("capability") or "").strip() != capability
+        ]
+        if owner == "service" and service_name:
+            existing = next(
+                (service for service in services
+                 if normalize(service.get("service_name") or "")
+                 == normalize(service_name)), None)
+            roots = list(decision.get("root_entities") or ())
+            rationale = str(decision.get("rationale") or "")
+            if existing is not None:
+                existing["capabilities"].append(capability)
+                if roots:
+                    existing["root_entities"] = roots
+                if rationale:
+                    existing["rationale"] = rationale
+            else:
+                services.append({
+                    "service_name": service_name,
+                    "root_entities": roots,
+                    "rationale": rationale,
+                    "capabilities": [capability],
+                })
+        else:
+            non_service.append({
+                "capability": capability,
+                "owner": owner or "repository",
+                "rationale": str(decision.get("rationale") or ""),
+            })
+    return {**payload, "services": services,
+            "non_service_capabilities": non_service}
+
+
 def normalize_assignments(capabilities, payload, log=None, mechanical_ids=(),
-                          preferred_names=()):
+                          preferred_names=(), owner_decisions=()):
     """Give every capability exactly one owner.
 
     A service owner wins over a non-service owner when the model emits both.
@@ -432,6 +508,7 @@ def normalize_assignments(capabilities, payload, log=None, mechanical_ids=(),
     """
     if not isinstance(payload, dict):
         return payload
+    payload = apply_owner_decisions(capabilities, payload, owner_decisions)
     mechanical = {
         str(value).strip() for value in mechanical_ids or () if str(value).strip()
     }
