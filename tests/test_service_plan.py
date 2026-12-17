@@ -529,6 +529,21 @@ class ServicePlanTests(unittest.TestCase):
         self.assertIn("grounded in words or a clause", prompt)
         self.assertIn("do not add properties", prompt)
 
+    def test_capability_responsibility_prompt_requires_every_capability(self):
+        capabilities = [{"id": "C1", "capability": "Manage bookings"}]
+        prompt = prompts.capability_responsibilities(
+            capabilities, ["R1 [capability]: manage booking"], ("booking add",),
+            ["Booking"])
+        self.assertIn("exactly one capability id", prompt)
+        repair = prompts.capability_responsibilities(
+            capabilities, ["R1 [capability]: manage booking"], ("booking add",),
+            ["Booking"], feedback=["capability C1 has no responsibility"],
+            previous={"responsibilities": []})
+        self.assertIn("Previous invalid responsibilities", repair)
+        self.assertIn("capability C1 has no responsibility", repair)
+        self.assertIn('"responsibilities": []', repair)
+        self.assertIn("Return the complete responsibility list again", repair)
+
     def test_capability_prompt_forbids_crud_passthrough(self):
         plan_prompt = prompts.capability_plan(
             ["Manage bookings"], ("booking add",), ["Booking"])

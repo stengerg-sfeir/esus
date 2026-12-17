@@ -6,7 +6,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from kernel.extraction import responsibilities, service_plan  # noqa: E402
+from kernel.extraction import pipeline, responsibilities, service_plan  # noqa: E402
+
+
+class _Log:
+    def __init__(self):
+        self.lines = []
+
+    def write(self, message):
+        self.lines.append(message)
+
+    def flush(self):
+        pass
 
 
 CAPABILITIES = [
@@ -41,6 +52,46 @@ class ResponsibilityTests(unittest.TestCase):
         self.assertEqual(body["responsibilities"], [])
         self.assertEqual(body["coverage"]["missing"], ["C1", "C2"])
         self.assertTrue(any("unknown capability" in issue for issue in issues))
+
+    def test_empty_responsibilities_are_repaired_once(self):
+        pipe = pipeline.Pipeline(llm=None, classifier=None, log=_Log())
+        calls = []
+
+        def fake_generate(key, prompt, grammar, **kwargs):
+            calls.append((key, prompt, kwargs))
+            if len(calls) == 1:
+                return []
+            return [{
+                "id": "R1", "capability": "C1",
+                "responsibility": "maintain bookings",
+                "kind": "business_capability"}]
+
+        pipe._generate = fake_generate
+        body = pipe._responsibility_plan(
+            CAPABILITIES, ["R1 [capability]: manage bookings"],
+            ("booking add",), ["Booking"])
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(body["coverage"]["ratio"], 0.5)
+        self.assertIn("Previous invalid responsibilities", calls[1][1])
+        self.assertFalse(calls[1][2]["store"])
+
+    def test_partial_responsibilities_are_not_silently_replaced(self):
+        pipe = pipeline.Pipeline(llm=None, classifier=None, log=_Log())
+        calls = []
+
+        def fake_generate(key, prompt, grammar, **kwargs):
+            calls.append((key, prompt, kwargs))
+            return [{
+                "id": "R1", "capability": "C1",
+                "responsibility": "maintain bookings",
+                "kind": "business_capability"}]
+
+        pipe._generate = fake_generate
+        body = pipe._responsibility_plan(
+            CAPABILITIES, ["R1 [capability]: manage bookings"],
+            ("booking add",), ["Booking"])
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(body["coverage"]["missing"], ["C2"])
 
     def test_human_service_owner_decision_replaces_competing_proposals(self):
         capabilities = [{"id": "C1", "capability": "order product lifecycle"}]

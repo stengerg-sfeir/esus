@@ -631,6 +631,38 @@ def normalize(payload, inventory, log=None):
                 "handled_by": "repository",
             })
 
+    # The clause inventory's kind is authoritative for capability-kind
+    # clauses.  If the model filed such a clause under technical_concerns,
+    # bring it back to the capability path so it joins (or forms) its
+    # deterministic capability component.  Persistence is the deterministic
+    # exception and stays in technical_concerns.
+    kept_technical = []
+    for record in technical:
+        record_kind = str(record.get("kind") or "other").strip().lower()
+        if record_kind == "persistence" or all(
+                value in persistence_ids for value in record["clause_ids"]):
+            kept_technical.append(record)
+            continue
+        moved = [
+            value for value in record["clause_ids"]
+            if clauses.get(value, {}).get("kind") == "capability"
+            and value not in persistence_ids
+        ]
+        kept = [
+            value for value in record["clause_ids"]
+            if value not in moved
+        ]
+        if moved:
+            capabilities.append({
+                "id": None,
+                "clause_ids": moved,
+                "capability": "",
+                "evidence": "capability clause moved from technical concern",
+            })
+        if kept:
+            kept_technical.append({**record, "clause_ids": kept})
+    technical = kept_technical
+
     # Context and quality clauses are never actionable.  Keep their exclusion
     # representation deterministic across backends instead of depending on
     # whether a model happened to emit an `excluded_clauses` entry for them.

@@ -461,6 +461,62 @@ class Pipeline:
             return sources
         return list(self.documents.get(INTENTIONS) or ())
 
+    def _responsibility_plan(self, capabilities, capability_intentions,
+                             command_leaves, entity_names):
+        """Generate responsibilities and retry once when the model returns none.
+
+        A valid empty list for a non-empty capability plan is a dropped stage,
+        not a meaningful answer: the attended review cannot invent every
+        responsibility and the empty document blocks generation. Partial
+        coverage is left as an explicit review blocker so the model's actual
+        responsibilities are not silently replaced.
+        """
+        first = self._generate(
+            RESPONSIBILITIES,
+            prompts.capability_responsibilities(
+                capabilities,
+                capability_intentions,
+                command_leaves,
+                entity_names,
+            ),
+            grammar_open.capability_responsibilities(),
+            store=True,
+        )
+        body, issues = responsibility_ops.normalize(
+            first, capabilities, self.log)
+        if (body["coverage"]["expected"] > 0
+                and body["coverage"]["covered"] == 0):
+            repaired = self._generate(
+                RESPONSIBILITIES,
+                prompts.capability_responsibilities(
+                    capabilities,
+                    capability_intentions,
+                    command_leaves,
+                    entity_names,
+                    feedback=issues,
+                    previous=first,
+                ),
+                grammar_open.capability_responsibilities(),
+                store=False,
+            )
+            if isinstance(repaired, (dict, list)):
+                repaired_body, repaired_issues = responsibility_ops.normalize(
+                    repaired, capabilities, self.log)
+                if (repaired_body["coverage"]["ratio"]
+                        > body["coverage"]["ratio"]
+                        or (
+                            repaired_body["coverage"]["ratio"]
+                            == body["coverage"]["ratio"]
+                            and len(repaired_issues) < len(issues)
+                        )):
+                    body = repaired_body
+                    self.log.write(
+                        "[ok] responsibilities: repair improved coverage")
+                else:
+                    self.log.write(
+                        "[!] responsibilities: repair did not improve coverage")
+        return body
+
     def _step_intentions(self, requirements):
         audit = specification.audit(requirements)
         self.documents[SPECIFICATION_AUDIT] = audit
@@ -1023,20 +1079,12 @@ class Pipeline:
                     capabilities = None
                 responsibilities = None
                 if capabilities is not None:
-                    responsibility_body = self._generate(
-                        RESPONSIBILITIES,
-                        prompts.capability_responsibilities(
-                            capabilities,
-                            capability_intentions,
-                            command_leaves,
-                            entity_names,
-                        ),
-                        grammar_open.capability_responsibilities(),
-                        store=True,
+                    responsibility_body = self._responsibility_plan(
+                        capabilities,
+                        capability_intentions,
+                        command_leaves,
+                        entity_names,
                     )
-                    responsibility_body, _responsibility_issues = (
-                        responsibility_ops.normalize(
-                            responsibility_body, capabilities, self.log))
                     self.documents[RESPONSIBILITIES] = responsibility_body
                     responsibilities = responsibility_body["responsibilities"]
                 decisions = None

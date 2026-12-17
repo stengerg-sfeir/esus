@@ -144,6 +144,41 @@ class CapabilityPlanTests(unittest.TestCase):
             ["R1", "R2", "R3"])
         self.assertEqual(normalized["technical_concerns"], [])
 
+    def test_capability_clauses_filed_as_technical_return_to_capabilities(self):
+        local = {"clauses": [
+            {"id": "R1", "source": "Creating an order creates its lines atomically.",
+             "sentence": "Creating an order creates its lines atomically.",
+             "kind": "capability", "status": "complete",
+             "objects": ["order", "line"]},
+            {"id": "R2", "source": "If a line is invalid no order remains.",
+             "sentence": "If a line is invalid no order remains.",
+             "kind": "capability", "status": "complete",
+             "objects": ["order", "line"]},
+            {"id": "R3", "source": "Weight must be positive.",
+             "sentence": "Weight must be positive.",
+             "kind": "capability", "status": "complete",
+             "objects": ["weight"]},
+        ]}
+        body = {
+            "capabilities": [{
+                "id": "C1", "clause_ids": ["R1"],
+                "capability": "order creation", "evidence": ""}],
+            "technical_concerns": [{
+                "id": "T1", "clause_ids": ["R2"],
+                "concern": "invalid line", "kind": "validation",
+                "evidence": "", "handled_by": "business logic layer"},
+                {"id": "T2", "clause_ids": ["R3"],
+                 "concern": "weight validation", "kind": "validation",
+                 "evidence": "", "handled_by": "input validation layer"}],
+            "excluded_clauses": [],
+        }
+        normalized, issues = capabilities.normalize(body, local)
+        self.assertFalse(any("not covered" in issue for issue in issues))
+        self.assertEqual(
+            [item["clause_ids"] for item in normalized["capabilities"]],
+            [["R1", "R2"], ["R3"]])
+        self.assertEqual(normalized["technical_concerns"], [])
+
     def test_a_continuation_excluded_by_the_model_returns_to_its_capability(self):
         sentence = ("An order starts pending and can become confirmed, "
                     "shipped or cancelled.")

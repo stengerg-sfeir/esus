@@ -806,7 +806,8 @@ def capability_plan(intentions, commands, entities, actionable_ids=(),
     return _chat_prompt(system, "\n".join(lines))
 
 
-def capability_responsibilities(capabilities, intentions, commands, entities):
+def capability_responsibilities(capabilities, intentions, commands, entities,
+                                feedback=(), previous=None):
     """Stage B: responsibilities attached to stable capability ids."""
     system = (
         "You attach concrete responsibilities to capability ids. Return JSON "
@@ -817,6 +818,14 @@ def capability_responsibilities(capabilities, intentions, commands, entities):
         "Kind is one of: business_capability, query, validation, "
         "error_handling, transaction, unknown.",
         "",
+        *(("Previous invalid responsibilities:",
+           json.dumps(previous, ensure_ascii=False, sort_keys=True),
+           "It was rejected because:",
+           *(f"- {item}" for item in feedback or ()),
+           "Return the complete responsibility list again, covering every "
+           "capability id.",
+           "")
+          if feedback else ()),
         "Capabilities:",
         *(f"- {item.get('id')}: {item.get('capability')}"
           for item in capabilities or () if isinstance(item, dict)),
