@@ -149,3 +149,102 @@ prompt_60: Mac successful, pod successful -> parity_success
 ```
 
 The old audit-fix issues for these three prompts are resolved by explicit human decisions rather than a hidden lexical tie-break.
+
+## Full rerun — 2026-12-17, code `4437570b` (planner code `f81e0da7`)
+
+Ran all 66 prompts on Mac and pod: 60 validation prompts in six batches of 10, then 6 OOD prompts. The run was not stopped on parity failures; all findings are listed below for review.
+
+Seeds preserved the earlier per-platform decisions and added:
+
+- updated `prompt_52` decisions on both sides;
+- `service_owner` decisions for `prompt_56`, `prompt_59`, `prompt_60` on both sides;
+- the Mac-only `OrderManagementService.reserve_stock_for_order` contract decision for `prompt_60`.
+
+### Aggregate results
+
+| Scope | Mac | Pod |
+| --- | --- | --- |
+| Validation (60) | 59 successful, 1 review (`prompt_39`) | 59 successful, 1 review (`prompt_39`) |
+| OOD (6) | 3 successful, 1 review (`ood_04`), 2 not_generatable (`ood_02`, `ood_03`) | 4 successful, 1 review (`ood_03`), 1 not_generatable (`ood_02`) |
+| All 66 | 62 successful, 2 review, 2 not_generatable | 63 successful, 2 review, 1 not_generatable |
+
+Batch parity:
+
+- `prompt_01`–`prompt_10`: 10/10 `parity_success`.
+- `prompt_11`–`prompt_20`: 10/10 `parity_success`.
+- `prompt_21`–`prompt_30`: 10/10 `parity_success`.
+- `prompt_31`–`prompt_40`: 9 `parity_success`, 1 `parity_review` (`prompt_39`).
+- `prompt_41`–`prompt_50`: 10/10 `parity_success`.
+- `prompt_51`–`prompt_60`: 10/10 `parity_success`; `prompt_56`, `prompt_59`, `prompt_60` are successful on both sides.
+- OOD: 3 `parity_success` (`ood_01`, `ood_05`, `ood_06`), 3 `parity_mismatch` (`ood_02`, `ood_03`, `ood_04`).
+
+Overall parity:
+
+```text
+60 parity_success
+1 parity_review  (prompt_39)
+5 parity_mismatch (prompt_34, ood_02, ood_03, ood_04, ood_05)
+```
+
+### Issues noted for end-of-run review
+
+#### 1. `prompt_34` — both successful, structural mismatch
+
+Both sides are successful with zero blockers, but capability planning differs:
+
+- Mac treats `R2` as the atomic creation capability and keeps `R3` as a technical concern.
+- Pod merges `R2` and `R3` into one capability covering both clause IDs and has no separate technical concern.
+
+`parity_mismatch` on stable specification artifacts. This prompt previously passed a targeted rerun; the full run shows nondeterministic clause allocation between capability and technical-concern paths.
+
+#### 2. `prompt_39` — both review, `parity_review`
+
+Both sides have the same single blocker:
+
+```text
+open_human_review: capability service assignment has uncovered/duplicate/invalid capability(ies): C1
+```
+
+Specification artifacts and blocker classes are equal; `parity_review` is the expected consequence of the same non-success verdict and needs a human service-assignment decision if this prompt should become successful.
+
+#### 3. `ood_02_hotel_reservations` — both not_generatable, blocker classes differ
+
+Both sides are `not_generatable` with equal structural artifacts, but the blockers differ:
+
+- Mac: 3 `unbacked_command` blockers for `checkout checkout`, `guest register`, and `reserve reserve`.
+- Pod: 1 `missing_command` blocker saying `reserve` is required at top level while the CLI surface declares only `checkout`, `guest`, and `room`.
+
+`parity_mismatch` because blocker classes differ.
+
+#### 4. `ood_03_lab_reagents` — Mac not_generatable, pod review, structural mismatch
+
+Neither side is successful, so the intended non-generatable OOD case was not forced to success:
+
+- Mac: `not_generatable` (2 blockers: 1 unanswered pattern slot; `unknown_reference` for `reagentbatchdelete.batch_id` looking up unknown entity `Batch`); responsibility coverage is 3/3.
+- Pod: `review` (1 blocker: capability `C3` has no responsibility); responsibility coverage is 2/3, missing `C3`.
+
+`parity_mismatch` on structural artifacts and verdict class.
+
+#### 5. `ood_04_art_gallery_gui` — Mac review, pod successful, structural mismatch
+
+- Mac: `review` because capability `C1` has no responsibility (`responsibility_coverage` 0/1).
+- Pod: `successful` with `C1` covered (1/1).
+
+`parity_mismatch` on responsibility coverage and verdict.
+
+#### 6. `ood_05_contradictory_warehouse` — both successful, structural mismatch
+
+Both sides are successful with zero blockers, but planning differs:
+
+- Mac keeps the positive-weight rule (`R4`) as a technical concern and has 1 capability/service.
+- Pod makes `R4` its own capability and has 2 capabilities/services; its other capability text is otherwise identical to Mac's.
+
+`parity_mismatch` on stable specification artifacts despite semantic-looking equivalence.
+
+### Artifacts
+
+- Mac outputs and logs: `out/validation/runs/final-rerun-20261217/mac/` (`final-rerun-mac.tar.gz`, `mac-master.log`, batch summaries).
+- Pod outputs and logs: `out/validation/runs/final-rerun-20261217/pod/final-rerun-20261217/`.
+- Full parity JSON: `out/validation/runs/final-rerun-20261217/parity.json`.
+- Per-prompt result table: `out/validation/runs/final-rerun-20261217/summary.json`.
+- Pod `dsg8ot8o4wlgcq` was terminated after downloading its artifacts; no pod remains active.
