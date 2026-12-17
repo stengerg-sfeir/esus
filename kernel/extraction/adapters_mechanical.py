@@ -158,9 +158,24 @@ def _pick_method(index, command, sub, options):
     nouns = [word for word in words if word != verb] or [normalize(command)]
 
     scored = []
+    supplied_options = [option_dest(option) for option in options or ()
+                        if option_dest(option)]
     for service_name, method, service_tokens, method_tokens, is_repo in index:
-        if not method_tokens.intersection(stems):
-            continue
+        token_match = bool(method_tokens.intersection(stems))
+        coverage = _coverage(options, method)
+        if not token_match:
+            # A domain verb outside the verb-stem table (`reserve`, `notify`,
+            # ...) can still be proven by an exact flag signature.  Require
+            # every leaf flag to map and reject a method that needs a primary
+            # key the leaf never supplies.  Ambiguous shapes still decline.
+            if not supplied_options or coverage < len(supplied_options):
+                continue
+            params = {normalize(param.get("name") or "")
+                      for param in method.get("params") or []
+                      if isinstance(param, dict) and param.get("name")}
+            if "id" in params and "id" not in {
+                    normalize(name) for name in supplied_options}:
+                continue
         flat = "".join(_tokens(service_name) + _tokens(method["name"]))
         noun_hits = sum(
             1 for noun in nouns
@@ -172,12 +187,13 @@ def _pick_method(index, command, sub, options):
         # --customer-id` names the customer search, not the status search,
         # even though both spell `search` and `order`.  Coverage breaks that
         # tie without letting a generic method outrank an entity match.
-        coverage = _coverage(options, method)
         # A service method is the public entry point when both a service and
         # its repository can serve the same leaf.  The repository's exact
         # entity name and canonical CRUD verb give it a large head start, so
         # the wrapper bonus must exceed those incidental advantages.
         score = 5 * noun_hits + 2 + (0 if is_repo else 5) + 3 * coverage
+        if not token_match and normalize(method["name"]) == "create":
+            score += 2
         # An exact noun holder outranks a holder that merely contains the
         # noun: `OrderRepository` for `Order list`, not `OrderItemRepository`.
         role_words = {"repository", "repo", "service", "manager"}

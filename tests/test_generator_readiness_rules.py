@@ -448,6 +448,19 @@ class UnbackedCommandTests(unittest.TestCase):
         check_command_backing(components, self.services("cancel_order"), report)
         self.assertIn("unbacked_command", rules(report))
 
+    def test_a_bound_adapter_proves_a_command_with_a_domain_verb(self):
+        report = Report("t")
+        components = surface([{"name": "reserve", "options": []}])
+        adapters = [{
+            "action_name": "reserve",
+            "target_service": "ReservationRepository",
+            "target_method": "create",
+            "input_fields": [],
+        }]
+        check_command_backing(
+            components, self.services("create"), report, adapters)
+        self.assertEqual(rules(report), [])
+
 
 class MissingFlagTests(unittest.TestCase):
     """A flag the requirements pass and the surface cannot accept.

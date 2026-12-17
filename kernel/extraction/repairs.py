@@ -3137,6 +3137,23 @@ def repair_adapter_lookup_entities(adapters, services, repositories, models,
                                  adapter, method, field)
                              if normalize(candidate) in entities), None)
             if resolved is None:
+                # A short relation name (`batch_id` -> `Batch`) can be a
+                # suffix of the declared model (`ReagentBatch`). Accept only
+                # a unique suffix match so an ambiguous abbreviation stays for
+                # the checker rather than guessing.
+                for candidate in _lookup_entity_candidates(
+                        adapter, method, field):
+                    token = normalize(candidate)
+                    if len(token) < 3:
+                        continue
+                    matches = [
+                        canonical for key, canonical in entities.items()
+                        if key.endswith(token) and len(key) > len(token)
+                    ]
+                    if len(matches) == 1:
+                        resolved = matches[0]
+                        break
+            if resolved is None:
                 continue
             field["lookup_entity"] = resolved
             if log is not None:
@@ -7941,12 +7958,13 @@ def repair_create_adapter_fields(adapters, services, models, log=None):
 
 
 def repair_duplicate_adapters(adapters, log=None):
-    """Keep one adapter per target method, preferring the fullest mapping.
+    """Keep one adapter per distinct action targeting one method.
 
     Repeated deterministic repairs can append the same action again with a
     `_2` suffix. The duplicate may lack fields the first one has, and the
     command binder can then choose the poorer copy. Target service and method
-    identify one call; the mapping with the most fields is the useful one.
+    plus the action name identify the call; two distinct commands may share a
+    target method with different flag mappings (`reserve` vs `add`).
     """
     if not isinstance(adapters, list):
         return adapters
@@ -7955,8 +7973,13 @@ def repair_duplicate_adapters(adapters, log=None):
     for adapter in adapters:
         if not isinstance(adapter, dict):
             continue
-        key = (normalize(adapter.get("target_service") or ""),
-               normalize(adapter.get("target_method") or ""))
+        action = re.sub(r"_\d+$", "",
+                        normalize(adapter.get("action_name") or ""))
+        key = (
+            action,
+            normalize(adapter.get("target_service") or ""),
+            normalize(adapter.get("target_method") or ""),
+        )
         if key not in groups:
             groups[key] = []
             order.append(key)

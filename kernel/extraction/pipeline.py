@@ -463,13 +463,11 @@ class Pipeline:
 
     def _responsibility_plan(self, capabilities, capability_intentions,
                              command_leaves, entity_names):
-        """Generate responsibilities and retry once when the model returns none.
+        """Generate responsibilities and retry once when coverage is incomplete.
 
-        A valid empty list for a non-empty capability plan is a dropped stage,
-        not a meaningful answer: the attended review cannot invent every
-        responsibility and the empty document blocks generation. Partial
-        coverage is left as an explicit review blocker so the model's actual
-        responsibilities are not silently replaced.
+        Missing or invalid responsibilities are re-asked with the named miss;
+        the retry is kept only when it strictly improves coverage (or reduces
+        the issue count at the same coverage).
         """
         first = self._generate(
             RESPONSIBILITIES,
@@ -484,8 +482,7 @@ class Pipeline:
         )
         body, issues = responsibility_ops.normalize(
             first, capabilities, self.log)
-        if (body["coverage"]["expected"] > 0
-                and body["coverage"]["covered"] == 0):
+        if issues or body["coverage"]["ratio"] < 1.0:
             repaired = self._generate(
                 RESPONSIBILITIES,
                 prompts.capability_responsibilities(
@@ -1684,6 +1681,16 @@ class Pipeline:
             self.documents.get(COMPONENTS),
             self.documents.get(DATA_MODELS),
             requirements,
+            self.log,
+        )
+        # Dropping a model-named group can also drop a nested leaf the
+        # requirements explicitly name (`hotel reserve` inside a model's
+        # `Reservation` group).  Restore any missing explicit command line
+        # before adapter completion binds it.
+        repairs.repair_missing_surface(
+            self.documents.get(COMPONENTS),
+            requirements,
+            self.documents.get(DATA_MODELS),
             self.log,
         )
         self.documents[INTERACTION_ADAPTERS] = adapters_mechanical.complete_missing(

@@ -47,6 +47,7 @@ def check_directory(output_dir, prompt_name):
         documents.get("components"),
         documents.get("service_contracts") or [],
         report,
+        documents.get("interaction_adapters") or (),
     )
     if requirements:
         check_flag_coverage(documents.get("components"), requirements, report)

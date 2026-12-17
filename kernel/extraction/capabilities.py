@@ -681,6 +681,19 @@ def normalize(payload, inventory, log=None):
         })
         seen.add(clause_id)
 
+    # Technical concerns are canonicalized per clause.  Whether the model
+    # grouped several constraints into one concern is a presentation choice;
+    # one record per covered clause keeps the plan comparable across backends.
+    split_technical = []
+    for record in technical:
+        clause_ids = list(record.get("clause_ids") or ())
+        if len(clause_ids) <= 1:
+            split_technical.append(record)
+            continue
+        for clause_id in clause_ids:
+            split_technical.append({**record, "clause_ids": [clause_id]})
+    technical = split_technical
+
     order = {
         clause_id: index
         for index, clause_id in enumerate(clauses)

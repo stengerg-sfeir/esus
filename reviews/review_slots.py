@@ -187,6 +187,20 @@ def _slot_options(ctx, repo, method, pattern):
     """
     entity = repo.get("entity")
     fields = _model_fields(ctx, entity)
+    related_fields = []
+    for model in ctx.get("models") or []:
+        if not isinstance(model, dict) or not model.get("name"):
+            continue
+        if normalize(model["name"]) == normalize(entity):
+            continue
+        candidate_fields = _model_fields(ctx, model["name"])
+        if any(
+            isinstance(field.get("foreign_key"), dict)
+            and normalize(field["foreign_key"].get("target_entity") or "")
+            == normalize(entity)
+            for _name, _type, field in candidate_fields
+        ):
+            related_fields.append(candidate_fields)
     params = [p.get("name") for p in method.get("params") or []
               if isinstance(p, dict) and isinstance(p.get("name"), str)]
     numeric = [name for name, ftype, field in fields
@@ -195,15 +209,33 @@ def _slot_options(ctx, repo, method, pattern):
              if ftype in DATE_TYPES
              or (ftype in ("str", "string")
                  and any(hint in normalize(name) for hint in DATE_NAME_HINTS))]
+    for extra in related_fields:
+        for name, ftype, _field in extra:
+            if ftype in DATE_TYPES or (
+                    ftype in ("str", "string")
+                    and any(hint in normalize(name)
+                            for hint in DATE_NAME_HINTS)):
+                if name not in dates:
+                    dates.append(name)
     if pattern.startswith("AGGREGATE"):
         options = []
         fk_fields = {normalize(f["name"]) for _, _, f in fields
                      if isinstance(f.get("foreign_key"), dict)}
+        for extra in related_fields:
+            fk_fields.update(
+                normalize(f["name"]) for _, _, f in extra
+                if isinstance(f.get("foreign_key"), dict)
+            )
         fk_candidates = [p for p in params if normalize(p) in fk_fields]
         if fk_candidates:
             options.append(("fk_field", fk_candidates[:6]))
         options.append(("aggregate_func", list(AGGREGATE_FUNCS)))
-        targets = _summable(fields)
+        targets = []
+        for candidate in [_summable(fields)] + [
+                _summable(extra) for extra in related_fields]:
+            for name in candidate:
+                if name not in targets:
+                    targets.append(name)
         if not targets:
             return None
         options.append(("target_field", targets[:6]))

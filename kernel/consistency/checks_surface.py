@@ -284,7 +284,7 @@ def _commands_by_name(invocation):
 COMMAND_VERB_STEMS = pattern_rules.command_verb_stems()
 
 
-def check_command_backing(components, services, report):
+def check_command_backing(components, services, report, adapters=()):
     """Report a CLI verb no service method could implement.
 
     This is the second half of the CLI-surface check and the one a code
@@ -293,6 +293,10 @@ def check_command_backing(components, services, report):
     surface declares and no method serves is a command the generator cannot
     write — it would have to invent the call — and nothing else in the checker
     can see it, because a command resolves against no other document.
+
+    A bound interaction adapter is also proof: the generator routes the leaf
+    through that adapter to a declared method even when the method's spelling
+    shares no stem with the command verb (`reserve` -> `Repository.create`).
 
     A **note**, not a warning: the match is by name stem, and the checker cannot
     prove no method serves the verb, only that none is named for it. `order
@@ -315,9 +319,24 @@ def check_command_backing(components, services, report):
     if not methods:
         return 0
 
+    adapter_backed = set()
+    if adapters:
+        from kernel.codegen import bind_commands
+        bindings, _unmapped = bind_commands(
+            adapters, invocation, COMMAND_VERB_STEMS)
+        for (command, sub), bound in bindings.items():
+            if bound is None:
+                continue
+            adapter_backed.add((
+                _normalise(command),
+                _normalise(sub if sub is not None else command),
+            ))
+
     checked = 0
     for command, verb in _command_verbs(invocation):
         checked += 1
+        if (_normalise(command), _normalise(verb)) in adapter_backed:
+            continue
         stems = _path_stems(verb)
         if _served_by_stems(stems, methods):
             continue

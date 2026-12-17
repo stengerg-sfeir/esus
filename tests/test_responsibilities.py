@@ -75,23 +75,33 @@ class ResponsibilityTests(unittest.TestCase):
         self.assertIn("Previous invalid responsibilities", calls[1][1])
         self.assertFalse(calls[1][2]["store"])
 
-    def test_partial_responsibilities_are_not_silently_replaced(self):
+    def test_partial_responsibilities_are_repaired(self):
         pipe = pipeline.Pipeline(llm=None, classifier=None, log=_Log())
         calls = []
 
         def fake_generate(key, prompt, grammar, **kwargs):
             calls.append((key, prompt, kwargs))
-            return [{
-                "id": "R1", "capability": "C1",
-                "responsibility": "maintain bookings",
-                "kind": "business_capability"}]
+            if len(calls) == 1:
+                return [{
+                    "id": "R1", "capability": "C1",
+                    "responsibility": "maintain bookings",
+                    "kind": "business_capability"}]
+            return [
+                {"id": "R1", "capability": "C1",
+                 "responsibility": "maintain bookings",
+                 "kind": "business_capability"},
+                {"id": "R2", "capability": "C2",
+                 "responsibility": "maintain guest records",
+                 "kind": "business_capability"},
+            ]
 
         pipe._generate = fake_generate
         body = pipe._responsibility_plan(
             CAPABILITIES, ["R1 [capability]: manage bookings"],
             ("booking add",), ["Booking"])
-        self.assertEqual(len(calls), 1)
-        self.assertEqual(body["coverage"]["missing"], ["C2"])
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(body["coverage"]["ratio"], 1.0)
+        self.assertIn("capability C2 has no responsibility", calls[1][1])
 
     def test_human_service_owner_decision_replaces_competing_proposals(self):
         capabilities = [{"id": "C1", "capability": "order product lifecycle"}]

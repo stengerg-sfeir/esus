@@ -107,6 +107,31 @@ class DeriveTests(unittest.TestCase):
                    for item in adapters}
         self.assertIn(("BudgetRepository", "delete"), targets)
 
+    def test_an_unknown_domain_verb_resolves_from_its_flag_signature(self):
+        adapters, reason = adapters_mechanical.derive_adapters(
+            components(("reserve", None, [
+                option("guest-email"), option("room-number"),
+                option("nights", "int")])),
+            services(("ReservationRepository", [
+                method("create", ("guest_email", "str"),
+                       ("room_number", "str"), ("nights", "int")),
+                method("read_all", ("guest_email", "str"),
+                       ("room_number", "str"), ("nights", "int")),
+                method("update", ("id", "int"), ("guest_email", "str"),
+                       ("room_number", "str"), ("nights", "int")),
+            ])),
+            [{"name": "Reservation", "fields": [
+                {"name": "guest_email", "type": "string"},
+                {"name": "room_number", "type": "string"},
+                {"name": "nights", "type": "int"},
+            ]}],
+            "Run `hotel reserve --guest-email --room-number --nights`.",
+        )
+        self.assertIsNone(reason)
+        self.assertEqual(adapters[0]["target_service"],
+                         "ReservationRepository")
+        self.assertEqual(adapters[0]["target_method"], "create")
+
     def test_a_selector_flag_reaches_the_field_it_narrows(self):
         adapters, _ = adapters_mechanical.derive_adapters(
             components(("book", "list", [option("available-only", "bool",

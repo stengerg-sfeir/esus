@@ -30,7 +30,8 @@ def _repo_slot_body(ctx, entity, model_cls, field_types, method, pattern, slots)
     if pattern.startswith("AGGREGATE"):
         model = next((item for item in ctx.get("models") or []
                   if isinstance(item, dict) and item.get("name") == entity), None)
-        return _repo_aggregate_body(entity, model_cls, method, fname, slots, model)
+        return _repo_aggregate_body(
+            ctx, entity, model_cls, method, fname, slots, model)
     if pattern == "THRESHOLD_SCAN":
         return _repo_threshold_body(entity, model_cls, field_types, method,
                                     fname, slots)
@@ -42,7 +43,7 @@ def _repo_slot_body(ctx, entity, model_cls, field_types, method, pattern, slots)
     return None
 
 
-def _repo_aggregate_body(entity, model_cls, method, fname, slots, model=None):
+def _repo_aggregate_body(ctx, entity, model_cls, method, fname, slots, model=None):
     """SUM/COUNT/AVG/MIN/MAX over records matching the fk and date slices.
 
     A mapping return is a grouping aggregate, not a scalar total. The old
@@ -50,9 +51,59 @@ def _repo_aggregate_body(entity, model_cls, method, fname, slots, model=None):
     so a body iterating its result crashed on `int.items()`. Group by the
     method's named dimension when it has one, by the date prefix for a
     summary, and by the first foreign key otherwise.
+
+    A repository method on a parent entity can aggregate a child model's
+    numeric field through the foreign key (StorageUnit totals ReagentBatch
+    vial_count). When the answered target field is not on the repository
+    entity, resolve the one related child model carrying that field and the
+    foreign key, and select from that child table instead.
     """
     func = slots.get("aggregate_func")
     target = slots.get("target_field")
+    source_entity = entity
+    source_model = model
+    own_fields = {
+        field.get("name")
+        for field in ((model or {}).get("fields") or [])
+        if isinstance(field, dict) and field.get("name")
+    }
+    if target and target not in own_fields:
+        children = []
+        for candidate in ctx.get("models") or []:
+            if not isinstance(candidate, dict) or not candidate.get("name"):
+                continue
+            fields = [field for field in candidate.get("fields") or []
+                      if isinstance(field, dict) and field.get("name")]
+            names = {field["name"] for field in fields}
+            if target not in names:
+                continue
+            fk_matches_entity = any(
+                isinstance(field.get("foreign_key"), dict)
+                and normalize(field["foreign_key"].get("target_entity") or "")
+                == normalize(entity)
+                and (normalize(field.get("name") or "")
+                     == normalize(slots.get("fk_field") or "")
+                     or normalize(field["foreign_key"].get("target_entity") or "")
+                     == normalize(entity))
+                for field in fields)
+            if not fk_matches_entity:
+                continue
+            # When a specific fk slot names this child's field, prefer it.
+            exact_fk = any(
+                normalize(field.get("name") or "")
+                == normalize(slots.get("fk_field") or "")
+                for field in fields)
+            children.append((exact_fk, candidate))
+        if len(children) == 1 or (
+                children and sum(1 for exact, _ in children if exact) == 1):
+            chosen = next(candidate for exact, candidate in children
+                          if exact) if len(children) > 1 else children[0][1]
+            source_entity = chosen["name"]
+            source_model = chosen
+    if target and source_model is not None and not any(
+            isinstance(field, dict) and field.get("name") == target
+            for field in source_model.get("fields") or []):
+        return None
     fk_param = _slot_fk_param(method, slots.get("fk_field"))
     date_role = _slot_date_role(method)
     date_field = slots.get("date_field")
@@ -66,7 +117,7 @@ def _repo_aggregate_body(entity, model_cls, method, fname, slots, model=None):
             match = re.search(r"_by_([a-z][a-z0-9_]*)", str(method.get("name") or "").lower())
             if match:
                 wanted = match.group(1)
-                candidates = [field.get("name") for field in ((model or {}).get("fields") or [])
+                candidates = [field.get("name") for field in ((source_model or {}).get("fields") or [])
                               if isinstance(field, dict) and field.get("name")]
                 group_field = next((name for name in candidates
                                     if normalize(name) == normalize(wanted)
@@ -78,7 +129,7 @@ def _repo_aggregate_body(entity, model_cls, method, fname, slots, model=None):
                         for word in ("summary", "yearly", "monthly", "report")):
             group_prefix = True
         if not group_field and not group_prefix:
-            group_field = next((field.get("name") for field in ((model or {}).get("fields") or [])
+            group_field = next((field.get("name") for field in ((source_model or {}).get("fields") or [])
                                 if isinstance(field, dict) and field.get("foreign_key")),
                                None)
     lines = []
@@ -93,7 +144,7 @@ def _repo_aggregate_body(entity, model_cls, method, fname, slots, model=None):
             lines.append("best = None")
         else:
             lines.append("total = 0")
-    lines.append(f"for record in self._store.select(self.ENTITY, []):")
+    lines.append(f"for record in self._store.select({source_entity!r}, []):")
     if fk_param:
         lines.append(f"    if {codegen.sanitize(fk_param, 'param')} is not None and "
                      f"record.get({slots['fk_field']!r}) != {codegen.sanitize(fk_param, 'param')}:")

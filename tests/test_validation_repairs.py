@@ -958,6 +958,24 @@ class DeterministicAdapterRepairTests(unittest.TestCase):
         self.assertEqual(adapters[0]["input_fields"][0]["lookup_entity"],
                          "Product")
 
+    def test_short_relation_lookup_resolves_unique_model_suffix(self):
+        adapters = [{"action_name": "reagentbatchdelete",
+                     "target_service": "ReagentService",
+                     "target_method": "remove_batch", "input_fields": [{
+            "field_name": "batch_id", "target_param": "batch_id",
+            "transform": "LOOKUP_ID", "lookup_entity": "Batch",
+            "required": True}]}]
+        services = [{"service_name": "ReagentService", "methods": [{
+            "name": "remove_batch",
+            "params": [{"name": "batch_id", "type": "int"}]}]}]
+        repositories = [{"interface_name": "ReagentBatchRepository",
+                         "entity": "ReagentBatch", "methods": []}]
+        models = [{"name": "ReagentBatch", "fields": [{"name": "id"}]}]
+        repairs.repair_adapter_lookup_entities(
+            adapters, services, repositories, models)
+        self.assertEqual(adapters[0]["input_fields"][0]["lookup_entity"],
+                         "ReagentBatch")
+
     def test_capability_method_retargets_old_parameters(self):
         adapters = [{"action_name": "expenseexport",
                      "target_service": "ExpenseService",

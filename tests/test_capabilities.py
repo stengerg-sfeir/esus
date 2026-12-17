@@ -179,6 +179,34 @@ class CapabilityPlanTests(unittest.TestCase):
             [["R1", "R2"], ["R3"]])
         self.assertEqual(normalized["technical_concerns"], [])
 
+    def test_grouped_technical_concerns_split_per_clause(self):
+        local = {"clauses": [
+            {"id": "R1", "source": "Manage bookings.",
+             "kind": "capability", "status": "complete"},
+            {"id": "R2", "source": "The room must exist.",
+             "kind": "constraint", "status": "complete"},
+            {"id": "R3", "source": "The guest must exist.",
+             "kind": "constraint", "status": "complete"},
+        ]}
+        body = {
+            "capabilities": [{"id": "C1", "clause_ids": ["R1"],
+                              "capability": "manage bookings",
+                              "evidence": ""}],
+            "technical_concerns": [{
+                "id": "T1", "clause_ids": ["R2", "R3"],
+                "concern": "references", "kind": "validation",
+                "evidence": "", "handled_by": "policy"}],
+            "excluded_clauses": [],
+        }
+        normalized, issues = capabilities.normalize(body, local)
+        self.assertEqual(issues, [])
+        self.assertEqual(
+            [item["clause_ids"] for item in normalized["technical_concerns"]],
+            [["R2"], ["R3"]])
+        self.assertEqual(
+            [item["concern"] for item in normalized["technical_concerns"]],
+            ["The room must exist.", "The guest must exist."])
+
     def test_a_continuation_excluded_by_the_model_returns_to_its_capability(self):
         sentence = ("An order starts pending and can become confirmed, "
                     "shipped or cancelled.")
