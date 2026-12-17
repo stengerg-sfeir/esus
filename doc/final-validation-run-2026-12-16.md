@@ -248,3 +248,40 @@ Both sides are successful with zero blockers, but planning differs:
 - Full parity JSON: `out/validation/runs/final-rerun-20261217/parity.json`.
 - Per-prompt result table: `out/validation/runs/final-rerun-20261217/summary.json`.
 - Pod `dsg8ot8o4wlgcq` was terminated after downloading its artifacts; no pod remains active.
+
+## Targeted fixes — 2026-12-17, code `b8698b84`
+
+Changes:
+
+- `capabilities.normalize`: a capability-kind clause filed by the model in `technical_concerns` is returned to the capability path (unless a deterministic persistence rule owns it). This removes planner drift for `prompt_34` and `ood_05`.
+- `pipeline._responsibility_plan`: when the model returns zero usable responsibilities for a non-empty capability list, retry once with the missing-capability feedback. Partial coverage remains an explicit review blocker instead of being silently rewritten, preserving the intentional non-generatable OOD behaviour of `ood_03_lab_reagents`.
+- Human decision `service_owner` for `prompt_39`: `C1 -> OrderService` with roots `Order, Product, User`.
+
+Unit tests: **1 842 OK**.
+
+Targeted Mac + pod rerun with seeded platform decisions:
+
+```text
+prompt_34: Mac successful, pod successful -> parity_success
+prompt_39: Mac successful, pod successful -> parity_success
+ood_04:    Mac successful, pod successful -> parity_success
+ood_05:    Mac successful, pod successful -> parity_success
+ood_02:    Mac not_generatable, pod not_generatable -> parity_mismatch (remaining)
+ood_03:    Mac not_generatable, pod review -> parity_mismatch (remaining, blocked on both)
+```
+
+Notes on remaining OOD items:
+
+- `ood_04` is fixed: Mac's first responsibilities response was empty (`0/1`); the new retry produced `1/1`, and existing method-contract decisions applied on both sides.
+- `ood_03` remains blocked on both sides (`generatable: false`): Mac has the pattern-slot + unknown `Batch` reference blockers; pod has `C3` without responsibility (`2/3`). No decisions were seeded and no attempt was made to force success.
+- `ood_02` still has different blocker classes (`unbacked_command` vs `missing_command`); in this run the pod also split `R5`/`R6`/`R7` across separate technical-concern records, so structural artifacts differ as well.
+
+Artifacts:
+
+- `out/validation/runs/fix-issues-20261217/parity.json`
+- `out/validation/runs/fix-issues-20261217/summary.json`
+- `out/validation/runs/fix-issues-20261217/mac/`
+- `out/validation/runs/fix-issues-20261217/pod/`
+- `out/validation/runs/fix-issues-20261217/decisions/prompt_39.downstream_decisions.json`
+
+Pod `mahodb7et1rr13` was terminated after downloading its artifacts; no pod remains active.
