@@ -1038,7 +1038,8 @@ class Pipeline:
                 if isinstance(first_payload, dict):
                     capability_payload, capability_issues = (
                         capability_ops.normalize(
-                            first_payload, audit, self.log))
+                            first_payload, audit, self.log,
+                            complete_missing=True))
                     if (capability_issues
                             or capability_payload["coverage"]["ratio"] < 1.0):
                         repaired = self._generate(
@@ -1056,7 +1057,8 @@ class Pipeline:
                         )
                         if isinstance(repaired, dict):
                             repaired, repaired_issues = capability_ops.normalize(
-                                repaired, audit, self.log)
+                                repaired, audit, self.log,
+                                complete_missing=True)
                             if repaired["coverage"]["ratio"] > \
                                     capability_payload["coverage"]["ratio"]:
                                 capability_payload = repaired

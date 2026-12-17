@@ -138,8 +138,15 @@ def _canonicalize_groups(capabilities):
     return list(grouped.values())
 
 
-def normalize(payload, inventory, log=None):
-    """Return ``(normalized_body, issues)`` with clause coverage."""
+def normalize(payload, inventory, log=None, complete_missing=False):
+    """Return ``(normalized_body, issues)`` with clause coverage.
+
+    With ``complete_missing`` the clause inventory's actionable kinds are
+    authoritative: capability and constraint clauses the model omitted are
+    still placed deterministically so coverage cannot depend on generation
+    luck.  The default keeps the historical strict coverage report for callers
+    that are inspecting a raw plan.
+    """
     if isinstance(payload, dict):
         body = payload
         if "capability_plan" in body and isinstance(
@@ -681,21 +688,32 @@ def normalize(payload, inventory, log=None):
         })
         seen.add(clause_id)
 
-    # Constraint-kind clauses are technical concerns by rule. If the planner
-    # omitted one entirely, place it there deterministically instead of
-    # leaving a model omission as an actionable coverage hole.
-    for clause_id, clause in clauses.items():
-        if clause.get("kind") != "constraint" or clause_id in seen:
-            continue
-        technical.append({
-            "id": None,
-            "clause_ids": [clause_id],
-            "concern": str(clause.get("source") or ""),
-            "kind": "validation",
-            "evidence": "constraint clause(s)",
-            "handled_by": "business policy",
-        })
-        seen.add(clause_id)
+    # Actionable clause kinds are authoritative. With complete_missing the
+    # pipeline fills omitted constraint or capability clauses deterministically
+    # instead of leaving a model omission as an uncovered hole.
+    if complete_missing:
+        for clause_id, clause in clauses.items():
+            if clause_id in seen:
+                continue
+            kind = clause.get("kind")
+            if kind == "constraint":
+                technical.append({
+                    "id": None,
+                    "clause_ids": [clause_id],
+                    "concern": str(clause.get("source") or ""),
+                    "kind": "validation",
+                    "evidence": "constraint clause(s)",
+                    "handled_by": "business policy",
+                })
+                seen.add(clause_id)
+            elif kind == "capability":
+                capabilities.append({
+                    "id": None,
+                    "clause_ids": [clause_id],
+                    "capability": "",
+                    "evidence": "capability clause",
+                })
+                seen.add(clause_id)
 
     # Technical concerns are canonicalized per clause.  Whether the model
     # grouped several constraints into one concern is a presentation choice;

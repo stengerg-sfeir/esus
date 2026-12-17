@@ -54,10 +54,7 @@ class CapabilityPlanTests(unittest.TestCase):
         normalized, issues = capabilities.normalize(body, inventory())
         self.assertEqual(normalized["capabilities"], [])
         self.assertTrue(any("unknown clause_ids" in issue for issue in issues))
-        self.assertEqual(normalized["coverage"]["missing"], ["R1", "R4"])
-        self.assertEqual(
-            [item["clause_ids"] for item in normalized["technical_concerns"]],
-            [["R2"]])
+        self.assertEqual(normalized["coverage"]["missing"], ["R1", "R2", "R4"])
 
     def test_duplicate_clause_coverage_is_reported(self):
         body = {
@@ -73,10 +70,7 @@ class CapabilityPlanTests(unittest.TestCase):
         normalized, issues = capabilities.normalize(body, inventory())
         self.assertEqual(len(normalized["capabilities"]), 1)
         self.assertTrue(any("already covered" in issue for issue in issues))
-        self.assertEqual(normalized["coverage"]["missing"], ["R4"])
-        self.assertEqual(
-            [item["clause_ids"] for item in normalized["technical_concerns"]],
-            [["R2"]])
+        self.assertEqual(normalized["coverage"]["missing"], ["R2", "R4"])
 
     def test_capabilities_are_grouped_by_shared_objects(self):
         local = {"clauses": [
@@ -379,6 +373,26 @@ class CapabilityPlanTests(unittest.TestCase):
             "The ISBN must be unique.")
         self.assertEqual(
             normalized["excluded_clauses"][0]["owner"], "none")
+
+    def test_complete_missing_places_omitted_actionable_clauses(self):
+        body = {
+            "capabilities": [{
+                "id": "C1", "clause_ids": ["R1"],
+                "capability": "manage bookings", "evidence": "R1"}],
+            "technical_concerns": [],
+            "excluded_clauses": [],
+        }
+        normalized, issues = capabilities.normalize(
+            body, inventory(), complete_missing=True)
+        self.assertEqual(issues, [])
+        self.assertEqual(normalized["coverage"]["ratio"], 1.0)
+        self.assertEqual(
+            sorted(value for item in normalized["capabilities"]
+                   for value in item["clause_ids"]),
+            ["R1", "R4"])
+        self.assertEqual(
+            [item["clause_ids"] for item in normalized["technical_concerns"]],
+            [["R2"]])
 
     def test_prompt_and_grammar_require_clause_ids(self):
         prompt = prompts.capability_plan(
