@@ -6443,13 +6443,17 @@ def repair_cross_entity_adapters(components, adapters, services, log=None):
     for command in commands or []:
         if not isinstance(command, dict):
             continue
+        def drops(item):
+            if not (isinstance(item, dict)
+                    and isinstance(item.get("name"), str)
+                    and " " not in item["name"]):
+                return False
+            binding = bindings.get((command.get("name"), item["name"]))
+            return bool(binding and binding[0] in drop_actions)
+
         command["subcommands"] = [
             sub for sub in command.get("subcommands") or []
-            if not (isinstance(sub, dict)
-                    and isinstance(sub.get("name"), str)
-                    and " " not in sub["name"]
-                    and bindings.get((command.get("name"), sub["name"]), (None,))[0]
-                    in drop_actions)
+            if not drops(sub)
         ]
     return adapters
 
