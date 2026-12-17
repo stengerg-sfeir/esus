@@ -131,3 +131,21 @@ Artifacts:
 - `out/validation/runs/audit-fix-run-parity.json`
 - `out/validation/runs/audit-fix-run-mac/audit-fix-run-mac.tar.gz`
 - `out/validation/runs/audit-fix-run-pod/audit-fix-run-pod.tar.gz`
+
+### Human service-owner decisions — resolved
+
+Added `service_owner` decisions and applied them through `Pipeline` / `normalize_assignments` before coverage checks:
+
+- `prompt_56`: `C1 -> OrderProductService` with roots `Order, Product`;
+- `prompt_59`: `C1 -> CustomerAndTaxService` with roots `Customer, Discount, Order, OrderLine, Product, Tax`;
+- `prompt_60`: `C1 -> OrderManagementService` with roots `Order, OrderItem, Product, Category, Customer, Invoice`; Mac also carries a matching contract for `OrderManagementService.reserve_stock_for_order`.
+
+Targeted rerun after commit `f81e0da7`:
+
+```text
+prompt_56: Mac successful, pod successful -> parity_success
+prompt_59: Mac successful, pod successful -> parity_success
+prompt_60: Mac successful, pod successful -> parity_success
+```
+
+The old audit-fix issues for these three prompts are resolved by explicit human decisions rather than a hidden lexical tie-break.
