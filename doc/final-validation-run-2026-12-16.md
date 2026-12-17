@@ -285,3 +285,42 @@ Artifacts:
 - `out/validation/runs/fix-issues-20261217/decisions/prompt_39.downstream_decisions.json`
 
 Pod `mahodb7et1rr13` was terminated after downloading its artifacts; no pod remains active.
+
+## Round 2 — final parity on the six issue prompts, code `ee8078b9`
+
+After reviewing the prompt contents, both `ood_02` and `ood_03` were treated as genuinely generable rather than as intentional failures. Final code commits:
+
+- `a0576a8b` — command backing via adapters, flag-signature adapter inference for unknown domain verbs, per-clause technical concerns, cross-entity aggregate slots, and distinct-action adapter retention.
+- `eeab26f6` — guard `repair_cross_entity_adapters` against unbound subcommands.
+- `87f54abb` / `ee8078b9` — deterministic completion of omitted actionable capability/constraint clauses after capability planning.
+
+Targeted Mac + pod rerun (same seeded decisions):
+
+```text
+prompt_34: Mac successful, pod successful -> parity_success
+prompt_39: Mac successful, pod successful -> parity_success
+ood_02:    Mac successful, pod successful -> parity_success
+ood_03:    Mac successful, pod successful -> parity_success
+ood_04:    Mac successful, pod successful -> parity_success
+ood_05:    Mac successful, pod successful -> parity_success
+```
+
+How the remaining OOD items were resolved:
+
+- `ood_02`: explicit command lines are restored after model-group pruning; the unknown `reserve` verb maps mechanically by exact flag signature to `ReservationRepository.create`; distinct actions sharing that target are retained; `unbacked_command` now recognizes a bound adapter as backing.
+- `ood_03`: partial responsibility coverage is retried; omitted actionable clauses are completed deterministically; `Batch` adapter lookup resolves uniquely to `ReagentBatch`; the aggregate slot decision answers `SUM(vial_count)` filtered by `storage_unit_id` for both observed method spellings (`get_total_vials_in_unit`, `get_total_vials_in_storage_unit`); cross-entity aggregate emission selects the related child entity.
+- `prompt_34`, `prompt_39`, `ood_04`, `ood_05` remain `parity_success` after the new normalization.
+
+Unit tests: **1 847 OK**.
+
+Artifacts:
+
+- `out/validation/runs/fix-round2-20261217/parity.json`
+- `out/validation/runs/fix-round2-20261217/summary.json`
+- `out/validation/runs/fix-round2-20261217/mac/`
+- `out/validation/runs/fix-round2-20261217/pod/`
+- `out/validation/runs/fix-round2-20261217/decisions/`
+
+Pod `n79b1wjmj1uik7` was terminated after downloading its artifacts; no pod remains active.
+
+A full 66-prompt rerun is still required before freezing because `capabilities.normalize`, command adaptation, and pattern-slot handling changed globally.
