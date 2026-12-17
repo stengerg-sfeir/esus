@@ -681,6 +681,22 @@ def normalize(payload, inventory, log=None):
         })
         seen.add(clause_id)
 
+    # Constraint-kind clauses are technical concerns by rule. If the planner
+    # omitted one entirely, place it there deterministically instead of
+    # leaving a model omission as an actionable coverage hole.
+    for clause_id, clause in clauses.items():
+        if clause.get("kind") != "constraint" or clause_id in seen:
+            continue
+        technical.append({
+            "id": None,
+            "clause_ids": [clause_id],
+            "concern": str(clause.get("source") or ""),
+            "kind": "validation",
+            "evidence": "constraint clause(s)",
+            "handled_by": "business policy",
+        })
+        seen.add(clause_id)
+
     # Technical concerns are canonicalized per clause.  Whether the model
     # grouped several constraints into one concern is a presentation choice;
     # one record per covered clause keeps the plan comparable across backends.
