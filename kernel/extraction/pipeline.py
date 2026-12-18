@@ -1319,6 +1319,9 @@ class Pipeline:
                 SERVICE_CONTRACTS: self.documents.get(SERVICE_CONTRACTS),
                 PERSISTENCE_PORTS: self.documents.get(PERSISTENCE_PORTS),
             },
+        ) + _missing_planned_services(
+            self.documents.get(CAPABILITY_SERVICES),
+            self.documents.get(SERVICE_CONTRACTS),
         )
         if missing:
             self.log.write(
@@ -1362,7 +1365,8 @@ class Pipeline:
                         SERVICE_CONTRACTS: retry,
                         PERSISTENCE_PORTS: self.documents.get(PERSISTENCE_PORTS),
                     },
-                )
+                ) + _missing_planned_services(
+                    self.documents.get(CAPABILITY_SERVICES), retry)
             else:
                 retry_misses = list(missing)
             retry_result = (self._last_results.get(SERVICE_CONTRACTS) or [None])[-1]
@@ -2185,6 +2189,27 @@ def _unmet_operations(components, documents):
         finding.message
         for finding in report.warnings
         if finding.rule == "unmet_crud_operation"
+    ]
+
+
+def _missing_planned_services(capability_services, service_contracts):
+    """Planned business services with no materialized contract entry."""
+    planned = (capability_services.get("services")
+               if isinstance(capability_services, dict) else None) or []
+    names = [
+        str(service.get("service_name"))
+        for service in planned
+        if isinstance(service, dict) and service.get("service_name")
+    ]
+    declared = {
+        service.get("service_name")
+        for service in service_contracts or ()
+        if isinstance(service, dict) and service.get("service_name")
+        and service.get("methods")
+    }
+    return [
+        f"planned service {name} is missing from service_contracts"
+        for name in names if name not in declared
     ]
 
 

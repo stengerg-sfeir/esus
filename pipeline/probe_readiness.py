@@ -111,6 +111,7 @@ def check_prompt(name, path):
     blockers.extend(capability_coverage_findings(path))
     blockers.extend(responsibility_coverage_findings(path))
     blockers.extend(service_assignment_findings(path))
+    blockers.extend(planned_service_contract_findings(path))
     blockers.sort(key=lambda f: (f.rule, f.message))
     return blockers, risks, report
 
@@ -179,6 +180,34 @@ def service_assignment_findings(path):
         "warning", "open_human_review",
         "capability service assignment has uncovered/duplicate/invalid "
         f"capability(ies): {', '.join(str(item) for item in issues)}",
+    )]
+
+
+def planned_service_contract_findings(path):
+    """Every planned business service must exist in service_contracts."""
+    documents = load_documents(path, Report("probe"))
+    planned = documents.get("capability_services")
+    planned_services = (
+        planned.get("services") if isinstance(planned, dict) else None) or []
+    contracts = documents.get("service_contracts") or []
+    declared = {
+        service.get("service_name")
+        for service in contracts
+        if isinstance(service, dict) and service.get("service_name")
+        and service.get("methods")
+    }
+    missing = sorted({
+        str(service.get("service_name"))
+        for service in planned_services
+        if isinstance(service, dict) and service.get("service_name")
+        and service.get("service_name") not in declared
+    })
+    if not missing:
+        return []
+    return [Finding(
+        "warning", "missing_service_contract",
+        "service_contracts does not materialize planned service(s): "
+        f"{', '.join(missing)}",
     )]
 
 
