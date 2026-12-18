@@ -424,3 +424,17 @@ prompt_02, 05, 10, 12, 15, 26, 33, 42, 52, 55 : 10/10 parity_success
 ```
 
 Artefacts : `out/validation/runs/sample10-rerun-20261218/`; pod terminé, aucun pod actif.
+
+
+## Carottage 5 prompts supplémentaires — 2026-12-18
+
+Prompts `prompt_01`, `prompt_18`, `prompt_28`, `prompt_40`, `prompt_58` :
+
+```text
+4 parity_success (01, 18, 40, 58)
+1 parity_mismatch (prompt_28: Mac successful, pod review)
+```
+
+`prompt_28` pod est bloqué par un pattern slot non répondu : `InvoiceLineRepository.get_total_quantity_for_invoice` classé `AGGREGATE_BY_FK`, options `fk_field=invoice_id`, `target_field=quantity`, `aggregate_func=SUM|COUNT|AVG|MIN|MAX` ; la description (« total quantity ... ») désigne clairement `SUM(quantity)` filtré par `invoice_id`. C’est un candidat de résolution déterministe ou décision slot.
+
+Artefacts : `out/validation/runs/sample5-20261218/`.
