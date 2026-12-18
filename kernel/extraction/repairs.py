@@ -5335,15 +5335,14 @@ def _service_method_params(signature, model):
 def repair_planned_service_actions(services, models, responsibilities,
                                    capability_services, requirements="",
                                    log=None):
-    """Add a missing planned business action stated by a responsibility.
+    """Add missing planned business actions stated by responsibilities/prose.
 
-    A model can choose the right planned service (`EventRegistrationService`)
-    but emit unrelated state methods (`confirm_order` / `cancel_order`) and
-    omit the action the prompt actually asks for ("register for events").  The
-    responsibility text names the verb and object; when both map to a model
-    owned by that service, add the missing method with fields from the sibling
-    root entity so adapter derivation can bind it.  Nothing is added unless the
-    phrase comes from a responsibility assigned to that exact service.
+    A model can choose the right planned service (`EventRegistrationService`,
+    `ProductStockService`) but emit unrelated state methods and omit the
+    action the prompt actually asks for.  Responsibility text or a requirements
+    modal phrase names the verb and object; when both map to a model owned by
+    that service, add the missing method so adapter derivation and readiness
+    judge the real service boundary.
     """
     if not isinstance(services, list) or not isinstance(models, list):
         return services
@@ -5353,40 +5352,94 @@ def repair_planned_service_actions(services, models, responsibilities,
         if isinstance(service, dict) and service.get("service_name")
     }
     capability_to_service = {}
+    planned_services = []
     planned = capability_services.get("services") if isinstance(
         capability_services, dict) else None
     for service in planned or ():
         if not isinstance(service, dict) or not service.get("service_name"):
             continue
+        owner = {
+            "service_name": service["service_name"],
+            "root_entities": service.get("root_entities") or [],
+        }
+        planned_services.append(owner)
         for capability in service.get("capabilities") or ():
-            capability_to_service[str(capability).strip()] = {
-                "service_name": service["service_name"],
-                "root_entities": service.get("root_entities") or [],
-            }
+            capability_to_service[str(capability).strip()] = owner
     model_by_name = {
         normalize(model.get("name") or ""): model
         for model in models
         if isinstance(model, dict) and model.get("name")
     }
     added = []
-    for responsibility in responsibilities or ():
-        if not isinstance(responsibility, dict):
-            continue
-        if str(responsibility.get("kind") or "") in (
-                "validation", "error_handling", "unknown"):
-            continue
-        capability = str(responsibility.get("capability") or "").strip()
-        owner = capability_to_service.get(capability)
-        if not owner:
-            continue
+
+    def ensure_action(text, owner, verb, preposition, model):
         service = by_service.get(normalize(owner["service_name"]))
-        if service is None:
-            continue
-        text = str(responsibility.get("responsibility") or "")
-        for match in re.finditer(
-                r"\b(?:should be able to|be able to|able to|can|could|should|must)"
-                r"\s+([a-z][a-z_]*)\s+(?:(for)\s+)?([a-z][a-z_]*)\b",
-                text, re.IGNORECASE):
+        if service is None or model is None:
+            return
+        entity = model.get("name")
+        if normalize(entity) not in {
+                normalize(root) for root in owner["root_entities"]}:
+            return
+        method_name = (f"{verb}_for_{normalize(entity)}"
+                       if preposition else
+                       f"{verb}_{normalize(entity)}")
+        existing = {
+            normalize(method.get("name") or "")
+            for method in service.get("methods") or ()
+            if isinstance(method, dict)
+        }
+        if normalize(method_name) in existing:
+            return
+        sibling = next((
+            model_by_name[normalize(root)]
+            for root in owner["root_entities"]
+            if normalize(root) != normalize(entity)
+            and normalize(root) in model_by_name
+        ), None)
+        params = []
+        if sibling is not None:
+            for field in sibling.get("fields") or ():
+                if not isinstance(field, dict) or not field.get("name"):
+                    continue
+                if field.get("primary_key"):
+                    continue
+                params.append({
+                    "name": field["name"],
+                    "type": _PORT_TYPES.get(
+                        str(field.get("type") or "").strip().lower(),
+                        field.get("type") or "str"),
+                })
+        else:
+            for field in model.get("fields") or ():
+                if not isinstance(field, dict) or not field.get("name"):
+                    continue
+                if field.get("primary_key"):
+                    params.append({
+                        "name": f"{normalize(entity)}_id",
+                        "type": _PORT_TYPES.get(
+                            str(field.get("type") or "").strip().lower(),
+                            field.get("type") or "int"),
+                    })
+                    break
+        service.setdefault("methods", []).append({
+            "name": method_name,
+            "description": text,
+            "params": params,
+            "return_type": (f"models.{sibling.get('name')}"
+                            if sibling is not None else "None"),
+            "raises": [],
+            "provenance": "prose_action",
+            "review_required": True,
+        })
+        added.append(f"{service.get('service_name')}.{method_name}")
+
+    modal_action = re.compile(
+        r"\b(?:should be able to|be able to|able to|can|could|should|must)"
+        r"\s+([a-z][a-z_]*)\s+(?:(for)\s+)?([a-z][a-z_]*)\b",
+        re.IGNORECASE)
+
+    def parse_actions(text):
+        for match in modal_action.finditer(text):
             verb = match.group(1).lower()
             preposition = (match.group(2) or "").lower()
             object_word = match.group(3).lower()
@@ -5395,65 +5448,31 @@ def repair_planned_service_actions(services, models, responsibilities,
                 candidates.append(normalize(object_word[:-1]))
             model = next((model_by_name[name] for name in candidates
                           if name in model_by_name), None)
-            if model is None:
-                continue
-            entity = model.get("name")
-            if normalize(entity) not in {
-                    normalize(root) for root in owner["root_entities"]}:
-                continue
-            method_name = (f"{verb}_for_{normalize(entity)}"
-                           if preposition else
-                           f"{verb}_{normalize(entity)}")
-            existing = {
-                normalize(method.get("name") or "")
-                for method in service.get("methods") or ()
-                if isinstance(method, dict)
-            }
-            if normalize(method_name) in existing:
-                continue
-            sibling = next((
-                model_by_name[normalize(root)]
-                for root in owner["root_entities"]
-                if normalize(root) != normalize(entity)
-                and normalize(root) in model_by_name
-            ), None)
-            params = []
-            if sibling is not None:
-                for field in sibling.get("fields") or ():
-                    if not isinstance(field, dict) or not field.get("name"):
-                        continue
-                    if field.get("primary_key"):
-                        continue
-                    params.append({
-                        "name": field["name"],
-                        "type": _PORT_TYPES.get(
-                            str(field.get("type") or "").strip().lower(),
-                            field.get("type") or "str"),
-                    })
-            else:
-                for field in model.get("fields") or ():
-                    if not isinstance(field, dict) or not field.get("name"):
-                        continue
-                    if field.get("primary_key"):
-                        params.append({
-                            "name": f"{normalize(entity)}_id",
-                            "type": _PORT_TYPES.get(
-                                str(field.get("type") or "").strip().lower(),
-                                field.get("type") or "int"),
-                        })
-                        break
-            method = {
-                "name": method_name,
-                "description": text,
-                "params": params,
-                "return_type": (f"models.{sibling.get('name')}"
-                                if sibling is not None else "None"),
-                "raises": [],
-                "provenance": "prose_action",
-                "review_required": True,
-            }
-            service.setdefault("methods", []).append(method)
-            added.append(f"{service.get('service_name')}.{method_name}")
+            if model is not None:
+                yield verb, preposition, model
+
+    for responsibility in responsibilities or ():
+        if not isinstance(responsibility, dict):
+            continue
+        if str(responsibility.get("kind") or "") in (
+                "validation", "error_handling", "unknown"):
+            continue
+        owner = capability_to_service.get(
+            str(responsibility.get("capability") or "").strip())
+        if not owner:
+            continue
+        text = str(responsibility.get("responsibility") or "")
+        for verb, preposition, model in parse_actions(text):
+            ensure_action(text, owner, verb, preposition, model)
+    for sentence in re.split(r"(?<=[.;])\s+|\n+", requirements or ""):
+        for verb, preposition, model in parse_actions(sentence):
+            entity = normalize(model.get("name") or "")
+            owners = [owner for owner in planned_services
+                      if entity in {
+                          normalize(root) for root in owner["root_entities"]}]
+            if len(owners) == 1:
+                ensure_action(sentence.strip(), owners[0], verb,
+                              preposition, model)
     if added and log is not None:
         log.write(
             "[ok] step contracts: added planned prose action method(s): "
@@ -7600,9 +7619,24 @@ def repair_missing_key_parameters(services, models, log=None):
                 continue
             name = method.get("name")
             params = method.get("params")
-            if not isinstance(name, str) or params:
+            if not isinstance(name, str):
                 continue
             lowered = normalize(name)
+            # Canonical repository `delete` must take the primary key even
+            # when the model emitted a field-only parameter list (`delete(title)`).
+            if lowered == "delete":
+                existing = {
+                    normalize(param.get("name") or "")
+                    for param in params or ()
+                    if isinstance(param, dict)
+                }
+                if normalize(primary) not in existing:
+                    method.setdefault("params", []).insert(
+                        0, {"name": primary, "type": "int"})
+                    added.append(f"{holder}.{name}({primary})")
+                continue
+            if not isinstance(params, list) or params:
+                continue
             if not lowered.startswith(("get", "find", "read", "lookup")):
                 continue
             if lowered.startswith(("getall", "readall", "findall", "listall",

@@ -1233,6 +1233,36 @@ class SurfaceDriftRepairTests(unittest.TestCase):
 
 
 class PlannedServiceActionTests(unittest.TestCase):
+    def test_requirements_modal_action_materializes_sale_method(self):
+        models = [{"name": "Product", "fields": [
+            {"name": "id", "type": "int", "primary_key": True},
+            {"name": "stock_quantity", "type": "int"}]}]
+        services = [{"service_name": "ProductStockService",
+                     "methods": []}]
+        capability_services = {"services": [{
+            "service_name": "ProductStockService",
+            "capabilities": ["C1"],
+            "root_entities": ["Product"],
+        }]}
+        services = repairs.repair_planned_service_actions(
+            services, models, [], capability_services,
+            "Create an inventory application. Users can sell products.")
+        method = next(item for item in services[0]["methods"]
+                      if item["name"] == "sell_product")
+        self.assertEqual([param["name"] for param in method["params"]],
+                         ["product_id"])
+
+    def test_canonical_repository_delete_gets_primary_key(self):
+        models = [{"name": "Note", "fields": [
+            {"name": "id", "type": "int", "primary_key": True},
+            {"name": "title", "type": "str"}]}]
+        services = [{"service_name": "NoteRepository", "methods": [{
+            "name": "delete", "params": [{"name": "title", "type": "str"}]}]}]
+        repairs.repair_missing_key_parameters(services, models)
+        self.assertEqual(
+            [param["name"] for param in services[0]["methods"][0]["params"]],
+            ["id", "title"])
+
     def test_responsibility_action_materializes_planned_service_method(self):
         models = [
             {"name": "Event", "fields": [
