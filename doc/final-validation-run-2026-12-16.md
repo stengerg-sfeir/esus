@@ -324,3 +324,60 @@ Artifacts:
 Pod `n79b1wjmj1uik7` was terminated after downloading its artifacts; no pod remains active.
 
 A full 66-prompt rerun is still required before freezing because `capabilities.normalize`, command adaptation, and pattern-slot handling changed globally.
+
+## Full rerun — 2026-12-18, code `ee8078b9` (branch `74d7e313`)
+
+Ran all 66 prompts on Mac and pod with the merged frozen decision seeds: 60 validation prompts in six batches of 10, then the 6 OOD prompts. The run was not stopped on parity issues.
+
+### Aggregate results
+
+| Scope | Mac | Pod |
+| --- | --- | --- |
+| Validation (60) | 58 successful, 2 review (`prompt_08`, `prompt_22`) | 58 successful, 2 review (`prompt_10`, `prompt_50`) |
+| OOD (6) | 6 successful | 6 successful |
+| All 66 | 64 successful, 2 review | 64 successful, 2 review |
+
+Parity:
+
+```text
+62 parity_success
+4 parity_mismatch
+```
+
+Batch parity:
+
+- `prompt_01`–`prompt_10`: 8 `parity_success`, 2 `parity_mismatch` (`prompt_08`, `prompt_10`).
+- `prompt_11`–`prompt_20`: 10/10 `parity_success`.
+- `prompt_21`–`prompt_30`: 9 `parity_success`, 1 `parity_mismatch` (`prompt_22`).
+- `prompt_31`–`prompt_40`: 10/10 `parity_success` (`prompt_34`, `prompt_39` successful both).
+- `prompt_41`–`prompt_50`: 9 `parity_success`, 1 `parity_mismatch` (`prompt_50`).
+- `prompt_51`–`prompt_60`: 10/10 `parity_success` (`prompt_52`, `prompt_56`, `prompt_59`, `prompt_60` successful both).
+- OOD: 6/6 `parity_success` (`ood_02` and `ood_03` successful both, along with `ood_01`, `ood_04`, `ood_05`, `ood_06`).
+
+### Issues noted for review
+
+1. **`prompt_08` — Mac review, pod successful, structural mismatch.**
+   - Mac `capability_services.coverage` is 0/1 with both `services` and `non_service_capabilities` empty; blocker: `capability service assignment has uncovered/duplicate/invalid capability(ies): C1`.
+   - Pod assigns `C1` to `non_service_capabilities` with owner `repository`, coverage 1/1.
+   - This is a `capability_services` model-omission / assignment divergence, not a spec clause mismatch.
+
+2. **`prompt_10` — Mac successful, pod review; same structure.**
+   - Pod has `3 unanswered surface questions`: duplicate case-variant surface leaves for `Note list`, `Note update`, and `Note delete`.
+   - Mac has no surface question; structural signature is equal.
+
+3. **`prompt_22` — Mac review, pod successful; same structure.**
+   - Mac has `1 unanswered pattern slot`: `OrderRepository.calculate_total_order_amount` classified `AGGREGATE_BY_FK_AND_DATE` with unresolved aggregate/date slots despite the description saying sum of quantity × unit price over order items.
+   - Pod reports no blocker (one open tie only); structural signature equal.
+
+4. **`prompt_50` — Mac successful, pod review; same structure.**
+   - Pod has 3 blockers: `ignored_cli_option` for `Registration delete --registration-id` and `Registration update --registration-id` (no adapter field reads them), plus 2 unanswered surface routes for those same `Registration` leaves targeting `EventRegistrationService.register_for_event` with no candidate parameter.
+   - Mac is successful with no blockers.
+
+### Artifacts
+
+- `out/validation/runs/final-run-20261218/parity.json`
+- `out/validation/runs/final-run-20261218/summary.json`
+- `out/validation/runs/final-run-20261218/mac/` (`final-run-mac.tar.gz`, logs, batch summaries)
+- `out/validation/runs/final-run-20261218/pod/` (`final-run-pod.tar.gz`)
+
+Pod `1sqki783fh679q` was terminated after downloading its artifacts; no pod remains active.
