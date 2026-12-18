@@ -3326,19 +3326,23 @@ def repair_orphan_capability_methods(services, adapters, log=None):
     return kept
 
 
-def prune_unreferenced_service_methods(services, adapters, log=None):
+def prune_unreferenced_service_methods(services, adapters, log=None,
+                                        planned_services=()):
     """Keep only service methods an interaction adapter can reach.
 
     The contract generator is free to propose helper methods, but a service
     method with no command/adapter target is an unreachable stub.  Keeping it
     creates method-contract review questions and platform drift; pruning it
-    makes the service surface follow the command surface.
+    makes the service surface follow the command surface.  A planned business
+    service from capability_services is the exception: it is part of the
+    structural contract even while its adapter mapping is being repaired.
     """
     targets = {
         (normalize(item.get("target_service") or ""),
          normalize(item.get("target_method") or ""))
         for item in adapters or () if isinstance(item, dict)
     }
+    planned = {normalize(name) for name in planned_services or () if name}
     kept = []
     removed = 0
     for service in services or ():
@@ -3346,6 +3350,9 @@ def prune_unreferenced_service_methods(services, adapters, log=None):
             continue
         service_name = str(service.get("service_name") or "")
         if not service_name.endswith("Service"):
+            kept.append(service)
+            continue
+        if normalize(service_name) in planned:
             kept.append(service)
             continue
         holder = normalize(service_name)

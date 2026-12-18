@@ -107,6 +107,32 @@ class DeriveTests(unittest.TestCase):
                    for item in adapters}
         self.assertIn(("BudgetRepository", "delete"), targets)
 
+    def test_a_service_action_named_from_the_command_noun_wins(self):
+        models = [
+            {"name": "Event", "fields": [{"name": "id", "type": "int"}]},
+            {"name": "Registration", "fields": [
+                {"name": "event_id", "type": "int"},
+                {"name": "person_name", "type": "string"}]},
+        ]
+        adapters, reason = adapters_mechanical.derive_adapters(
+            components(("Registration", "add", [
+                option("event-id", "int"), option("person-name")])),
+            services(
+                ("RegistrationRepository", [
+                    method("create", ("event_id", "int"),
+                           ("person_name", "str"))]),
+                ("EventRegistrationService", [
+                    method("register_for_event", ("event_id", "int"),
+                           ("person_name", "str"))]),
+            ),
+            models,
+            "Run `registration add --event-id --person-name`.",
+        )
+        self.assertIsNone(reason)
+        self.assertEqual(adapters[0]["target_service"],
+                         "EventRegistrationService")
+        self.assertEqual(adapters[0]["target_method"], "register_for_event")
+
     def test_flag_fallback_does_not_override_a_verb_matching_method(self):
         models = [{"name": "Event", "fields": [
             {"name": "title", "type": "string"},

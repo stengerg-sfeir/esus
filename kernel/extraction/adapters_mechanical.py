@@ -164,10 +164,31 @@ def _pick_method(index, command, sub, options):
         method_tokens.intersection(stems)
         for _service, _method, _service_tokens, method_tokens, _is_repo in index
     )
+
+    def related(left, right):
+        if not left or not right:
+            return False
+        if left == right or left.rstrip("s") == right.rstrip("s"):
+            return True
+        shared = 0
+        for a, b in zip(left, right):
+            if a != b:
+                break
+            shared += 1
+        return shared >= 5 and min(len(left), len(right)) >= 5
+
     for service_name, method, service_tokens, method_tokens, is_repo in index:
         token_match = bool(method_tokens.intersection(stems))
         coverage = _coverage(options, method)
-        if not token_match:
+        method_word_list = _tokens(method.get("name"))
+        first_word = method_word_list[0] if method_word_list else ""
+        service_action_match = (
+            not is_repo
+            and bool(nouns)
+            and any(noun in service_tokens for noun in nouns)
+            and any(related(noun, first_word) for noun in nouns)
+        )
+        if not token_match and not service_action_match:
             # Only when *no* method matches the verb at all may an exact flag
             # signature infer an unknown domain verb (`reserve` ->
             # `ReservationRepository.create`).  If a verb-stem candidate
@@ -203,6 +224,8 @@ def _pick_method(index, command, sub, options):
         # entity name and canonical CRUD verb give it a large head start, so
         # the wrapper bonus must exceed those incidental advantages.
         score = 5 * noun_hits + 2 + (0 if is_repo else 5) + 3 * coverage
+        if service_action_match and not token_match:
+            score += 3
         if not token_match and normalize(method["name"]) == "create":
             score += 2
         # An exact noun holder outranks a holder that merely contains the

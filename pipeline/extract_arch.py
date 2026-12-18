@@ -679,9 +679,16 @@ def repair_existing(output_dir):
     services = repairs.repair_orphan_capability_methods(
         documents.get(pipeline_module.SERVICE_CONTRACTS),
         documents.get(pipeline_module.INTERACTION_ADAPTERS), log)
+    capability_services_doc = documents.get(pipeline_module.CAPABILITY_SERVICES)
+    planned_services = [
+        item.get("service_name")
+        for item in ((capability_services_doc or {}).get("services") or [])
+        if isinstance(item, dict) and item.get("service_name")
+    ] if isinstance(capability_services_doc, dict) else []
     services = repairs.prune_unreferenced_service_methods(
         services,
-        documents.get(pipeline_module.INTERACTION_ADAPTERS), log)
+        documents.get(pipeline_module.INTERACTION_ADAPTERS), log,
+        planned_services=planned_services)
     documents[pipeline_module.SERVICE_CONTRACTS] = services
     ports_snapshot = documents.get(pipeline_module.PERSISTENCE_PORTS)
     repository_snapshot = (
