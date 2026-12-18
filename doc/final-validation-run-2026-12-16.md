@@ -381,3 +381,30 @@ Batch parity:
 - `out/validation/runs/final-run-20261218/pod/` (`final-run-pod.tar.gz`)
 
 Pod `1sqki783fh679q` was terminated after downloading its artifacts; no pod remains active.
+
+## Structural gate strengthening and targeted fixes — 2026-12-18
+
+The parity signature and readiness checks were tightened after exposing hidden structural omissions behind single-sided review verdicts:
+
+- `missing_adapter`: a CLI leaf with no bound adapter now blocks readiness (`generation_surface_findings`).
+- `missing_service_contract`: a planned business service from `capability_services` must be materialized in `service_contracts`.
+- `surface_integrity` added to the parity signature: duplicate CLI leaves and unbound leaves are compared structurally.
+- `service_contracts` retries when a planned service is missing.
+- Mechanical capability ownership is assigned deterministically even when the first model proposal is empty or conflicts between service and repository.
+- Surface repairs drop flat CRUD aliases covered by a named command group and preserve custom verbs.
+- Compound aggregates such as `SUM(quantity * unit_price)` are treated as custom gaps instead of impossible single-field slot questions.
+- Adapter selection keeps direct list leaves (`list_orders` over `list_order_items`), binds domain-named service actions (`register_for_event`), and only uses flag-signature fallback when no verb-stem candidate exists.
+- Planned services retain their methods through pruning, and missing planned actions can be materialized from a responsibility phrase (`register for events` → `register_for_event`).
+
+Commits: `b2b1c895`, `5d431abc`, `8685565d`, `4cb084a8`, `c92c2a46`. Unit tests: **1 857 OK**.
+
+Targeted Mac + pod validation after the final commits:
+
+```text
+prompt_08: Mac successful, pod successful -> parity_success
+prompt_10: Mac successful, pod successful -> parity_success
+prompt_22: Mac successful, pod successful -> parity_success
+prompt_50: Mac successful, pod successful -> parity_success
+```
+
+No full 66-prompt rerun was launched in this round.
