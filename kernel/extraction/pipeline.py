@@ -1018,6 +1018,7 @@ class Pipeline:
         entity_names = [entity.name for entity in entities]
         command_leaves = service_plan.command_leaves(
             self.documents.get(COMPONENTS))
+        responsibilities = None
         if plan is not None:
             if SERVICE_PLAN_LLM and self.llm is not None:
                 capability_intentions = self._capability_intentions()
@@ -1258,6 +1259,14 @@ class Pipeline:
         repairs.repair_delete_capabilities(
             self.documents.get(COMPONENTS), body,
             self.documents.get(DATA_MODELS), self.log)
+        body = repairs.repair_planned_service_actions(
+            body,
+            self.documents.get(DATA_MODELS),
+            responsibilities or (),
+            self.documents.get(CAPABILITY_SERVICES),
+            requirements,
+            self.log,
+        )
         # The service body can name an entity the components step omitted
         # (`Customer` in a short order prompt). That repair has just added it
         # to crud_services, so recompute the operations before repository

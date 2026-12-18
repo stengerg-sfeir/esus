@@ -443,6 +443,14 @@ def repair_existing(output_dir):
     services = repairs.repair_id_param_types(services, models, log)
     services = repairs.repair_mapping_create_params(services, models, log)
     if isinstance(services, list):
+        resp_doc = documents.get(pipeline_module.RESPONSIBILITIES)
+        responsibilities = (
+            resp_doc.get("responsibilities")
+            if isinstance(resp_doc, dict) else resp_doc) or []
+        services = repairs.repair_planned_service_actions(
+            services, models, responsibilities,
+            documents.get(pipeline_module.CAPABILITY_SERVICES),
+            requirements, log)
         services = repairs.repair_named_service_methods(
             services, models, errors, requirements, log)
         services, removed = dedupe.deduplicate(

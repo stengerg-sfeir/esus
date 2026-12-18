@@ -5332,6 +5332,135 @@ def _service_method_params(signature, model):
     return params
 
 
+def repair_planned_service_actions(services, models, responsibilities,
+                                   capability_services, requirements="",
+                                   log=None):
+    """Add a missing planned business action stated by a responsibility.
+
+    A model can choose the right planned service (`EventRegistrationService`)
+    but emit unrelated state methods (`confirm_order` / `cancel_order`) and
+    omit the action the prompt actually asks for ("register for events").  The
+    responsibility text names the verb and object; when both map to a model
+    owned by that service, add the missing method with fields from the sibling
+    root entity so adapter derivation can bind it.  Nothing is added unless the
+    phrase comes from a responsibility assigned to that exact service.
+    """
+    if not isinstance(services, list) or not isinstance(models, list):
+        return services
+    by_service = {
+        normalize(service.get("service_name") or ""): service
+        for service in services
+        if isinstance(service, dict) and service.get("service_name")
+    }
+    capability_to_service = {}
+    planned = capability_services.get("services") if isinstance(
+        capability_services, dict) else None
+    for service in planned or ():
+        if not isinstance(service, dict) or not service.get("service_name"):
+            continue
+        for capability in service.get("capabilities") or ():
+            capability_to_service[str(capability).strip()] = {
+                "service_name": service["service_name"],
+                "root_entities": service.get("root_entities") or [],
+            }
+    model_by_name = {
+        normalize(model.get("name") or ""): model
+        for model in models
+        if isinstance(model, dict) and model.get("name")
+    }
+    added = []
+    for responsibility in responsibilities or ():
+        if not isinstance(responsibility, dict):
+            continue
+        if str(responsibility.get("kind") or "") in (
+                "validation", "error_handling", "unknown"):
+            continue
+        capability = str(responsibility.get("capability") or "").strip()
+        owner = capability_to_service.get(capability)
+        if not owner:
+            continue
+        service = by_service.get(normalize(owner["service_name"]))
+        if service is None:
+            continue
+        text = str(responsibility.get("responsibility") or "")
+        for match in re.finditer(
+                r"\b(?:should be able to|be able to|able to|can|could|should|must)"
+                r"\s+([a-z][a-z_]*)\s+(?:(for)\s+)?([a-z][a-z_]*)\b",
+                text, re.IGNORECASE):
+            verb = match.group(1).lower()
+            preposition = (match.group(2) or "").lower()
+            object_word = match.group(3).lower()
+            candidates = [normalize(object_word)]
+            if object_word.endswith("s"):
+                candidates.append(normalize(object_word[:-1]))
+            model = next((model_by_name[name] for name in candidates
+                          if name in model_by_name), None)
+            if model is None:
+                continue
+            entity = model.get("name")
+            if normalize(entity) not in {
+                    normalize(root) for root in owner["root_entities"]}:
+                continue
+            method_name = (f"{verb}_for_{normalize(entity)}"
+                           if preposition else
+                           f"{verb}_{normalize(entity)}")
+            existing = {
+                normalize(method.get("name") or "")
+                for method in service.get("methods") or ()
+                if isinstance(method, dict)
+            }
+            if normalize(method_name) in existing:
+                continue
+            sibling = next((
+                model_by_name[normalize(root)]
+                for root in owner["root_entities"]
+                if normalize(root) != normalize(entity)
+                and normalize(root) in model_by_name
+            ), None)
+            params = []
+            if sibling is not None:
+                for field in sibling.get("fields") or ():
+                    if not isinstance(field, dict) or not field.get("name"):
+                        continue
+                    if field.get("primary_key"):
+                        continue
+                    params.append({
+                        "name": field["name"],
+                        "type": _PORT_TYPES.get(
+                            str(field.get("type") or "").strip().lower(),
+                            field.get("type") or "str"),
+                    })
+            else:
+                for field in model.get("fields") or ():
+                    if not isinstance(field, dict) or not field.get("name"):
+                        continue
+                    if field.get("primary_key"):
+                        params.append({
+                            "name": f"{normalize(entity)}_id",
+                            "type": _PORT_TYPES.get(
+                                str(field.get("type") or "").strip().lower(),
+                                field.get("type") or "int"),
+                        })
+                        break
+            method = {
+                "name": method_name,
+                "description": text,
+                "params": params,
+                "return_type": (f"models.{sibling.get('name')}"
+                                if sibling is not None else "None"),
+                "raises": [],
+                "provenance": "prose_action",
+                "review_required": True,
+            }
+            service.setdefault("methods", []).append(method)
+            added.append(f"{service.get('service_name')}.{method_name}")
+    if added and log is not None:
+        log.write(
+            "[ok] step contracts: added planned prose action method(s): "
+            + ", ".join(added[:8]))
+    return services
+
+
 def repair_named_service_methods(services, models, errors, requirements,
                                  log=None):
     """Add the service methods the prompt lists explicitly.

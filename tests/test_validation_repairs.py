@@ -1232,5 +1232,40 @@ class SurfaceDriftRepairTests(unittest.TestCase):
         self.assertEqual(groups[0]["subcommands"][0]["name"], "calculate")
 
 
+class PlannedServiceActionTests(unittest.TestCase):
+    def test_responsibility_action_materializes_planned_service_method(self):
+        models = [
+            {"name": "Event", "fields": [
+                {"name": "id", "type": "int", "primary_key": True}]},
+            {"name": "Registration", "fields": [
+                {"name": "id", "type": "int", "primary_key": True},
+                {"name": "event_id", "type": "int"},
+                {"name": "person_name", "type": "str"}]},
+        ]
+        services = [{
+            "service_name": "EventRegistrationService",
+            "methods": [{
+                "name": "confirm_order", "params": [],
+                "return_type": "None"}],
+        }]
+        responsibilities = [{
+            "capability": "C1", "kind": "business_capability",
+            "responsibility": "Users should be able to register for events.",
+        }]
+        capability_services = {"services": [{
+            "service_name": "EventRegistrationService",
+            "capabilities": ["C1"],
+            "root_entities": ["Event", "Registration"],
+        }]}
+        services = repairs.repair_planned_service_actions(
+            services, models, responsibilities, capability_services)
+        method = next(
+            item for item in services[0]["methods"]
+            if item["name"] == "register_for_event")
+        self.assertEqual([param["name"] for param in method["params"]],
+                         ["event_id", "person_name"])
+        self.assertEqual(method["return_type"], "models.Registration")
+
+
 if __name__ == "__main__":
     unittest.main()
