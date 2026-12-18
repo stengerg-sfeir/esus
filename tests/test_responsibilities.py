@@ -103,6 +103,19 @@ class ResponsibilityTests(unittest.TestCase):
         self.assertEqual(body["coverage"]["ratio"], 1.0)
         self.assertIn("capability C2 has no responsibility", calls[1][1])
 
+    def test_mechanical_capability_is_assigned_when_model_returns_nothing(self):
+        capabilities = [{"id": "C1", "capability": "manage bookings"}]
+        decisions = service_plan.normalize_assignments(
+            capabilities, {"services": [], "non_service_capabilities": []},
+            mechanical_ids=["C1"])
+        self.assertEqual(
+            [item["capability"] for item in decisions["non_service_capabilities"]],
+            ["C1"])
+        self.assertEqual(decisions["non_service_capabilities"][0]["owner"],
+                         "repository")
+        self.assertEqual(
+            service_plan.assignment_coverage(capabilities, decisions)["ratio"], 1.0)
+
     def test_human_service_owner_decision_replaces_competing_proposals(self):
         capabilities = [{"id": "C1", "capability": "order product lifecycle"}]
         payload = {

@@ -160,10 +160,21 @@ def _pick_method(index, command, sub, options):
     scored = []
     supplied_options = [option_dest(option) for option in options or ()
                         if option_dest(option)]
+    stem_match_exists = any(
+        method_tokens.intersection(stems)
+        for _service, _method, _service_tokens, method_tokens, _is_repo in index
+    )
     for service_name, method, service_tokens, method_tokens, is_repo in index:
         token_match = bool(method_tokens.intersection(stems))
         coverage = _coverage(options, method)
         if not token_match:
+            # Only when *no* method matches the verb at all may an exact flag
+            # signature infer an unknown domain verb (`reserve` ->
+            # `ReservationRepository.create`).  If a verb-stem candidate
+            # exists, an unrelated method covering the same flags must not
+            # compete with it through that fallback.
+            if stem_match_exists:
+                continue
             # A domain verb outside the verb-stem table (`reserve`, `notify`,
             # ...) can still be proven by an exact flag signature.  Require
             # every leaf flag to map and reject a method that needs a primary

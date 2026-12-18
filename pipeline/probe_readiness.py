@@ -238,6 +238,12 @@ def generation_surface_findings(path):
             f"interaction_adapters: {message}; the option parses but is not "
             "consumed by an effective action"))
 
+    for leaf in sorted(set(stats.get("unmapped") or [])):
+        findings.append(Finding(
+            "warning", "missing_adapter",
+            f"interaction_adapters: no adapter is bound to CLI leaf "
+            f"'{leaf}' — the command parses but cannot execute"))
+
     # Check that one CLI value does not feed multiple parameters of the same
     # action. That ambiguity used to pass because every required field had a
     # fuzzy name match, even when both matches chose the same dest.

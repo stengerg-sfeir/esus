@@ -107,6 +107,34 @@ class DeriveTests(unittest.TestCase):
                    for item in adapters}
         self.assertIn(("BudgetRepository", "delete"), targets)
 
+    def test_flag_fallback_does_not_override_a_verb_matching_method(self):
+        models = [{"name": "Event", "fields": [
+            {"name": "title", "type": "string"},
+            {"name": "max_participants", "type": "int"},
+            {"name": "created_at", "type": "datetime"},
+        ]}]
+        adapters, reason = adapters_mechanical.derive_adapters(
+            components(("event", "add", [
+                option("title"), option("max-participants", "int"),
+                option("created-at")])),
+            services(
+                ("EventRepository", [
+                    method("create", ("title", "str"),
+                           ("max_participants", "int"),
+                           ("created_at", "datetime"))]),
+                ("EventRegistrationService", [
+                    method("register_for_event", ("event_id", "int"),
+                           ("person_name", "str"), ("title", "str"),
+                           ("max_participants", "int"),
+                           ("created_at", "datetime"))]),
+            ),
+            models,
+            "Run `event add --title --max-participants --created-at`.",
+        )
+        self.assertIsNone(reason)
+        self.assertEqual(adapters[0]["target_service"], "EventRepository")
+        self.assertEqual(adapters[0]["target_method"], "create")
+
     def test_an_unknown_domain_verb_resolves_from_its_flag_signature(self):
         adapters, reason = adapters_mechanical.derive_adapters(
             components(("reserve", None, [

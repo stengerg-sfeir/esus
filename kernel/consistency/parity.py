@@ -36,6 +36,56 @@ def _rules(metrics):
     ))
 
 
+def _surface_integrity(root):
+    """Structural integrity of the CLI surface: duplicates and unbound leaves.
+
+    Names may legitimately differ between two backends, but a duplicate leaf
+    or a leaf no adapter can execute is a structural defect regardless of
+    naming.  Keeping that independent from the naming-sensitive surface lets
+    parity expose the hidden failure without flagging every renamed command.
+    """
+    components = _read(root / "components.json", "components") or {}
+    invocation = (((components.get("facade") or {}).get("invocation")
+                   if isinstance(components, dict) else None) or {})
+    commands = invocation.get("commands") if isinstance(invocation, dict) else None
+    duplicate_leaves = []
+    tops = {}
+    for command in commands or ():
+        if isinstance(command, dict) and isinstance(command.get("name"), str):
+            from kernel.consistency.naming import normalize
+            tops.setdefault(normalize(command["name"]), command)
+    for command in commands or ():
+        if not isinstance(command, dict) or not isinstance(command.get("name"), str):
+            continue
+        from kernel.consistency.naming import normalize
+        for sub in command.get("subcommands") or ():
+            if not isinstance(sub, dict) or not isinstance(sub.get("name"), str):
+                continue
+            top = tops.get(normalize(sub["name"]))
+            if top is not None and top is not command:
+                duplicate_leaves.append(
+                    [command["name"], sub["name"]])
+    adapters = _read(root / "interaction_adapters.json",
+                     "interaction_adapters") or []
+    unbound = []
+    try:
+        from kernel.codegen import bind_commands
+        from kernel.consistency.checks_surface import COMMAND_VERB_STEMS
+        bindings, _unmapped = bind_commands(
+            adapters, invocation, COMMAND_VERB_STEMS)
+        unbound = sorted(
+            " ".join(part for part in (command, sub) if part)
+            for (command, sub), bound in bindings.items()
+            if bound is None
+        )
+    except Exception:
+        unbound = []
+    return {
+        "duplicate_leaves": sorted(duplicate_leaves),
+        "unbound_leaves": unbound,
+    }
+
+
 def signature(prompt_dir):
     """The platform-independent portion of a prompt's extracted spec."""
     root = Path(prompt_dir)
@@ -85,6 +135,7 @@ def signature(prompt_dir):
         ),
         "responsibility_coverage": responsibilities.get("coverage"),
         "service_coverage": services.get("coverage"),
+        "surface_integrity": _surface_integrity(root),
     }
 
 

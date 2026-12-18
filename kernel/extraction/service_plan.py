@@ -586,6 +586,19 @@ def normalize_assignments(capabilities, payload, log=None, mechanical_ids=(),
                 "or the data model owns it, so it cannot justify a service."
             ),
         })
+    for capability in sorted(mechanical):
+        if capability not in capability_ids or capability in seen:
+            continue
+        seen.add(capability)
+        moved_mechanical.append(capability)
+        non_service.append({
+            "capability": capability,
+            "owner": "repository",
+            "rationale": (
+                "Mechanical CRUD/query/data capability: a repository operation "
+                "or the data model owns it, so it cannot justify a service."
+            ),
+        })
     result = {
         **payload,
         "services": cleaned_services,

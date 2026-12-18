@@ -1162,5 +1162,75 @@ class AdapterTransformTests(unittest.TestCase):
         self.assertEqual(adapters[0]["input_fields"][0]["transform"], "DIRECT")
 
 
+class SurfaceDriftRepairTests(unittest.TestCase):
+    def test_duplicate_flat_crud_commands_yield_to_the_named_group(self):
+        components = {"facade": {"type": "cli", "invocation": {"commands": [
+            {"name": "create", "options": [], "subcommands": []},
+            {"name": "list", "options": [], "subcommands": []},
+            {"name": "update", "options": [], "subcommands": []},
+            {"name": "delete", "options": [], "subcommands": []},
+            {"name": "Note", "options": [], "subcommands": [
+                {"name": "add", "options": []},
+                {"name": "list", "options": []},
+                {"name": "update", "options": []},
+                {"name": "delete", "options": []},
+            ]},
+        ]}}}
+        repairs.repair_duplicate_flat_crud_commands(
+            components, "Create a notes application with CRUD.")
+        commands = components["facade"]["invocation"]["commands"]
+        self.assertEqual([command["name"] for command in commands], ["Note"])
+
+    def test_explicit_flat_command_is_not_removed(self):
+        components = {"facade": {"type": "cli", "invocation": {"commands": [
+            {"name": "list", "options": [], "subcommands": []},
+            {"name": "Note", "options": [], "subcommands": [
+                {"name": "add", "options": []},
+                {"name": "list", "options": []},
+            ]},
+        ]}}}
+        repairs.repair_duplicate_flat_crud_commands(
+            components, "Use `app list --all`.")
+        names = [command["name"]
+                 for command in components["facade"]["invocation"]["commands"]]
+        self.assertEqual(names, ["list", "Note"])
+
+    def test_compound_aggregate_becomes_a_custom_gap(self):
+        matches = [{
+            "source": "contract:OrderRepository.calculate_total_order_amount",
+            "text": ("calculate_total_order_amount(order_id: int) -> float: "
+                     "sums the product of quantity and unit price"),
+            "pattern_id": "AGGREGATE_BY_FK_AND_DATE",
+            "confidence": 0.99,
+            "decision": "decided",
+        }]
+        repaired = repairs.repair_compound_aggregate_patterns(matches)
+        self.assertEqual(repaired[0]["pattern_id"], "NO_PATTERN_IN_DOMAIN")
+        self.assertEqual(repaired[0]["decision"], "undefined")
+        self.assertIn("compound aggregate", repaired[0]["rejection"])
+
+    def test_unknown_verb_in_an_adapter_survives_surface_rebuild(self):
+        models = [{"name": "Order", "fields": [
+            {"name": "order_id", "type": "int", "primary_key": True}]}]
+        services = [{"service_name": "OrderRepository", "methods": [
+            {"name": "calculate_total_order_amount",
+             "params": [{"name": "order_id", "type": "int"}],
+             "return_type": "float"}]}]
+        adapters = [{
+            "action_name": "calculate_total_order_amount",
+            "target_service": "OrderRepository",
+            "target_method": "calculate_total_order_amount",
+            "input_fields": [{
+                "field_name": "order_id", "target_param": "order_id",
+                "transform": "DIRECT", "lookup_entity": None,
+                "required": True}]}]
+        components = {"facade": {"type": "cli", "invocation": {"commands": []}}}
+        repairs.repair_surface_from_adapters(
+            components, adapters, models, services, "")
+        groups = components["facade"]["invocation"]["commands"]
+        self.assertEqual(groups[0]["name"], "Order")
+        self.assertEqual(groups[0]["subcommands"][0]["name"], "calculate")
+
+
 if __name__ == "__main__":
     unittest.main()

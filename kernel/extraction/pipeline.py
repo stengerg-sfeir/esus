@@ -892,6 +892,8 @@ class Pipeline:
                 body, requirements, self.log)
             repairs.repair_surface_to_command_lines(
                 body, self.documents.get(DATA_MODELS), requirements, self.log)
+            repairs.repair_duplicate_flat_crud_commands(
+                body, requirements, self.log)
             repairs.repair_long_option_names(body, self.log)
             repairs.repair_supported_gui_tech(body, self.log)
         # The prompt orders every requirements command line onto the surface,
@@ -947,6 +949,8 @@ class Pipeline:
                 repairs.repair_surface_to_command_lines(
                     retry, self.documents.get(DATA_MODELS), requirements,
                     self.log)
+                repairs.repair_duplicate_flat_crud_commands(
+                    retry, requirements, self.log)
                 repairs.repair_long_option_names(retry, self.log)
                 repairs.repair_supported_gui_tech(retry, self.log)
                 retry_misses = (_missing_commands(retry, requirements)
@@ -1458,6 +1462,7 @@ class Pipeline:
             self.classifier = self.classifier_factory()
         classifier = self.classifier or self.llm
         matches = classification.classify_documents(classifier, self.documents, self.log)
+        matches = repairs.repair_compound_aggregate_patterns(matches, self.log)
         self.documents[PATTERN_MATCHES] = (
             repairs.repair_unsupported_price_margins(matches, self.log))
 
@@ -1685,6 +1690,8 @@ class Pipeline:
             requirements,
             self.log,
         )
+        repairs.repair_duplicate_flat_crud_commands(
+            self.documents.get(COMPONENTS), requirements, self.log)
         # Dropping a model-named group can also drop a nested leaf the
         # requirements explicitly name (`hotel reserve` inside a model's
         # `Reservation` group).  Restore any missing explicit command line

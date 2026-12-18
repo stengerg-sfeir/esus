@@ -43,7 +43,7 @@ from kernel.consistency.naming import normalize
 from kernel.extraction.provenance import current_provenance, provenance_matches, stamp_payload
 
 from kernel.codegen import (
-    bind_field, is_entity_type, is_mapping_type, option_dest,
+    bind_field, classify_crud, is_entity_type, is_mapping_type, option_dest,
     pagination_params,
 )
 
@@ -1078,6 +1078,64 @@ def repair_placeholder_subcommands(components, log):
                     f"dropped"
                 )
             command["subcommands"] = kept
+    return components
+
+
+def repair_duplicate_flat_crud_commands(components, requirements="", log=None):
+    """Drop flat top-level CRUD aliases when a command group exposes them.
+
+    On a prose-only prompt the model can emit both `create/list/update/delete`
+    as top-level commands and a `Note add/list/update/delete` group.  The two
+    surfaces describe the same operations and the duplicate leaves become
+    review questions.  Keep the named group and remove a flat command whose
+    CRUD operation is already exposed as a subcommand, unless the requirements
+    explicitly name the flat command in backticks.
+    """
+    if not isinstance(components, dict):
+        return components
+    facade = components.get("facade")
+    if not isinstance(facade, dict):
+        return components
+    invocation = facade.get("invocation")
+    if not isinstance(invocation, dict):
+        return components
+    commands = invocation.get("commands")
+    if not isinstance(commands, list):
+        return components
+    explicit = set()
+    for span in re.findall(r"`([^`]*)`", requirements or ""):
+        for token in re.findall(r"[A-Za-z][A-Za-z0-9_-]*", span):
+            explicit.add(normalize(token))
+    group_ops = set()
+    for command in commands:
+        if not isinstance(command, dict) or not command.get("subcommands"):
+            continue
+        for sub in command.get("subcommands") or []:
+            if not isinstance(sub, dict) or not sub.get("name"):
+                continue
+            operation = classify_crud(sub["name"])
+            if operation:
+                group_ops.add(operation)
+    kept = []
+    removed = []
+    for command in commands:
+        if not isinstance(command, dict) or not command.get("name"):
+            kept.append(command)
+            continue
+        name = str(command["name"])
+        has_subs = bool(command.get("subcommands"))
+        operation = classify_crud(name)
+        if (not has_subs and operation in group_ops
+                and normalize(name) not in explicit):
+            removed.append(name)
+            continue
+        kept.append(command)
+    if removed:
+        invocation["commands"] = kept
+        if log is not None:
+            log.write(
+                f"[ok] step components: dropped duplicate flat CRUD "
+                f"command(s) covered by a command group: {', '.join(removed)}")
     return components
 
 
@@ -3162,6 +3220,50 @@ def repair_adapter_lookup_entities(adapters, services, repositories, models,
                     f"{field.get('field_name')} lookup entity {lookup!r} "
                     f"resolved to {resolved}")
     return adapters
+
+
+def repair_compound_aggregate_patterns(matches, log=None):
+    """Mark aggregates over a product expression as custom gaps.
+
+    A method such as `calculate_total_order_amount` sums
+    `quantity * unit_price` over child rows.  The model classifies it as a
+    single-field aggregate, but every slot choice (SUM(quantity),
+    SUM(unit_price)) would produce wrong code.  Keep it as a gap so the
+    generator treats it as custom logic instead of asking an impossible slot
+    question.
+    """
+    if not isinstance(matches, list):
+        return matches
+    changed = 0
+    for entry in matches:
+        if not isinstance(entry, dict):
+            continue
+        pattern = str(entry.get("pattern_id") or "")
+        if not pattern.startswith("AGGREGATE"):
+            continue
+        text = str(entry.get("text") or "").lower()
+        if not any(hint in text for hint in
+                   ("product of", "multiplied by", "*")):
+            continue
+        entry["claimed_pattern_id"] = (
+            entry.get("claimed_pattern_id") or pattern)
+        entry["claimed_confidence"] = entry.get("confidence")
+        entry["pattern_id"] = "NO_PATTERN_IN_DOMAIN"
+        entry["decision"] = "undefined"
+        entry["undecided_stage"] = None
+        entry["runner_up_pattern_id"] = None
+        entry["runner_up_confidence"] = 0.0
+        entry["margin"] = None
+        entry["rejection"] = (
+            "compound aggregate multiplies fields; no single-field "
+            "aggregate pattern applies")
+        changed += 1
+        if log is not None:
+            log.write(
+                f"[ok] step patterns: {entry.get('source')} computes a "
+                "compound aggregate — classified as custom gap instead of "
+                "asking a single-field slot")
+    return matches
 
 
 def repair_unsupported_price_margins(matches, log=None):
@@ -6661,6 +6763,10 @@ def repair_surface_from_adapters(components, adapters, models, services, require
         capability = _capability_verb(name)
         if capability is not None:
             return verbs.get(capability, capability)
+        tokens = [token for token in re.split(r"[^a-z0-9]+", name.lower())
+                  if token]
+        if len(tokens) >= 2 and tokens[0] not in ("find", "get"):
+            return tokens[0]
         return None
 
     groups = {}

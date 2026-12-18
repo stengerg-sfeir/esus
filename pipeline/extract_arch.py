@@ -477,6 +477,8 @@ def repair_existing(output_dir):
         repairs.repair_flat_command_duplicates(components, log)
         repairs.repair_surface_to_command_lines(
             components, models, requirements, log)
+        repairs.repair_duplicate_flat_crud_commands(
+            components, requirements, log)
         repairs.repair_missing_surface(components, requirements, models, log)
         components_completion.complete_crud_entities(components, models, log)
     ports = documents.get(pipeline_module.PERSISTENCE_PORTS)
@@ -586,6 +588,8 @@ def repair_existing(output_dir):
             components, services, models, requirements, log)
         repairs.repair_surface_to_command_lines(
             components, models, requirements, log)
+        repairs.repair_duplicate_flat_crud_commands(
+            components, requirements, log)
         repairs.repair_missing_surface(components, requirements, models, log)
         documents[pipeline_module.COMPONENTS] = components
     repairs.repair_ungrounded_methods(
@@ -702,6 +706,9 @@ def repair_existing(output_dir):
     documents[pipeline_module.PATTERN_MATCHES] = repairs.repair_paginated_patterns(
         documents.get(pipeline_module.PATTERN_MATCHES), services,
         repositories, log)
+    documents[pipeline_module.PATTERN_MATCHES] = (
+        repairs.repair_compound_aggregate_patterns(
+            documents.get(pipeline_module.PATTERN_MATCHES), log))
     documents[pipeline_module.PATTERN_MATCHES] = (
         repairs.repair_unsupported_price_margins(
             documents.get(pipeline_module.PATTERN_MATCHES), log))
