@@ -571,9 +571,13 @@ def normalize_assignments(capabilities, payload, log=None, mechanical_ids=(),
         capability = str(item.get("capability") or "").strip()
         if capability not in capability_ids or capability in seen:
             continue
+        if capability in chosen:
+            # A service won this capability; a simultaneous non-service
+            # proposal is ignored.  Do not mark it seen before that service
+            # survives the mechanical filter below.
+            continue
         seen.add(capability)
-        if capability not in chosen:
-            non_service.append(item)
+        non_service.append(item)
     for capability in moved_mechanical:
         if capability in seen:
             continue

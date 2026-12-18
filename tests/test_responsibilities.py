@@ -116,6 +116,26 @@ class ResponsibilityTests(unittest.TestCase):
         self.assertEqual(
             service_plan.assignment_coverage(capabilities, decisions)["ratio"], 1.0)
 
+    def test_mechanical_capability_contested_by_service_and_non_service_is_assigned(self):
+        capabilities = [{"id": "C1", "capability": "manage bookings"}]
+        payload = {
+            "services": [{"service_name": "BookingService",
+                          "root_entities": ["Booking"],
+                          "rationale": "bookings",
+                          "capabilities": ["C1"]}],
+            "non_service_capabilities": [{
+                "capability": "C1", "owner": "repository",
+                "rationale": "mechanical"}],
+        }
+        decisions = service_plan.normalize_assignments(
+            capabilities, payload, mechanical_ids=["C1"])
+        self.assertEqual(decisions["services"], [])
+        self.assertEqual(
+            [item["capability"] for item in decisions["non_service_capabilities"]],
+            ["C1"])
+        self.assertEqual(
+            service_plan.assignment_coverage(capabilities, decisions)["ratio"], 1.0)
+
     def test_human_service_owner_decision_replaces_competing_proposals(self):
         capabilities = [{"id": "C1", "capability": "order product lifecycle"}]
         payload = {

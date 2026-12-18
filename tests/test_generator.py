@@ -1000,6 +1000,25 @@ class ServiceCompositionTests(unittest.TestCase):
         self.assertEqual(bindings[("Product", "update")][0], "productupdate")
         self.assertEqual(unmapped, [])
 
+    def test_a_direct_order_list_prefers_list_orders_over_list_items(self):
+        from kernel.consistency.checks_surface import COMMAND_VERB_STEMS
+        adapters = [
+            {"action_name": "list_order_items",
+             "target_service": "OrderService",
+             "target_method": "list_order_items", "input_fields": []},
+            {"action_name": "list_orders",
+             "target_service": "OrderService",
+             "target_method": "list_orders", "input_fields": []},
+        ]
+        invocation = {"commands": [{
+            "name": "Order",
+            "options": [], "subcommands": [{"name": "list", "options": []}],
+        }]}
+        bindings, unmapped = codegen.bind_commands(
+            adapters, invocation, COMMAND_VERB_STEMS)
+        self.assertEqual(bindings[("Order", "list")][0], "list_orders")
+        self.assertEqual(unmapped, [])
+
     def test_scoring_prefers_the_command_own_entity(self):
         """`budget add` reaches the budget creator, not `add_category`."""
         from kernel.consistency.checks_surface import COMMAND_VERB_STEMS

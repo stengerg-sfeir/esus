@@ -788,6 +788,15 @@ def _best_adapter(adapters, verb_stems, command, sub, unmapped, options=()):
                     or value == word.rstrip("s") for value in action_words)
                 for word in command_words):
             score += 4
+        # When every word the adapter/action names is the command noun or the
+        # verb itself, it is the direct leaf (`Order list` -> list_orders),
+        # not a narrower relative leaf (`list_order_items`).
+        actionist = {word.rstrip("s") for word in action_words}
+        expected_words = {
+            word.rstrip("s") for word in command_words
+        } | {verb.rstrip("s")} | {stem.rstrip("s") for stem in stems}
+        if actionist and actionist <= expected_words:
+            score += 2
         # A service named exactly after the command's entity (`TagRepository`
         # for `Tag add`) outranks one that merely contains the token
         # (`PostTagRepository`, whose relation also mentions `tag`).
