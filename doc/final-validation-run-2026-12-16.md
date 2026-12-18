@@ -408,3 +408,19 @@ prompt_50: Mac successful, pod successful -> parity_success
 ```
 
 No full 66-prompt rerun was launched in this round.
+
+
+## Carottage 10 prompts — correction et revalidation, 2026-12-18
+
+Corrigés après le carottage précédent :
+
+- `prompt_10` pod : `NoteRepository.delete` sans clé primaire dans sa signature → ajout déterministe de l'ID (`repair_missing_key_parameters`), ce qui permet de lier `Note delete`.
+- `prompt_55` Mac : `ProductStockService` planifié sans contrat → matérialisation de `sell_product` depuis la phrase de responsabilité/requirements (`Users can sell products`).
+
+Revalidation des 10 mêmes prompts sur Mac et pod avec le code `99c6de63` :
+
+```text
+prompt_02, 05, 10, 12, 15, 26, 33, 42, 52, 55 : 10/10 parity_success
+```
+
+Artefacts : `out/validation/runs/sample10-rerun-20261218/`; pod terminé, aucun pod actif.
