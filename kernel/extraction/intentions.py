@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from kernel.consistency.naming import normalize
-from kernel.extraction import linguistics
+from kernel.extraction import linguistics, specification
 
 
 def _tokens(text):
@@ -80,7 +80,17 @@ def grounded_fallback(raw_id, raw_text, requirements, candidates):
         normalize(obj),
     ))
     obj = objects[0]
-    sources = list(linguistics.sentences(requirements))
+    context_sources = {
+        str(clause.get("source") or "").strip()
+        for clause in (specification.audit(requirements).get("clauses") or ())
+        if isinstance(clause, dict)
+        and clause.get("kind") == "context"
+        and clause.get("source")
+    }
+    sources = [
+        source for source in linguistics.sentences(requirements)
+        if source.strip() not in context_sources
+    ]
     best = None
     for source in sources:
         if not source or not _supported(obj, _tokens(source)):
@@ -99,6 +109,8 @@ def grounded_fallback(raw_id, raw_text, requirements, candidates):
             best = (score, source, verbs[0])
     if best is None:
         for source in candidate.get("sources") or [candidate.get("source")]:
+            if not source or source.strip() in context_sources:
+                continue
             if not source or not _supported(obj, _tokens(source)):
                 continue
             verbs = [

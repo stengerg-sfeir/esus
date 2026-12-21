@@ -158,6 +158,19 @@ class CanonicalIntentionTests(unittest.TestCase):
         self.assertEqual(record["object"], "customer")
         self.assertIn("customers", record["source"])
 
+    def test_source_only_fallback_does_not_use_context_clause(self):
+        requirements = (
+            "Create a Python 3.12 employee management application. "
+            "Provide CRUD operations and allow users to list employees "
+            "belonging to a department."
+        )
+        raw = "Delete employee records from the employee management application."
+        candidates = linguistics.candidates_for_intentions(
+            requirements, [raw])
+        record = intentions.grounded_fallback(
+            "A1", raw, requirements, candidates)
+        self.assertIsNone(record)
+
     def test_repair_prompt_contains_feedback_and_previous_answer(self):
         prompt = prompts.canonical_intentions(
             "Staff manage rooms.",
