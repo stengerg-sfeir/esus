@@ -3,11 +3,50 @@
 from __future__ import annotations
 
 from kernel.consistency.naming import normalize as name_normalize
+from kernel.extraction import linguistics
 
 KINDS = frozenset({
     "business_capability", "query", "validation",
     "error_handling", "transaction", "unknown",
 })
+
+
+def _supported(value, text):
+    """Whether all tokens of a canonical phrase occur in a responsibility."""
+    forms = linguistics.token_forms(str(value or ""))
+    tokens = linguistics.content_tokens(str(text or ""))
+    return bool(forms) and all(part & tokens for part in forms)
+
+
+def _expected_intents(capabilities, intentions):
+    """Canonical (verb, object) pairs each capability must account for."""
+    by_clause = {}
+    for item in intentions or ():
+        if not isinstance(item, dict):
+            continue
+        clause_id = str(item.get("clause_id") or "").strip()
+        verb = str(item.get("verb") or "").strip()
+        obj = str(item.get("object") or "").strip()
+        if clause_id and verb and obj:
+            by_clause.setdefault(clause_id, []).append((verb, obj))
+    expected = {}
+    for capability in capabilities or ():
+        if not isinstance(capability, dict):
+            continue
+        identifier = str(capability.get("id") or "").strip()
+        clause_ids = capability.get("clause_ids") or ()
+        if not identifier or not clause_ids:
+            continue
+        pairs = []
+        seen = set()
+        for clause_id in clause_ids:
+            for pair in by_clause.get(str(clause_id), ()):
+                if pair not in seen:
+                    seen.add(pair)
+                    pairs.append(pair)
+        if pairs:
+            expected[identifier] = pairs
+    return expected
 
 
 def _capabilities(capabilities):
@@ -17,7 +56,7 @@ def _capabilities(capabilities):
     }
 
 
-def normalize(payload, capabilities, log=None):
+def normalize(payload, capabilities, log=None, intentions=None):
     """Return ``(body, issues)`` with one or more responsibilities per capability."""
     caps = _capabilities(capabilities)
     if isinstance(payload, dict):
@@ -80,6 +119,21 @@ def normalize(payload, capabilities, log=None):
     )
     for capability in missing:
         issues.append(f"capability {capability} has no responsibility")
+    expected = _expected_intents(capabilities, intentions)
+    if expected:
+        by_capability = {}
+        for item in accepted:
+            by_capability.setdefault(item["capability"], []).append(
+                item["responsibility"])
+        for capability, pairs in expected.items():
+            texts = by_capability.get(capability) or ()
+            for verb, obj in pairs:
+                if any(_supported(verb, text) and _supported(obj, text)
+                       for text in texts):
+                    continue
+                issues.append(
+                    f"capability {capability} misses canonical intention "
+                    f"{verb} {obj!r}")
     coverage = {
         "expected": len(caps),
         "covered": len(caps) - len(missing),

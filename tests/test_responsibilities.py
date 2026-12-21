@@ -53,6 +53,33 @@ class ResponsibilityTests(unittest.TestCase):
         self.assertEqual(body["coverage"]["missing"], ["C1", "C2"])
         self.assertTrue(any("unknown capability" in issue for issue in issues))
 
+    def test_missing_canonical_intention_is_reported(self):
+        capabilities = [{
+            "id": "C1", "capability": "manage bookings",
+            "clause_ids": ["R1"],
+        }]
+        intentions = [{
+            "clause_id": "R1", "kind": "capability",
+            "verb": "cancel", "object": "booking", "qualifier": "",
+            "source": "Staff can cancel bookings.",
+        }]
+        body, issues = responsibilities.normalize({
+            "responsibilities": [{
+                "id": "R1", "capability": "C1",
+                "responsibility": "Manage bookings",
+                "kind": "business_capability",
+            }]}, capabilities, intentions=intentions)
+        self.assertEqual(body["coverage"]["ratio"], 1.0)
+        self.assertTrue(any("misses canonical intention" in item
+                            for item in issues))
+        body, issues = responsibilities.normalize({
+            "responsibilities": [{
+                "id": "R1", "capability": "C1",
+                "responsibility": "Staff can cancel bookings.",
+                "kind": "business_capability",
+            }]}, capabilities, intentions=intentions)
+        self.assertEqual(issues, [])
+
     def test_empty_responsibilities_are_repaired_once(self):
         pipe = pipeline.Pipeline(llm=None, classifier=None, log=_Log())
         calls = []

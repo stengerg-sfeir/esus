@@ -421,7 +421,7 @@ class Pipeline:
         return vocabulary.services_from(self.documents.get(SERVICE_CONTRACTS))
 
     def _capability_intentions(self):
-        """Stable inputs for capability discovery, with raw prose as fallback."""
+        """Structured canonical clause intentions for capability/responsibility steps."""
         audit = self.documents.get(SPECIFICATION_AUDIT) or {}
         clauses = audit.get("clauses") if isinstance(audit, dict) else ()
         kinds = {
@@ -432,19 +432,26 @@ class Pipeline:
         records = self.documents.get(CLAUSE_INTENTIONS) or ()
         if records:
             return [
-                f"{record.get('clause_id')} "
-                f"[{kinds.get(record.get('clause_id'), 'unknown')}]: "
-                f"{record.get('verb')} {record.get('object')}"
-                + (f" ({record.get('qualifier')})"
-                   if record.get("qualifier") else "")
+                {
+                    "clause_id": record.get("clause_id"),
+                    "kind": kinds.get(record.get("clause_id"), "unknown"),
+                    "verb": record.get("verb"),
+                    "object": record.get("object"),
+                    "qualifier": record.get("qualifier") or "",
+                    "source": record.get("source") or "",
+                }
                 for record in records if isinstance(record, dict)
             ]
-        audit = self.documents.get(SPECIFICATION_AUDIT) or {}
-        clauses = audit.get("clauses") if isinstance(audit, dict) else ()
         if clauses:
             return [
-                f"{clause.get('id')} [{clause.get('kind')}]: "
-                f"{clause.get('source')}"
+                {
+                    "clause_id": clause.get("id"),
+                    "kind": clause.get("kind"),
+                    "verb": " ".join(clause.get("actions") or ()),
+                    "object": " ".join(clause.get("objects") or ()),
+                    "qualifier": " ".join(clause.get("qualifiers") or ()),
+                    "source": clause.get("source") or "",
+                }
                 for clause in clauses if isinstance(clause, dict)
             ]
         return list(self.documents.get(INTENTIONS) or ())
@@ -481,7 +488,7 @@ class Pipeline:
             store=True,
         )
         body, issues = responsibility_ops.normalize(
-            first, capabilities, self.log)
+            first, capabilities, self.log, intentions=capability_intentions)
         if issues or body["coverage"]["ratio"] < 1.0:
             repaired = self._generate(
                 RESPONSIBILITIES,
@@ -498,7 +505,8 @@ class Pipeline:
             )
             if isinstance(repaired, (dict, list)):
                 repaired_body, repaired_issues = responsibility_ops.normalize(
-                    repaired, capabilities, self.log)
+                    repaired, capabilities, self.log,
+                    intentions=capability_intentions)
                 if (repaired_body["coverage"]["ratio"]
                         > body["coverage"]["ratio"]
                         or (

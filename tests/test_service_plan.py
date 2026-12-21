@@ -544,6 +544,28 @@ class ServicePlanTests(unittest.TestCase):
         self.assertIn('"responsibilities": []', repair)
         self.assertIn("Return the complete responsibility list again", repair)
 
+    def test_structured_capability_intentions_are_json_in_prompt(self):
+        intentions = [{
+            "clause_id": "R2", "kind": "capability",
+            "verb": "belong", "object": "department",
+            "qualifier": "to department", "source": "Employees belong to departments.",
+        }]
+        prompt = prompts.capability_responsibilities(
+            [{"id": "C1", "capability": "manage", "clause_ids": ["R2"]}],
+            intentions, ("booking add",), ["Booking"])
+        self.assertIn('"clause_id": "R2"', prompt)
+        self.assertIn('"verb": "belong"', prompt)
+        self.assertIn('"object": "department"', prompt)
+        self.assertIn("clauses R2", prompt)
+        plan_prompt = prompts.capability_plan(
+            intentions, ("booking add",), ["Booking"], actionable_ids=["R2"])
+        self.assertIn('"clause_id": "R2"', plan_prompt)
+        self.assertIn("misses canonical intention",
+                      prompts.capability_responsibilities(
+                          [{"id": "C1", "capability": "manage", "clause_ids": ["R2"]}],
+                          intentions, ("booking add",), ["Booking"],
+                          feedback=["capability C1 misses canonical intention 'belong department'"]))
+
     def test_capability_prompt_forbids_crud_passthrough(self):
         plan_prompt = prompts.capability_plan(
             ["Manage bookings"], ("booking add",), ["Booking"])

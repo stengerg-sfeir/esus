@@ -741,6 +741,20 @@ def service_block(vocabulary):
     return f"{NAMES_HEADING}\nServices:\n{vocabulary.service_block()}"
 
 
+def _intention_lines(intentions):
+    """Render canonical clause intentions as JSON when structured, else prose."""
+    items = [item for item in (intentions or ()) if item is not None]
+    if any(isinstance(item, dict) for item in items):
+        return [
+            "Canonical clause intentions (JSON objects; one per action/object):",
+            json.dumps(items, ensure_ascii=False, indent=2, sort_keys=True),
+        ]
+    return [
+        f"{index}. {text}"
+        for index, text in enumerate(items, 1)
+    ]
+
+
 def capability_plan(intentions, commands, entities, actionable_ids=(),
                     feedback=(), previous=None):
     """Stage A: coarse business capabilities, before responsibilities/services."""
@@ -793,7 +807,7 @@ def capability_plan(intentions, commands, entities, actionable_ids=(),
           if feedback else ()),
         "",
         "Intentions:",
-        *(f"{index}. {text}" for index, text in enumerate(intentions or (), 1)),
+        *_intention_lines(intentions),
         "",
         "Commands:",
         *(f"- {leaf}" for leaf in commands or ()),
@@ -826,6 +840,9 @@ def capability_responsibilities(capabilities, intentions, commands, entities,
         "Each responsibility must reference exactly one capability id below.",
         "Kind is one of: business_capability, query, validation, "
         "error_handling, transaction, unknown.",
+        "Every canonical clause intention below must be represented by at "
+        "least one responsibility of its capability: preserve its action verb "
+        "and object; do not replace, omit or generalize them.",
         "",
         *(("Previous invalid responsibilities:",
            json.dumps(previous, ensure_ascii=False, sort_keys=True),
@@ -836,11 +853,15 @@ def capability_responsibilities(capabilities, intentions, commands, entities,
            "")
           if feedback else ()),
         "Capabilities:",
-        *(f"- {item.get('id')}: {item.get('capability')}"
+        *(f"- {item.get('id')}"
+          + (" (clauses " + ", ".join(
+              str(value) for value in item.get("clause_ids") or ()) + ")"
+             if item.get("clause_ids") else "")
+          + f": {item.get('capability')}"
           for item in capabilities or () if isinstance(item, dict)),
         "",
         "Intentions:",
-        *(f"{index}. {text}" for index, text in enumerate(intentions or (), 1)),
+        *_intention_lines(intentions),
         "",
         "Commands:",
         *(f"- {leaf}" for leaf in commands or ()),
