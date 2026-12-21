@@ -446,3 +446,51 @@ Artefacts : `out/validation/runs/sample5-20261218/`.
 - La reconstruction de surface ne conserve un verbe inconnu que s’il est réellement nommé dans les requirements (évite les méthodes internes `validate_*`).
 
 Rerun ciblé Mac + pod sous `5b99f453` : `prompt_28` `successful` des deux côtés → `parity_success`. Pod supprimé ; aucun pod actif.
+
+
+## Full rerun 66 prompts — 2026-12-21, code `5b99f453` / branch `790ea8cb`
+
+All 66 prompts run on Mac and pod (6 validation batches of 10 + OOD 6), without stopping on parity findings.
+
+Aggregate:
+
+| Scope | Mac | Pod |
+| --- | --- | --- |
+| Validation (60) | 55 successful, 3 review (`31`, `59`, `60`), 2 not_generatable (`25`, `44`) | 57 successful, 3 review (`23`, `28`, `59`) |
+| OOD (6) | 4 successful, 1 review (`ood_05`), 1 not_generatable (`ood_06`) | 6 successful |
+| Total 66 | 59 successful, 4 review, 3 not_generatable | 63 successful, 3 review |
+
+Parity:
+
+```text
+57 parity_success
+1 parity_review (prompt_59)
+8 parity_mismatch
+```
+
+All 66 comparisons are `structural_equal: true`; every mismatch comes from different readiness blockers, not from the stable spec structure.
+
+### Mismatches / issues
+
+- **Missing planned service contract on Mac (3 prompts)** — now explicitly blocked by `missing_service_contract`:
+  - `prompt_25`: `DepartmentEmployeeService` planned but absent from `service_contracts`; Mac `not_generatable`, pod successful.
+  - `prompt_44`: `SalesAndInventoryService` planned but absent; Mac `not_generatable`, pod successful.
+  - `ood_06_boundary_webhook_stream`: `CallbackRetryService` planned but absent; Mac `not_generatable`, pod successful.
+- **Unanswered method contracts (6 prompts)**:
+  - `prompt_23`: pod 1 unanswered method contract; Mac successful.
+  - `prompt_28`: pod 1 unanswered method contract; Mac successful (the aggregate slot question itself is fixed).
+  - `prompt_31`: Mac 2 unanswered method contracts; pod successful.
+  - `prompt_59`: both sides 2 unanswered method contracts → `parity_review`.
+  - `prompt_60`: Mac 1 unanswered method contract; pod successful.
+  - `ood_05_contradictory_warehouse`: Mac 1 unanswered method contract; pod successful.
+
+The new strict checks caught real omissions (`missing_service_contract`) that earlier runs reported as success; the remaining method-contract reviews need human decisions or deterministic contract handling.
+
+Artifacts:
+
+- `out/validation/runs/full-run-20261221/parity.json`
+- `out/validation/runs/full-run-20261221/summary.json`
+- `out/validation/runs/full-run-20261221/mac/`
+- `out/validation/runs/full-run-20261221/pod/`
+
+Pod `68g7r0mfc83sgm` was terminated after downloading its artifacts; no pod is active.
