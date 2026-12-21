@@ -594,6 +594,41 @@ class CriterionTests(unittest.TestCase):
 
 
 
+    def test_a_unique_total_quantity_aggregate_derives_its_slots(self):
+        ctx = {
+            "models": [{"name": "InvoiceLine", "fields": [
+                {"name": "id", "type": "int", "primary_key": True},
+                {"name": "invoice_id", "type": "int",
+                 "foreign_key": {"target_entity": "Invoice",
+                                 "target_field": "id"}},
+                {"name": "product_id", "type": "int",
+                 "foreign_key": {"target_entity": "Product",
+                                 "target_field": "id"}},
+                {"name": "quantity", "type": "int"}]}],
+            "entity_names": ["InvoiceLine"],
+            "repositories": [{
+                "entity": "InvoiceLine",
+                "interface_name": "InvoiceLineRepository",
+                "methods": [{
+                    "name": "get_total_quantity_for_invoice",
+                    "params": [{"name": "invoice_id", "type": "int"}],
+                    "return_type": "int",
+                    "description": ("Calculates the total quantity of all "
+                                    "products in the invoice lines for a "
+                                    "given invoice ID.")}]}],
+            "match_index": {
+                "contract:InvoiceLineRepository.get_total_quantity_for_invoice": {
+                    "pattern_id": "AGGREGATE_BY_FK", "decision": "decided"}},
+            "slots": {},
+        }
+        method = ctx["repositories"][0]["methods"][0]
+        pattern, slots = generator._slot_pattern(
+            ctx, "InvoiceLineRepository", method)
+        self.assertEqual(pattern, "AGGREGATE_BY_FK")
+        self.assertEqual(slots["target_field"], "quantity")
+        self.assertEqual(slots["fk_field"], "invoice_id")
+        self.assertEqual(slots["aggregate_func"], "SUM")
+
     def test_a_plain_grand_total_without_a_date_gets_a_review(self):
         ctx = {
             "models": [{"name": "Location", "fields": [

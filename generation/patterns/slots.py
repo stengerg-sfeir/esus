@@ -64,6 +64,67 @@ def _collection_return(method):
     return "list" in words
 
 
+def _infer_aggregate_slots(ctx, holder, method, pattern):
+    """Deterministic slots for a simple, uniquely shaped repository aggregate.
+
+    A total over one numeric field filtered by one FK (or one date range) has
+    no real choice left.  Fill it when the action word names the aggregate
+    function; leave ambiguous aggregates as review questions.
+    """
+    entity = next((item.get("entity") for item in ctx.get("repositories") or []
+                   if item.get("interface_name") == holder), None)
+    if not entity:
+        return {}
+    fields = [field for _name, field in fields_of(ctx, entity)
+              if isinstance(field, dict) and field.get("name")]
+    numeric = [
+        field["name"] for field in fields
+        if str(field.get("type") or "").lower() in (
+            "int", "integer", "float", "decimal", "number")
+        and not field.get("primary_key")
+        and not isinstance(field.get("foreign_key"), dict)
+    ]
+    if len(numeric) != 1:
+        return {}
+    raw_text = (f"{method.get('name') or ''} "
+                f"{method.get('description') or ''}").lower()
+    words = set(re.findall(r"[a-z0-9]+", raw_text.replace("_", " ")))
+    func = next((
+        name for name, hints in (
+            ("COUNT", ("count", "counts")),
+            ("AVG", ("average", "averages", "avg", "mean")),
+            ("MIN", ("minimum", "min")),
+            ("MAX", ("maximum", "max")),
+            ("SUM", ("total", "totals", "sum", "sums")),
+        ) if any(hint in words for hint in hints)
+    ), None)
+    if func is None:
+        return {}
+    params = [param.get("name") for param in method.get("params") or []
+              if isinstance(param, dict) and param.get("name")]
+    fk_fields = {
+        normalize(field["name"]) for field in fields
+        if isinstance(field.get("foreign_key"), dict)
+    }
+    fk_params = [param for param in params
+                 if normalize(param) in fk_fields]
+    if len(fk_params) > 1:
+        return {}
+    slots = {
+        "target_field": numeric[0],
+        "aggregate_func": func,
+    }
+    if fk_params:
+        slots["fk_field"] = fk_params[0]
+    if pattern == "AGGREGATE_BY_FK_AND_DATE":
+        dates = [field["name"] for field in fields
+                 if _is_date_type(str(field.get("type") or ""))]
+        if len(dates) != 1:
+            return {}
+        slots["date_field"] = dates[0]
+    return slots
+
+
 def _slot_pattern(ctx, holder, method):
     """The slottable pattern id for a method, or None (with its slots).
 
@@ -113,9 +174,13 @@ def _slot_pattern(ctx, holder, method):
     if kind != "pattern" or payload not in SLOT_PATTERNS:
         return None, {}
     record = ctx.get("slots", {}).get((holder, method.get("name")))
-    if not isinstance(record, dict) or not isinstance(record.get("slots"), dict):
-        return payload, {}
-    return payload, record["slots"]
+    if isinstance(record, dict) and isinstance(record.get("slots"), dict):
+        return payload, record["slots"]
+    if payload.startswith("AGGREGATE"):
+        inferred = _infer_aggregate_slots(ctx, holder, method, payload)
+        if inferred:
+            return payload, inferred
+    return payload, {}
 
 
 def _required_slots(pattern, slots, is_repo=True):
