@@ -1473,6 +1473,67 @@ def repair_primary_key_shapes(models, log):
     return models
 
 
+def repair_primary_key_names(models, log=None):
+    """Give an integer `<entity>_id` surrogate primary key the canonical `id`.
+
+    The extraction spells the same surrogate key `department_id` on one
+    backend and `id` on another.  Both are valid schemas, but their downstream
+    names diverge in mappings, contracts and CLI adapters.  Rename only an
+    integer primary key named after its own entity (`department_id` on
+    `Department`, `order_item_id` on `OrderItem`) when `id` is free, and
+    retarget foreign keys that pointed at the old field.  Natural/custom keys
+    and collisions are left alone.
+    """
+    if not isinstance(models, list):
+        return models
+    renames = []
+    for model in models:
+        if not isinstance(model, dict) or not isinstance(model.get("name"), str):
+            continue
+        fields = [
+            field for field in model.get("fields") or []
+            if isinstance(field, dict) and isinstance(field.get("name"), str)
+        ]
+        primary_keys = [field for field in fields if field.get("primary_key")]
+        if len(primary_keys) != 1:
+            continue
+        field = primary_keys[0]
+        old = field["name"]
+        if normalize(old) == "id":
+            continue
+        kind = str(field.get("type") or "").strip().lower()
+        if kind not in ("int", "integer"):
+            continue
+        entity = normalize(model["name"])
+        if not entity or normalize(old) != entity + "id":
+            continue
+        if any(normalize(item.get("name")) == "id"
+               for item in fields if item is not field):
+            continue
+        field["name"] = "id"
+        renames.append((entity, normalize(old)))
+        if log is not None:
+            log.write(
+                f"[ok] step data_models: {model['name']}.{old} renamed to id "
+                "(canonical integer primary key)")
+    if renames:
+        for model in models:
+            if not isinstance(model, dict):
+                continue
+            for field in model.get("fields") or []:
+                if not isinstance(field, dict):
+                    continue
+                foreign = field.get("foreign_key")
+                if not isinstance(foreign, dict):
+                    continue
+                target = normalize(foreign.get("target_entity") or "")
+                target_field = normalize(foreign.get("target_field") or "")
+                for entity, old in renames:
+                    if target == entity and target_field == old:
+                        foreign["target_field"] = "id"
+    return models
+
+
 def repair_foreign_key_types(models, log=None):
     """Make a foreign-key field's scalar type agree with its target key.
 

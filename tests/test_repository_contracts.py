@@ -121,7 +121,7 @@ class CompleteTests(unittest.TestCase):
             self.assertEqual(methods[name]["params"][0],
                              {"name": "token_id", "type": "str"})
 
-    def test_a_generic_parent_id_does_not_invent_a_child_query(self):
+    def test_a_canonical_parent_id_still_gets_a_child_query_on_its_fk_column(self):
         models = [{
             "name": "Expense",
             "fields": [
@@ -135,10 +135,15 @@ class CompleteTests(unittest.TestCase):
             [], models, [requirement("Expense", ("create", "read_one", "read_all"))],
             [],
         )
+        methods = {method["name"]: method
+                   for method in services[0]["methods"]}
+        self.assertIn("get_expenses_by_category_id", methods)
         self.assertEqual(
-            [method["name"] for method in services[0]["methods"]],
-            ["create", "read_one", "read_all"],
-        )
+            methods["get_expenses_by_category_id"]["params"],
+            [{"name": "category_id", "type": "int"}])
+        self.assertEqual(
+            methods["get_expenses_by_category_id"]["return_type"],
+            "list[Expense]")
 
 
 class MergeCustomMethodsTests(unittest.TestCase):

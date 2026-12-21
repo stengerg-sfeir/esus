@@ -1639,6 +1639,43 @@ class AdapterFlagRepairTests(unittest.TestCase):
         self.assertEqual([o["name"] for o in options], ["--stock-qty"])
 
 
+    def test_idempotent_or_custom_key_is_left_alone(self):
+        models = [
+            {"name": "Department", "fields": [
+                {"name": "department_id", "type": "int", "primary_key": True},
+                {"name": "id", "type": "string", "primary_key": False}]},
+            {"name": "Token", "fields": [
+                {"name": "token_id", "type": "string", "primary_key": True}]},
+        ]
+        repairs.repair_primary_key_names(models, Log())
+        self.assertEqual(models[0]["fields"][0]["name"], "department_id")
+        self.assertEqual(models[1]["fields"][0]["name"], "token_id")
+
+    def test_entity_prefixed_integer_key_becomes_id_and_retargets_fk(self):
+        models = [
+            {"name": "Department", "fields": [
+                {"name": "department_id", "type": "int", "primary_key": True},
+                {"name": "name", "type": "string"}]},
+            {"name": "Employee", "fields": [
+                {"name": "employee_id", "type": "int", "primary_key": True},
+                {"name": "name", "type": "string"},
+                {"name": "department_id", "type": "int", "primary_key": False,
+                 "foreign_key": {"target_entity": "Department",
+                                 "target_field": "department_id",
+                                 "relationship": "many_to_one"}}]},
+        ]
+        log = Log()
+        repairs.repair_primary_key_names(models, log)
+        self.assertEqual(
+            [field["name"] for field in models[0]["fields"]],
+            ["id", "name"])
+        self.assertEqual(
+            [field["name"] for field in models[1]["fields"]],
+            ["id", "name", "department_id"])
+        self.assertEqual(
+            models[1]["fields"][2]["foreign_key"]["target_field"], "id")
+        self.assertTrue(any("renamed to id" in line for line in log.lines))
+
 class MissingRelationFilterRepairTests(unittest.TestCase):
     def test_a_list_filter_adds_the_fk_the_model_omits(self):
         models = [

@@ -745,6 +745,7 @@ class Pipeline:
             body = repairs.repair_empty_domain(
                 body, requirements, phrases, self.log)
             repairs.repair_primary_key_shapes(body, self.log)
+            repairs.repair_primary_key_names(body, self.log)
             repairs.repair_foreign_key_types(body, self.log)
             repairs.repair_primary_key_uniqueness(body, self.log)
             repairs.repair_primary_key_foreign_keys(body, self.log)

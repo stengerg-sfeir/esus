@@ -91,29 +91,25 @@ def _child_query(entity, fields):
 
     A child repository without this query is structurally complete but cannot
     serve the parent method that reads its lines (`confirm_order` asks
-    `OrderItemRepository.get_order_items_by_order_id`).  The parent entity and
-    its key are already in the field's `foreign_key` fact, so the name is
-    derived, not guessed.
+    `OrderItemRepository.get_order_items_by_order_id`).  The query key is the
+    child's own foreign-key column (`department_id`), not the parent's primary
+    key name: with canonical surrogate `id` parents, `target_field` is `id`
+    while the child column that callers filter on is still `department_id`.
     """
     for field in fields:
         lookup = field.get("foreign_key")
         if not isinstance(lookup, dict):
             continue
         target = lookup.get("target_entity")
-        target_field = lookup.get("target_field")
-        # The query name must be the child's own key (`order_id`), not a
-        # generic `id` borrowed from the parent.  A data model that writes
-        # `target_field: id` does not tell us how the child column is named,
-        # so the method would be `get_expenses_by_id` — a query no service
-        # calls and a name that pushes the body prompts around.
-        if not target or not target_field or target_field == "id" \
-                or target_field != field.get("name"):
+        child_key = field.get("name")
+        if not isinstance(target, str) or not target.strip():
+            continue
+        if not isinstance(child_key, str) or not child_key.strip():
             continue
         return _method(
-            f"get_{_plural(entity)}_by_{target_field}",
+            f"get_{_plural(entity)}_by_{child_key}",
             f"Lists the {entity} records belonging to one {target}.",
-            [{"name": target_field, "type": _type_name(next(
-                field for field in fields if field.get("name") == target_field))}],
+            [{"name": child_key, "type": _type_name(field)}],
             f"list[{entity}]",
         )
     return None
