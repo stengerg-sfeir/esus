@@ -438,3 +438,11 @@ Prompts `prompt_01`, `prompt_18`, `prompt_28`, `prompt_40`, `prompt_58` :
 `prompt_28` pod est bloqué par un pattern slot non répondu : `InvoiceLineRepository.get_total_quantity_for_invoice` classé `AGGREGATE_BY_FK`, options `fk_field=invoice_id`, `target_field=quantity`, `aggregate_func=SUM|COUNT|AVG|MIN|MAX` ; la description (« total quantity ... ») désigne clairement `SUM(quantity)` filtré par `invoice_id`. C’est un candidat de résolution déterministe ou décision slot.
 
 Artefacts : `out/validation/runs/sample5-20261218/`.
+
+
+### `prompt_28` — corrigé et revalidé
+
+- `generation.patterns.slots` infère désormais les slots d’un agrégat simple et unique (`SUM(quantity)` filtré par `invoice_id`) au lieu d’ouvrir une question de slot.
+- La reconstruction de surface ne conserve un verbe inconnu que s’il est réellement nommé dans les requirements (évite les méthodes internes `validate_*`).
+
+Rerun ciblé Mac + pod sous `5b99f453` : `prompt_28` `successful` des deux côtés → `parity_success`. Pod supprimé ; aucun pod actif.
