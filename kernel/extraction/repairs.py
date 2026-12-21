@@ -6920,7 +6920,10 @@ def repair_surface_from_adapters(components, adapters, models, services, require
             return verbs.get(capability, capability)
         tokens = [token for token in re.split(r"[^a-z0-9]+", name.lower())
                   if token]
-        if len(tokens) >= 2 and tokens[0] not in ("find", "get"):
+        if (len(tokens) >= 2 and tokens[0] not in ("find", "get")
+                and (not requirements or re.search(
+                    rf"\b{re.escape(tokens[0])}\b", requirements,
+                    re.IGNORECASE))):
             return tokens[0]
         return None
 
