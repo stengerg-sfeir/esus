@@ -155,6 +155,39 @@ class ClauseIntentionTests(unittest.TestCase):
         ])
         self.assertEqual(len(records), 1)
 
+    def test_split_compound_object_is_canonicalized_and_deduplicated(self):
+        source = "Provide CRUD operations"
+        local = {"clauses": [{
+            "id": "R1", "source": source,
+            "kind": "capability", "status": "complete"}]}
+        payload = {"clause_intentions": [
+            {"clause_id": "R1", "verb": "provide", "object": "crud",
+             "qualifier": "", "source": source},
+            {"clause_id": "R1", "verb": "provide", "object": "operation",
+             "qualifier": "", "source": source},
+        ]}
+        records, rejected = clause_intentions.validate_clause_intentions(
+            local, payload, source)
+        self.assertEqual(rejected, [])
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["verb"], "provide")
+        self.assertEqual(records[0]["object"], "crud operation")
+
+    def test_an_object_clause_is_rejected(self):
+        source = "allow users to list employees belonging to a department."
+        local = {"clauses": [{
+            "id": "R1", "source": source,
+            "kind": "capability", "status": "complete"}]}
+        payload = {"clause_intentions": [{
+            "clause_id": "R1", "verb": "allow",
+            "object": "user to list employee belong to a department",
+            "qualifier": "", "source": source}]}
+        records, rejected = clause_intentions.validate_clause_intentions(
+            local, payload, source)
+        self.assertEqual(records, [])
+        self.assertTrue(any("not one noun phrase" in item["reason"]
+                            for item in rejected))
+
     def test_grammar_and_prompt_are_wired(self):
         self.assertEqual(
             grammar_check.check(grammar_open.clause_intentions()), [])

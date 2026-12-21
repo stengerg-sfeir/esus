@@ -43,11 +43,14 @@ def _ids(value):
 def _object_terms(source):
     parsed = linguistics.parse_requirements(source)
     record = parsed[0] if parsed else {}
-    return {
-        name_normalize(value)
-        for value in record.get("objects") or ()
-        if name_normalize(value)
-    }
+    terms = set()
+    for value in record.get("objects") or ():
+        terms.update(
+            name_normalize(token)
+            for token in linguistics.content_tokens(str(value))
+            if name_normalize(token)
+        )
+    return terms
 
 
 def _capability_components(inventory):
@@ -546,10 +549,13 @@ def normalize(payload, inventory, log=None, complete_missing=False):
     # to the repository exclusion, splitting it out of a mixed record.
     crud_ids = {
         clause_id for clause_id, clause in clauses.items()
-        if "crud" in {
-            name_normalize(value)
-            for value in clause.get("objects") or ()
-        }
+        if any(
+            "crud" in {
+                name_normalize(value)
+                for value in linguistics.content_tokens(str(obj))
+            }
+            for obj in (clause.get("objects") or ())
+        )
     }
     if crud_ids:
         already_excluded = {
@@ -605,10 +611,13 @@ def normalize(payload, inventory, log=None, complete_missing=False):
     # even when a model classified it as one.
     persistence_ids = {
         clause_id for clause_id, clause in clauses.items()
-        if "persistence" in {
-            name_normalize(value)
-            for value in clause.get("objects") or ()
-        }
+        if any(
+            "persistence" in {
+                name_normalize(value)
+                for value in linguistics.content_tokens(str(obj))
+            }
+            for obj in (clause.get("objects") or ())
+        )
         or "between executions" in str(clause.get("source") or "").lower()
     }
     if persistence_ids:

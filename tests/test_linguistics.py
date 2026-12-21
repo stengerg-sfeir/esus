@@ -79,6 +79,15 @@ class LinguisticCandidateTests(unittest.TestCase):
         self.assertEqual(linguistics.canonical_phrase("taxis"), "taxi")
         self.assertEqual(linguistics.canonical_phrase("rooms"), "room")
 
+    def test_compound_object_is_one_canonical_phrase(self):
+        self.assertEqual(
+            linguistics.object_phrases("Provide CRUD operations"),
+            ["crud operation"])
+        parsed = linguistics.parse_requirements("Provide CRUD operations")[0]
+        self.assertEqual(parsed["objects"], ["crud operation"])
+        self.assertNotIn("crud", parsed["objects"])
+        self.assertNotIn("operation", parsed["objects"])
+
     def test_candidate_block_is_readable_by_the_normalizer(self):
         block = linguistics.candidate_block([{
             "raw": "manage rooms",

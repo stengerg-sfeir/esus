@@ -211,6 +211,13 @@ def clause_actions(source):
     return sorted(actions)
 
 
+def _object_words(objects):
+    words = set()
+    for value in objects or ():
+        words.update(linguistics.content_tokens(str(value)))
+    return words
+
+
 def _clause(identifier, source, sentence):
     parsed = linguistics.parse_requirements(source)
     record = parsed[0] if parsed else {"objects": [], "qualifiers": []}
@@ -222,7 +229,7 @@ def _clause(identifier, source, sentence):
         for token in linguistics.document(source)
     )
     if (actions and set(actions) & _BOOTSTRAP_ACTIONS
-            and set(objects) & _BOOTSTRAP_OBJECTS):
+            and _object_words(objects) & _BOOTSTRAP_OBJECTS):
         kind = "context"
     elif _is_quality_clause(source):
         kind = "quality"

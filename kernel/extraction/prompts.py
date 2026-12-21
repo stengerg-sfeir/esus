@@ -453,6 +453,12 @@ def clause_intentions(clauses, candidate_text="", feedback=(), previous=None):
         "A clause may contain several independent actions; return several "
         "records with the same clause_id. Never merge two different clause "
         "ids into one record.",
+        "Keep one noun phrase as one object: do not split a compound object "
+        "into separate records for its modifier and head.",
+        "Each object must be one noun phrase from the object candidates; "
+        "never return a clause, a verb phrase, or several object candidates "
+        "concatenated. When a clause has several actions, return one record "
+        "per action with its matching object candidate.",
         "`source` must be copied exactly from that clause's source, character "
         "for character. Do not use another clause's source.",
         "`verb` and `object` must use words present in the clause source. A "

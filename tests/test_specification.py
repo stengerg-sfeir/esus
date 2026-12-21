@@ -148,6 +148,20 @@ class SpecificationInventoryTests(unittest.TestCase):
         self.assertTrue(any("unique SKU" in clause["source"]
                             for clause in clauses))
 
+    def test_compound_crud_object_stays_one_phrase(self):
+        audit = specification.audit("Provide CRUD operations")
+        self.assertEqual(len(audit["clauses"]), 1)
+        clause = audit["clauses"][0]
+        self.assertEqual(clause["actions"], ["provide"])
+        self.assertEqual(clause["objects"], ["crud operation"])
+        self.assertNotIn("crud", clause["objects"])
+        self.assertNotIn("operation", clause["objects"])
+
+    def test_context_creation_with_modifiers_is_still_context(self):
+        audit = specification.audit(
+            "Create a Python 3.12 employee management application.")
+        self.assertEqual(audit["clauses"][0]["kind"], "context")
+
     def test_the_question_prompt_is_grounded_in_clause_ids(self):
         text = (ROOT / "prompts/validation/prompt_54.txt").read_text(
             encoding="utf-8")

@@ -101,6 +101,49 @@ def sentences(text):
     return [sent.text.strip() for sent in _doc(text).sents if sent.text.strip()]
 
 
+def _syntactic_object_phrases(lexical):
+    """Canonical noun phrases standing as objects of one lexical document.
+
+    spaCy's dependency parser already groups a head noun with its compound and
+    adjectival modifiers (`CRUD operations` -> `crud operation`).  Treating
+    every NOUN/PROPN token as an independent object split that phrase into
+    `crud` and `operation`, letting two backends pick different pieces.  Noun
+    chunks keep the phrase together; nouns spaCy leaves outside a chunk (some
+    coordinated verb lists are tagged that way) remain individual fallback
+    objects so existing grounding is not lost.
+    """
+    phrases = []
+    covered = set()
+    for chunk in lexical.noun_chunks:
+        content = [
+            token for token in chunk
+            if not token.is_space and not token.is_punct
+            and token.pos_ in ("NOUN", "PROPN")
+        ]
+        if not content:
+            continue
+        covered.update(token.i for token in content)
+        phrase = canonical_phrase(
+            " ".join(token.text for token in content))
+        if phrase and phrase not in phrases:
+            phrases.append(phrase)
+    for token in lexical:
+        if token.i in covered or token.is_space or token.is_punct:
+            continue
+        if token.pos_ not in ("NOUN", "PROPN"):
+            continue
+        phrase = canonical_phrase(token.text)
+        if phrase and phrase not in phrases:
+            phrases.append(phrase)
+    return phrases
+
+
+def object_phrases(text):
+    """Return the canonical object phrases for a clause/sentence."""
+    return sorted(set(_syntactic_object_phrases(
+        _doc(str(text or "").lower()))))
+
+
 def _sentence_candidates(source):
     """Word candidates from one sentence, independent of its capitalisation.
 
@@ -110,19 +153,12 @@ def _sentence_candidates(source):
     """
     lexical = _doc(str(source or "").lower())
     verbs = []
-    objects = []
     qualifiers = []
     for token in lexical:
         lemma = token.lemma_.lower() or token.lower_
         if token.pos_ in ("VERB", "AUX"):
             if lemma not in _AUXILIARY_LEMMAS and lemma not in verbs:
                 verbs.append(lemma)
-        if token.pos_ in ("NOUN", "PROPN"):
-            value = token.text.lower()
-            if value not in objects:
-                objects.append(value)
-            if lemma not in objects:
-                objects.append(lemma)
         if (token.pos_ in ("ADJ", "ADV")
                 and (token.dep_ in ("acomp", "attr", "advmod")
                      or token.head.pos_ in ("VERB", "AUX"))):
@@ -142,7 +178,7 @@ def _sentence_candidates(source):
                 verbs.append(lemma)
     return {
         "verbs": sorted(set(verbs)),
-        "objects": sorted(set(objects)),
+        "objects": _syntactic_object_phrases(lexical),
         "qualifiers": sorted(set(qualifiers)),
     }
 

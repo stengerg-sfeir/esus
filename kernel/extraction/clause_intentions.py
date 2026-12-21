@@ -158,8 +158,61 @@ def validate_clause_intentions(inventory, payload, requirements, log=None):
         if _supported(verb, _tokens(clause_source)) \
                 and _supported(obj, _tokens(clause_source)):
             grounded = clause_source
+        # An object is a noun phrase, not a clause or verb phrase.  Reject a
+        # concatenation such as `users to list employees` even though every
+        # token occurs in the source; focused repair then picks one candidate.
+        source_verbs = {
+            normalize(token.lemma_.lower() or token.text.lower())
+            for token in linguistics.document(clause_source.lower())
+            if token.pos_ in ("VERB", "AUX")
+        }
+        object_tokens = list(linguistics.document(obj.lower()))
+        object_verbs = {
+            normalize(token.lemma_.lower() or token.text.lower())
+            for token in object_tokens
+            if token.pos_ in ("VERB", "AUX")
+        }
+        object_nouns = {
+            normalize(token.lemma_.lower() or token.text.lower())
+            for token in object_tokens
+            if token.pos_ in ("NOUN", "PROPN")
+        }
+        if source_verbs & object_verbs and object_nouns:
+            rejected.append({
+                "clause_id": clause_id, "verb": verb, "object": obj,
+                "source": source,
+                "reason": (
+                    "object is a clause or verb phrase, not one noun phrase"
+                ),
+            })
+            continue
         verb = linguistics.canonical_phrase(verb)
         obj = linguistics.canonical_phrase(obj)
+        # A single syntactic object phrase is the canonical object of the
+        # clause.  Map a head or modifier token the model picked back to that
+        # phrase so two backends cannot split `CRUD operations` into separate
+        # `crud` and `operation` records; the duplicate key below then keeps
+        # one canonical record.
+        object_phrases = linguistics.object_phrases(clause_source)
+        if len(object_phrases) == 1:
+            target = object_phrases[0]
+            source_words = {
+                normalize(token.lemma_.lower() or token.text.lower())
+                for token in linguistics.document(str(obj))
+                if not token.is_space and not token.is_punct
+                and not token.is_stop
+                and normalize(token.lemma_.lower() or token.text.lower())
+            }
+            target_words = {
+                normalize(token.lemma_.lower() or token.text.lower())
+                for token in linguistics.document(str(target))
+                if not token.is_space and not token.is_punct
+                and not token.is_stop
+                and normalize(token.lemma_.lower() or token.text.lower())
+            }
+            if source_words and target_words \
+                    and source_words <= target_words:
+                obj = linguistics.canonical_phrase(target)
         qualifier = specification.clause_qualifier(grounded)
         key = (clause_id, normalize(verb), normalize(obj),
                normalize(qualifier))

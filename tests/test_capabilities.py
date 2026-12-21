@@ -340,8 +340,8 @@ class CapabilityPlanTests(unittest.TestCase):
             "excluded_clauses": [],
         }
         # The clause text alone is not enough; the deterministic inventory
-        # object marks it as CRUD.
-        local["clauses"][1]["objects"] = ["crud", "operation"]
+        # object marks it as CRUD, including when the object is a phrase.
+        local["clauses"][1]["objects"] = ["crud operation"]
         normalized, _issues = capabilities.normalize(body, local)
         self.assertEqual(
             normalized["technical_concerns"], [])
