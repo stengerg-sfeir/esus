@@ -684,22 +684,51 @@ class Pipeline:
                 "[!] canonical intentions: unresolved raw intention(s): "
                 + ", ".join(unresolved))
 
+    def _data_model_grounding(self):
+        """Canonical intention phrases shown to the data-model step.
+
+        Raw `intentions.json` is a free paraphrase and can differ between
+        backends even when the canonical records agree (`in the application`
+        vs `in the employee management application`).  Ground the model on the
+        validated clause/canonical records first, keeping raw phrases only as
+        a fallback when no canonical document exists.
+        """
+        phrases = []
+        seen = set()
+        for key in (CLAUSE_INTENTIONS, CANONICAL_INTENTIONS):
+            for record in self.documents.get(key) or ():
+                if not isinstance(record, dict):
+                    continue
+                verb = str(record.get("verb") or "").strip()
+                obj = str(record.get("object") or "").strip()
+                if not verb or not obj:
+                    continue
+                qualifier = str(record.get("qualifier") or "").strip()
+                phrase = f"{verb} {obj}"
+                if qualifier:
+                    phrase += f" ({qualifier})"
+                if phrase not in seen:
+                    seen.add(phrase)
+                    phrases.append(phrase)
+        if phrases:
+            return phrases
+        return [
+            phrase for phrase in (self.documents.get(INTENTIONS) or ())
+            if isinstance(phrase, str) and phrase.strip()
+        ]
+
     def _step_data_models(self, requirements):
-        """Step B: the one step nothing constrains, so it is shown A's phrases.
+        """Step B: the one step nothing constrains, grounded on canonical use cases.
 
         Every other step's grammar is generated from the names an earlier step
-        produced, so it *cannot* invent one. A emits prose, which cannot become a
-        vocabulary — so B ran on the raw requirements with an open grammar, and
-        for a program that models nothing it filled the required shape from
-        priors (cli_tool got `users, products, orders, order_items`).
-
-        Showing it A's phrases is grounding rather than constraint: it supplies
-        the program's own words and leaves no vacuum for priors to fill. It is
-        deliberately the **only** thing added here — the empty answer is already
-        permitted by both the prompt and the grammar, and cli_tool took neither,
-        so more permission cannot be the fix. See `prompts.intentions_block`.
+        produced, so it *cannot* invent one. A emits prose, which cannot become
+        a vocabulary — so B ran on the raw requirements with an open grammar.
+        Showing it the canonical clause/intention records supplies the
+        program's own words without relying on a backend-specific paraphrase.
+        See `prompts.intentions_block`.
         """
-        grounding = prompts.intentions_block(self.documents.get(INTENTIONS))
+        phrases = self._data_model_grounding()
+        grounding = prompts.intentions_block(phrases)
         if grounding is None:
             self.log.write(
                 "[!] step data_models: step A produced no usable phrases — running ungrounded"
@@ -714,7 +743,7 @@ class Pipeline:
         # so the check below judges the repaired models.
         if isinstance(body, list):
             body = repairs.repair_empty_domain(
-                body, requirements, self.documents.get(INTENTIONS), self.log)
+                body, requirements, phrases, self.log)
             repairs.repair_primary_key_shapes(body, self.log)
             repairs.repair_foreign_key_types(body, self.log)
             repairs.repair_primary_key_uniqueness(body, self.log)

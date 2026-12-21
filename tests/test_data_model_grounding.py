@@ -23,6 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from kernel.extraction import prompts  # noqa: E402
+from kernel.extraction import pipeline as pipeline_module  # noqa: E402
 
 
 class IntentionsBlockTests(unittest.TestCase):
@@ -60,6 +61,49 @@ class IntentionsBlockTests(unittest.TestCase):
         prompt = prompts.data_models("requirements text")
         self.assertIn(prompts.DATA_MODELS_SYSTEM, prompt)
         self.assertIn("requirements text", prompt)
+
+
+    def test_the_pipeline_feeds_canonical_intentions_not_raw_paraphrases(self):
+        class Log:
+            def write(self, message):
+                pass
+
+        pipe = pipeline_module.Pipeline(llm=None, log=Log())
+        pipe.documents.update({
+            "intentions": ["Delete employee records from the application"],
+            "clause_intentions": [{
+                "clause_id": "R4", "verb": "provide",
+                "object": "crud operation", "qualifier": ""}],
+            "canonical_intentions": [{
+                "verb": "list", "object": "employee",
+                "qualifier": "belong to a department"}],
+        })
+        seen = {}
+        pipe._generate = lambda key, prompt, grammar, **kwargs: (
+            seen.setdefault("prompt", prompt) or []
+        )
+        pipe._step_data_models("requirements")
+        self.assertIn("provide crud operation", seen["prompt"])
+        self.assertIn("list employee (belong to a department)", seen["prompt"])
+        self.assertNotIn("Delete employee records", seen["prompt"])
+
+    def test_the_pipeline_falls_back_to_raw_intentions(self):
+        class Log:
+            def write(self, message):
+                pass
+
+        pipe = pipeline_module.Pipeline(llm=None, log=Log())
+        pipe.documents.update({
+            "intentions": ["Keep the budgets"],
+            "clause_intentions": [],
+            "canonical_intentions": [],
+        })
+        seen = {}
+        pipe._generate = lambda key, prompt, grammar, **kwargs: (
+            seen.setdefault("prompt", prompt) or []
+        )
+        pipe._step_data_models("requirements")
+        self.assertIn("Keep the budgets", seen["prompt"])
 
 
 class CriterionTests(unittest.TestCase):
