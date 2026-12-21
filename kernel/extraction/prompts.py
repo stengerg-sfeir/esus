@@ -521,6 +521,9 @@ def canonical_intentions(requirements, intentions, feedback=(), previous=None,
         "text may share a record.",
         "The object must occur in the raw intention as well as in the source. "
         "Do not generalize bookings, guests and rooms into one object.",
+        "The verb must also occur in the raw intention as well as in the source; "
+        "do not take a verb from a different clause or change delete/update "
+        "into create.",
         "Every raw intention id must appear exactly once across all `raw_ids` "
         "lists. Do not silently drop an intention and do not reuse an id.",
         "Use the requirements' terminology; do not replace a domain word with "

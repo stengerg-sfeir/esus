@@ -121,7 +121,7 @@ def grounded_fallback(raw_id, raw_text, requirements, candidates):
         }]
     }
     records, _rejected = validate_canonical_intentions(
-        {raw_id: raw_text}, payload, requirements)
+        {raw_id: raw_text}, payload, requirements, require_raw_verb=False)
     return records[0] if records else None
 
 
@@ -143,7 +143,7 @@ def canonicalize_records(records):
 
 
 def validate_canonical_intentions(raw_intentions, payload, requirements,
-                                   log=None):
+                                   log=None, require_raw_verb=True):
     """Return `(grounded_records, rejected_records)` with raw-id coverage.
 
     One raw intention produces exactly one canonical record.  A model that
@@ -251,6 +251,21 @@ def validate_canonical_intentions(raw_intentions, payload, requirements,
                 "raw_ids": raw_ids, "verb": verb, "object": obj,
                 "source": source,
                 "reason": "verb or object is not present in the source span"})
+            continue
+        # The verb must also belong to the raw intention.  Without this,
+        # a context clause (`Create a Python application`) supplies `create`
+        # for a raw `delete employees` intention while the object still occurs
+        # in that raw text, turning one action into another.
+        if require_raw_verb and not any(
+                _supported(verb, _tokens(expected[raw_id]))
+                for raw_id in raw_ids):
+            rejected.append({
+                "raw_ids": raw_ids, "verb": verb, "object": obj,
+                "source": source,
+                "reason": (
+                    "verb is not present in the raw intention; do not take "
+                    "it from another source span"),
+            })
             continue
         # The object must also belong to the raw intention.  This is what
         # catches a merge that the source alone cannot catch: `manage rooms`

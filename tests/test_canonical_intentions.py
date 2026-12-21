@@ -105,6 +105,19 @@ class CanonicalIntentionTests(unittest.TestCase):
         self.assertTrue(any(
             "not present in the raw" in item["reason"] for item in rejected))
 
+    def test_verb_must_appear_in_the_raw_intention(self):
+        records, rejected = intentions.validate_canonical_intentions(
+            ["delete employees from the application"],
+            {"canonical_intentions": [{
+                "raw_ids": ["A1"], "verb": "create", "object": "application",
+                "source": "Create a Python 3.12 employee management application.",
+            }]},
+            "Create a Python 3.12 employee management application.")
+        self.assertEqual(records, [])
+        self.assertTrue(any(
+            "verb is not present in the raw intention" in item["reason"]
+            for item in rejected))
+
     def test_exact_duplicate_raw_texts_may_share_a_record(self):
         records, rejected = intentions.validate_canonical_intentions(
             ["manage rooms", "manage rooms"],
