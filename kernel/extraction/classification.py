@@ -14,9 +14,11 @@ report: their count and their texts say which pattern the vocabulary is missing.
 describe, and is never a finding.
 """
 
+import re
+
 from kernel import codegen
 from kernel.classifier.hierarchical_classifier import classify_requirement_2step, load_catalog
-from kernel.consistency.naming import normalize
+from kernel.consistency.naming import normalize, strip_role_suffix
 from kernel.pattern_catalog import GAP_PATTERN_IDS, NO_PATTERN_IN_DOMAIN, STANDARD_CRUD
 from kernel.pattern_shapes import (
     rejection_reason,
@@ -154,6 +156,7 @@ def classify_documents(classifier, documents, log):
     standard_crud = 0
     total = len(items)
     signatures = _method_signatures(documents)
+    contract_methods = _contract_methods(documents)
 
     for index, (source, text) in enumerate(items, start=1):
         return_type = signatures.get(source)
@@ -162,8 +165,12 @@ def classify_documents(classifier, documents, log):
             result = deterministic
             result["target_text"] = text
         else:
+            contract = contract_methods.get(source)
+            method = contract[1] if contract is not None else None
+            model = _method_model(source, documents, method)
             result = classify_requirement_2step(
-                classifier, text, _compatible_catalog(catalog, return_type))
+                classifier, text,
+                _compatible_catalog(catalog, return_type, method, model))
         claimed = result["pattern_id"]
         # The classifier's own total describes the pattern it *claimed*, and that
         # is not the recorded one when the claim is corrected. Recording the
@@ -378,14 +385,16 @@ def _method_text(name, method):
     return f"{name}({params}) -> {return_type}: {description}"
 
 
-def _compatible_catalog(catalog, return_type):
-    """Pattern candidates whose declared return shape fits this method.
+def _compatible_catalog(catalog, return_type, method=None, model=None):
+    """Pattern candidates whose shape and signature fit this method.
 
     The model should not spend probability mass on patterns it cannot choose:
     an aggregate returning a scalar is not an option for a method returning
-    ``list[Employee]``.  The domain stage still runs on the full catalogue;
-    once a domain is chosen, only shape-compatible patterns (plus the
-    no-pattern sentinel added by the classifier) are offered.
+    ``list[Employee]``, nor is a date-range aggregate an option for a model
+    that has no date field and a method with no date parameter.  The domain
+    stage still runs on the full catalogue; once a domain is chosen, only
+    compatible patterns (plus the no-pattern sentinel added by the classifier)
+    are offered.
     """
     if return_type is None:
         return catalog
@@ -393,9 +402,134 @@ def _compatible_catalog(catalog, return_type):
         domain: [
             entry for entry in entries
             if rejection_reason(entry.get("pattern_id"), return_type) is None
+            and _pattern_fits_signature(
+                entry.get("pattern_id"), method or {}, model)
         ]
         for domain, entries in catalog.items()
     }
+
+
+def _contract_methods(documents):
+    """`source -> (holder, method)` for contract methods, in document order."""
+    found = {}
+    for contract in _dict_list(documents.get("service_contracts")):
+        holder = contract.get("service_name")
+        if not isinstance(holder, str) or not holder.strip():
+            continue
+        for method in _dict_list(contract.get("methods")):
+            name = method.get("name")
+            if isinstance(name, str) and name.strip():
+                found[f"contract:{holder}.{name}"] = (holder, method)
+    return found
+
+
+def _type_tokens(value):
+    return set(re.findall(r"[a-z]+", str(value or "").lower()))
+
+
+def _method_model(source, documents, method=None):
+    """The owning data model for a contract method, when it is identifiable."""
+    models = {
+        normalize(model.get("name")): model
+        for model in _dict_list(documents.get("data_models"))
+        if isinstance(model.get("name"), str) and model.get("name").strip()
+    }
+    holder = source.removeprefix("contract:").partition(".")[0]
+    ports = documents.get("persistence_ports")
+    if isinstance(ports, dict):
+        for repository in _dict_list(ports.get("repositories")):
+            interface = repository.get("interface_name") or repository.get("entity")
+            if not isinstance(interface, str):
+                continue
+            if normalize(interface) == normalize(holder):
+                entity = repository.get("entity")
+                model = models.get(normalize(entity))
+                if model is not None:
+                    return model
+    base = strip_role_suffix(holder)
+    model = models.get(normalize(base))
+    if model is not None:
+        return model
+    # A domain service may not name its entity ("DepartmentEmployeeService"),
+    # but its return type often does ("list[Employee]").
+    if method is not None:
+        returned = normalize(method.get("return_type") or "")
+        candidates = [
+            value for key, value in models.items()
+            if key and key in returned
+        ]
+        if len(candidates) == 1:
+            return candidates[0]
+    return None
+
+
+def _pattern_fits_signature(pattern_id, method, model):
+    """Whether a pattern's required fields/parameters exist on this method/model."""
+    params = [
+        param for param in method.get("params") or []
+        if isinstance(param, dict) and isinstance(param.get("name"), str)
+    ]
+    param_names = {normalize(param["name"]) for param in params}
+    param_types = set().union(*(
+        _type_tokens(param.get("type")) for param in params
+    )) if params else set()
+    fields = [
+        field for field in (model or {}).get("fields") or []
+        if isinstance(field, dict) and isinstance(field.get("name"), str)
+    ]
+    field_names = {normalize(field["name"]) for field in fields}
+    field_types = set().union(*(
+        _type_tokens(field.get("type")) for field in fields
+    )) if fields else set()
+    date_types = {"date", "datetime", "timestamp", "time"}
+    numeric_types = {
+        "int", "integer", "float", "double", "decimal", "money", "number",
+    }
+
+    if pattern_id == "AGGREGATE_BY_FK_AND_DATE":
+        if model is None:
+            return True
+        has_date = bool(field_types & date_types) or bool(param_types & date_types)
+        has_date_param = any(
+            any(token in normalize(name) for token in ("date", "month", "year", "period"))
+            for name in param_names
+        )
+        return has_date or has_date_param
+
+    if pattern_id == "AGGREGATE_BY_FK":
+        if model is None:
+            return True
+        has_numeric = any(
+            not field.get("primary_key")
+            and bool(_type_tokens(field.get("type")) & numeric_types)
+            for field in fields
+        )
+        has_id_param = any(
+            name.endswith("id") or name in field_names for name in param_names
+        )
+        return has_numeric and has_id_param
+
+    if pattern_id == "COUNT_ACTIVE_BY_FK":
+        if model is None:
+            return True
+        return any(
+            bool(_type_tokens(field.get("type")) & {"bool", "boolean"})
+            or any(token in normalize(field.get("name") or "")
+                   for token in ("status", "state", "active"))
+            for field in fields
+        )
+
+    if pattern_id == "READ_ALL":
+        return not params
+
+    if pattern_id == "FILTER_WITH_PAGINATION":
+        pagination_names = {
+            "page", "pagenumber", "pagenum", "pageindex", "pageno",
+            "pagesize", "perpage", "pagecount", "limit", "offset",
+        }
+        return any(name in pagination_names for name in param_names)
+
+    return True
 
 
 def _attribute(result, return_type):
