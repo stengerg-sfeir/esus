@@ -13,6 +13,8 @@ rules relating fields, aggregates, states and operations.
 
 import re
 
+from kernel.consistency.naming import normalize
+
 _TYPE_WORDS = {
     "int": "integer",
     "integer": "integer",
@@ -192,3 +194,238 @@ def merge_invariants(schema, rules):
                        "kind": item.get("kind") if item.get("kind") in
                        ("schema", "rule") else "rule"})
     return merged
+
+
+# --- canonical business rules -------------------------------------------------
+#
+# The LLM writes rules as prose; two backends can state the same rule with
+# different words (or invent one extra field-level rule).  The model supplies
+# the semantics, but the recorded text is rebuilt from entities and fields the
+# data model already names.  Rules whose content words are neither in the
+# requirements nor in the model are dropped instead of leaking a backend-only
+# invention into the architecture.
+
+_RULE_STOPWORDS = frozenset({
+    "the", "a", "an", "and", "or", "of", "to", "for", "in", "on", "by",
+    "with", "from", "as", "at", "is", "are", "be", "must", "should", "can",
+    "may", "will", "that", "this", "these", "those", "it", "its", "their",
+    "each", "every", "all", "any", "only", "when", "if", "then", "than",
+    "value", "values", "field", "fields", "entity", "entities", "record",
+    "records", "have", "has", "had", "valid", "existing", "exists", "equal",
+    "equals", "reference",
+    "references", "referenced", "via", "through", "positive", "negative",
+    "non", "sum", "multiplied", "multiply", "times", "plus", "minus",
+    "greater", "less", "least", "most", "between", "same", "different",
+    "associated", "belong", "belongs", "contain", "contains", "zero", "one",
+    "more", "many", "both", "either", "after", "before",
+})
+_RULE_NUMERIC = frozenset({"int", "integer", "float", "double", "decimal",
+                           "number", "money"})
+
+
+def _rule_tokens(text):
+    return re.findall(r"[a-z]+", str(text or "").lower())
+
+
+def _rule_corpus(requirements):
+    return normalize(" ".join(str(requirements or "").split()))
+
+
+def _rule_grounded(text, corpus):
+    hits = set()
+    for token in _rule_tokens(text):
+        if token in _RULE_STOPWORDS or len(token) < 3:
+            continue
+        norm = normalize(token)
+        if not norm:
+            continue
+        if norm in corpus:
+            hits.add(token)
+        elif token.endswith("s") and normalize(token[:-1]) in corpus:
+            hits.add(token)
+    return len(hits) >= 2
+
+
+def _rule_field_mentions(text, models):
+    compact = normalize(text)
+    candidates = []
+    field_owners = {}
+    for entity in models:
+        for field in entity.get("fields") or []:
+            if not isinstance(field, dict) or not field.get("name"):
+                continue
+            field_owners.setdefault(normalize(field["name"]), []).append(
+                (entity, field))
+    for entity in models:
+        for field in entity.get("fields") or []:
+            if not isinstance(field, dict) or not field.get("name"):
+                continue
+            if field.get("primary_key"):
+                continue
+            name = normalize(field["name"])
+            if len(name) < 4:
+                continue
+            owners = field_owners.get(name) or []
+            if len(owners) > 1:
+                entity_mentions = [
+                    owner for owner, _f in owners
+                    if normalize(owner["name"]) in compact
+                ]
+                if len(entity_mentions) != 1:
+                    continue
+            position = compact.find(name)
+            if position >= 0:
+                candidates.append((position, len(name), entity, field))
+    candidates.sort(key=lambda item: (item[0], -item[1]))
+    chosen = []
+    spans = []
+    for position, length, entity, field in candidates:
+        end = position + length
+        if any(not (end <= left or position >= right)
+               for left, right in spans):
+            continue
+        spans.append((position, end))
+        chosen.append((position, entity, field))
+    return [(entity, field) for _position, entity, field in chosen]
+
+
+
+def _mentioned_models(text, models):
+    """Models named by whole word sequences, preferring the longest match."""
+    tokens = re.findall(r"[a-z0-9]+", str(text or "").lower())
+    candidates = []
+    for index, entity in enumerate(models):
+        name = str(entity.get("name") or "")
+        spaced = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", name).lower()
+        words = re.findall(r"[a-z0-9]+", spaced)
+        if not words:
+            continue
+        length = len(words)
+        for start in range(len(tokens) - length + 1):
+            if tokens[start:start + length] == words:
+                candidates.append((start, -length, index, entity))
+    candidates.sort(key=lambda item: (item[0], item[1]))
+    chosen = []
+    used = set()
+    occupied = set()
+    for start, neg_length, index, entity in candidates:
+        length = -neg_length
+        span = set(range(start, start + length))
+        if span & occupied:
+            continue
+        occupied.update(span)
+        if index not in used:
+            used.add(index)
+            chosen.append((start, entity))
+    chosen.sort(key=lambda item: item[0])
+    return [entity for _start, entity in chosen]
+
+
+def _canonical_reference(text, compact, models, mentions):
+    for entity, field in mentions:
+        foreign = field.get("foreign_key")
+        if not isinstance(foreign, dict):
+            continue
+        target = str(foreign.get("target_entity") or "").strip()
+        if not target:
+            continue
+        return (f"{entity['name']} must reference a valid {target} via "
+                f"{field['name']}.")
+    if not any(word in compact for word in ("reference", "references",
+                                            "valid", "exists", "belong")):
+        return None
+    mentioned_models = _mentioned_models(text, models)
+    relations = []
+    for source in mentioned_models:
+        for field in source.get("fields") or []:
+            if not isinstance(field, dict):
+                continue
+            foreign = field.get("foreign_key")
+            if not isinstance(foreign, dict):
+                continue
+            target = str(foreign.get("target_entity") or "").strip()
+            if any(normalize(target) == normalize(other.get("name"))
+                   for other in mentioned_models
+                   if other.get("name") != source.get("name")):
+                relations.append((source, field, target))
+    if len(relations) == 1:
+        source, field, target = relations[0]
+        return (f"{source['name']} must reference a valid {target} via "
+                f"{field['name']}.")
+    return None
+
+
+def _canonical_rule(text, models, corpus):
+    if not isinstance(text, str) or not text.strip():
+        return None
+    if not _rule_grounded(text, corpus):
+        return None
+    compact = normalize(text)
+    mentions = _rule_field_mentions(text, models)
+    if "reference" in compact or "references" in compact \
+            or "belongs" in compact or "belong" in compact:
+        canonical = _canonical_reference(text, compact, models, mentions)
+        if canonical:
+            return canonical
+    numeric = [
+        (entity, field) for entity, field in mentions
+        if str(field.get("type") or "").strip().lower() in _RULE_NUMERIC
+        or str(field.get("type") or "").strip().lower() in (
+            "int", "integer", "float", "double", "decimal", "number",
+            "money")
+    ]
+    if "equal" in compact and len(numeric) >= 2:
+        first_entity, first_field = numeric[0]
+        target = f"{first_entity['name']}.{first_field['name']}"
+        if "sum" in compact:
+            source_entity, source_field = numeric[1]
+            return (f"{target} must equal the sum of "
+                    f"{source_entity['name']}.{source_field['name']}.")
+        if "multiplied" in compact or "times" in compact:
+            operands = [
+                f"{entity['name']}.{field['name']}"
+                for entity, field in numeric[1:]
+            ]
+            return f"{target} must equal " + " multiplied by ".join(operands) + "."
+    if len(numeric) == 1:
+        entity, field = numeric[0]
+        target = f"{entity['name']}.{field['name']}"
+        if "nonnegative" in compact or "non-negative" in compact:
+            return f"{target} must be non-negative."
+        if "positive" in compact:
+            return f"{target} must be positive."
+    return " ".join(str(text).split())
+
+
+def canonicalize_rules(rules, documents, requirements="", log=None):
+    """Return sorted, de-duplicated rule invariants in canonical wording."""
+    models = [
+        entity for entity in documents.get("data_models") or []
+        if isinstance(entity, dict) and entity.get("name")
+    ]
+    corpus = _rule_corpus(requirements)
+    items = []
+    seen = set()
+    dropped = 0
+    for raw in rules or ():
+        if isinstance(raw, str):
+            text = raw
+        elif isinstance(raw, dict):
+            text = raw.get("text")
+        else:
+            continue
+        if not isinstance(text, str) or not text.strip():
+            continue
+        canonical = _canonical_rule(text, models, corpus)
+        if canonical is None:
+            dropped += 1
+            continue
+        key = " ".join(canonical.lower().split())
+        if key in seen:
+            continue
+        seen.add(key)
+        items.append({"text": canonical, "kind": "rule"})
+    items.sort(key=lambda item: item["text"].casefold())
+    if log is not None and dropped:
+        log.write(f"[ok] step invariants: dropped {dropped} ungrounded rule(s)")
+    return items

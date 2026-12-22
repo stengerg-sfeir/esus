@@ -101,6 +101,63 @@ class SchemaInvariantTests(unittest.TestCase):
                          ["schema", "rule"])
         self.assertEqual(merged[0]["text"], "Budget.month must not be null")
 
+    def test_rule_prose_is_canonicalized_from_model_fields(self):
+        models = [{"name": "InvoiceLine", "fields": [
+            {"name": "line_id", "type": "int", "primary_key": True},
+            {"name": "invoice_id", "type": "int",
+             "foreign_key": {"target_entity": "Invoice", "target_field": "id"}},
+            {"name": "product_id", "type": "int",
+             "foreign_key": {"target_entity": "Product", "target_field": "id"}},
+            {"name": "quantity", "type": "int"},
+            {"name": "line_total", "type": "decimal"},
+        ]}, {"name": "Invoice", "fields": [
+            {"name": "id", "type": "int", "primary_key": True},
+            {"name": "customer_id", "type": "int",
+             "foreign_key": {"target_entity": "Customer", "target_field": "id"}},
+            {"name": "total_amount", "type": "decimal", "status": "deduced"},
+        ]}, {"name": "Product", "fields": [
+            {"name": "id", "type": "int", "primary_key": True},
+            {"name": "price", "type": "decimal"},
+        ]}, {"name": "Customer", "fields": [
+            {"name": "id", "type": "int", "primary_key": True},
+        ]}]
+        documents = {"data_models": models}
+        requirements = (
+            "An invoice belongs to a customer and contains multiple invoice "
+            "lines. Each line references a product and quantity. The invoice "
+            "total must be calculated from its lines."
+        )
+        mac = [
+            "An invoice must reference a valid customer via customer_id.",
+            "Each invoice line must have a positive quantity.",
+            "Each invoice line must reference a valid product by product_id.",
+            "The line_total of an invoice line must equal the product price "
+            "multiplied by the quantity of that line.",
+            "The total_amount of an invoice must equal the sum of the "
+            "line_total values of all invoice lines associated with that invoice.",
+        ]
+        pod = [
+            "An invoice must reference a customer through the customer_id field.",
+            "Each invoice line must have a positive quantity.",
+            "Each invoice line must reference a product that exists in the "
+            "Product entity.",
+            "The issue_date of an invoice must be a valid date in the past or present.",
+            "The line total of an invoice line must equal the product price "
+            "multiplied by the quantity.",
+            "The total amount of an invoice must equal the sum of the line "
+            "totals of its invoice lines.",
+        ]
+        left = schema_invariants.canonicalize_rules(mac, documents, requirements)
+        right = schema_invariants.canonicalize_rules(pod, documents, requirements)
+        self.assertEqual(left, right)
+        texts = [item["text"] for item in left]
+        self.assertIn("Invoice.total_amount must equal the sum of "
+                      "InvoiceLine.line_total.", texts)
+        self.assertIn("InvoiceLine.line_total must equal Product.price "
+                      "multiplied by InvoiceLine.quantity.", texts)
+        self.assertIn("InvoiceLine.quantity must be positive.", texts)
+        self.assertFalse(any("issue_date" in text for text in texts))
+
 
 if __name__ == "__main__":
     unittest.main()

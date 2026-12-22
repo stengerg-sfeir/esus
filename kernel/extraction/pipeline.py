@@ -24,6 +24,7 @@ from kernel.extraction import (
     command_lines,
     components_completion,
     dedupe,
+    error_registry,
     grammar_builders,
     grammar_check,
     grammar_components,
@@ -780,11 +781,15 @@ class Pipeline:
         """
         vocab = vocabulary.Vocabulary(entities=self._entities())
         block = prompts.entity_block(vocab) if vocab.entity_names else None
-        self._generate(
+        body = self._generate(
             ERRORS,
             prompts.errors(requirements, block),
             grammar_open.errors(),
         )
+        if isinstance(body, list):
+            body = error_registry.canonicalize(
+                body, self.documents.get(DATA_MODELS), requirements, self.log)
+            self.documents[ERRORS] = body
 
     def _step_invariants(self, requirements):
         """Step C: chained on step B, because an invariant can contradict it.
@@ -806,6 +811,8 @@ class Pipeline:
             )
             rules = [item for item in body if isinstance(item, dict)
                      and item.get("kind") == "rule"] if isinstance(body, list) else []
+            rules = schema_invariants.canonicalize_rules(
+                rules, self.documents, requirements, self.log)
             body = schema_invariants.merge_invariants(
                 schema_invariants.schema_invariants(self.documents, requirements),
                 rules,
@@ -822,6 +829,17 @@ class Pipeline:
                 prompts.invariants(requirements, block),
                 grammar_open.invariant_list(INVARIANTS),
             )
+            if isinstance(body, list):
+                schema_items = [
+                    item for item in body
+                    if isinstance(item, dict) and item.get("kind") != "rule"
+                ]
+                rules = schema_invariants.canonicalize_rules(
+                    [item for item in body
+                     if isinstance(item, dict) and item.get("kind") == "rule"],
+                    self.documents, requirements, self.log)
+                body = schema_invariants.merge_invariants(schema_items, rules)
+                self.documents[INVARIANTS] = body
         models = self.documents.get(DATA_MODELS)
         if isinstance(models, list):
             repairs.repair_period_field_types(
@@ -1494,6 +1512,8 @@ class Pipeline:
         services = repairs.repair_reader_not_found_raises(
             services, self.documents.get(DATA_MODELS), errors, self.log
         )
+        errors = error_registry.format_registry(
+            errors, self.documents.get(DATA_MODELS))
         self.documents[ERRORS] = errors
         if isinstance(services, list):
             self.documents[SERVICE_CONTRACTS] = services
