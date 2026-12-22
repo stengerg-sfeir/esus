@@ -1211,6 +1211,8 @@ class Pipeline:
                                     self.log.write(
                                         "[!] capability services: repair did "
                                         "not improve capability coverage")
+                        decisions = service_plan.canonicalize_rationales(
+                            decisions, capabilities, responsibilities)
                         decisions["coverage"] = coverage
                         self.documents[CAPABILITY_SERVICES] = decisions
                         plan = service_plan.apply_capability_services(

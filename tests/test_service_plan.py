@@ -470,6 +470,50 @@ class ServicePlanTests(unittest.TestCase):
         self.assertIn("FraudValidationService", plan.names)
         self.assertIn("WorkflowService", plan.names)
 
+    def test_model_written_rationales_are_replaced_by_a_deterministic_template(self):
+        capabilities = [
+            {"id": "C1", "capability": "order lifecycle"},
+            {"id": "C2", "capability": "stock query"},
+        ]
+        responsibilities = [
+            {"id": "R1", "capability": "C1",
+             "responsibility": "cancel order", "kind": "transaction"},
+            {"id": "R2", "capability": "C1",
+             "responsibility": "restore stock", "kind": "business_capability"},
+            {"id": "R3", "capability": "C2",
+             "responsibility": "list product stock", "kind": "query"},
+        ]
+        payload = {
+            "services": [{
+                "service_name": "OrderService",
+                "root_entities": ["Product", "Order"],
+                "rationale": "model prose",
+                "capabilities": ["C1"],
+            }],
+            "non_service_capabilities": [{
+                "capability": "C2",
+                "owner": "repository",
+                "rationale": "model prose C2",
+            }],
+        }
+        result = service_plan.canonicalize_rationales(
+            payload, capabilities, responsibilities)
+        self.assertTrue(result["services"][0]["rationale"].startswith(
+            "OrderService is the planned business service for C1 "
+            "(order lifecycle) over root entities Order, Product."))
+        self.assertIn(
+            "It owns responsibilities R1 (transaction): cancel order; "
+            "R2 (business_capability): restore stock.",
+            result["services"][0]["rationale"])
+        self.assertIn(
+            "C2 (stock query) is owned by repository. "
+            "Responsibilities: R3 (query): list product stock.",
+            result["non_service_capabilities"][0]["rationale"])
+        self.assertEqual(payload["services"][0]["rationale"], "model prose")
+        again = service_plan.canonicalize_rationales(
+            result, capabilities, responsibilities)
+        self.assertEqual(again, result)
+
     def test_a_service_without_rationale_is_rejected(self):
         base = service_plan.derive(
             [{"name": "Book", "fields": [{"name": "id", "primary_key": True}]}],

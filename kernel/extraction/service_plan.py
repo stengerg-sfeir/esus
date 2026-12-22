@@ -663,6 +663,113 @@ def assignment_coverage(capabilities, payload):
     }
 
 
+def canonicalize_rationales(payload, capabilities, responsibilities):
+    """Replace model-written rationales with a deterministic template.
+
+    The rationale is evidence for the service boundary, not a judgement the
+    model needs to phrase.  Model prose (`query and transaction
+    responsibilities` vs `query and transactional responsibilities`) differs
+    across backends even when every input document is identical.  Build the
+    evidence from the stable identifiers already present in the plan.
+    """
+    if not isinstance(payload, dict):
+        return payload
+    capability_order = {
+        str(item.get("id")).strip(): index
+        for index, item in enumerate(capabilities or ())
+        if isinstance(item, dict) and str(item.get("id") or "").strip()
+    }
+    capability_labels = {
+        str(item.get("id")).strip(): str(item.get("capability") or "").strip()
+        for item in capabilities or ()
+        if isinstance(item, dict) and str(item.get("id") or "").strip()
+    }
+    responsibilities_by_capability = {}
+    responsibility_texts = {}
+    for item in responsibilities or ():
+        if not isinstance(item, dict):
+            continue
+        capability = str(item.get("capability") or "").strip()
+        identifier = str(item.get("id") or "").strip()
+        kind = str(item.get("kind") or "unknown").strip() or "unknown"
+        if capability and identifier:
+            responsibilities_by_capability.setdefault(capability, []).append(
+                (identifier, kind))
+            text = str(item.get("responsibility") or "").strip()
+            if text:
+                responsibility_texts[identifier] = text
+
+    def capability_order_key(value):
+        return (
+            capability_order.get(value, 10**9),
+            name_key(value),
+        )
+
+    def capability_summary(capability_ids):
+        labels = []
+        for capability in sorted(set(capability_ids), key=capability_order_key):
+            label = capability_labels.get(capability)
+            labels.append(f"{capability} ({label})" if label else capability)
+        return "; ".join(labels) if labels else "no capability"
+
+    def responsibility_summary(capability_ids):
+        seen = set()
+        summary = []
+        for capability in sorted(set(capability_ids),
+                                 key=capability_order_key):
+            for identifier, kind in responsibilities_by_capability.get(
+                    capability, ()):
+                if identifier in seen:
+                    continue
+                seen.add(identifier)
+                text = responsibility_texts.get(identifier)
+                line = f"{identifier} ({kind})"
+                if text:
+                    line += f": {text}"
+                summary.append(line)
+        return "; ".join(summary)
+
+    services = []
+    for service in payload.get("services") or ():
+        if not isinstance(service, dict):
+            continue
+        raw_caps = [
+            str(value).strip() for value in service.get("capabilities") or ()
+            if str(value).strip()
+        ]
+        raw_roots = [
+            str(value).strip() for value in service.get("root_entities") or ()
+            if str(value).strip()
+        ]
+        name = str(service.get("service_name") or "").strip() or "Service"
+        roots = ", ".join(sorted(set(raw_roots), key=name_key))
+        rationale = (
+            f"{name} is the planned business service for "
+            f"{capability_summary(raw_caps)} over root entities {roots}."
+        )
+        responsibilities = responsibility_summary(raw_caps)
+        if responsibilities:
+            rationale += f" It owns responsibilities {responsibilities}."
+        services.append({**service, "rationale": rationale})
+    non_service = []
+    for item in payload.get("non_service_capabilities") or ():
+        if not isinstance(item, dict):
+            continue
+        capability = str(item.get("capability") or "").strip()
+        owner = str(item.get("owner") or "unknown").strip() or "unknown"
+        rationale = (
+            f"{capability_summary([capability] if capability else [])} "
+            f"is owned by {owner}."
+        )
+        responsibilities = responsibility_summary(
+            [capability] if capability else [])
+        if responsibilities:
+            rationale += f" Responsibilities: {responsibilities}."
+        non_service.append({**item, "rationale": rationale})
+    return {**payload, "services": services,
+            "non_service_capabilities": non_service}
+
+
 def apply_capability_services(plan, capabilities, responsibilities, payload,
                               entities, log=None):
     """Add a service set chosen before capability assignment."""
