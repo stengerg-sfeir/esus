@@ -31,7 +31,7 @@ class ResponsibilityTests(unittest.TestCase):
         body, issues = responsibilities.normalize({
             "responsibilities": [
                 {"id": "R9", "capability": "C2",
-                 "responsibility": "maintain guest records",
+                 "responsibility": "maintain guest records.",
                  "kind": "business_capability", "evidence": ["R2"]},
                 {"id": "R2", "capability": "C1",
                  "responsibility": "create and cancel bookings",
@@ -43,6 +43,9 @@ class ResponsibilityTests(unittest.TestCase):
                          ["R1", "R2"])
         self.assertEqual(body["responsibilities"][0]["evidence"], ["R1"])
         self.assertEqual(body["responsibilities"][1]["evidence"], ["R2"])
+        self.assertEqual(
+            [item["responsibility"] for item in body["responsibilities"]],
+            ["create and cancel bookings", "maintain guest records"])
 
     def test_missing_and_unknown_capabilities_are_reported(self):
         body, issues = responsibilities.normalize({

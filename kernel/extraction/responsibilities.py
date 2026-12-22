@@ -74,6 +74,11 @@ def _clause_order(value):
     return (1, 0, value)
 
 
+def _statement(value):
+    text = str(value or "").strip()
+    return text[:-1].rstrip() if text.endswith(".") else text
+
+
 def _evidence(item, identifier, known):
     raw = item.get("evidence")
     if not isinstance(raw, list):
@@ -133,7 +138,7 @@ def normalize(payload, capabilities, log=None, intentions=None):
             continue
         identifier = str(item.get("id") or "").strip()
         capability = str(item.get("capability") or "").strip()
-        text = str(item.get("responsibility") or "").strip()
+        text = _statement(item.get("responsibility"))
         kind = str(item.get("kind") or "unknown").strip()
         if not identifier or not text:
             issues.append("responsibility has no id or text")
