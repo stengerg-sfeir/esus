@@ -157,7 +157,7 @@ def classify_requirement_2step(llm, target_text: str, catalog: dict) -> dict:
         llm, target_text, DOMAINS, id_key="id", desc_key="description"
     )
     
-    if domain_id in NO_DOMAIN_IDS or not catalog.get(domain_id):
+    if domain_id in NO_DOMAIN_IDS or domain_id not in catalog:
         return {
             "target_text": target_text,
             "domain": domain_id,
@@ -168,7 +168,8 @@ def classify_requirement_2step(llm, target_text: str, catalog: dict) -> dict:
         }
         
     # Step 2: Specific Pattern Classification
-    patterns_in_domain = catalog[domain_id] + [NO_PATTERN_IN_DOMAIN_OPTION]
+    patterns_in_domain = list(catalog.get(domain_id) or []) \
+        + [NO_PATTERN_IN_DOMAIN_OPTION]
     
     pattern_id, pattern_conf, pattern_probs = softmax_classify(
         llm, target_text, patterns_in_domain, id_key="pattern_id", desc_key="description"

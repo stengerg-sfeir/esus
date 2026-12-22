@@ -156,14 +156,15 @@ def classify_documents(classifier, documents, log):
     signatures = _method_signatures(documents)
 
     for index, (source, text) in enumerate(items, start=1):
+        return_type = signatures.get(source)
         deterministic = _deterministic_result(source, documents)
         if deterministic is not None:
             result = deterministic
             result["target_text"] = text
         else:
-            result = classify_requirement_2step(classifier, text, catalog)
+            result = classify_requirement_2step(
+                classifier, text, _compatible_catalog(catalog, return_type))
         claimed = result["pattern_id"]
-        return_type = signatures.get(source)
         # The classifier's own total describes the pattern it *claimed*, and that
         # is not the recorded one when the claim is corrected. Recording the
         # claim's figure beside the corrected pattern made the two disagree, and
@@ -375,6 +376,26 @@ def _method_text(name, method):
     return_type = method.get("return_type") or "?"
     description = method.get("description") or ""
     return f"{name}({params}) -> {return_type}: {description}"
+
+
+def _compatible_catalog(catalog, return_type):
+    """Pattern candidates whose declared return shape fits this method.
+
+    The model should not spend probability mass on patterns it cannot choose:
+    an aggregate returning a scalar is not an option for a method returning
+    ``list[Employee]``.  The domain stage still runs on the full catalogue;
+    once a domain is chosen, only shape-compatible patterns (plus the
+    no-pattern sentinel added by the classifier) are offered.
+    """
+    if return_type is None:
+        return catalog
+    return {
+        domain: [
+            entry for entry in entries
+            if rejection_reason(entry.get("pattern_id"), return_type) is None
+        ]
+        for domain, entries in catalog.items()
+    }
 
 
 def _attribute(result, return_type):
