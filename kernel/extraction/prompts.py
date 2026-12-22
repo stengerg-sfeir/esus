@@ -843,9 +843,9 @@ def capability_responsibilities(capabilities, intentions, commands, entities,
         "Every canonical clause intention below must be represented by at "
         "least one responsibility of its capability: preserve its action verb "
         "and object; do not replace, omit or generalize them.",
-        "Each responsibility must cite in evidence at least one clause id "
-        "from its own capability's clause_ids; use only clause ids in a JSON "
-        "list such as [\"R2\"], never prose.",
+        "Each responsibility must cite in evidence at least one known clause "
+        "id that supports it; use only clause ids in a JSON list such as "
+        "[\"R2\"], never prose.",
         "",
         *(("Previous invalid responsibilities:",
            json.dumps(previous, ensure_ascii=False, sort_keys=True),

@@ -41,6 +41,8 @@ class ResponsibilityTests(unittest.TestCase):
         self.assertEqual(body["coverage"]["ratio"], 1.0)
         self.assertEqual([item["id"] for item in body["responsibilities"]],
                          ["R1", "R2"])
+        self.assertEqual(body["responsibilities"][0]["evidence"], ["R1"])
+        self.assertEqual(body["responsibilities"][1]["evidence"], ["R2"])
 
     def test_missing_and_unknown_capabilities_are_reported(self):
         body, issues = responsibilities.normalize({
@@ -97,7 +99,7 @@ class ResponsibilityTests(unittest.TestCase):
             }]}, capabilities)
         self.assertEqual(
             body["responsibilities"][0]["evidence"], ["R1", "R3"])
-        self.assertTrue(any("outside capability" in issue for issue in issues))
+        self.assertTrue(any("unknown clause ids" in issue for issue in issues))
         body, issues = responsibilities.normalize({
             "responsibilities": [{
                 "id": "R1", "capability": "C1",
@@ -107,6 +109,24 @@ class ResponsibilityTests(unittest.TestCase):
             }]}, capabilities)
         self.assertEqual(body["responsibilities"][0]["evidence"], [])
         self.assertTrue(any("must be a list" in issue for issue in issues))
+
+    def test_evidence_may_cite_any_known_clause(self):
+        capabilities = [{
+            "id": "C1", "capability": "manage bookings",
+            "clause_ids": ["R2", "R3"],
+        }]
+        intentions = [
+            {"clause_id": "R2"}, {"clause_id": "R3"}, {"clause_id": "R4"},
+        ]
+        body, issues = responsibilities.normalize({
+            "responsibilities": [{
+                "id": "R1", "capability": "C1",
+                "responsibility": "manage bookings",
+                "kind": "business_capability",
+                "evidence": ["R4"],
+            }]}, capabilities, intentions=intentions)
+        self.assertEqual(issues, [])
+        self.assertEqual(body["responsibilities"][0]["evidence"], ["R4"])
 
     def test_empty_responsibilities_are_repaired_once(self):
         pipe = pipeline.Pipeline(llm=None, classifier=None, log=_Log())

@@ -67,8 +67,14 @@ def _clause_ids(value):
     return result
 
 
-def _evidence(item, identifier, capability, caps):
-    allowed = _clause_ids((caps[capability] or {}).get("clause_ids"))
+def _clause_order(value):
+    digits = value[1:] if value.startswith("R") else ""
+    if digits.isdigit():
+        return (0, int(digits), value)
+    return (1, 0, value)
+
+
+def _evidence(item, identifier, known):
     raw = item.get("evidence")
     if not isinstance(raw, list):
         return [], [
@@ -80,22 +86,32 @@ def _evidence(item, identifier, capability, caps):
             f"responsibility {identifier} has no evidence clause ids"
         ]
     issues = []
-    outside = [value for value in cited if value not in allowed]
-    if outside:
+    unknown = [value for value in cited if value not in known]
+    if unknown:
         issues.append(
-            f"responsibility {identifier} cites clause ids outside "
-            f"capability {capability}: {outside!r}")
-    valid = [value for value in allowed if value in cited]
+            f"responsibility {identifier} cites unknown clause ids "
+            f"{unknown!r}")
+    valid = sorted(
+        (value for value in cited if value in known), key=_clause_order)
     if not valid:
         issues.append(
-            f"responsibility {identifier} has no evidence in capability "
-            f"{capability}")
+            f"responsibility {identifier} has no known evidence clause ids")
     return valid, issues
 
 
 def normalize(payload, capabilities, log=None, intentions=None):
     """Return ``(body, issues)`` with one or more responsibilities per capability."""
     caps = _capabilities(capabilities)
+    known = {
+        clause_id
+        for capability in caps.values()
+        for clause_id in _clause_ids(capability.get("clause_ids"))
+    }
+    for item in intentions or ():
+        if isinstance(item, dict) and item.get("clause_id"):
+            clause_id = str(item["clause_id"]).strip()
+            if clause_id:
+                known.add(clause_id)
     if isinstance(payload, dict):
         records = payload.get("responsibilities")
     else:
@@ -134,8 +150,7 @@ def normalize(payload, capabilities, log=None, intentions=None):
             issues.append(
                 f"responsibility {identifier} has invalid kind {kind!r}")
             kind = "unknown"
-        evidence, evidence_issues = _evidence(
-            item, identifier, capability, caps)
+        evidence, evidence_issues = _evidence(item, identifier, known)
         issues.extend(evidence_issues)
         seen_ids.add(identifier)
         covered.add(capability)
