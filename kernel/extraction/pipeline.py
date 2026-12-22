@@ -34,6 +34,7 @@ from kernel.extraction import (
     interfaces,
     mappings,
     ordering,
+    persistence_plan,
     prompts,
     repairs,
     repository_contracts,
@@ -2030,12 +2031,37 @@ class Pipeline:
             self.log.write("[!] step persistence: no entities to persist — step skipped")
             return
         entries = grammar_persistence.persisted_entities(vocab)
-        body = self._generate(
-            PERSISTENCE_PORTS,
-            prompts.repository_methods(
-                requirements, prompts.requirements_block(vocab)),
-            grammar_persistence.repository_methods(vocab),
+        planned_services = (
+            (self.documents.get(CAPABILITY_SERVICES) or {}).get("services")
+            if isinstance(self.documents.get(CAPABILITY_SERVICES), dict)
+            else None
         )
+        if isinstance(planned_services, list) and not planned_services:
+            intentions = (
+                self.documents.get(CLAUSE_INTENTIONS)
+                or self._capability_intentions()
+            )
+            planned = persistence_plan.repositories(
+                self.documents.get(DATA_MODELS), intentions)
+            body = {"repositories": [
+                {
+                    "entity": entity,
+                    "interface_name": f"{entity}Repository",
+                    "methods": planned.get(entity, []),
+                }
+                for entity, _key in entries
+            ]}
+            self.log.write(
+                "[ok] step persistence: derived repository methods "
+                "deterministically (no domain service)"
+            )
+        else:
+            body = self._generate(
+                PERSISTENCE_PORTS,
+                prompts.repository_methods(
+                    requirements, prompts.requirements_block(vocab)),
+                grammar_persistence.repository_methods(vocab),
+            )
         if body is None:
             return
         # Mappings are a function of the data model.  Add them mechanically;

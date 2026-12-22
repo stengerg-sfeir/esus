@@ -86,16 +86,10 @@ def _plural(entity):
     return snake + "s"
 
 
-def _child_query(entity, fields):
-    """A query by the first foreign key of a dependent entity.
-
-    A child repository without this query is structurally complete but cannot
-    serve the parent method that reads its lines (`confirm_order` asks
-    `OrderItemRepository.get_order_items_by_order_id`).  The query key is the
-    child's own foreign-key column (`department_id`), not the parent's primary
-    key name: with canonical surrogate `id` parents, `target_field` is `id`
-    while the child column that callers filter on is still `department_id`.
-    """
+def relation_queries(entity, fields):
+    """One filtered read per foreign key on a dependent entity."""
+    methods = []
+    seen = set()
     for field in fields:
         lookup = field.get("foreign_key")
         if not isinstance(lookup, dict):
@@ -106,13 +100,31 @@ def _child_query(entity, fields):
             continue
         if not isinstance(child_key, str) or not child_key.strip():
             continue
-        return _method(
-            f"get_{_plural(entity)}_by_{child_key}",
+        name = f"get_{_plural(entity)}_by_{child_key}"
+        if name in seen:
+            continue
+        seen.add(name)
+        methods.append(_method(
+            name,
             f"Lists the {entity} records belonging to one {target}.",
             [{"name": child_key, "type": _type_name(field)}],
             f"list[{entity}]",
-        )
-    return None
+        ))
+    return methods
+
+
+def _child_query(entity, fields):
+    """A query by the first foreign key of a dependent entity.
+
+    A child repository without this query is structurally complete but cannot
+    serve the parent method that reads its lines (`confirm_order` asks
+    `OrderItemRepository.get_order_items_by_order_id`).  The query key is the
+    child's own foreign-key column (`department_id`), not the parent's primary
+    key name: with canonical surrogate `id` parents, `target_field` is `id`
+    while the child column that callers filter on is still `department_id`.
+    """
+    queries = relation_queries(entity, fields)
+    return queries[0] if queries else None
 
 
 def _shell(entity, fields, operations, errors):
