@@ -1,0 +1,412 @@
+{
+  "prompt_id": "validation/prompt_03",
+  "source_file": "prompts/validation/prompt_03.txt",
+  "prompt": "Create a Python 3.12 command-line todo application. Users can add tasks, list tasks, mark a task as completed and delete a task. Store the tasks in memory.",
+  "model": {
+    "entities": [
+      {
+        "name": "Task",
+        "origin": "explicit",
+        "source": "Users can add tasks, list tasks, mark a task as completed and delete a task.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: identifier needed to select a task for completion or deletion",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt names tasks but does not define their fields",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "completed",
+            "type": "boolean",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt requires marking a task as completed but does not name the stored flag",
+            "decision_ref": "D1"
+          }
+        ]
+      }
+    ],
+    "relations": [],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "The application runs on Python 3.12.",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 command-line todo application.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "interface",
+      "statement": "Provide a command-line todo application.",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 command-line todo application.",
+      "decision_ref": null
+    },
+    {
+      "id": "C3",
+      "kind": "persistence",
+      "statement": "Tasks are stored in memory and are not persisted across application runs.",
+      "origin": "explicit",
+      "source": "Store the tasks in memory.",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "add_task",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "add tasks",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "description",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "Task"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Task",
+          "op": "create",
+          "fields": {
+            "description": "description",
+            "completed": "false"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "task description is empty or invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "Task"
+      ]
+    },
+    {
+      "name": "list_tasks",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "list tasks",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [],
+        "returns": "list<Task>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Task"
+      ],
+      "writes": []
+    },
+    {
+      "name": "complete_task",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "mark a task as completed",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [
+          {
+            "name": "task_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "A task with the given task_id exists.",
+          "source": "mark a task as completed",
+          "decision_ref": "D3"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Task",
+          "op": "set",
+          "fields": [
+            "completed"
+          ],
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "task_id does not match any task",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        },
+        {
+          "id": "E2",
+          "when": "the target task is already completed",
+          "behavior": "follow D3",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Task"
+      ],
+      "writes": [
+        "Task"
+      ]
+    },
+    {
+      "name": "delete_task",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "delete a task",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "task_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "A task with the given task_id exists.",
+          "source": "delete a task",
+          "decision_ref": "D3"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Task",
+          "op": "delete",
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "task_id does not match any task",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Task"
+      ],
+      "writes": [
+        "Task"
+      ]
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What fields and identifier scheme should an in-memory Task record have?",
+      "context": "The prompt refers to tasks and marking completion but does not name fields, identifiers, or optional metadata.",
+      "source": "Users can add tasks, list tasks, mark a task as completed and delete a task.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Task(id: auto-incrementing int, description: string, completed: boolean initially false).",
+          "consequences": "Minimal model; list, complete, and delete refer to tasks by integer id."
+        },
+        {
+          "id": "D1.b",
+          "label": "Task(id: string/UUID, title: string, done: boolean) with optional details.",
+          "consequences": "Requires id generation and uses different field names from the description/completed candidate model."
+        },
+        {
+          "id": "D1.c",
+          "label": "Task(id: int, text: string, completed: boolean, created_at: datetime optional).",
+          "consequences": "Adds optional creation timestamp metadata that can support ordering."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "What CLI command syntax and output presentation should the todo application use?",
+      "context": "The prompt says command-line application and lists user actions but not command names, arguments, output format, or how an in-memory store spans CLI invocations.",
+      "source": "Create a Python 3.12 command-line todo application.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Non-interactive subcommands for add, list, complete, delete with text output; each process invocation starts with an empty in-memory store.",
+          "consequences": "State does not survive between separate process runs; tests drive the command dispatcher in-process or use one process."
+        },
+        {
+          "id": "D2.b",
+          "label": "Interactive menu or shell loop where users choose add, list, complete, delete; tasks stay in memory for that session.",
+          "consequences": "State persists for the lifetime of one interactive process; tests script stdin or call the loop in-process."
+        },
+        {
+          "id": "D2.c",
+          "label": "Both one-shot subcommands and an interactive shell sharing an in-memory store, with configurable plain/JSON output.",
+          "consequences": "Larger interface surface; tests cover both modes and output formats."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "How should unknown task IDs, completing an already completed task, and invalid task input be handled?",
+      "context": "The prompt does not state error behavior or idempotence for task actions.",
+      "source": "mark a task as completed and delete a task.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Unknown or invalid task IDs produce an explicit error and non-zero exit; completing an already completed task is a no-op success; empty task text is rejected.",
+          "consequences": "Strict unknown-ID handling, idempotent completion, and input validation."
+        },
+        {
+          "id": "D3.b",
+          "label": "Unknown IDs and already-completed tasks both produce error messages and non-zero exit; completion requires an incomplete task.",
+          "consequences": "No idempotence; completing twice is treated as an error."
+        },
+        {
+          "id": "D3.c",
+          "label": "Operations return status messages/result objects without exceptions; unknown IDs report not found consistently; duplicate or empty tasks are permitted.",
+          "consequences": "Permissive result-based contract; duplicate tasks and blank text may exist."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How are tasks ordered in list output and are duplicate task descriptions allowed?",
+      "context": "The prompt does not specify list ordering or duplicate policy.",
+      "source": "list tasks",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Insertion order with first-added first; duplicate descriptions are allowed with distinct IDs.",
+          "consequences": "Deterministic order by creation sequence; duplicates remain separate tasks."
+        },
+        {
+          "id": "D4.b",
+          "label": "Incomplete tasks first, then completed tasks, preserving insertion order within each group; duplicates allowed.",
+          "consequences": "Open tasks are highlighted first; order depends on completion state."
+        },
+        {
+          "id": "D4.c",
+          "label": "Alphabetical order by description; duplicate task descriptions are rejected.",
+          "consequences": "Requires a case/collation rule for ordering and validation against duplicates."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a Python 3.12 command-line todo application.",
+      "meaning": "Provide a command-line todo application running on Python 3.12.",
+      "realized_by": [
+        "constraint:C1",
+        "constraint:C2",
+        "decision:D2"
+      ],
+      "test": "Run the application with Python 3.12 and verify the CLI interface selected by D2 is available."
+    },
+    {
+      "id": "O2",
+      "quote": "add tasks",
+      "meaning": "Users can add tasks.",
+      "realized_by": [
+        "operation:add_task",
+        "decision:D1",
+        "decision:D3"
+      ],
+      "test": "Add a task through the CLI per D2 and verify it is stored with the fields selected by D1."
+    },
+    {
+      "id": "O3",
+      "quote": "list tasks",
+      "meaning": "Users can list tasks.",
+      "realized_by": [
+        "operation:list_tasks",
+        "decision:D4"
+      ],
+      "test": "List tasks after adding multiple tasks and verify all appear in the D4 order."
+    },
+    {
+      "id": "O4",
+      "quote": "mark a task as completed",
+      "meaning": "Users can mark a task as completed.",
+      "realized_by": [
+        "operation:complete_task",
+        "decision:D1",
+        "decision:D3"
+      ],
+      "test": "Mark an existing task completed and verify its completed state; verify unknown/already-completed behavior follows D3."
+    },
+    {
+      "id": "O5",
+      "quote": "delete a task",
+      "meaning": "Users can delete a task.",
+      "realized_by": [
+        "operation:delete_task",
+        "decision:D3"
+      ],
+      "test": "Delete an existing task and verify it no longer appears in list output; verify unknown ID behavior per D3."
+    },
+    {
+      "id": "O6",
+      "quote": "Store the tasks in memory.",
+      "meaning": "Tasks are held only in memory, not persisted to durable storage.",
+      "realized_by": [
+        "constraint:C3",
+        "entity:Task",
+        "decision:D2"
+      ],
+      "test": "Within one process, added tasks remain available to subsequent operations; after process exit a fresh store has no tasks."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: run a Python 3.12 command-line todo application where users add, list, complete, and delete tasks.",
+    "Display/documentation only: keep tasks in memory."
+  ]
+}

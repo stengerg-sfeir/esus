@@ -1,0 +1,2242 @@
+{
+  "prompt_id": "initial/prompt_expenses",
+  "source_file": "prompts/initial/prompt_expenses.txt",
+  "prompt": "Create a multi-module Python expense tracking system with the following features:\n\n1. **Category model** — id, name (unique), description, monthly_budget (optional int, stored as cents), icon (optional str)\n2. **Expense model** — id, amount_cents (int), description, expense_date (str, ISO date), category_id (FK), payment_method (cash/card/transfer), is_recurring (bool)\n3. **Budget model** — id, category_id (FK), month (str like \"2024-01\"), amount_limit_cents (int), UNIQUE(category_id, month)\n   → DDL: use table-level `UNIQUE(category_id, month)`, not inline `month TEXT UNIQUE`\n4. **ExpenseRepository** — SQLite storage with CRUD + filtering by date range, category, payment_method + monthly/yearly aggregation queries\n5. **CategoryRepository** — SQLite storage with CRUD + find expenses for a category\n6. **BudgetRepository** — SQLite storage with CRUD + find budgets by month + check if a category has exceeded its budget\n7. **ExpenseService** — business logic:\n   - list_expenses(category_id (Optional[int]), start_date (Optional[date]), end_date (Optional[date]), payment_method (Optional[str])): lists expenses filtered by optional category, date range, payment method — all params are optional, so passing no filters returns all expenses\n   - get_expense_by_id(id): returns a single expense by its ID\n   - add_expense: validates category exists, adds expense, checks if budget exceeded after insertion\n   - update_expense(id, data): updates an expense's fields\n   - delete_expense(id): deletes an expense by ID\n   - get_monthly_report(month): returns total spent, per-category breakdown, budget status (on_track/warning/exceeded) for a given \"YYYY-MM\" month\n   - get_yearly_summary(year): returns monthly totals, top spending categories, average monthly spend\n   - get_category_spending(category_id, start_date, end_date): returns aggregated spending for a category over a period\n   - export_to_csv(file_path, start_date, end_date): exports filtered expenses as CSV\n   - detect_recurring(): finds expenses with same amount/category recurring monthly and marks them\n8. **CLI interface using click** with nested command groups:\n   - `expense category add --name --description [--budget] [--icon]`\n   - `expense category list`\n   - `expense category update --id [--name] [--description] [--budget] [--icon]`\n   - `expense category delete --id`\n   - `budget list [--category] [--month]`\n   - `budget add --category-id --month --amount`\n   - `budget update --category-id --month [--amount]`\n   - `budget delete --category-id --month`\n   - `expense add --amount --description --category [--expense-date] [--method] [--recurring]`\n   - `expense list [--category] [--from-date] [--to-date] [--method]`\n   - `expense report monthly --month`\n   - `expense report yearly --year`\n   - `expense export --from-date --to-date --output`\n   - `expense recurring detect`\n\nUse type hints throughout. Use SQLite with foreign keys enabled. All monetary values must be stored as integers (cents) to avoid floating-point precision issues — convert to/from decimal for display. All IDs must be auto-incremented primary keys that are optional (default None) in the domain models. Implement proper error handling with custom exception classes: CategoryNotFoundError, ExpenseNotFoundError, BudgetExceededException.",
+  "model": {
+    "entities": [
+      {
+        "name": "Category",
+        "origin": "explicit",
+        "source": "1. **Category model** — id, name (unique), description, monthly_budget (optional int, stored as cents), icon (optional str)",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": false,
+            "unique": true,
+            "primary_key": true,
+            "origin": "explicit",
+            "source": "All IDs must be auto-incremented primary keys that are optional (default None) in the domain models.",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": true,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "1. **Category model** — id, name (unique), description, monthly_budget (optional int, stored as cents), icon (optional str)",
+            "decision_ref": null
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "1. **Category model** — id, name (unique), description, monthly_budget (optional int, stored as cents), icon (optional str)",
+            "decision_ref": null
+          },
+          {
+            "name": "monthly_budget",
+            "type": "int",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "1. **Category model** — id, name (unique), description, monthly_budget (optional int, stored as cents), icon (optional str)",
+            "decision_ref": null
+          },
+          {
+            "name": "icon",
+            "type": "string",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "1. **Category model** — id, name (unique), description, monthly_budget (optional int, stored as cents), icon (optional str)",
+            "decision_ref": null
+          }
+        ]
+      },
+      {
+        "name": "Expense",
+        "origin": "explicit",
+        "source": "2. **Expense model** — id, amount_cents (int), description, expense_date (str, ISO date), category_id (FK), payment_method (cash/card/transfer), is_recurring (bool)",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": false,
+            "unique": true,
+            "primary_key": true,
+            "origin": "explicit",
+            "source": "All IDs must be auto-incremented primary keys that are optional (default None) in the domain models.",
+            "decision_ref": null
+          },
+          {
+            "name": "amount_cents",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "2. **Expense model** — id, amount_cents (int), description, expense_date (str, ISO date), category_id (FK), payment_method (cash/card/transfer), is_recurring (bool)",
+            "decision_ref": null
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "2. **Expense model** — id, amount_cents (int), description, expense_date (str, ISO date), category_id (FK), payment_method (cash/card/transfer), is_recurring (bool)",
+            "decision_ref": null
+          },
+          {
+            "name": "expense_date",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "2. **Expense model** — id, amount_cents (int), description, expense_date (str, ISO date), category_id (FK), payment_method (cash/card/transfer), is_recurring (bool)",
+            "decision_ref": null
+          },
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "2. **Expense model** — id, amount_cents (int), description, expense_date (str, ISO date), category_id (FK), payment_method (cash/card/transfer), is_recurring (bool)",
+            "decision_ref": null
+          },
+          {
+            "name": "payment_method",
+            "type": "enum:PaymentMethod",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "2. **Expense model** — id, amount_cents (int), description, expense_date (str, ISO date), category_id (FK), payment_method (cash/card/transfer), is_recurring (bool)",
+            "decision_ref": null
+          },
+          {
+            "name": "is_recurring",
+            "type": "boolean",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "2. **Expense model** — id, amount_cents (int), description, expense_date (str, ISO date), category_id (FK), payment_method (cash/card/transfer), is_recurring (bool)",
+            "decision_ref": null
+          }
+        ]
+      },
+      {
+        "name": "Budget",
+        "origin": "explicit",
+        "source": "3. **Budget model** — id, category_id (FK), month (str like \"2024-01\"), amount_limit_cents (int), UNIQUE(category_id, month)",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": false,
+            "unique": true,
+            "primary_key": true,
+            "origin": "explicit",
+            "source": "All IDs must be auto-incremented primary keys that are optional (default None) in the domain models.",
+            "decision_ref": null
+          },
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "3. **Budget model** — id, category_id (FK), month (str like \"2024-01\"), amount_limit_cents (int), UNIQUE(category_id, month)",
+            "decision_ref": null
+          },
+          {
+            "name": "month",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "3. **Budget model** — id, category_id (FK), month (str like \"2024-01\"), amount_limit_cents (int), UNIQUE(category_id, month)",
+            "decision_ref": null
+          },
+          {
+            "name": "amount_limit_cents",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "3. **Budget model** — id, category_id (FK), month (str like \"2024-01\"), amount_limit_cents (int), UNIQUE(category_id, month)",
+            "decision_ref": null
+          }
+        ]
+      },
+      {
+        "name": "MonthlyReport",
+        "origin": "explicit",
+        "source": "get_monthly_report(month): returns total spent, per-category breakdown, budget status (on_track/warning/exceeded) for a given \"YYYY-MM\" month",
+        "fields": [
+          {
+            "name": "month",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "for a given \"YYYY-MM\" month",
+            "decision_ref": "D10"
+          },
+          {
+            "name": "total_spent",
+            "type": "unknown",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "get_monthly_report(month): returns total spent, per-category breakdown, budget status (on_track/warning/exceeded) for a given \"YYYY-MM\" month",
+            "decision_ref": "D3"
+          },
+          {
+            "name": "per_category_breakdown",
+            "type": "unknown",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "get_monthly_report(month): returns total spent, per-category breakdown, budget status (on_track/warning/exceeded) for a given \"YYYY-MM\" month",
+            "decision_ref": "D3"
+          },
+          {
+            "name": "budget_status",
+            "type": "enum:BudgetStatus",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "budget status (on_track/warning/exceeded)",
+            "decision_ref": null
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Expense",
+        "field": "category_id",
+        "to": "Category",
+        "cardinality": "many_to_one",
+        "origin": "explicit",
+        "source": "category_id (FK)",
+        "decision_ref": null
+      },
+      {
+        "from": "Budget",
+        "field": "category_id",
+        "to": "Category",
+        "cardinality": "many_to_one",
+        "origin": "explicit",
+        "source": "category_id (FK)",
+        "decision_ref": null
+      }
+    ],
+    "enums": [
+      {
+        "name": "PaymentMethod",
+        "entity": "Expense",
+        "field": "payment_method",
+        "values": [
+          "cash",
+          "card",
+          "transfer"
+        ],
+        "origin": "explicit",
+        "source": "payment_method (cash/card/transfer)",
+        "decision_ref": null
+      },
+      {
+        "name": "BudgetStatus",
+        "entity": "MonthlyReport",
+        "field": "budget_status",
+        "values": [
+          "on_track",
+          "warning",
+          "exceeded"
+        ],
+        "origin": "explicit",
+        "source": "budget status (on_track/warning/exceeded)",
+        "decision_ref": null
+      }
+    ]
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "The system is a multi-module Python expense tracking system.",
+      "origin": "explicit",
+      "source": "Create a multi-module Python expense tracking system with the following features:",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "persistence",
+      "statement": "Use SQLite with foreign keys enabled.",
+      "origin": "explicit",
+      "source": "Use SQLite with foreign keys enabled.",
+      "decision_ref": null
+    },
+    {
+      "id": "C3",
+      "kind": "persistence",
+      "statement": "Budget DDL uses table-level UNIQUE(category_id, month), not inline month TEXT UNIQUE.",
+      "origin": "explicit",
+      "source": "→ DDL: use table-level `UNIQUE(category_id, month)`, not inline `month TEXT UNIQUE`",
+      "decision_ref": null
+    },
+    {
+      "id": "C4",
+      "kind": "quality",
+      "statement": "Use type hints throughout.",
+      "origin": "explicit",
+      "source": "Use type hints throughout.",
+      "decision_ref": null
+    },
+    {
+      "id": "C5",
+      "kind": "persistence",
+      "statement": "All monetary values are stored as integer cents; convert to/from decimal for display.",
+      "origin": "explicit",
+      "source": "All monetary values must be stored as integers (cents) to avoid floating-point precision issues — convert to/from decimal for display.",
+      "decision_ref": "D8"
+    },
+    {
+      "id": "C6",
+      "kind": "persistence",
+      "statement": "All IDs are auto-incremented primary keys that are optional (default None) in the domain models.",
+      "origin": "explicit",
+      "source": "All IDs must be auto-incremented primary keys that are optional (default None) in the domain models.",
+      "decision_ref": null
+    },
+    {
+      "id": "C7",
+      "kind": "quality",
+      "statement": "Implement error handling with the custom exception classes CategoryNotFoundError, ExpenseNotFoundError, and BudgetExceededException.",
+      "origin": "explicit",
+      "source": "Implement proper error handling with custom exception classes: CategoryNotFoundError, ExpenseNotFoundError, BudgetExceededException.",
+      "decision_ref": "D9"
+    },
+    {
+      "id": "C8",
+      "kind": "architecture",
+      "statement": "ExpenseRepository provides SQLite storage with CRUD, filtering by date range, category and payment_method, and monthly/yearly aggregation queries.",
+      "origin": "explicit",
+      "source": "4. **ExpenseRepository** — SQLite storage with CRUD + filtering by date range, category, payment_method + monthly/yearly aggregation queries",
+      "decision_ref": "D3"
+    },
+    {
+      "id": "C9",
+      "kind": "architecture",
+      "statement": "CategoryRepository provides SQLite storage with CRUD and finds expenses for a category.",
+      "origin": "explicit",
+      "source": "5. **CategoryRepository** — SQLite storage with CRUD + find expenses for a category",
+      "decision_ref": "D6"
+    },
+    {
+      "id": "C10",
+      "kind": "architecture",
+      "statement": "BudgetRepository provides SQLite storage with CRUD, finds budgets by month, and checks whether a category exceeded its budget.",
+      "origin": "explicit",
+      "source": "6. **BudgetRepository** — SQLite storage with CRUD + find budgets by month + check if a category has exceeded its budget",
+      "decision_ref": "D2"
+    },
+    {
+      "id": "C11",
+      "kind": "architecture",
+      "statement": "ExpenseService contains the listed business logic methods.",
+      "origin": "explicit",
+      "source": "7. **ExpenseService** — business logic:",
+      "decision_ref": null
+    },
+    {
+      "id": "C12",
+      "kind": "interface",
+      "statement": "CLI interface uses click with nested command groups.",
+      "origin": "explicit",
+      "source": "8. **CLI interface using click** with nested command groups:",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "create_category",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "expense category add --name --description [--budget] [--icon]",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "monthly_budget",
+            "type": "int",
+            "required": false,
+            "decision_ref": "D8"
+          },
+          {
+            "name": "icon",
+            "type": "string",
+            "required": false,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Category"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Category name is unique among existing categories.",
+          "source": "name (unique)",
+          "decision_ref": "D9"
+        },
+        {
+          "id": "P2",
+          "condition": "monthly_budget, when supplied, is representable as integer cents.",
+          "source": "monthly_budget (optional int, stored as cents)",
+          "decision_ref": "D8"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Category",
+          "op": "create",
+          "fields": {
+            "name": "name",
+            "description": "description",
+            "monthly_budget": "monthly_budget",
+            "icon": "icon"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "category name already exists",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D9"
+        },
+        {
+          "id": "E2",
+          "when": "monthly_budget value cannot be stored as integer cents",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D8"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Category"
+      ],
+      "writes": [
+        "Category"
+      ]
+    },
+    {
+      "name": "list_categories",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "expense category list",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [],
+        "returns": "list<Category>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Category"
+      ],
+      "writes": []
+    },
+    {
+      "name": "update_category",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "expense category update --id [--name] [--description] [--budget] [--icon]",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "decision_ref": null
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "decision_ref": null
+          },
+          {
+            "name": "monthly_budget",
+            "type": "int",
+            "required": false,
+            "decision_ref": "D8"
+          },
+          {
+            "name": "icon",
+            "type": "string",
+            "required": false,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Category"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The category with category_id exists.",
+          "source": "expense category update --id [--name] [--description] [--budget] [--icon]",
+          "decision_ref": "D9"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Category",
+          "op": "set",
+          "fields": [
+            "name",
+            "description",
+            "monthly_budget",
+            "icon"
+          ],
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "category_id does not exist",
+          "behavior": "reject",
+          "error_name": "CategoryNotFoundError",
+          "decision_ref": null
+        },
+        {
+          "id": "E2",
+          "when": "updated name duplicates another category name",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D9"
+        },
+        {
+          "id": "E3",
+          "when": "monthly_budget value cannot be stored as integer cents",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D8"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Category"
+      ],
+      "writes": [
+        "Category"
+      ]
+    },
+    {
+      "name": "delete_category",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "expense category delete --id",
+      "decision_ref": "D6",
+      "signature": {
+        "inputs": [
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The category with category_id exists.",
+          "source": "expense category delete --id",
+          "decision_ref": "D9"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Category",
+          "op": "delete",
+          "decision_ref": "D6"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "category_id does not exist",
+          "behavior": "reject",
+          "error_name": "CategoryNotFoundError",
+          "decision_ref": null
+        },
+        {
+          "id": "E2",
+          "when": "related Expense or Budget rows reference the category",
+          "behavior": "follow D6",
+          "error_name": null,
+          "decision_ref": "D6"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Category",
+        "Expense",
+        "Budget"
+      ],
+      "writes": [
+        "Category"
+      ]
+    },
+    {
+      "name": "find_expenses_for_category",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "5. **CategoryRepository** — SQLite storage with CRUD + find expenses for a category",
+      "decision_ref": "D9",
+      "signature": {
+        "inputs": [
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "list<Expense>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Category",
+        "Expense"
+      ],
+      "writes": []
+    },
+    {
+      "name": "add_expense",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "add_expense: validates category exists, adds expense, checks if budget exceeded after insertion",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "amount_cents",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "expense_date",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "payment_method",
+            "type": "enum:PaymentMethod",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "is_recurring",
+            "type": "boolean",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "category_id refers to an existing Category.",
+          "source": "add_expense: validates category exists, adds expense, checks if budget exceeded after insertion",
+          "decision_ref": null
+        }
+      ],
+      "effects": [
+        {
+          "target": "Expense",
+          "op": "create",
+          "fields": {
+            "amount_cents": "amount_cents",
+            "description": "description",
+            "expense_date": "expense_date",
+            "category_id": "category_id",
+            "payment_method": "payment_method",
+            "is_recurring": "is_recurring"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "category_id does not exist",
+          "behavior": "reject",
+          "error_name": "CategoryNotFoundError",
+          "decision_ref": null
+        },
+        {
+          "id": "E2",
+          "when": "category budget is exceeded after insertion",
+          "behavior": "signal BudgetExceededException; persistence and rollback follow D1",
+          "error_name": "BudgetExceededException",
+          "decision_ref": "D1"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Category",
+        "Budget"
+      ],
+      "writes": [
+        "Expense"
+      ]
+    },
+    {
+      "name": "get_expense_by_id",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "get_expense_by_id(id): returns a single expense by its ID",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Expense"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "id does not match any expense",
+          "behavior": "reject",
+          "error_name": "ExpenseNotFoundError",
+          "decision_ref": null
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Expense"
+      ],
+      "writes": []
+    },
+    {
+      "name": "list_expenses",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "list_expenses(category_id (Optional[int]), start_date (Optional[date]), end_date (Optional[date]), payment_method (Optional[str])): lists expenses filtered by optional category, date range, payment method — all params are optional, so passing no filters returns all expenses",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": false,
+            "decision_ref": null
+          },
+          {
+            "name": "start_date",
+            "type": "date",
+            "required": false,
+            "decision_ref": "D10"
+          },
+          {
+            "name": "end_date",
+            "type": "date",
+            "required": false,
+            "decision_ref": "D10"
+          },
+          {
+            "name": "payment_method",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D9"
+          }
+        ],
+        "returns": "list<Expense>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "date range or payment_method value is invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Expense"
+      ],
+      "writes": []
+    },
+    {
+      "name": "update_expense",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "update_expense(id, data): updates an expense's fields",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D4"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The expense with id exists.",
+          "source": "update_expense(id, data): updates an expense's fields",
+          "decision_ref": "D4"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Expense",
+          "op": "set",
+          "fields": [],
+          "decision_ref": "D4"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "id does not exist",
+          "behavior": "reject",
+          "error_name": "ExpenseNotFoundError",
+          "decision_ref": null
+        },
+        {
+          "id": "E2",
+          "when": "data contains invalid fields, unknown category_id, or rule violations",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Expense",
+        "Category"
+      ],
+      "writes": [
+        "Expense"
+      ]
+    },
+    {
+      "name": "delete_expense",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "delete_expense(id): deletes an expense by ID",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Expense",
+          "op": "delete",
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "id does not exist",
+          "behavior": "reject",
+          "error_name": "ExpenseNotFoundError",
+          "decision_ref": null
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Expense"
+      ],
+      "writes": [
+        "Expense"
+      ]
+    },
+    {
+      "name": "get_monthly_report",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "get_monthly_report(month): returns total spent, per-category breakdown, budget status (on_track/warning/exceeded) for a given \"YYYY-MM\" month",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "month",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D10"
+          }
+        ],
+        "returns": "MonthlyReport"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "month is not a valid YYYY-MM value",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Expense",
+        "Category",
+        "Budget"
+      ],
+      "writes": []
+    },
+    {
+      "name": "get_yearly_summary",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "get_yearly_summary(year): returns monthly totals, top spending categories, average monthly spend",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "year",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D10"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "year is invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Expense",
+        "Category"
+      ],
+      "writes": []
+    },
+    {
+      "name": "get_category_spending",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "get_category_spending(category_id, start_date, end_date): returns aggregated spending for a category over a period",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "start_date",
+            "type": "date",
+            "required": true,
+            "decision_ref": "D10"
+          },
+          {
+            "name": "end_date",
+            "type": "date",
+            "required": true,
+            "decision_ref": "D10"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "category_id does not exist",
+          "behavior": "reject",
+          "error_name": "CategoryNotFoundError",
+          "decision_ref": null
+        },
+        {
+          "id": "E2",
+          "when": "date range is invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Expense",
+        "Category"
+      ],
+      "writes": []
+    },
+    {
+      "name": "export_to_csv",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "export_to_csv(file_path, start_date, end_date): exports filtered expenses as CSV",
+      "decision_ref": "D12",
+      "signature": {
+        "inputs": [
+          {
+            "name": "file_path",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "start_date",
+            "type": "date",
+            "required": true,
+            "decision_ref": "D10"
+          },
+          {
+            "name": "end_date",
+            "type": "date",
+            "required": true,
+            "decision_ref": "D10"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "start_date and end_date form a valid date range.",
+          "source": "export_to_csv(file_path, start_date, end_date): exports filtered expenses as CSV",
+          "decision_ref": "D10"
+        }
+      ],
+      "effects": [
+        {
+          "target": "CSVFile",
+          "op": "create",
+          "fields": {
+            "rows": "filtered_expenses"
+          },
+          "decision_ref": "D12"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "date range is invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        },
+        {
+          "id": "E2",
+          "when": "file_path cannot be written",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D9"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Expense"
+      ],
+      "writes": [
+        "CSVFile"
+      ]
+    },
+    {
+      "name": "detect_recurring",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "detect_recurring(): finds expenses with same amount/category recurring monthly and marks them",
+      "decision_ref": "D5",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Expense",
+          "op": "set",
+          "fields": [
+            "is_recurring"
+          ],
+          "decision_ref": "D5"
+        }
+      ],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Expense"
+      ],
+      "writes": [
+        "Expense"
+      ]
+    },
+    {
+      "name": "create_budget",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "budget add --category-id --month --amount",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "month",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D10"
+          },
+          {
+            "name": "amount_limit_cents",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D8"
+          }
+        ],
+        "returns": "Budget"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "category_id refers to an existing Category.",
+          "source": "budget add --category-id --month --amount",
+          "decision_ref": "D9"
+        },
+        {
+          "id": "P2",
+          "condition": "No Budget exists for the pair (category_id, month).",
+          "source": "UNIQUE(category_id, month)",
+          "decision_ref": "D11"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Budget",
+          "op": "create",
+          "fields": {
+            "category_id": "category_id",
+            "month": "month",
+            "amount_limit_cents": "amount_limit_cents"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "category_id does not exist",
+          "behavior": "reject",
+          "error_name": "CategoryNotFoundError",
+          "decision_ref": null
+        },
+        {
+          "id": "E2",
+          "when": "budget already exists for (category_id, month)",
+          "behavior": "follow D11",
+          "error_name": null,
+          "decision_ref": "D11"
+        },
+        {
+          "id": "E3",
+          "when": "month or amount value is invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Category",
+        "Budget"
+      ],
+      "writes": [
+        "Budget"
+      ]
+    },
+    {
+      "name": "list_budgets",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "budget list [--category] [--month]",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": false,
+            "decision_ref": null
+          },
+          {
+            "name": "month",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D10"
+          }
+        ],
+        "returns": "list<Budget>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Budget"
+      ],
+      "writes": []
+    },
+    {
+      "name": "update_budget",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "budget update --category-id --month [--amount]",
+      "decision_ref": "D8",
+      "signature": {
+        "inputs": [
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "month",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D10"
+          },
+          {
+            "name": "amount_limit_cents",
+            "type": "int",
+            "required": false,
+            "decision_ref": "D8"
+          }
+        ],
+        "returns": "Budget"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "A Budget exists for the pair (category_id, month).",
+          "source": "budget update --category-id --month [--amount]",
+          "decision_ref": "D11"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Budget",
+          "op": "set",
+          "fields": [
+            "amount_limit_cents"
+          ],
+          "decision_ref": "D8"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "budget for (category_id, month) does not exist",
+          "behavior": "follow D11",
+          "error_name": null,
+          "decision_ref": "D11"
+        },
+        {
+          "id": "E2",
+          "when": "amount value is invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D8"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Budget"
+      ],
+      "writes": [
+        "Budget"
+      ]
+    },
+    {
+      "name": "delete_budget",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "budget delete --category-id --month",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "month",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D10"
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Budget",
+          "op": "delete",
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "budget for (category_id, month) does not exist",
+          "behavior": "follow D11",
+          "error_name": null,
+          "decision_ref": "D11"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Budget"
+      ],
+      "writes": [
+        "Budget"
+      ]
+    },
+    {
+      "name": "find_budgets_by_month",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "6. **BudgetRepository** — SQLite storage with CRUD + find budgets by month + check if a category has exceeded its budget",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "month",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D10"
+          }
+        ],
+        "returns": "list<Budget>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Budget"
+      ],
+      "writes": []
+    },
+    {
+      "name": "check_budget_exceeded",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "check if a category has exceeded its budget",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "month",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D10"
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "category or budget for the month does not exist",
+          "behavior": "follow D9",
+          "error_name": null,
+          "decision_ref": "D9"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Budget",
+        "Expense"
+      ],
+      "writes": []
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "Budget rows are unique on the pair (category_id, month) at table level.",
+      "origin": "explicit",
+      "source": "3. **Budget model** — id, category_id (FK), month (str like \"2024-01\"), amount_limit_cents (int), UNIQUE(category_id, month)",
+      "decision_ref": null
+    },
+    {
+      "id": "I2",
+      "statement": "Expense.payment_method is one of cash, card, or transfer.",
+      "origin": "explicit",
+      "source": "payment_method (cash/card/transfer)",
+      "decision_ref": null
+    },
+    {
+      "id": "I3",
+      "statement": "Expense.expense_date is a string containing an ISO date.",
+      "origin": "explicit",
+      "source": "expense_date (str, ISO date)",
+      "decision_ref": null
+    },
+    {
+      "id": "I4",
+      "statement": "Budget.month is a string in the YYYY-MM form illustrated by \"2024-01\".",
+      "origin": "explicit",
+      "source": "month (str like \"2024-01\")",
+      "decision_ref": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What should happen when adding an expense causes its category budget to be exceeded?",
+      "context": "add_expense adds the expense and then checks whether the budget is exceeded; the prompt names BudgetExceededException but does not state whether the insertion is kept or rolled back or when the exception surfaces.",
+      "source": "add_expense: validates category exists, adds expense, checks if budget exceeded after insertion",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Roll back the insertion and raise BudgetExceededException, leaving no new expense.",
+          "consequences": "The add operation is atomic with respect to budget overruns; callers retry with a different expense."
+        },
+        {
+          "id": "D1.b",
+          "label": "Persist the expense, then raise BudgetExceededException.",
+          "consequences": "The over-budget expense remains stored despite the raised exception; tests must account for persisted overrun state."
+        },
+        {
+          "id": "D1.c",
+          "label": "Persist the expense and return or display a warning/status instead of failing.",
+          "consequences": "No rollback occurs; callers inspect warning/status output rather than catching an exception for this case."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "How are the monthly budget statuses on_track, warning, and exceeded determined?",
+      "context": "The monthly report must return budget status on_track/warning/exceeded, but the prompt does not define the threshold between warning and exceeded.",
+      "source": "budget status (on_track/warning/exceeded)",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "on_track when spent < limit, warning when spent == limit, exceeded when spent > limit.",
+          "consequences": "Equality with the limit is warning; comparisons are exact integer cents."
+        },
+        {
+          "id": "D2.b",
+          "label": "exceeded when spent > limit and warning when spent lies within a configurable percentage below the limit (for example 80% to 100%), on_track below that band.",
+          "consequences": "Requires a configurable warning ratio; spending near but not over the limit triggers warning."
+        },
+        {
+          "id": "D2.c",
+          "label": "exceeded when spent >= limit, warning when spent > 0 and below limit, on_track when spent is zero or no budget exists.",
+          "consequences": "Any positive spending below limit is warning; no separate near-limit ratio is needed."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What result structure and aggregation rules should monthly reports, yearly summaries, category spending, and repository aggregation queries use?",
+      "context": "The prompt names total spent, per-category breakdown, monthly totals, top spending categories, and average monthly spend but not field names, sorting, top-N size, rounding, inclusion of zero-spend categories, or cents-versus-decimal representation.",
+      "source": "get_monthly_report(month): returns total spent, per-category breakdown, budget status (on_track/warning/exceeded) for a given \"YYYY-MM\" month",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Structured records with integer cents: monthly report contains month, total_spent_cents and per-category entries with category_id, spent_cents and budget_status; yearly summary contains monthly totals, top-three spending categories descending, and average monthly spend rounded to integer cents.",
+          "consequences": "Fixes top-three and integer-cent rounding rules; result shapes are explicit and testable."
+        },
+        {
+          "id": "D3.b",
+          "label": "Structured records using decimal display amounts, all categories ranked by spending with configurable top-N, average as decimal, and zero-spend categories included with zero.",
+          "consequences": "Monetary conversion happens at the service boundary; ordering by spending is deterministic with a tie rule."
+        },
+        {
+          "id": "D3.c",
+          "label": "Dictionaries keyed by category name/month with totals in integer cents, top categories ranked by spending with ties broken by category id, and zero-spend categories omitted.",
+          "consequences": "Keys use category names rather than IDs; names must be unique for dictionary keys to be unambiguous."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "What update semantics apply to update_expense(id, data)?",
+      "context": "The prompt passes an opaque data argument and does not state mutable fields, partial versus full replacement, or validation when category_id changes.",
+      "source": "update_expense(id, data): updates an expense's fields",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Partial update: any subset of amount_cents, description, expense_date, category_id, payment_method, is_recurring may be supplied; supplied category_id must exist.",
+          "consequences": "Only supplied fields change; category changes validate existence and may trigger validation rules."
+        },
+        {
+          "id": "D4.b",
+          "label": "Full replacement: all mutable expense fields must be supplied and validated, including category existence and budget check after update.",
+          "consequences": "Callers must send complete records; update can trigger budget checks like add."
+        },
+        {
+          "id": "D4.c",
+          "label": "Repository-level field-map update without business validation or budget re-check; database constraints enforce referential integrity.",
+          "consequences": "No service-level validation beyond persistence errors; simpler but callers can bypass business checks."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "What does detect_recurring consider recurring and what does marking do?",
+      "context": "The prompt says detect_recurring finds expenses with the same amount/category recurring monthly and marks them, but does not define the month window, whether marks modify stored data, or whether a separate marker is required.",
+      "source": "detect_recurring(): finds expenses with same amount/category recurring monthly and marks them",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Set Expense.is_recurring = True for expenses sharing amount_cents and category_id in at least two consecutive calendar months; operation is idempotent and returns updated/count information.",
+          "consequences": "Reuses the existing boolean field and enforces adjacent-month recurrence; re-running does not change already marked expenses."
+        },
+        {
+          "id": "D5.b",
+          "label": "Set Expense.is_recurring = True when the same amount and category appear in at least two distinct months (not necessarily consecutive); return updated records/count.",
+          "consequences": "Broader recurrence definition; gaps between spending months still count."
+        },
+        {
+          "id": "D5.c",
+          "label": "Store a separate recurrence marker/schedule (new field or table) instead of reusing is_recurring; detection window configurable.",
+          "consequences": "Requires schema extension and additional decisions about marker semantics and reporting."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "What happens when deleting a Category that has related Expense or Budget rows?",
+      "context": "Foreign keys are enabled but on-delete actions are not stated; delete_category exists via CLI and repository CRUD.",
+      "source": "expense category delete --id",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "Reject deletion while Expense or Budget rows reference the category.",
+          "consequences": "Referential integrity prevents deleting in-use categories; callers reassign or delete related rows first."
+        },
+        {
+          "id": "D6.b",
+          "label": "Cascade deletion to related Expense and Budget rows.",
+          "consequences": "Deleting a category removes its spending history and budgets."
+        },
+        {
+          "id": "D6.c",
+          "label": "Set referencing category_id fields to null or soft-delete the category; requires nullable FKs or an added status field.",
+          "consequences": "Model and reporting must handle missing/null category references or inactive categories."
+        }
+      ]
+    },
+    {
+      "id": "D7",
+      "question": "What are the values of optional CLI options when omitted and how do they map to model fields?",
+      "context": "CLI options --expense-date, --method, --recurring, --budget, and --icon are optional while corresponding model fields may be required; omission defaults are not stated.",
+      "source": "expense add --amount --description --category [--expense-date] [--method] [--recurring]",
+      "options": [
+        {
+          "id": "D7.a",
+          "label": "Omitted --expense-date uses today's date, --method uses cash, --recurring uses false; omitted --budget and --icon map to None.",
+          "consequences": "Fixed CLI defaults; expense-date tests depend on the current date or clock control."
+        },
+        {
+          "id": "D7.b",
+          "label": "Omitted --expense-date uses today's date, --method is required or taken from configuration, and --recurring uses false.",
+          "consequences": "Requires a payment-method configuration source or rejects missing --method despite brackets."
+        },
+        {
+          "id": "D7.c",
+          "label": "Omitted optional options map to null/None or trigger interactive prompts; domain fields must allow nulls/defaults or CLI rejects missing values.",
+          "consequences": "Changes model requiredness or introduces interactive CLI behavior."
+        }
+      ]
+    },
+    {
+      "id": "D8",
+      "question": "How should CLI monetary options and decimal display conversion work?",
+      "context": "The model stores integer cents and says convert to/from decimal for display, but CLI options --budget and --amount and report/export outputs do not state whether users enter cents or decimal currency units.",
+      "source": "All monetary values must be stored as integers (cents) to avoid floating-point precision issues — convert to/from decimal for display.",
+      "options": [
+        {
+          "id": "D8.a",
+          "label": "CLI accepts decimal currency amounts, converts to integer cents for storage, and prints decimal amounts; values with fractional cents are rejected.",
+          "consequences": "Requires parsing and rounding/rejection rules; users interact in decimal units."
+        },
+        {
+          "id": "D8.b",
+          "label": "CLI accepts integer cents directly and prints two-decimal display values.",
+          "consequences": "No input rounding step; users must calculate cents themselves."
+        },
+        {
+          "id": "D8.c",
+          "label": "CLI accepts either cents or decimal units selected by an explicit flag/unit, always storing integer cents.",
+          "consequences": "Larger CLI surface and tests cover both input forms."
+        }
+      ]
+    },
+    {
+      "id": "D9",
+      "question": "What error contract applies to failures not named by the three required exception classes?",
+      "context": "The prompt names CategoryNotFoundError, ExpenseNotFoundError and BudgetExceededException but not errors for duplicate names or budgets, missing Budget rows, invalid dates/months/amounts, unwritable export files, or CLI output and exit codes.",
+      "source": "Implement proper error handling with custom exception classes: CategoryNotFoundError, ExpenseNotFoundError, BudgetExceededException.",
+      "options": [
+        {
+          "id": "D9.a",
+          "label": "Add dedicated custom exceptions for uncovered failures and map all domain errors to non-zero CLI exits with printed messages.",
+          "consequences": "Explicit exception taxonomy across repository/service/CLI; more exception classes to test."
+        },
+        {
+          "id": "D9.b",
+          "label": "Reuse generic exceptions such as ValueError or KeyError for uncovered failures and map them to CLI messages; only the three named cases use dedicated classes.",
+          "consequences": "Smaller exception surface; tests assert generic exception types for other failures."
+        },
+        {
+          "id": "D9.c",
+          "label": "Return result objects with error codes/messages for uncovered failures while the three named cases raise exceptions.",
+          "consequences": "Mixed error contract; callers handle both raised exceptions and result objects."
+        }
+      ]
+    },
+    {
+      "id": "D10",
+      "question": "What date, month, and year validation and range semantics apply?",
+      "context": "Dates are ISO strings, months look like \"2024-01\", service filters accept optional start/end dates and reports take month/year, but inclusive versus exclusive bounds and invalid input handling are not stated.",
+      "source": "get_monthly_report(month): returns total spent, per-category breakdown, budget status (on_track/warning/exceeded) for a given \"YYYY-MM\" month",
+      "options": [
+        {
+          "id": "D10.a",
+          "label": "Parse strict ISO dates and YYYY-MM months/YYYY years; reject invalid values; start_date and end_date are inclusive.",
+          "consequences": "Strict formats with inclusive boundaries; tests cover boundary dates."
+        },
+        {
+          "id": "D10.b",
+          "label": "Use strict ISO/YYYY-MM/YYYY formats but start_date inclusive and end_date exclusive.",
+          "consequences": "Boundary end dates are excluded from filters and exports."
+        },
+        {
+          "id": "D10.c",
+          "label": "Accept flexible date strings and normalize to ISO; invalid values raise validation errors; ranges inclusive.",
+          "consequences": "More permissive parsing with canonicalization; additional parsing tests required."
+        }
+      ]
+    },
+    {
+      "id": "D11",
+      "question": "What should create, update, and delete budget operations do when a Budget for (category_id, month) already exists or does not exist?",
+      "context": "Budget CLI identifies rows by category and month and the schema forbids duplicates, but the prompt does not define upsert or error behavior for add, update, and delete.",
+      "source": "budget add --category-id --month --amount",
+      "options": [
+        {
+          "id": "D11.a",
+          "label": "Add rejects an existing pair; update and delete reject a missing pair with dedicated errors; CLI exits non-zero.",
+          "consequences": "Strict CRUD semantics with explicit duplicate and missing-row errors."
+        },
+        {
+          "id": "D11.b",
+          "label": "Add upserts an existing pair; update acts as a partial upsert; delete of a missing pair succeeds as a no-op.",
+          "consequences": "Idempotent write operations; less strict reporting of missing rows."
+        },
+        {
+          "id": "D11.c",
+          "label": "Add/update/delete return result objects with status without exceptions; duplicates rejected by the SQLite UNIQUE constraint and surfaced in results.",
+          "consequences": "Result-based CLI contract; callers branch on result status."
+        }
+      ]
+    },
+    {
+      "id": "D12",
+      "question": "What CSV format and row scope should export_to_csv produce?",
+      "context": "The prompt says export filtered expenses as CSV but does not state columns, header row, quoting/encoding, date boundary behavior, or output for an empty result.",
+      "source": "export_to_csv(file_path, start_date, end_date): exports filtered expenses as CSV",
+      "options": [
+        {
+          "id": "D12.a",
+          "label": "RFC 4180 comma-separated file with a header row of explicit expense columns in model order, inclusive date filter, UTF-8 encoding; empty result writes only the header.",
+          "consequences": "Self-describing fixed format; tests compare header and rows."
+        },
+        {
+          "id": "D12.b",
+          "label": "CSV with header and selected display columns including category and payment labels, inclusive date filter; empty result produces header-only file.",
+          "consequences": "Requires joins/labels and decimal display conversion; output wider than raw model fields."
+        },
+        {
+          "id": "D12.c",
+          "label": "Configurable column set and optional header; overwrites target file; inclusive date bounds; empty result creates an empty file.",
+          "consequences": "More configurable exporter with less self-describing default output."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a multi-module Python expense tracking system with the following features:",
+      "meaning": "Build the expense tracking system as a multi-module Python application.",
+      "realized_by": [
+        "constraint:C1"
+      ],
+      "test": "Import the application modules under Python and verify the multi-module structure is present."
+    },
+    {
+      "id": "O2",
+      "quote": "1. **Category model** — id, name (unique), description, monthly_budget (optional int, stored as cents), icon (optional str)",
+      "meaning": "Model Category with id, unique name, description, optional monthly_budget integer cents, and optional icon.",
+      "realized_by": [
+        "entity:Category",
+        "field:Category.id",
+        "field:Category.name",
+        "field:Category.description",
+        "field:Category.monthly_budget",
+        "field:Category.icon"
+      ],
+      "test": "Create a Category with required and optional fields; verify uniqueness of name and optional None handling."
+    },
+    {
+      "id": "O3",
+      "quote": "2. **Expense model** — id, amount_cents (int), description, expense_date (str, ISO date), category_id (FK), payment_method (cash/card/transfer), is_recurring (bool)",
+      "meaning": "Model Expense with id, integer amount_cents, description, ISO date string expense_date, category FK, payment method enum, and boolean is_recurring.",
+      "realized_by": [
+        "entity:Expense",
+        "field:Expense.id",
+        "field:Expense.amount_cents",
+        "field:Expense.description",
+        "field:Expense.expense_date",
+        "field:Expense.category_id",
+        "field:Expense.payment_method",
+        "field:Expense.is_recurring",
+        "relation:Expense->Category",
+        "enum:PaymentMethod",
+        "invariant:I2",
+        "invariant:I3"
+      ],
+      "test": "Create and read an Expense; verify field types, ISO date string, payment_method values, and category foreign key."
+    },
+    {
+      "id": "O4",
+      "quote": "3. **Budget model** — id, category_id (FK), month (str like \"2024-01\"), amount_limit_cents (int), UNIQUE(category_id, month)",
+      "meaning": "Model Budget with id, category FK, YYYY-MM-like month string, amount_limit_cents, and subject to UNIQUE(category_id, month).",
+      "realized_by": [
+        "entity:Budget",
+        "field:Budget.id",
+        "field:Budget.category_id",
+        "field:Budget.month",
+        "field:Budget.amount_limit_cents",
+        "relation:Budget->Category",
+        "invariant:I1",
+        "invariant:I4"
+      ],
+      "test": "Create Budget rows; verify duplicate (category_id, month) is rejected and fields persist."
+    },
+    {
+      "id": "O5",
+      "quote": "→ DDL: use table-level `UNIQUE(category_id, month)`, not inline `month TEXT UNIQUE`",
+      "meaning": "Define the Budget unique constraint at table level rather than marking month alone unique.",
+      "realized_by": [
+        "constraint:C3",
+        "invariant:I1"
+      ],
+      "test": "Inspect SQLite DDL for Budget and verify table-level UNIQUE(category_id, month) with no inline UNIQUE on month."
+    },
+    {
+      "id": "O6",
+      "quote": "4. **ExpenseRepository** — SQLite storage with CRUD + filtering by date range, category, payment_method + monthly/yearly aggregation queries",
+      "meaning": "Provide ExpenseRepository over SQLite with CRUD, filters by date range/category/payment_method, and monthly/yearly aggregation queries.",
+      "realized_by": [
+        "constraint:C8",
+        "operation:add_expense",
+        "operation:get_expense_by_id",
+        "operation:list_expenses",
+        "operation:update_expense",
+        "operation:delete_expense",
+        "operation:get_monthly_report",
+        "operation:get_yearly_summary",
+        "decision:D3",
+        "decision:D10"
+      ],
+      "test": "Exercise repository CRUD, filters, and aggregation queries against SQLite; verify persisted rows and filtered results."
+    },
+    {
+      "id": "O7",
+      "quote": "5. **CategoryRepository** — SQLite storage with CRUD + find expenses for a category",
+      "meaning": "Provide CategoryRepository over SQLite with CRUD and lookup of expenses by category.",
+      "realized_by": [
+        "constraint:C9",
+        "operation:create_category",
+        "operation:list_categories",
+        "operation:update_category",
+        "operation:delete_category",
+        "operation:find_expenses_for_category",
+        "decision:D6",
+        "decision:D9"
+      ],
+      "test": "Exercise category CRUD and find_expenses_for_category; verify deletion behavior follows D6."
+    },
+    {
+      "id": "O8",
+      "quote": "6. **BudgetRepository** — SQLite storage with CRUD + find budgets by month + check if a category has exceeded its budget",
+      "meaning": "Provide BudgetRepository over SQLite with CRUD, month lookup, and budget-exceeded check.",
+      "realized_by": [
+        "constraint:C10",
+        "operation:create_budget",
+        "operation:list_budgets",
+        "operation:update_budget",
+        "operation:delete_budget",
+        "operation:find_budgets_by_month",
+        "operation:check_budget_exceeded",
+        "decision:D2",
+        "decision:D11"
+      ],
+      "test": "Exercise budget CRUD, find by month, and exceeded check with spending above/below limit per D2."
+    },
+    {
+      "id": "O9",
+      "quote": "7. **ExpenseService** — business logic:",
+      "meaning": "Place the listed business logic in ExpenseService.",
+      "realized_by": [
+        "constraint:C11"
+      ],
+      "test": "Verify the service exposes the listed methods and delegates persistence to repositories."
+    },
+    {
+      "id": "O10",
+      "quote": "list_expenses(category_id (Optional[int]), start_date (Optional[date]), end_date (Optional[date]), payment_method (Optional[str])): lists expenses filtered by optional category, date range, payment method — all params are optional, so passing no filters returns all expenses",
+      "meaning": "list_expenses supports optional category, date range, and payment_method filters; no filters returns all expenses.",
+      "realized_by": [
+        "operation:list_expenses",
+        "decision:D10",
+        "decision:D9"
+      ],
+      "test": "Call with no filters and verify all expenses; call with each filter combination and verify matching subset per D10."
+    },
+    {
+      "id": "O11",
+      "quote": "get_expense_by_id(id): returns a single expense by its ID",
+      "meaning": "Return one expense by ID or signal ExpenseNotFoundError.",
+      "realized_by": [
+        "operation:get_expense_by_id"
+      ],
+      "test": "Fetch an existing expense by ID; fetch a missing ID and observe ExpenseNotFoundError."
+    },
+    {
+      "id": "O12",
+      "quote": "add_expense: validates category exists, adds expense, checks if budget exceeded after insertion",
+      "meaning": "Validate category existence, add the expense, then check whether its budget is exceeded.",
+      "realized_by": [
+        "operation:add_expense",
+        "decision:D1",
+        "decision:D7"
+      ],
+      "test": "Add an expense with valid category; add with unknown category and observe CategoryNotFoundError; add exceeding budget and observe D1 behavior."
+    },
+    {
+      "id": "O13",
+      "quote": "update_expense(id, data): updates an expense's fields",
+      "meaning": "Update an existing expense fields according to D4 payload semantics.",
+      "realized_by": [
+        "operation:update_expense",
+        "decision:D4"
+      ],
+      "test": "Update existing expense fields; verify changes and not-found/invalid behavior per D4."
+    },
+    {
+      "id": "O14",
+      "quote": "delete_expense(id): deletes an expense by ID",
+      "meaning": "Delete an expense by ID or signal ExpenseNotFoundError.",
+      "realized_by": [
+        "operation:delete_expense"
+      ],
+      "test": "Delete an existing expense and verify removal; delete missing ID and observe ExpenseNotFoundError."
+    },
+    {
+      "id": "O15",
+      "quote": "get_monthly_report(month): returns total spent, per-category breakdown, budget status (on_track/warning/exceeded) for a given \"YYYY-MM\" month",
+      "meaning": "Return monthly report with total spent, per-category breakdown, and on_track/warning/exceeded status.",
+      "realized_by": [
+        "operation:get_monthly_report",
+        "decision:D2",
+        "decision:D3",
+        "decision:D10",
+        "enum:BudgetStatus",
+        "entity:MonthlyReport"
+      ],
+      "test": "Create expenses and budgets in a month; call get_monthly_report and verify total, breakdown, and statuses per D2/D3."
+    },
+    {
+      "id": "O16",
+      "quote": "get_yearly_summary(year): returns monthly totals, top spending categories, average monthly spend",
+      "meaning": "Return yearly summary with monthly totals, top spending categories, and average monthly spend.",
+      "realized_by": [
+        "operation:get_yearly_summary",
+        "decision:D3",
+        "decision:D10"
+      ],
+      "test": "Create multi-month expenses in a year; call get_yearly_summary and verify totals, top categories, and average per D3."
+    },
+    {
+      "id": "O17",
+      "quote": "get_category_spending(category_id, start_date, end_date): returns aggregated spending for a category over a period",
+      "meaning": "Return aggregated spending for one category over a date period.",
+      "realized_by": [
+        "operation:get_category_spending",
+        "decision:D3",
+        "decision:D10"
+      ],
+      "test": "Create expenses in and outside range for a category; verify aggregated spending matches D3/D10 rules."
+    },
+    {
+      "id": "O18",
+      "quote": "export_to_csv(file_path, start_date, end_date): exports filtered expenses as CSV",
+      "meaning": "Export expenses within the date range to a CSV file.",
+      "realized_by": [
+        "operation:export_to_csv",
+        "decision:D12",
+        "decision:D10"
+      ],
+      "test": "Export filtered expenses and inspect file format/headers/rows against D12 and date bounds per D10."
+    },
+    {
+      "id": "O19",
+      "quote": "detect_recurring(): finds expenses with same amount/category recurring monthly and marks them",
+      "meaning": "Detect monthly recurring expenses with matching amount/category and mark them.",
+      "realized_by": [
+        "operation:detect_recurring",
+        "decision:D5"
+      ],
+      "test": "Seed expenses with same amount/category across months; run detect_recurring and verify marks and idempotence per D5."
+    },
+    {
+      "id": "O20",
+      "quote": "8. **CLI interface using click** with nested command groups:",
+      "meaning": "Expose a click-based CLI with nested command groups.",
+      "realized_by": [
+        "constraint:C12"
+      ],
+      "test": "Invoke click CLI help and verify nested category, budget, expense report, and recurring command groups exist."
+    },
+    {
+      "id": "O21",
+      "quote": "expense category add --name --description [--budget] [--icon]",
+      "meaning": "CLI command creates a category with name and description and optional budget/icon.",
+      "realized_by": [
+        "operation:create_category",
+        "decision:D7",
+        "decision:D8"
+      ],
+      "test": "Run category add with required and optional flags; verify category persisted and units/defaults per D7/D8."
+    },
+    {
+      "id": "O22",
+      "quote": "expense category list",
+      "meaning": "CLI command lists categories.",
+      "realized_by": [
+        "operation:list_categories"
+      ],
+      "test": "Run category list and verify created categories appear."
+    },
+    {
+      "id": "O23",
+      "quote": "expense category update --id [--name] [--description] [--budget] [--icon]",
+      "meaning": "CLI command updates a category by ID with optional fields.",
+      "realized_by": [
+        "operation:update_category",
+        "decision:D8"
+      ],
+      "test": "Run update with selected optional flags and verify only supplied fields change."
+    },
+    {
+      "id": "O24",
+      "quote": "expense category delete --id",
+      "meaning": "CLI command deletes a category by ID.",
+      "realized_by": [
+        "operation:delete_category",
+        "decision:D6"
+      ],
+      "test": "Delete a category and verify D6 behavior when expenses or budgets reference it."
+    },
+    {
+      "id": "O25",
+      "quote": "budget list [--category] [--month]",
+      "meaning": "CLI command lists budgets filtered by optional category/month.",
+      "realized_by": [
+        "operation:list_budgets"
+      ],
+      "test": "Run budget list with and without filters and verify returned budgets."
+    },
+    {
+      "id": "O26",
+      "quote": "budget add --category-id --month --amount",
+      "meaning": "CLI command adds a budget for category and month.",
+      "realized_by": [
+        "operation:create_budget",
+        "decision:D8",
+        "decision:D11"
+      ],
+      "test": "Run budget add; verify stored cents conversion per D8 and duplicate behavior per D11."
+    },
+    {
+      "id": "O27",
+      "quote": "budget update --category-id --month [--amount]",
+      "meaning": "CLI command updates a budget identified by category and month.",
+      "realized_by": [
+        "operation:update_budget",
+        "decision:D8",
+        "decision:D11"
+      ],
+      "test": "Run budget update with and without amount; verify update and missing behavior per D11."
+    },
+    {
+      "id": "O28",
+      "quote": "budget delete --category-id --month",
+      "meaning": "CLI command deletes a budget identified by category and month.",
+      "realized_by": [
+        "operation:delete_budget",
+        "decision:D11"
+      ],
+      "test": "Run budget delete and verify removal and missing behavior per D11."
+    },
+    {
+      "id": "O29",
+      "quote": "expense add --amount --description --category [--expense-date] [--method] [--recurring]",
+      "meaning": "CLI command adds an expense with required args and optional flags.",
+      "realized_by": [
+        "operation:add_expense",
+        "decision:D7",
+        "decision:D8"
+      ],
+      "test": "Run expense add with required and optional flags; verify omitted option handling per D7 and cents conversion per D8."
+    },
+    {
+      "id": "O30",
+      "quote": "expense list [--category] [--from-date] [--to-date] [--method]",
+      "meaning": "CLI command lists expenses with optional filter flags.",
+      "realized_by": [
+        "operation:list_expenses",
+        "decision:D10"
+      ],
+      "test": "Run expense list with each filter flag and verify filtering and date bounds per D10."
+    },
+    {
+      "id": "O31",
+      "quote": "expense report monthly --month",
+      "meaning": "CLI command prints monthly report for a month.",
+      "realized_by": [
+        "operation:get_monthly_report",
+        "decision:D2",
+        "decision:D3",
+        "decision:D10"
+      ],
+      "test": "Run monthly report for a seeded month; verify displayed totals, breakdown, and statuses per D2/D3."
+    },
+    {
+      "id": "O32",
+      "quote": "expense report yearly --year",
+      "meaning": "CLI command prints yearly summary for a year.",
+      "realized_by": [
+        "operation:get_yearly_summary",
+        "decision:D3"
+      ],
+      "test": "Run yearly report for a seeded year; verify monthly totals, top categories, and average per D3."
+    },
+    {
+      "id": "O33",
+      "quote": "expense export --from-date --to-date --output",
+      "meaning": "CLI command exports date-filtered expenses to CSV output path.",
+      "realized_by": [
+        "operation:export_to_csv",
+        "decision:D12"
+      ],
+      "test": "Run expense export and verify file contents and date range per D12/D10."
+    },
+    {
+      "id": "O34",
+      "quote": "expense recurring detect",
+      "meaning": "CLI command detects and marks recurring expenses.",
+      "realized_by": [
+        "operation:detect_recurring",
+        "decision:D5"
+      ],
+      "test": "Run recurring detect and verify marks per D5."
+    },
+    {
+      "id": "O35",
+      "quote": "Use type hints throughout.",
+      "meaning": "Add type hints throughout the codebase.",
+      "realized_by": [
+        "constraint:C4"
+      ],
+      "test": "Inspect functions/methods and verify type annotations are present."
+    },
+    {
+      "id": "O36",
+      "quote": "Use SQLite with foreign keys enabled.",
+      "meaning": "Persist data in SQLite with foreign key enforcement enabled.",
+      "realized_by": [
+        "constraint:C2"
+      ],
+      "test": "Inspect SQLite connection PRAGMA foreign_keys and verify it is enabled."
+    },
+    {
+      "id": "O37",
+      "quote": "All monetary values must be stored as integers (cents) to avoid floating-point precision issues — convert to/from decimal for display.",
+      "meaning": "Store all monetary values as integer cents and convert to/from decimal for display.",
+      "realized_by": [
+        "constraint:C5",
+        "decision:D8"
+      ],
+      "test": "Store amounts and verify SQLite values are integers in cents; inspect CLI/report display conversion per D8."
+    },
+    {
+      "id": "O38",
+      "quote": "All IDs must be auto-incremented primary keys that are optional (default None) in the domain models.",
+      "meaning": "Use auto-incremented primary keys that are optional with default None in domain models.",
+      "realized_by": [
+        "constraint:C6",
+        "field:Category.id",
+        "field:Expense.id",
+        "field:Budget.id"
+      ],
+      "test": "Instantiate domain models with id None; insert records and verify auto-incremented primary keys are assigned."
+    },
+    {
+      "id": "O39",
+      "quote": "Implement proper error handling with custom exception classes: CategoryNotFoundError, ExpenseNotFoundError, BudgetExceededException.",
+      "meaning": "Use the custom exception classes CategoryNotFoundError, ExpenseNotFoundError, and BudgetExceededException for error handling.",
+      "realized_by": [
+        "constraint:C7",
+        "decision:D9",
+        "decision:D11"
+      ],
+      "test": "Trigger missing category, missing expense, and exceeded-budget paths and verify the named exception classes are raised/declared."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: provide a multi-module Python expense tracking system with Category, Expense, and Budget models stored in SQLite.",
+    "Display/documentation only: expose repositories and ExpenseService for CRUD, filtering, reporting, export, and recurring detection.",
+    "Display/documentation only: provide a click-based nested CLI for categories, budgets, expenses, reports, export, and recurring detection.",
+    "Display/documentation only: store money in integer cents and report errors with custom exception classes."
+  ]
+}

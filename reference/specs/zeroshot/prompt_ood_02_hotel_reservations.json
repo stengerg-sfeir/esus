@@ -1,0 +1,939 @@
+{
+  "prompt_id": "zeroshot/prompt_ood_02_hotel_reservations",
+  "source_file": "prompts/zeroshot/prompt_ood_02_hotel_reservations.txt",
+  "prompt": "Build a Python CLI tool (`hotel`) to manage boutique hotel rooms and guest reservations.\n\nCommands:\n- `hotel room add --number <str> --category <str> --rate <float>`\n- `hotel room list --category <str>`\n- `hotel guest register --name <str> --email <str>`\n- `hotel reserve --guest-email <str> --room-number <str> --nights <int>`\n- `hotel checkout --reservation-id <int>`\n\nRules:\n- Room numbers and guest emails must be unique.\n- A room cannot be reserved if it is currently occupied.\n- A room cannot be deleted or taken out of service while an active reservation exists for it.\n- Checking out marks the reservation completed and frees the room.\n- Raise `RoomOccupiedError`, `DuplicateRoomError`, or `ReservationNotFoundError` when appropriate.",
+  "model": {
+    "entities": [
+      {
+        "name": "Room",
+        "origin": "explicit",
+        "source": "Build a Python CLI tool (`hotel`) to manage boutique hotel rooms and guest reservations.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "number",
+            "type": "string",
+            "required": true,
+            "unique": true,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Room numbers and guest emails must be unique.",
+            "decision_ref": null
+          },
+          {
+            "name": "category",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "`hotel room add --number <str> --category <str> --rate <float>`",
+            "decision_ref": null
+          },
+          {
+            "name": "rate",
+            "type": "float",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "`hotel room add --number <str> --category <str> --rate <float>`",
+            "decision_ref": null
+          },
+          {
+            "name": "status",
+            "type": "enum:RoomStatus",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "A room cannot be reserved if it is currently occupied.",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "Guest",
+        "origin": "explicit",
+        "source": "`hotel guest register --name <str> --email <str>`",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "`hotel guest register --name <str> --email <str>`",
+            "decision_ref": null
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "required": true,
+            "unique": true,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Room numbers and guest emails must be unique.",
+            "decision_ref": null
+          }
+        ]
+      },
+      {
+        "name": "Reservation",
+        "origin": "explicit",
+        "source": "`hotel reserve --guest-email <str> --room-number <str> --nights <int>`",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "guest_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key for the guest referenced by guest-email",
+            "decision_ref": null
+          },
+          {
+            "name": "room_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key for the room referenced by room-number",
+            "decision_ref": null
+          },
+          {
+            "name": "nights",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "`hotel reserve --guest-email <str> --room-number <str> --nights <int>`",
+            "decision_ref": null
+          },
+          {
+            "name": "status",
+            "type": "enum:ReservationStatus",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "Checking out marks the reservation completed and frees the room.",
+            "decision_ref": null
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Reservation",
+        "field": "guest_id",
+        "to": "Guest",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "derived: hotel reserve command references a guest by email",
+        "decision_ref": null
+      },
+      {
+        "from": "Reservation",
+        "field": "room_id",
+        "to": "Room",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "derived: hotel reserve command references a room by number",
+        "decision_ref": null
+      }
+    ],
+    "enums": [
+      {
+        "name": "RoomStatus",
+        "entity": "Room",
+        "field": "status",
+        "values": [
+          "available",
+          "occupied",
+          "out_of_service"
+        ],
+        "origin": "candidate",
+        "source": "A room cannot be reserved if it is currently occupied.",
+        "decision_ref": "D1"
+      },
+      {
+        "name": "ReservationStatus",
+        "entity": "Reservation",
+        "field": "status",
+        "values": [
+          "active",
+          "completed"
+        ],
+        "origin": "explicit",
+        "source": "Checking out marks the reservation completed and frees the room.",
+        "decision_ref": null
+      }
+    ]
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "The tool is implemented in Python.",
+      "origin": "explicit",
+      "source": "Build a Python CLI tool (`hotel`) to manage boutique hotel rooms and guest reservations.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "interface",
+      "statement": "The tool is a CLI named `hotel` exposing room, guest, reserve, and checkout commands.",
+      "origin": "explicit",
+      "source": "Build a Python CLI tool (`hotel`) to manage boutique hotel rooms and guest reservations.",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "add_room",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "`hotel room add --number <str> --category <str> --rate <float>`",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "number",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "category",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "rate",
+            "type": "float",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Room"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Room.number is not already used by another room",
+          "source": "Room numbers and guest emails must be unique.",
+          "decision_ref": "D4"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Room",
+          "op": "create",
+          "fields": {
+            "number": "number",
+            "category": "category",
+            "rate": "rate",
+            "status": "available"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "room number already exists",
+          "behavior": "reject",
+          "error_name": "DuplicateRoomError",
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Room"
+      ],
+      "writes": [
+        "Room"
+      ]
+    },
+    {
+      "name": "list_rooms",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "`hotel room list --category <str>`",
+      "decision_ref": "D5",
+      "signature": {
+        "inputs": [
+          {
+            "name": "category",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D5"
+          }
+        ],
+        "returns": "list<Room>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Room"
+      ],
+      "writes": []
+    },
+    {
+      "name": "register_guest",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "`hotel guest register --name <str> --email <str>`",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Guest"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Guest.email is not already used by another guest",
+          "source": "Room numbers and guest emails must be unique.",
+          "decision_ref": "D4"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Guest",
+          "op": "create",
+          "fields": {
+            "name": "name",
+            "email": "email"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "guest email already exists",
+          "behavior": "reject",
+          "error_name": "DuplicateRoomError",
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Guest"
+      ],
+      "writes": [
+        "Guest"
+      ]
+    },
+    {
+      "name": "reserve_room",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "`hotel reserve --guest-email <str> --room-number <str> --nights <int>`",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "guest_email",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "room_number",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "nights",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Reservation"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Guest with guest_email exists",
+          "source": "`hotel reserve --guest-email <str> --room-number <str> --nights <int>`",
+          "decision_ref": "D4"
+        },
+        {
+          "id": "P2",
+          "condition": "Room with room_number exists",
+          "source": "`hotel reserve --guest-email <str> --room-number <str> --nights <int>`",
+          "decision_ref": "D4"
+        },
+        {
+          "id": "P3",
+          "condition": "Room is not occupied and has no active reservation",
+          "source": "A room cannot be reserved if it is currently occupied.",
+          "decision_ref": "D1"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Reservation",
+          "op": "create",
+          "fields": {
+            "guest_id": "guest.id",
+            "room_id": "room.id",
+            "nights": "nights",
+            "status": "active"
+          },
+          "decision_ref": "D1"
+        },
+        {
+          "target": "Room",
+          "op": "set",
+          "fields": {
+            "status": "occupied"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "room is currently occupied",
+          "behavior": "reject",
+          "error_name": "RoomOccupiedError",
+          "decision_ref": "D4"
+        },
+        {
+          "id": "E2",
+          "when": "guest email or room number does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Guest",
+        "Room"
+      ],
+      "writes": [
+        "Reservation",
+        "Room"
+      ]
+    },
+    {
+      "name": "checkout",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "`hotel checkout --reservation-id <int>`",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "reservation_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Reservation"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Reservation with reservation_id exists",
+          "source": "`hotel checkout --reservation-id <int>`",
+          "decision_ref": "D4"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Reservation",
+          "op": "set",
+          "fields": {
+            "status": "completed"
+          },
+          "decision_ref": null
+        },
+        {
+          "target": "Room",
+          "op": "set",
+          "fields": {
+            "status": "available"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "reservation_id does not exist",
+          "behavior": "reject",
+          "error_name": "ReservationNotFoundError",
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Reservation",
+        "Room"
+      ],
+      "writes": [
+        "Reservation",
+        "Room"
+      ]
+    },
+    {
+      "name": "delete_room",
+      "kind": "command",
+      "origin": "candidate",
+      "source": "A room cannot be deleted or taken out of service while an active reservation exists for it.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "room_number",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "No active Reservation references the room",
+          "source": "A room cannot be deleted or taken out of service while an active reservation exists for it.",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Room",
+          "op": "delete",
+          "fields": {},
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "an active reservation exists for the room",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Reservation",
+        "Room"
+      ],
+      "writes": [
+        "Room"
+      ]
+    },
+    {
+      "name": "take_room_out_of_service",
+      "kind": "command",
+      "origin": "candidate",
+      "source": "A room cannot be deleted or taken out of service while an active reservation exists for it.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "room_number",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "Room"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "No active Reservation references the room",
+          "source": "A room cannot be deleted or taken out of service while an active reservation exists for it.",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Room",
+          "op": "set",
+          "fields": {
+            "status": "out_of_service"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "an active reservation exists for the room",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Reservation",
+        "Room"
+      ],
+      "writes": [
+        "Room"
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "Room.number values are unique across rooms and Guest.email values are unique across guests.",
+      "origin": "explicit",
+      "source": "Room numbers and guest emails must be unique.",
+      "decision_ref": null
+    },
+    {
+      "id": "I2",
+      "statement": "A room with an active reservation cannot be deleted or taken out of service.",
+      "origin": "explicit",
+      "source": "A room cannot be deleted or taken out of service while an active reservation exists for it.",
+      "decision_ref": "D2"
+    },
+    {
+      "id": "I3",
+      "statement": "A room that is currently occupied cannot be reserved.",
+      "origin": "explicit",
+      "source": "A room cannot be reserved if it is currently occupied.",
+      "decision_ref": "D1"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "How should room occupancy and out-of-service state be represented and updated?",
+      "context": "The prompt refers to currently occupied rooms and rooms taken out of service but does not define stored statuses or whether occupancy is derived from reservations.",
+      "source": "A room cannot be reserved if it is currently occupied.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Store a RoomStatus enum with available, occupied, and out_of_service values.",
+          "consequences": "Reserve and checkout update room status explicitly and out-of-service is a distinct persisted state."
+        },
+        {
+          "id": "D1.b",
+          "label": "Derive occupied status from whether an active reservation references the room, storing only an out_of_service flag.",
+          "consequences": "Room occupancy always matches reservations and reservation queries determine availability."
+        },
+        {
+          "id": "D1.c",
+          "label": "Store separate occupied and out_of_service boolean flags on Room.",
+          "consequences": "Both flags must be kept consistent with reservation lifecycle operations."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "How are room deletion and taking a room out of service exposed given they are absent from the command list?",
+      "context": "Rules restrict deleting or taking rooms out of service but the listed CLI commands do not include commands for those actions.",
+      "source": "A room cannot be deleted or taken out of service while an active reservation exists for it.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Add CLI commands for deleting a room and taking a room out of service.",
+          "consequences": "The CLI surface expands with commands, arguments, confirmation behavior, and error outputs."
+        },
+        {
+          "id": "D2.b",
+          "label": "Provide a single room status command that can mark a room out of service or removed.",
+          "consequences": "One command changes room lifecycle state and enforces the active-reservation restriction."
+        },
+        {
+          "id": "D2.c",
+          "label": "Do not expose these actions through the CLI and enforce the restriction only in the data model.",
+          "consequences": "The listed commands remain unchanged; deletion and service status are managed outside the CLI."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What persistence mechanism should the CLI use?",
+      "context": "The prompt does not specify storage, database, or file persistence for hotel data.",
+      "source": "Build a Python CLI tool (`hotel`) to manage boutique hotel rooms and guest reservations.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Persist rooms, guests, and reservations in SQLite.",
+          "consequences": "The tool defines a schema and tests persistence across invocations."
+        },
+        {
+          "id": "D3.b",
+          "label": "Persist data in JSON or other local files.",
+          "consequences": "The tool manages file reads, atomic writes, and file locking."
+        },
+        {
+          "id": "D3.c",
+          "label": "Keep data in memory only during one CLI process.",
+          "consequences": "Data is lost between invocations; commands cannot share state across calls."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How should named errors map to failure conditions and what errors apply to other failures?",
+      "context": "The prompt names three error classes and says when appropriate without mapping every failure case, such as duplicate guest emails or unknown rooms.",
+      "source": "Raise `RoomOccupiedError`, `DuplicateRoomError`, or `ReservationNotFoundError` when appropriate.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Use RoomOccupiedError for occupied-room reserve, DuplicateRoomError for duplicate room number and guest email, ReservationNotFoundError for unknown checkout id, and generic errors elsewhere.",
+          "consequences": "Both uniqueness failures share DuplicateRoomError and missing references use generic errors."
+        },
+        {
+          "id": "D4.b",
+          "label": "Use each named error for its literal domain condition, with DuplicateRoomError only for room number and a separate error for duplicate email or missing references.",
+          "consequences": "Additional error types or messages cover cases not named by the prompt."
+        },
+        {
+          "id": "D4.c",
+          "label": "Use the named errors where they directly match and CLI-friendly messages with non-zero exit codes for all other failures.",
+          "consequences": "The CLI error contract includes message formatting and exit statuses beyond exception class names."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "What validation, output format, and list semantics should the CLI commands use?",
+      "context": "The prompt gives command syntax but not validation rules such as positive nights or rate, required vs optional category filtering, or output formatting.",
+      "source": "`hotel room list --category <str>`",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Require all declared options, validate positive nights and rate, and print human-readable table output.",
+          "consequences": "The CLI rejects invalid inputs with explanatory errors and formats list results as text tables."
+        },
+        {
+          "id": "D5.b",
+          "label": "Allow category filtering to be optional and print structured line-oriented output.",
+          "consequences": "list without category returns all rooms and output is stable for scripts."
+        },
+        {
+          "id": "D5.c",
+          "label": "Emit JSON output from list commands and validate inputs with basic type checks.",
+          "consequences": "The CLI supports machine-readable output and documents JSON schemas."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "What atomicity and concurrency guarantees apply to multi-step operations such as reserve and checkout?",
+      "context": "The prompt requires reserve to occupy a room and checkout to complete a reservation and free a room but does not specify transaction behavior or concurrent CLI invocations.",
+      "source": "Checking out marks the reservation completed and frees the room.",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "Wrap reserve and checkout in single transactions with locked writes.",
+          "consequences": "Reservation creation plus room status update and checkout status plus room release commit atomically."
+        },
+        {
+          "id": "D6.b",
+          "label": "Serialize CLI operations through a lock file or single-process constraint.",
+          "consequences": "Concurrent invocations wait or fail fast, and storage writes need not implement multi-row transactions."
+        },
+        {
+          "id": "D6.c",
+          "label": "Write each record sequentially without explicit transaction guarantees.",
+          "consequences": "A failure midway through reserve or checkout can leave room status and reservation state inconsistent."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Build a Python CLI tool (`hotel`) to manage boutique hotel rooms and guest reservations.",
+      "meaning": "Deliver a Python CLI named hotel for managing rooms, guests, and reservations.",
+      "realized_by": [
+        "constraint:C1",
+        "constraint:C2",
+        "entity:Room",
+        "entity:Guest",
+        "entity:Reservation",
+        "decision:D3",
+        "decision:D5"
+      ],
+      "test": "Invoke the hotel CLI under Python and confirm the listed room, guest, reserve, and checkout commands are available."
+    },
+    {
+      "id": "O2",
+      "quote": "`hotel room add --number <str> --category <str> --rate <float>`",
+      "meaning": "Provide a room-add command accepting number, category, and rate inputs.",
+      "realized_by": [
+        "operation:add_room",
+        "entity:Room"
+      ],
+      "test": "Run hotel room add with sample values and verify a room is created with the given number, category, and rate."
+    },
+    {
+      "id": "O3",
+      "quote": "`hotel room list --category <str>`",
+      "meaning": "Provide a room-list command filtering rooms by category.",
+      "realized_by": [
+        "operation:list_rooms",
+        "decision:D5"
+      ],
+      "test": "Add rooms in two categories and run hotel room list --category for one category and verify only matching rooms appear."
+    },
+    {
+      "id": "O4",
+      "quote": "`hotel guest register --name <str> --email <str>`",
+      "meaning": "Provide a guest-registration command accepting name and email.",
+      "realized_by": [
+        "operation:register_guest",
+        "entity:Guest"
+      ],
+      "test": "Register a guest and verify the guest is stored with the given name and email."
+    },
+    {
+      "id": "O5",
+      "quote": "`hotel reserve --guest-email <str> --room-number <str> --nights <int>`",
+      "meaning": "Provide a reserve command accepting guest email, room number, and nights.",
+      "realized_by": [
+        "operation:reserve_room",
+        "entity:Reservation"
+      ],
+      "test": "Reserve a free room for a registered guest and verify an active reservation with the given nights is created."
+    },
+    {
+      "id": "O6",
+      "quote": "`hotel checkout --reservation-id <int>`",
+      "meaning": "Provide a checkout command accepting a reservation identifier.",
+      "realized_by": [
+        "operation:checkout",
+        "entity:Reservation"
+      ],
+      "test": "Check out an active reservation by id and verify the command succeeds and completes it."
+    },
+    {
+      "id": "O7",
+      "quote": "Room numbers and guest emails must be unique.",
+      "meaning": "Enforce uniqueness of room numbers and guest emails.",
+      "realized_by": [
+        "invariant:I1",
+        "field:Room.number",
+        "field:Guest.email",
+        "operation:add_room",
+        "operation:register_guest"
+      ],
+      "test": "Attempt to add a duplicate room number and register a duplicate guest email and verify both are rejected with duplicate errors."
+    },
+    {
+      "id": "O8",
+      "quote": "A room cannot be reserved if it is currently occupied.",
+      "meaning": "Reject reservation attempts for occupied rooms.",
+      "realized_by": [
+        "invariant:I3",
+        "operation:reserve_room",
+        "field:Room.status",
+        "decision:D1"
+      ],
+      "test": "Reserve a room, then attempt a second reservation for it and verify RoomOccupiedError is raised."
+    },
+    {
+      "id": "O9",
+      "quote": "A room cannot be deleted or taken out of service while an active reservation exists for it.",
+      "meaning": "Reject deleting or taking a room out of service while it has an active reservation.",
+      "realized_by": [
+        "invariant:I2",
+        "operation:delete_room",
+        "operation:take_room_out_of_service",
+        "decision:D2"
+      ],
+      "test": "Create an active reservation for a room, attempt deletion and out-of-service changes, and verify both are rejected."
+    },
+    {
+      "id": "O10",
+      "quote": "Checking out marks the reservation completed and frees the room.",
+      "meaning": "Checkout changes the reservation to completed and makes the room available again.",
+      "realized_by": [
+        "operation:checkout",
+        "enum:ReservationStatus",
+        "field:Room.status",
+        "decision:D1"
+      ],
+      "test": "Check out an active reservation and verify reservation status becomes completed and the room can be reserved again."
+    },
+    {
+      "id": "O11",
+      "quote": "Raise `RoomOccupiedError`, `DuplicateRoomError`, or `ReservationNotFoundError` when appropriate.",
+      "meaning": "Raise the named error types for matching failure conditions.",
+      "realized_by": [
+        "operation:reserve_room",
+        "operation:add_room",
+        "operation:register_guest",
+        "operation:checkout",
+        "decision:D4"
+      ],
+      "test": "Trigger occupied-room reservation, duplicate room or guest data, and unknown reservation checkout and verify appropriate named errors or documented mappings occur."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: provide a Python CLI named hotel for rooms, guests, and reservations.",
+    "Display/documentation only: register rooms and guests with unique identifiers.",
+    "Display/documentation only: reserve free rooms, prevent occupied reservations, and prevent deletion or out-of-service changes during active reservations.",
+    "Display/documentation only: check out reservations, mark them completed, free rooms, and raise the named errors when appropriate."
+  ]
+}

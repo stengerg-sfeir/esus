@@ -1,0 +1,2535 @@
+{
+  "prompt_id": "initial/prompt_library_system",
+  "source_file": "prompts/initial/prompt_library_system.txt",
+  "prompt": "Create a multi-module Python library management system with the following features:\n\n1. **Book model** — id, title, isbn (unique), published_year, available_copies (default 1)\n2. **Author model** — id, name, birth_year, biography\n3. **Member model** — id, name, email (unique), membership_date, is_active (default True)\n4. **Loan model** — id, book_id (FK), member_id (FK), loan_date, due_date, return_date (nullable), status (active/returned/overdue)\n5. **BookRepository** — SQLite storage with CRUD + search by title/author/isbn + filtering by available copies\n6. **AuthorRepository** — SQLite storage with CRUD + find books by author\n7. **MemberRepository** — SQLite storage with CRUD + find active/inactive members\n8. **LoanRepository** — SQLite storage with CRUD + find active loans, overdue loans, member loan history, book loan history\n9. **LibraryService** — business logic:\n   - borrow_book(member_id, book_id): checks availability, creates loan, decrements copies\n   - return_book(loan_id): sets return_date, updates status, increments copies\n   - get_overdue_loans(): returns loans past due_date\n   - renew_membership(member_id): toggles is_active\n   - search_books(query): searches across title/author/isbn\n10. **CLI interface using click** with commands:\n   - `library book add --title --isbn --author-id --published-year --copies`\n   - `library book list [--author] [--available-only]`\n   - `library book search --query`\n   - `library member add --name --email`\n   - `library member list [--active-only]`\n   - `library borrow --member-id --book-id`\n   - `library return --loan-id`\n   - `library overdue`\n   - `library member history --member-id`\n\nUse type hints throughout. Use SQLite with foreign keys enabled. The database schema must enforce referential integrity with CASCADE deletes. Follow clean architecture with proper separation of concerns. All IDs must be auto-incremented primary keys that are optional (default None) in the domain models.\n\n## Explicit behavior for the ESUS generation test\n\nTreat these details as requirements, not implementation choices:\n\n- Every `Book` has exactly one required `author_id: int` foreign key to `Author.id`. Deleting an author cascades to that author's books; deleting a book cascades to its loans.\n- Add `library author add --name --birth-year [--biography]` so the CLI can create an author before a book. `--biography` is optional text.\n- `library book add --author-id` requires an integer author ID. `--copies` is optional and defaults to one. `library book list --author` accepts an integer author ID and filters on `Book.author_id`.\n- `--available-only` is a no-value boolean flag. When present, it returns books with at least one available copy; when absent, it does not filter by copy count.\n- `library book search --query` performs case-insensitive substring matching across book title, author name, and ISBN. Return each book once even if multiple fields match. An ISBN miss returns an empty list.\n- `Member.membership_date` defaults to today's date when a member is created, so `library member add --name --email` is sufficient. New members start active.\n- A new loan is due 14 calendar days after its loan date. `LibraryService` computes the due date from a date value and passes it to the repository; the repository must not derive dates from `published_year`.\n- Zero available copies is valid. Reject only negative copy counts. Borrowing the final copy leaves the count at zero.\n- A loan is overdue when `due_date < today` and `return_date is None`. A late loan may still be returned. Returning sets `return_date` to today, sets status to `returned`, and restores exactly one available copy.\n- Returning an already returned loan raises `AlreadyReturnedLoanError` and changes neither the loan nor inventory. Include that error in the declared error set.\n- Without a background scheduler, report overdue status as a derived read result while the stored status remains `active` until the loan is returned.\n- Borrowing and returning each perform all related writes in one SQLite transaction. If any write fails, roll back every write in that operation.\n- When an ID field defaults to `None`, annotate it `int | None`. Preserve SQLite auto-increment for IDs and enforce the declared unique ISBN and email constraints.",
+  "model": {
+    "entities": [
+      {
+        "name": "Book",
+        "origin": "explicit",
+        "source": "1. **Book model** — id, title, isbn (unique), published_year, available_copies (default 1)",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": false,
+            "unique": true,
+            "primary_key": true,
+            "origin": "explicit",
+            "source": "All IDs must be auto-incremented primary keys that are optional (default None) in the domain models.",
+            "decision_ref": null
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "1. **Book model** — id, title, isbn (unique), published_year, available_copies (default 1)",
+            "decision_ref": null
+          },
+          {
+            "name": "isbn",
+            "type": "string",
+            "required": true,
+            "unique": true,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "1. **Book model** — id, title, isbn (unique), published_year, available_copies (default 1)",
+            "decision_ref": null
+          },
+          {
+            "name": "published_year",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "1. **Book model** — id, title, isbn (unique), published_year, available_copies (default 1)",
+            "decision_ref": null
+          },
+          {
+            "name": "available_copies",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "available_copies (default 1)",
+            "decision_ref": null
+          },
+          {
+            "name": "author_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Every `Book` has exactly one required `author_id: int` foreign key to `Author.id`.",
+            "decision_ref": null
+          }
+        ]
+      },
+      {
+        "name": "Author",
+        "origin": "explicit",
+        "source": "2. **Author model** — id, name, birth_year, biography",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": false,
+            "unique": true,
+            "primary_key": true,
+            "origin": "explicit",
+            "source": "All IDs must be auto-incremented primary keys that are optional (default None) in the domain models.",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "2. **Author model** — id, name, birth_year, biography",
+            "decision_ref": null
+          },
+          {
+            "name": "birth_year",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "2. **Author model** — id, name, birth_year, biography",
+            "decision_ref": null
+          },
+          {
+            "name": "biography",
+            "type": "text",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "`--biography` is optional text.",
+            "decision_ref": null
+          }
+        ]
+      },
+      {
+        "name": "Member",
+        "origin": "explicit",
+        "source": "3. **Member model** — id, name, email (unique), membership_date, is_active (default True)",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": false,
+            "unique": true,
+            "primary_key": true,
+            "origin": "explicit",
+            "source": "All IDs must be auto-incremented primary keys that are optional (default None) in the domain models.",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "3. **Member model** — id, name, email (unique), membership_date, is_active (default True)",
+            "decision_ref": null
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "required": true,
+            "unique": true,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "3. **Member model** — id, name, email (unique), membership_date, is_active (default True)",
+            "decision_ref": null
+          },
+          {
+            "name": "membership_date",
+            "type": "date",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "`Member.membership_date` defaults to today's date when a member is created, so `library member add --name --email` is sufficient.",
+            "decision_ref": null
+          },
+          {
+            "name": "is_active",
+            "type": "boolean",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "is_active (default True)",
+            "decision_ref": null
+          }
+        ]
+      },
+      {
+        "name": "Loan",
+        "origin": "explicit",
+        "source": "4. **Loan model** — id, book_id (FK), member_id (FK), loan_date, due_date, return_date (nullable), status (active/returned/overdue)",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": false,
+            "unique": true,
+            "primary_key": true,
+            "origin": "explicit",
+            "source": "All IDs must be auto-incremented primary keys that are optional (default None) in the domain models.",
+            "decision_ref": null
+          },
+          {
+            "name": "book_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "4. **Loan model** — id, book_id (FK), member_id (FK), loan_date, due_date, return_date (nullable), status (active/returned/overdue)",
+            "decision_ref": null
+          },
+          {
+            "name": "member_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "4. **Loan model** — id, book_id (FK), member_id (FK), loan_date, due_date, return_date (nullable), status (active/returned/overdue)",
+            "decision_ref": null
+          },
+          {
+            "name": "loan_date",
+            "type": "date",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "4. **Loan model** — id, book_id (FK), member_id (FK), loan_date, due_date, return_date (nullable), status (active/returned/overdue)",
+            "decision_ref": null
+          },
+          {
+            "name": "due_date",
+            "type": "date",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "A new loan is due 14 calendar days after its loan date.",
+            "decision_ref": null
+          },
+          {
+            "name": "return_date",
+            "type": "date",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "return_date (nullable)",
+            "decision_ref": null
+          },
+          {
+            "name": "status",
+            "type": "enum:LoanStatus",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "4. **Loan model** — id, book_id (FK), member_id (FK), loan_date, due_date, return_date (nullable), status (active/returned/overdue)",
+            "decision_ref": null
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Book",
+        "field": "author_id",
+        "to": "Author",
+        "cardinality": "many_to_one",
+        "origin": "explicit",
+        "source": "Every `Book` has exactly one required `author_id: int` foreign key to `Author.id`.",
+        "decision_ref": null
+      },
+      {
+        "from": "Loan",
+        "field": "book_id",
+        "to": "Book",
+        "cardinality": "many_to_one",
+        "origin": "explicit",
+        "source": "book_id (FK)",
+        "decision_ref": null
+      },
+      {
+        "from": "Loan",
+        "field": "member_id",
+        "to": "Member",
+        "cardinality": "many_to_one",
+        "origin": "explicit",
+        "source": "member_id (FK)",
+        "decision_ref": "D6"
+      }
+    ],
+    "enums": [
+      {
+        "name": "LoanStatus",
+        "entity": "Loan",
+        "field": "status",
+        "values": [
+          "active",
+          "returned",
+          "overdue"
+        ],
+        "origin": "explicit",
+        "source": "status (active/returned/overdue)",
+        "decision_ref": null
+      }
+    ]
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "Build the system as a multi-module Python library management system.",
+      "origin": "explicit",
+      "source": "Create a multi-module Python library management system with the following features:",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "quality",
+      "statement": "Use type hints throughout.",
+      "origin": "explicit",
+      "source": "Use type hints throughout.",
+      "decision_ref": null
+    },
+    {
+      "id": "C3",
+      "kind": "persistence",
+      "statement": "Use SQLite with foreign keys enabled.",
+      "origin": "explicit",
+      "source": "Use SQLite with foreign keys enabled.",
+      "decision_ref": null
+    },
+    {
+      "id": "C4",
+      "kind": "persistence",
+      "statement": "The database schema enforces referential integrity with CASCADE deletes.",
+      "origin": "explicit",
+      "source": "The database schema must enforce referential integrity with CASCADE deletes.",
+      "decision_ref": null
+    },
+    {
+      "id": "C5",
+      "kind": "architecture",
+      "statement": "Follow clean architecture with proper separation of concerns.",
+      "origin": "explicit",
+      "source": "Follow clean architecture with proper separation of concerns.",
+      "decision_ref": null
+    },
+    {
+      "id": "C6",
+      "kind": "persistence",
+      "statement": "All IDs are auto-incremented primary keys that are optional (default None) in the domain models.",
+      "origin": "explicit",
+      "source": "All IDs must be auto-incremented primary keys that are optional (default None) in the domain models.",
+      "decision_ref": null
+    },
+    {
+      "id": "C7",
+      "kind": "quality",
+      "statement": "When an ID field defaults to None, annotate it int | None.",
+      "origin": "explicit",
+      "source": "When an ID field defaults to `None`, annotate it `int | None`.",
+      "decision_ref": null
+    },
+    {
+      "id": "C8",
+      "kind": "persistence",
+      "statement": "Preserve SQLite auto-increment for IDs and enforce the declared unique ISBN and email constraints.",
+      "origin": "explicit",
+      "source": "Preserve SQLite auto-increment for IDs and enforce the declared unique ISBN and email constraints.",
+      "decision_ref": null
+    },
+    {
+      "id": "C9",
+      "kind": "interface",
+      "statement": "CLI interface uses click with the listed commands.",
+      "origin": "explicit",
+      "source": "10. **CLI interface using click** with commands:",
+      "decision_ref": null
+    },
+    {
+      "id": "C10",
+      "kind": "persistence",
+      "statement": "Deleting an author cascades to that author's books; deleting a book cascades to its loans.",
+      "origin": "explicit",
+      "source": "Deleting an author cascades to that author's books; deleting a book cascades to its loans.",
+      "decision_ref": null
+    },
+    {
+      "id": "C11",
+      "kind": "other",
+      "statement": "Treat the explicit behavior section as requirements, not implementation choices.",
+      "origin": "explicit",
+      "source": "Treat these details as requirements, not implementation choices:",
+      "decision_ref": null
+    },
+    {
+      "id": "C12",
+      "kind": "persistence",
+      "statement": "Borrowing and returning each perform all related writes in one SQLite transaction and roll back every write if any write fails.",
+      "origin": "explicit",
+      "source": "Borrowing and returning each perform all related writes in one SQLite transaction. If any write fails, roll back every write in that operation.",
+      "decision_ref": null
+    },
+    {
+      "id": "C13",
+      "kind": "architecture",
+      "statement": "LibraryService computes the due date from a date value and passes it to the repository; the repository must not derive dates from published_year.",
+      "origin": "explicit",
+      "source": "`LibraryService` computes the due date from a date value and passes it to the repository; the repository must not derive dates from `published_year`.",
+      "decision_ref": null
+    },
+    {
+      "id": "C14",
+      "kind": "architecture",
+      "statement": "BookRepository provides SQLite storage with CRUD, search by title/author/isbn, and filtering by available copies.",
+      "origin": "explicit",
+      "source": "5. **BookRepository** — SQLite storage with CRUD + search by title/author/isbn + filtering by available copies",
+      "decision_ref": null
+    },
+    {
+      "id": "C15",
+      "kind": "architecture",
+      "statement": "LibraryService contains the listed business logic methods.",
+      "origin": "explicit",
+      "source": "9. **LibraryService** — business logic:",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "create_author",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "library author add --name --birth-year [--biography]",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "birth_year",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "biography",
+            "type": "text",
+            "required": false,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Author"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Author",
+          "op": "create",
+          "fields": {
+            "name": "name",
+            "birth_year": "birth_year",
+            "biography": "biography"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "required author input is missing or invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "Author"
+      ]
+    },
+    {
+      "name": "read_authors",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "6. **AuthorRepository** — SQLite storage with CRUD + find books by author",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [],
+        "returns": "list<Author>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Author"
+      ],
+      "writes": []
+    },
+    {
+      "name": "update_author",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "6. **AuthorRepository** — SQLite storage with CRUD + find books by author",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "author_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D3"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The author with author_id exists.",
+          "source": "6. **AuthorRepository** — SQLite storage with CRUD + find books by author",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Author",
+          "op": "set",
+          "fields": [],
+          "decision_ref": "D3"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "author_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Author"
+      ],
+      "writes": [
+        "Author"
+      ]
+    },
+    {
+      "name": "delete_author",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Deleting an author cascades to that author's books; deleting a book cascades to its loans.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "author_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Author",
+          "op": "delete",
+          "decision_ref": null
+        },
+        {
+          "target": "Book",
+          "op": "delete",
+          "decision_ref": null
+        },
+        {
+          "target": "Loan",
+          "op": "delete",
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "author_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Author",
+        "Book",
+        "Loan"
+      ],
+      "writes": [
+        "Author",
+        "Book",
+        "Loan"
+      ]
+    },
+    {
+      "name": "find_books_by_author",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "6. **AuthorRepository** — SQLite storage with CRUD + find books by author",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "author_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "list<Book>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "author_id does not exist",
+          "behavior": "follow D2",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Author",
+        "Book"
+      ],
+      "writes": []
+    },
+    {
+      "name": "create_book",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "library book add --title --isbn --author-id --published-year --copies",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "isbn",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "author_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "published_year",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "copies",
+            "type": "int",
+            "required": false,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Book"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "author_id refers to an existing Author.",
+          "source": "Every `Book` has exactly one required `author_id: int` foreign key to `Author.id`.",
+          "decision_ref": "D2"
+        },
+        {
+          "id": "P2",
+          "condition": "copies, when supplied, is not negative; zero is valid.",
+          "source": "Reject only negative copy counts.",
+          "decision_ref": "D2"
+        },
+        {
+          "id": "P3",
+          "condition": "isbn is unique among books.",
+          "source": "Preserve SQLite auto-increment for IDs and enforce the declared unique ISBN and email constraints.",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Book",
+          "op": "create",
+          "fields": {
+            "title": "title",
+            "isbn": "isbn",
+            "published_year": "published_year",
+            "available_copies": "copies (default 1)",
+            "author_id": "author_id"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "author_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        },
+        {
+          "id": "E2",
+          "when": "copies is negative",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        },
+        {
+          "id": "E3",
+          "when": "isbn already exists",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Author",
+        "Book"
+      ],
+      "writes": [
+        "Book"
+      ]
+    },
+    {
+      "name": "list_books",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "library book list [--author] [--available-only]",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "author_id",
+            "type": "int",
+            "required": false,
+            "decision_ref": null
+          },
+          {
+            "name": "available_only",
+            "type": "boolean",
+            "required": false,
+            "decision_ref": null
+          }
+        ],
+        "returns": "list<Book>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Book"
+      ],
+      "writes": []
+    },
+    {
+      "name": "search_books",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "search_books(query): searches across title/author/isbn",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "query",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "list<Book>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Book",
+        "Author"
+      ],
+      "writes": []
+    },
+    {
+      "name": "update_book",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "5. **BookRepository** — SQLite storage with CRUD + search by title/author/isbn + filtering by available copies",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "book_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D3"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The book with book_id exists.",
+          "source": "5. **BookRepository** — SQLite storage with CRUD + search by title/author/isbn + filtering by available copies",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Book",
+          "op": "set",
+          "fields": [],
+          "decision_ref": "D3"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "book_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        },
+        {
+          "id": "E2",
+          "when": "data violates repository update rules or constraints",
+          "behavior": "follow D3",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Book"
+      ],
+      "writes": [
+        "Book"
+      ]
+    },
+    {
+      "name": "delete_book",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "deleting a book cascades to its loans.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "book_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Book",
+          "op": "delete",
+          "decision_ref": null
+        },
+        {
+          "target": "Loan",
+          "op": "delete",
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "book_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Book",
+        "Loan"
+      ],
+      "writes": [
+        "Book",
+        "Loan"
+      ]
+    },
+    {
+      "name": "create_member",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "library member add --name --email",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Member"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Member",
+          "op": "create",
+          "fields": {
+            "name": "name",
+            "email": "email",
+            "membership_date": "today",
+            "is_active": "true"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "email already exists",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        },
+        {
+          "id": "E2",
+          "when": "required member input is missing or invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Member"
+      ],
+      "writes": [
+        "Member"
+      ]
+    },
+    {
+      "name": "list_members",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "library member list [--active-only]",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "active_only",
+            "type": "boolean",
+            "required": false,
+            "decision_ref": null
+          }
+        ],
+        "returns": "list<Member>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Member"
+      ],
+      "writes": []
+    },
+    {
+      "name": "find_members_by_active_status",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "7. **MemberRepository** — SQLite storage with CRUD + find active/inactive members",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "active",
+            "type": "boolean",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "list<Member>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Member"
+      ],
+      "writes": []
+    },
+    {
+      "name": "update_member",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "7. **MemberRepository** — SQLite storage with CRUD + find active/inactive members",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "member_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D3"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The member with member_id exists.",
+          "source": "7. **MemberRepository** — SQLite storage with CRUD + find active/inactive members",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Member",
+          "op": "set",
+          "fields": [],
+          "decision_ref": "D3"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "member_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Member"
+      ],
+      "writes": [
+        "Member"
+      ]
+    },
+    {
+      "name": "delete_member",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "7. **MemberRepository** — SQLite storage with CRUD + find active/inactive members",
+      "decision_ref": "D6",
+      "signature": {
+        "inputs": [
+          {
+            "name": "member_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Member",
+          "op": "delete",
+          "decision_ref": "D6"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "member_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        },
+        {
+          "id": "E2",
+          "when": "loans reference the member",
+          "behavior": "follow D6",
+          "error_name": null,
+          "decision_ref": "D6"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Member",
+        "Loan"
+      ],
+      "writes": [
+        "Member",
+        "Loan"
+      ]
+    },
+    {
+      "name": "member_loan_history",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "library member history --member-id",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "member_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "list<Loan>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "member_id does not exist",
+          "behavior": "follow D2",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Member",
+        "Loan"
+      ],
+      "writes": []
+    },
+    {
+      "name": "renew_membership",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "renew_membership(member_id): toggles is_active",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "member_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The member with member_id exists.",
+          "source": "renew_membership(member_id): toggles is_active",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Member",
+          "op": "set",
+          "fields": {
+            "is_active": "negation of current is_active"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "member_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Member"
+      ],
+      "writes": [
+        "Member"
+      ]
+    },
+    {
+      "name": "create_loan",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "8. **LoanRepository** — SQLite storage with CRUD + find active loans, overdue loans, member loan history, book loan history",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D3"
+          }
+        ],
+        "returns": "Loan"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Loan",
+          "op": "create",
+          "fields": {
+            "data": "data"
+          },
+          "decision_ref": "D3"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "loan creation violates repository rules or constraints",
+          "behavior": "follow D3",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Book",
+        "Member"
+      ],
+      "writes": [
+        "Loan"
+      ]
+    },
+    {
+      "name": "read_loans",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "8. **LoanRepository** — SQLite storage with CRUD + find active loans, overdue loans, member loan history, book loan history",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [],
+        "returns": "list<Loan>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Loan"
+      ],
+      "writes": []
+    },
+    {
+      "name": "update_loan",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "8. **LoanRepository** — SQLite storage with CRUD + find active loans, overdue loans, member loan history, book loan history",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "loan_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D3"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The loan with loan_id exists.",
+          "source": "8. **LoanRepository** — SQLite storage with CRUD + find active loans, overdue loans, member loan history, book loan history",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Loan",
+          "op": "set",
+          "fields": [],
+          "decision_ref": "D3"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "loan_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Loan"
+      ],
+      "writes": [
+        "Loan"
+      ]
+    },
+    {
+      "name": "delete_loan",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "8. **LoanRepository** — SQLite storage with CRUD + find active loans, overdue loans, member loan history, book loan history",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "loan_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Loan",
+          "op": "delete",
+          "decision_ref": "D3"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "loan_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Loan"
+      ],
+      "writes": [
+        "Loan"
+      ]
+    },
+    {
+      "name": "borrow_book",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "borrow_book(member_id, book_id): checks availability, creates loan, decrements copies",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "member_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "book_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The member and book exist.",
+          "source": "borrow_book(member_id, book_id): checks availability, creates loan, decrements copies",
+          "decision_ref": "D2"
+        },
+        {
+          "id": "P2",
+          "condition": "Book.available_copies is at least 1; borrowing the final copy is allowed.",
+          "source": "checks availability, creates loan, decrements copies",
+          "decision_ref": "D2"
+        },
+        {
+          "id": "P3",
+          "condition": "Loan date is determined per D1 and due_date equals loan_date plus 14 calendar days.",
+          "source": "A new loan is due 14 calendar days after its loan date.",
+          "decision_ref": "D1"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Loan",
+          "op": "create",
+          "fields": {
+            "book_id": "book_id",
+            "member_id": "member_id",
+            "loan_date": "loan_date",
+            "due_date": "due_date = loan_date + 14 days",
+            "return_date": null,
+            "status": "active"
+          },
+          "decision_ref": "D1"
+        },
+        {
+          "target": "Book",
+          "op": "decrement",
+          "fields": {
+            "available_copies": 1
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "book or member does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        },
+        {
+          "id": "E2",
+          "when": "book has zero available copies",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "required",
+      "reads": [
+        "Book",
+        "Member"
+      ],
+      "writes": [
+        "Loan",
+        "Book"
+      ]
+    },
+    {
+      "name": "return_book",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "return_book(loan_id): sets return_date, updates status, increments copies",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "loan_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The loan with loan_id exists.",
+          "source": "return_book(loan_id): sets return_date, updates status, increments copies",
+          "decision_ref": "D2"
+        },
+        {
+          "id": "P2",
+          "condition": "The loan has not already been returned; a late loan may still be returned.",
+          "source": "Returning an already returned loan raises `AlreadyReturnedLoanError` and changes neither the loan nor inventory.",
+          "decision_ref": null
+        }
+      ],
+      "effects": [
+        {
+          "target": "Loan",
+          "op": "set",
+          "fields": {
+            "return_date": "today",
+            "status": "returned"
+          },
+          "decision_ref": "D1"
+        },
+        {
+          "target": "Book",
+          "op": "increment",
+          "fields": {
+            "available_copies": 1
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "loan is already returned",
+          "behavior": "reject",
+          "error_name": "AlreadyReturnedLoanError",
+          "decision_ref": null
+        },
+        {
+          "id": "E2",
+          "when": "loan_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "required",
+      "reads": [
+        "Loan",
+        "Book"
+      ],
+      "writes": [
+        "Loan",
+        "Book"
+      ]
+    },
+    {
+      "name": "get_overdue_loans",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "get_overdue_loans(): returns loans past due_date",
+      "decision_ref": "D5",
+      "signature": {
+        "inputs": [],
+        "returns": "list<Loan>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Loan"
+      ],
+      "writes": []
+    },
+    {
+      "name": "find_active_loans",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "8. **LoanRepository** — SQLite storage with CRUD + find active loans, overdue loans, member loan history, book loan history",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [],
+        "returns": "list<Loan>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Loan"
+      ],
+      "writes": []
+    },
+    {
+      "name": "book_loan_history",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "book loan history",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "book_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "list<Loan>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "book_id does not exist",
+          "behavior": "follow D2",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Book",
+        "Loan"
+      ],
+      "writes": []
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "Zero available copies is valid; only negative copy counts are rejected.",
+      "origin": "explicit",
+      "source": "Zero available copies is valid. Reject only negative copy counts.",
+      "decision_ref": null
+    },
+    {
+      "id": "I2",
+      "statement": "Borrowing the final available copy leaves available_copies at zero.",
+      "origin": "explicit",
+      "source": "Borrowing the final copy leaves the count at zero.",
+      "decision_ref": null
+    },
+    {
+      "id": "I3",
+      "statement": "A loan is overdue when due_date < today and return_date is None.",
+      "origin": "explicit",
+      "source": "A loan is overdue when `due_date < today` and `return_date is None`.",
+      "decision_ref": null
+    },
+    {
+      "id": "I4",
+      "statement": "A late loan may still be returned.",
+      "origin": "explicit",
+      "source": "A late loan may still be returned.",
+      "decision_ref": null
+    },
+    {
+      "id": "I5",
+      "statement": "Without a background scheduler, overdue status is a derived read result while stored Loan.status remains active until the loan is returned.",
+      "origin": "explicit",
+      "source": "Without a background scheduler, report overdue status as a derived read result while the stored status remains `active` until the loan is returned.",
+      "decision_ref": null
+    },
+    {
+      "id": "I6",
+      "statement": "A new loan is due 14 calendar days after its loan date.",
+      "origin": "explicit",
+      "source": "A new loan is due 14 calendar days after its loan date.",
+      "decision_ref": null
+    },
+    {
+      "id": "I7",
+      "statement": "Every Book has exactly one required author_id: int foreign key to Author.id.",
+      "origin": "explicit",
+      "source": "Every `Book` has exactly one required `author_id: int` foreign key to `Author.id`.",
+      "decision_ref": null
+    },
+    {
+      "id": "I8",
+      "statement": "When a member is created, membership_date defaults to today's date and is_active starts true.",
+      "origin": "explicit",
+      "source": "`Member.membership_date` defaults to today's date when a member is created, so `library member add --name --email` is sufficient.",
+      "decision_ref": null
+    },
+    {
+      "id": "I9",
+      "statement": "Returning a loan sets return_date to today, sets status to returned, and restores exactly one available copy.",
+      "origin": "explicit",
+      "source": "Returning sets `return_date` to today, sets status to `returned`, and restores exactly one available copy.",
+      "decision_ref": null
+    },
+    {
+      "id": "I10",
+      "statement": "An already returned loan raises AlreadyReturnedLoanError and changes neither the loan nor inventory.",
+      "origin": "explicit",
+      "source": "Returning an already returned loan raises `AlreadyReturnedLoanError` and changes neither the loan nor inventory.",
+      "decision_ref": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "How are loan_date, membership_date, return_date, due_date, and today determined?",
+      "context": "The prompt requires due_date = loan_date + 14 calendar days, membership_date defaults to today, return_date is set to today, and overdue compares due_date < today, but does not state whether dates come from the system clock, an injected clock, or explicit inputs; borrow_book takes only member_id and book_id.",
+      "source": "A new loan is due 14 calendar days after its loan date.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Use the current system date at call time for loan_date, membership_date, return_date, and overdue checks; LibraryService computes due_date by adding 14 calendar days; tests freeze or patch the system clock.",
+          "consequences": "Requires clock control in tests; behavior depends on the actual current date."
+        },
+        {
+          "id": "D1.b",
+          "label": "Inject a clock/date provider into LibraryService with the current date as its initial provider; repository receives computed dates; CLI uses the system clock; due_date remains loan_date + 14 calendar days.",
+          "consequences": "Testable dates through injection; adds a time dependency to the service."
+        },
+        {
+          "id": "D1.c",
+          "label": "Require explicit date arguments or optional date overrides for service date operations, using today only in the CLI; due_date is computed by LibraryService from the supplied date.",
+          "consequences": "Changes service signatures; callers control dates directly."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "Which exceptions or results represent missing entities, duplicate ISBN/email, zero available copies, and negative copy counts?",
+      "context": "The prompt explicitly names AlreadyReturnedLoanError and requires including it in the declared error set, but does not specify error types, messages, or CLI exit codes for other failures.",
+      "source": "Returning an already returned loan raises `AlreadyReturnedLoanError` and changes neither the loan nor inventory. Include that error in the declared error set.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Add dedicated custom exceptions for uncovered failures (such as missing book/author/member/loan, duplicate ISBN/email, no available copies, negative copies) and map all failures to non-zero CLI exits with messages.",
+          "consequences": "Explicit error taxonomy beyond the named exception; more classes to test."
+        },
+        {
+          "id": "D2.b",
+          "label": "Use generic built-in exceptions such as ValueError, KeyError, or sqlite3.IntegrityError for non-named failures and only a dedicated AlreadyReturnedLoanError; CLI catches and prints errors with non-zero exit.",
+          "consequences": "Smaller exception surface; error types depend on implementation layer."
+        },
+        {
+          "id": "D2.c",
+          "label": "Return result objects with status/error codes from service operations and only raise AlreadyReturnedLoanError; CLI translates results into messages and exit codes.",
+          "consequences": "Mixed error mechanism; callers inspect result statuses for most failures."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What fields, preconditions, and side effects apply to repository-level CRUD operations not refined by service or CLI behavior?",
+      "context": "Each repository bullet requires SQLite storage with CRUD, but the prompt only details specific service and CLI flows; it does not state whether update_book/update_member accept partial maps, whether generic create_loan enforces borrow rules, or whether deleting or updating a Loan changes Book copies.",
+      "source": "8. **LoanRepository** — SQLite storage with CRUD + find active loans, overdue loans, member loan history, book loan history",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Repository CRUD is low-level persistence with partial update maps and direct create/delete; domain invariants such as copy counts, availability, and status transitions are enforced only by LibraryService; deleting a Loan does not change Book copies.",
+          "consequences": "Repositories stay flexible; direct repository callers can bypass business rules."
+        },
+        {
+          "id": "D3.b",
+          "label": "Repository CRUD enforces the same invariants and side effects as service flows: loan creation mirrors borrow, loan deletion/status updates restore copies, and copy updates reject negative counts.",
+          "consequences": "Safe direct repository use but duplicates service logic in repositories."
+        },
+        {
+          "id": "D3.c",
+          "label": "Expose only CRUD operations needed by services/CLI, delegating field validation to SQLite constraints and restricting Loan updates/deletes to service operations rather than direct repository CRUD.",
+          "consequences": "Reduced repository surface with explicit service-only loan mutation paths."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How are active loans defined for find_active_loans, and in what order and shape do list, search, history, and filter queries return results?",
+      "context": "The prompt distinguishes active, overdue, and returned statuses but says overdue stored status remains active; it does not define whether overdue loans count as active or specify ordering/output shape for list/search/history queries.",
+      "source": "8. **LoanRepository** — SQLite storage with CRUD + find active loans, overdue loans, member loan history, book loan history",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Active loan means stored status == active (therefore includes overdue loans until returned); queries return entity lists ordered by id ascending; search_books returns matching books once ordered by id.",
+          "consequences": "Overdue loans appear in active lists; deterministic id ordering across queries."
+        },
+        {
+          "id": "D4.b",
+          "label": "Active loan means return_date is None (not yet returned), including overdue; queries return rows ordered by most recent date descending; search results ordered by title.",
+          "consequences": "Uses return_date rather than stored status for active definition; ordering differs by date/title."
+        },
+        {
+          "id": "D4.c",
+          "label": "Active loan means status active and not overdue (due_date >= today), with overdue queried separately; ordering configurable or by due date ascending.",
+          "consequences": "Extra filtering in active query; overdue loans excluded from active results."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "How should overdue status be reported by get_overdue_loans and the overdue CLI command while stored Loan.status remains active?",
+      "context": "The prompt requires reporting overdue status as a derived read result while stored status remains active until return, but does not specify result shape or whether reads can mutate status.",
+      "source": "Without a background scheduler, report overdue status as a derived read result while the stored status remains `active` until the loan is returned.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "get_overdue_loans returns Loan records unchanged with stored status active; overdue is implied by membership in the result and reads never write Loan.",
+          "consequences": "Callers infer overdue from result membership; no view record type required."
+        },
+        {
+          "id": "D5.b",
+          "label": "Return view records containing loan fields plus a derived overdue marker/status without modifying stored Loan rows; stored status remains active.",
+          "consequences": "Requires a view/DTO shape; stored entities stay unchanged."
+        },
+        {
+          "id": "D5.c",
+          "label": "Return detached Loan copies whose status is computed as overdue while stored rows remain active; CLI displays derived status.",
+          "consequences": "Copy semantics must ensure derived status is never persisted."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "What happens when a Member is deleted while Loan rows reference that member?",
+      "context": "The prompt states cascade deletes for author-to-books and book-to-loans but does not state the referential action for Member-to-Loan while SQLite foreign keys and MemberRepository CRUD are required.",
+      "source": "Deleting an author cascades to that author's books; deleting a book cascades to its loans.",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "Reject deletion while loans reference the member.",
+          "consequences": "Loan history is preserved; member deletion requires handling loans first."
+        },
+        {
+          "id": "D6.b",
+          "label": "Cascade delete the member loans.",
+          "consequences": "Loan history is removed; book copy restoration on cascade delete is not implied and must be defined separately."
+        },
+        {
+          "id": "D6.c",
+          "label": "Set Loan.member_id to null or anonymize loans; requires nullable member_id schema change.",
+          "consequences": "Loan history remains without member linkage; schema and queries must handle null member_id."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a multi-module Python library management system with the following features:",
+      "meaning": "Build the library system as a multi-module Python application.",
+      "realized_by": [
+        "constraint:C1"
+      ],
+      "test": "Import the modules under Python and verify multi-module structure."
+    },
+    {
+      "id": "O2",
+      "quote": "1. **Book model** — id, title, isbn (unique), published_year, available_copies (default 1)",
+      "meaning": "Model Book with id, title, unique isbn, published_year, available_copies defaulting to 1, and required author_id.",
+      "realized_by": [
+        "entity:Book",
+        "field:Book.id",
+        "field:Book.title",
+        "field:Book.isbn",
+        "field:Book.published_year",
+        "field:Book.available_copies",
+        "field:Book.author_id",
+        "relation:Book->Author",
+        "invariant:I7"
+      ],
+      "test": "Create and read a Book; verify unique isbn, default available_copies 1, published_year, and required author_id."
+    },
+    {
+      "id": "O3",
+      "quote": "2. **Author model** — id, name, birth_year, biography",
+      "meaning": "Model Author with id, name, birth_year, and optional biography.",
+      "realized_by": [
+        "entity:Author",
+        "field:Author.id",
+        "field:Author.name",
+        "field:Author.birth_year",
+        "field:Author.biography"
+      ],
+      "test": "Create and read an Author with and without biography; verify all fields."
+    },
+    {
+      "id": "O4",
+      "quote": "3. **Member model** — id, name, email (unique), membership_date, is_active (default True)",
+      "meaning": "Model Member with id, name, unique email, membership_date, is_active default True.",
+      "realized_by": [
+        "entity:Member",
+        "field:Member.id",
+        "field:Member.name",
+        "field:Member.email",
+        "field:Member.membership_date",
+        "field:Member.is_active",
+        "invariant:I8"
+      ],
+      "test": "Create and read a Member; verify unique email, membership_date today default, and is_active starts true."
+    },
+    {
+      "id": "O5",
+      "quote": "4. **Loan model** — id, book_id (FK), member_id (FK), loan_date, due_date, return_date (nullable), status (active/returned/overdue)",
+      "meaning": "Model Loan with id, book_id and member_id FKs, loan_date, due_date, nullable return_date, and active/returned/overdue status.",
+      "realized_by": [
+        "entity:Loan",
+        "field:Loan.id",
+        "field:Loan.book_id",
+        "field:Loan.member_id",
+        "field:Loan.loan_date",
+        "field:Loan.due_date",
+        "field:Loan.return_date",
+        "field:Loan.status",
+        "relation:Loan->Book",
+        "relation:Loan->Member",
+        "enum:LoanStatus"
+      ],
+      "test": "Create and read a Loan; verify FKs, nullable return_date, and status enum values."
+    },
+    {
+      "id": "O6",
+      "quote": "5. **BookRepository** — SQLite storage with CRUD + search by title/author/isbn + filtering by available copies",
+      "meaning": "Provide BookRepository with SQLite CRUD, search by title/author/isbn, and filtering by available copies.",
+      "realized_by": [
+        "constraint:C14",
+        "operation:create_book",
+        "operation:list_books",
+        "operation:update_book",
+        "operation:delete_book",
+        "operation:search_books",
+        "decision:D3",
+        "decision:D4"
+      ],
+      "test": "Exercise BookRepository CRUD, search, and availability filtering."
+    },
+    {
+      "id": "O7",
+      "quote": "6. **AuthorRepository** — SQLite storage with CRUD + find books by author",
+      "meaning": "Provide AuthorRepository with SQLite CRUD and find books by author.",
+      "realized_by": [
+        "operation:create_author",
+        "operation:read_authors",
+        "operation:update_author",
+        "operation:delete_author",
+        "operation:find_books_by_author",
+        "decision:D3",
+        "decision:D4"
+      ],
+      "test": "Exercise AuthorRepository CRUD and find_books_by_author."
+    },
+    {
+      "id": "O8",
+      "quote": "7. **MemberRepository** — SQLite storage with CRUD + find active/inactive members",
+      "meaning": "Provide MemberRepository with SQLite CRUD and find active/inactive members.",
+      "realized_by": [
+        "operation:create_member",
+        "operation:list_members",
+        "operation:find_members_by_active_status",
+        "operation:update_member",
+        "operation:delete_member",
+        "decision:D3",
+        "decision:D4"
+      ],
+      "test": "Exercise MemberRepository CRUD and active/inactive lookup."
+    },
+    {
+      "id": "O9",
+      "quote": "8. **LoanRepository** — SQLite storage with CRUD + find active loans, overdue loans, member loan history, book loan history",
+      "meaning": "Provide LoanRepository with SQLite CRUD, active/overdue loan lookups, and member/book loan history.",
+      "realized_by": [
+        "operation:create_loan",
+        "operation:read_loans",
+        "operation:update_loan",
+        "operation:delete_loan",
+        "operation:find_active_loans",
+        "operation:get_overdue_loans",
+        "operation:member_loan_history",
+        "operation:book_loan_history",
+        "decision:D3",
+        "decision:D4"
+      ],
+      "test": "Exercise LoanRepository CRUD and active/overdue/history queries against SQLite."
+    },
+    {
+      "id": "O10",
+      "quote": "9. **LibraryService** — business logic:",
+      "meaning": "Place the listed business logic in LibraryService.",
+      "realized_by": [
+        "constraint:C15",
+        "operation:borrow_book",
+        "operation:return_book",
+        "operation:get_overdue_loans",
+        "operation:renew_membership",
+        "operation:search_books"
+      ],
+      "test": "Verify LibraryService exposes the listed methods and delegates persistence to repositories."
+    },
+    {
+      "id": "O11",
+      "quote": "borrow_book(member_id, book_id): checks availability, creates loan, decrements copies",
+      "meaning": "borrow_book checks availability, creates a loan, and decrements available copies.",
+      "realized_by": [
+        "operation:borrow_book",
+        "invariant:I2",
+        "decision:D1",
+        "decision:D2"
+      ],
+      "test": "Borrow an available book and verify loan creation, copy decrement, and due date per D1; borrow unavailable book and verify rejection per D2."
+    },
+    {
+      "id": "O12",
+      "quote": "return_book(loan_id): sets return_date, updates status, increments copies",
+      "meaning": "return_book sets return_date, updates status, and increments copies as detailed in explicit behavior.",
+      "realized_by": [
+        "operation:return_book",
+        "invariant:I9",
+        "invariant:I10",
+        "decision:D1"
+      ],
+      "test": "Return an active or late loan and verify return_date, status returned, and one copy restored; return already returned loan and verify AlreadyReturnedLoanError without changes."
+    },
+    {
+      "id": "O13",
+      "quote": "get_overdue_loans(): returns loans past due_date",
+      "meaning": "get_overdue_loans returns loans whose due_date is past and return_date is none.",
+      "realized_by": [
+        "operation:get_overdue_loans",
+        "invariant:I3",
+        "invariant:I5",
+        "decision:D5"
+      ],
+      "test": "Seed active, late, and returned loans; call get_overdue_loans and verify returned list matches overdue definition and D5 reporting shape without changing stored status."
+    },
+    {
+      "id": "O14",
+      "quote": "renew_membership(member_id): toggles is_active",
+      "meaning": "renew_membership toggles Member.is_active for the member.",
+      "realized_by": [
+        "operation:renew_membership"
+      ],
+      "test": "Call renew_membership on active then inactive member and verify is_active toggles each time."
+    },
+    {
+      "id": "O15",
+      "quote": "search_books(query): searches across title/author/isbn",
+      "meaning": "search_books searches across book title, author name, and ISBN as detailed in explicit behavior.",
+      "realized_by": [
+        "operation:search_books",
+        "decision:D4"
+      ],
+      "test": "Search matching title/author/ISBN substrings case-insensitively; verify each matching book appears once and ISBN miss returns empty."
+    },
+    {
+      "id": "O16",
+      "quote": "10. **CLI interface using click** with commands:",
+      "meaning": "Expose a click CLI with the listed library commands.",
+      "realized_by": [
+        "constraint:C9"
+      ],
+      "test": "Invoke CLI help and verify library book, member, borrow, return, overdue, and history commands exist."
+    },
+    {
+      "id": "O17",
+      "quote": "library book add --title --isbn --author-id --published-year --copies",
+      "meaning": "CLI command adds a book with title, isbn, author-id, published-year, optional copies.",
+      "realized_by": [
+        "operation:create_book",
+        "decision:D2"
+      ],
+      "test": "Run library book add with required flags and with omitted/zero/negative --copies; verify stored book and errors per D2."
+    },
+    {
+      "id": "O18",
+      "quote": "library book list [--author] [--available-only]",
+      "meaning": "CLI command lists books with optional author and available-only filters.",
+      "realized_by": [
+        "operation:list_books",
+        "decision:D4"
+      ],
+      "test": "Run book list with neither, each, and both flags; verify author and availability filtering."
+    },
+    {
+      "id": "O19",
+      "quote": "library book search --query",
+      "meaning": "CLI command searches books by query.",
+      "realized_by": [
+        "operation:search_books",
+        "decision:D4"
+      ],
+      "test": "Run book search with matching and missing queries and verify results per search behavior."
+    },
+    {
+      "id": "O20",
+      "quote": "library member add --name --email",
+      "meaning": "CLI command adds a member with name and email.",
+      "realized_by": [
+        "operation:create_member",
+        "invariant:I8"
+      ],
+      "test": "Run member add with name/email; verify membership_date defaults today and is_active true."
+    },
+    {
+      "id": "O21",
+      "quote": "library member list [--active-only]",
+      "meaning": "CLI command lists members with optional active-only filter.",
+      "realized_by": [
+        "operation:list_members",
+        "decision:D4"
+      ],
+      "test": "Run member list with and without --active-only; verify active and inactive filtering."
+    },
+    {
+      "id": "O22",
+      "quote": "library borrow --member-id --book-id",
+      "meaning": "CLI command borrows a book for a member.",
+      "realized_by": [
+        "operation:borrow_book",
+        "decision:D1",
+        "decision:D2"
+      ],
+      "test": "Run borrow and verify loan creation, copy decrement, due date per D1, and error on unavailable book per D2."
+    },
+    {
+      "id": "O23",
+      "quote": "library return --loan-id",
+      "meaning": "CLI command returns a loan.",
+      "realized_by": [
+        "operation:return_book",
+        "invariant:I9",
+        "invariant:I10"
+      ],
+      "test": "Run return and verify return_date/status/copy restoration; return again and verify AlreadyReturnedLoanError behavior."
+    },
+    {
+      "id": "O24",
+      "quote": "library overdue",
+      "meaning": "CLI command reports overdue loans.",
+      "realized_by": [
+        "operation:get_overdue_loans",
+        "invariant:I3",
+        "invariant:I5",
+        "decision:D5"
+      ],
+      "test": "Run overdue command over seeded loans and verify overdue set and derived reporting per D5."
+    },
+    {
+      "id": "O25",
+      "quote": "library member history --member-id",
+      "meaning": "CLI command shows loan history for a member.",
+      "realized_by": [
+        "operation:member_loan_history",
+        "decision:D4"
+      ],
+      "test": "Run member history and verify loans for that member appear ordered per D4."
+    },
+    {
+      "id": "O26",
+      "quote": "Use type hints throughout.",
+      "meaning": "Use type hints throughout the code.",
+      "realized_by": [
+        "constraint:C2"
+      ],
+      "test": "Inspect functions/methods for type annotations."
+    },
+    {
+      "id": "O27",
+      "quote": "Use SQLite with foreign keys enabled.",
+      "meaning": "Use SQLite with foreign key enforcement enabled.",
+      "realized_by": [
+        "constraint:C3"
+      ],
+      "test": "Check SQLite connection PRAGMA foreign_keys is enabled."
+    },
+    {
+      "id": "O28",
+      "quote": "The database schema must enforce referential integrity with CASCADE deletes.",
+      "meaning": "Enforce referential integrity with cascade deletes in the schema.",
+      "realized_by": [
+        "constraint:C4",
+        "constraint:C10"
+      ],
+      "test": "Inspect schema foreign keys and verify cascade delete actions."
+    },
+    {
+      "id": "O29",
+      "quote": "Follow clean architecture with proper separation of concerns.",
+      "meaning": "Separate repositories, service, domain models, and CLI concerns.",
+      "realized_by": [
+        "constraint:C5"
+      ],
+      "test": "Inspect module dependencies to verify presentation, service/domain, and persistence layers are separated."
+    },
+    {
+      "id": "O30",
+      "quote": "All IDs must be auto-incremented primary keys that are optional (default None) in the domain models.",
+      "meaning": "Use auto-incremented primary keys that are optional default None in domain models.",
+      "realized_by": [
+        "constraint:C6",
+        "constraint:C7"
+      ],
+      "test": "Instantiate models with id omitted; insert and verify auto-incremented IDs assigned."
+    },
+    {
+      "id": "O31",
+      "quote": "## Explicit behavior for the ESUS generation test",
+      "meaning": "Include the explicit behavior section scope as normative requirements.",
+      "realized_by": [
+        "constraint:C11"
+      ],
+      "test": "Check the implementation satisfies every item in the explicit behavior section."
+    },
+    {
+      "id": "O32",
+      "quote": "Treat these details as requirements, not implementation choices:",
+      "meaning": "Treat the listed explicit behavior details as required behavior rather than optional implementation choices.",
+      "realized_by": [
+        "constraint:C11"
+      ],
+      "test": "Verify tests cover every explicit behavior bullet."
+    },
+    {
+      "id": "O33",
+      "quote": "Every `Book` has exactly one required `author_id: int` foreign key to `Author.id`.",
+      "meaning": "Every Book has exactly one required integer author_id FK referencing Author.id.",
+      "realized_by": [
+        "field:Book.author_id",
+        "relation:Book->Author",
+        "invariant:I7"
+      ],
+      "test": "Attempt to create a Book without author_id or with missing author; verify rejection; create with valid author and verify link."
+    },
+    {
+      "id": "O34",
+      "quote": "Deleting an author cascades to that author's books; deleting a book cascades to its loans.",
+      "meaning": "Author deletion cascades to books; book deletion cascades to loans.",
+      "realized_by": [
+        "constraint:C4",
+        "constraint:C10",
+        "operation:delete_author",
+        "operation:delete_book"
+      ],
+      "test": "Delete an author with books and loans and verify books and their loans are removed; delete a book with loans and verify loans removed."
+    },
+    {
+      "id": "O35",
+      "quote": "Add `library author add --name --birth-year [--biography]` so the CLI can create an author before a book.",
+      "meaning": "Provide library author add command accepting name, birth-year, and optional biography.",
+      "realized_by": [
+        "operation:create_author",
+        "constraint:C9"
+      ],
+      "test": "Run author add with required and optional flags; verify author created and usable for book add."
+    },
+    {
+      "id": "O36",
+      "quote": "`--biography` is optional text.",
+      "meaning": "Biography is optional text on author creation.",
+      "realized_by": [
+        "field:Author.biography",
+        "operation:create_author"
+      ],
+      "test": "Create author without biography and with biography; verify both accepted and stored appropriately."
+    },
+    {
+      "id": "O37",
+      "quote": "`library book add --author-id` requires an integer author ID.",
+      "meaning": "book add requires --author-id as an integer author ID.",
+      "realized_by": [
+        "operation:create_book"
+      ],
+      "test": "Invoke book add with non-integer or missing author-id and verify CLI rejection; valid integer succeeds."
+    },
+    {
+      "id": "O38",
+      "quote": "`--copies` is optional and defaults to one.",
+      "meaning": "book add --copies is optional and defaults to one available copy.",
+      "realized_by": [
+        "operation:create_book",
+        "field:Book.available_copies"
+      ],
+      "test": "Run book add without --copies and verify available_copies is 1."
+    },
+    {
+      "id": "O39",
+      "quote": "`library book list --author` accepts an integer author ID and filters on `Book.author_id`.",
+      "meaning": "book list --author accepts integer author ID and filters by Book.author_id.",
+      "realized_by": [
+        "operation:list_books"
+      ],
+      "test": "Run book list --author with valid and invalid values; verify filtering on author_id and integer validation."
+    },
+    {
+      "id": "O40",
+      "quote": "`--available-only` is a no-value boolean flag.",
+      "meaning": "available-only is a no-value boolean flag.",
+      "realized_by": [
+        "operation:list_books"
+      ],
+      "test": "Invoke book list --available-only without a value and verify parsing succeeds."
+    },
+    {
+      "id": "O41",
+      "quote": "When present, it returns books with at least one available copy",
+      "meaning": "available-only filters to books with available_copies >= 1.",
+      "realized_by": [
+        "operation:list_books"
+      ],
+      "test": "Seed books with 0, 1, and >1 copies; verify --available-only returns only those with at least one copy."
+    },
+    {
+      "id": "O42",
+      "quote": "when absent, it does not filter by copy count.",
+      "meaning": "Without --available-only, books with zero or more copies are all returned.",
+      "realized_by": [
+        "operation:list_books"
+      ],
+      "test": "Run book list without flag and verify zero-copy books are included."
+    },
+    {
+      "id": "O43",
+      "quote": "`library book search --query` performs case-insensitive substring matching across book title, author name, and ISBN.",
+      "meaning": "Search matches query as case-insensitive substring in title, author name, or ISBN.",
+      "realized_by": [
+        "operation:search_books"
+      ],
+      "test": "Search mixed-case substrings matching title, author name, and ISBN and verify matches."
+    },
+    {
+      "id": "O44",
+      "quote": "Return each book once even if multiple fields match.",
+      "meaning": "Deduplicate search results per book.",
+      "realized_by": [
+        "operation:search_books"
+      ],
+      "test": "Create a book whose title/author/ISBN all match query; verify it appears once."
+    },
+    {
+      "id": "O45",
+      "quote": "An ISBN miss returns an empty list.",
+      "meaning": "Search with an unmatched ISBN returns an empty list.",
+      "realized_by": [
+        "operation:search_books"
+      ],
+      "test": "Search for an ISBN substring not in any book and verify empty list result."
+    },
+    {
+      "id": "O46",
+      "quote": "`Member.membership_date` defaults to today's date when a member is created, so `library member add --name --email` is sufficient.",
+      "meaning": "New members receive membership_date today's date with only name and email supplied.",
+      "realized_by": [
+        "field:Member.membership_date",
+        "operation:create_member",
+        "decision:D1"
+      ],
+      "test": "Create a member with name and email only; verify membership_date equals current date and CLI needs no date option."
+    },
+    {
+      "id": "O47",
+      "quote": "New members start active.",
+      "meaning": "New members have is_active true.",
+      "realized_by": [
+        "field:Member.is_active",
+        "operation:create_member",
+        "invariant:I8"
+      ],
+      "test": "Create a member and verify is_active is true."
+    },
+    {
+      "id": "O48",
+      "quote": "A new loan is due 14 calendar days after its loan date.",
+      "meaning": "Set due_date to loan_date plus 14 calendar days for a new loan.",
+      "realized_by": [
+        "field:Loan.due_date",
+        "invariant:I6",
+        "operation:borrow_book",
+        "decision:D1"
+      ],
+      "test": "Create a loan on a known date and verify due_date is exactly 14 calendar days later."
+    },
+    {
+      "id": "O49",
+      "quote": "`LibraryService` computes the due date from a date value and passes it to the repository; the repository must not derive dates from `published_year`.",
+      "meaning": "LibraryService computes due_date from a date value and passes it to the repository; repository never derives dates from published_year.",
+      "realized_by": [
+        "constraint:C13",
+        "operation:borrow_book"
+      ],
+      "test": "Inspect code path: service receives date value, adds 14 days, passes due_date to repository; verify published_year has no effect on due_date."
+    },
+    {
+      "id": "O50",
+      "quote": "Zero available copies is valid.",
+      "meaning": "Zero copies is a valid Book state.",
+      "realized_by": [
+        "invariant:I1",
+        "field:Book.available_copies"
+      ],
+      "test": "Create a book with zero copies and/or borrow last copy; verify zero is accepted."
+    },
+    {
+      "id": "O51",
+      "quote": "Reject only negative copy counts.",
+      "meaning": "Negative copy counts are rejected; zero and positive accepted.",
+      "realized_by": [
+        "invariant:I1",
+        "operation:create_book"
+      ],
+      "test": "Attempt to create/update copies to -1 and observe rejection; zero succeeds."
+    },
+    {
+      "id": "O52",
+      "quote": "Borrowing the final copy leaves the count at zero.",
+      "meaning": "Borrowing from one available copy decrements to zero.",
+      "realized_by": [
+        "invariant:I2",
+        "operation:borrow_book"
+      ],
+      "test": "Borrow a book with one copy and verify available_copies becomes zero and loan exists."
+    },
+    {
+      "id": "O53",
+      "quote": "A loan is overdue when `due_date < today` and `return_date is None`.",
+      "meaning": "Overdue definition requires due_date before today and no return_date.",
+      "realized_by": [
+        "invariant:I3",
+        "operation:get_overdue_loans"
+      ],
+      "test": "Seed loans at due_date before/equal/after today with return_date set/none; verify overdue set matches predicate."
+    },
+    {
+      "id": "O54",
+      "quote": "A late loan may still be returned.",
+      "meaning": "Overdue loans remain returnable.",
+      "realized_by": [
+        "invariant:I4",
+        "operation:return_book"
+      ],
+      "test": "Return a loan whose due_date is in the past and verify return succeeds with status returned and copy restored."
+    },
+    {
+      "id": "O55",
+      "quote": "Returning sets `return_date` to today, sets status to `returned`, and restores exactly one available copy.",
+      "meaning": "Return sets return_date today, status returned, and increments available_copies by one.",
+      "realized_by": [
+        "invariant:I9",
+        "operation:return_book",
+        "decision:D1"
+      ],
+      "test": "Return a loan and verify return_date is today, status returned, and available_copies increased by exactly 1."
+    },
+    {
+      "id": "O56",
+      "quote": "Returning an already returned loan raises `AlreadyReturnedLoanError` and changes neither the loan nor inventory.",
+      "meaning": "Returning an already returned loan raises AlreadyReturnedLoanError with no state change.",
+      "realized_by": [
+        "invariant:I10",
+        "operation:return_book"
+      ],
+      "test": "Return the same loan twice; verify second call raises AlreadyReturnedLoanError and loan/inventory remain unchanged."
+    },
+    {
+      "id": "O57",
+      "quote": "Include that error in the declared error set.",
+      "meaning": "Declare AlreadyReturnedLoanError in the error set.",
+      "realized_by": [
+        "invariant:I10",
+        "operation:return_book"
+      ],
+      "test": "Inspect declared error classes/operation errors and verify AlreadyReturnedLoanError is included."
+    },
+    {
+      "id": "O58",
+      "quote": "Without a background scheduler, report overdue status as a derived read result while the stored status remains `active` until the loan is returned.",
+      "meaning": "Derive overdue at read time without mutating stored status; stored loan stays active until returned.",
+      "realized_by": [
+        "invariant:I5",
+        "operation:get_overdue_loans",
+        "decision:D5"
+      ],
+      "test": "Read overdue loans and verify stored Loan.status remains active before and after read; overdue appears only as derived read result."
+    },
+    {
+      "id": "O59",
+      "quote": "Borrowing and returning each perform all related writes in one SQLite transaction.",
+      "meaning": "Borrow and return execute all related writes in a single SQLite transaction.",
+      "realized_by": [
+        "constraint:C12",
+        "operation:borrow_book",
+        "operation:return_book"
+      ],
+      "test": "Inspect/force transaction failure during borrow/return and verify operation commits all writes together."
+    },
+    {
+      "id": "O60",
+      "quote": "If any write fails, roll back every write in that operation.",
+      "meaning": "Any write failure rolls back all writes of borrow or return.",
+      "realized_by": [
+        "constraint:C12",
+        "operation:borrow_book",
+        "operation:return_book"
+      ],
+      "test": "Inject failure after first write in borrow/return and verify database state matches pre-operation state."
+    },
+    {
+      "id": "O61",
+      "quote": "When an ID field defaults to `None`, annotate it `int | None`.",
+      "meaning": "Annotate optional ID fields defaulting None as int | None.",
+      "realized_by": [
+        "constraint:C7"
+      ],
+      "test": "Inspect domain model type annotations for ID fields and verify int | None."
+    },
+    {
+      "id": "O62",
+      "quote": "Preserve SQLite auto-increment for IDs and enforce the declared unique ISBN and email constraints.",
+      "meaning": "Keep SQLite auto-increment primary keys and unique ISBN/email constraints.",
+      "realized_by": [
+        "constraint:C8",
+        "field:Book.id",
+        "field:Member.id",
+        "field:Book.isbn",
+        "field:Member.email"
+      ],
+      "test": "Inspect schema for AUTOINCREMENT/rowid behavior and UNIQUE constraints on Book.isbn and Member.email; test duplicates rejected."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: provide a multi-module Python library system managing books, authors, members, and loans over SQLite.",
+    "Display/documentation only: expose repositories, LibraryService with borrow/return/overdue/renew/search logic, and a click CLI.",
+    "Display/documentation only: enforce the explicit behavior requirements including author/loan cascades, search semantics, dates, copy rules, transactions, and unique constraints."
+  ]
+}

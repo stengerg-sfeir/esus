@@ -1,0 +1,499 @@
+{
+  "prompt_id": "validation/prompt_16",
+  "source_file": "prompts/validation/prompt_16.txt",
+  "prompt": "Create a Python 3.12 application for managing customers. Provide CRUD operations and a paginated listing operation. The caller specifies page number and page size. The application must return the requested items and enough information to determine the total number of pages.",
+  "model": {
+    "entities": [
+      {
+        "name": "Customer",
+        "origin": "explicit",
+        "source": "Create a Python 3.12 application for managing customers.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: entity identifier required by update and delete operations",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "the prompt names customers but does not name their attributes",
+            "decision_ref": "D2"
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "the prompt names customers but does not name their attributes",
+            "decision_ref": "D2"
+          },
+          {
+            "name": "phone_number",
+            "type": "string",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "the prompt names customers but does not name their attributes",
+            "decision_ref": "D2"
+          }
+        ]
+      }
+    ],
+    "relations": [],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "Python 3.12 application",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 application for managing customers.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "persistence",
+      "statement": "Customer storage mechanism is not specified by the prompt.",
+      "origin": "candidate",
+      "source": "the prompt does not state whether customers are persisted and in what storage",
+      "decision_ref": "D6"
+    }
+  ],
+  "operations": [
+    {
+      "name": "create_customer",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D2"
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D2"
+          },
+          {
+            "name": "phone_number",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "Customer"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Customer",
+          "op": "create",
+          "fields": {
+            "name": "name",
+            "email": "email",
+            "phone_number": "phone_number"
+          },
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "Customer"
+      ]
+    },
+    {
+      "name": "read_customers",
+      "kind": "query",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [],
+        "returns": "list<Customer>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Customer"
+      ],
+      "writes": []
+    },
+    {
+      "name": "update_customer",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "customer_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D2"
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D2"
+          },
+          {
+            "name": "phone_number",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "Customer"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Customer",
+          "op": "set",
+          "fields": [
+            "name",
+            "email",
+            "phone_number"
+          ],
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "customer_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Customer"
+      ],
+      "writes": [
+        "Customer"
+      ]
+    },
+    {
+      "name": "delete_customer",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "customer_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Customer",
+          "op": "delete",
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "customer_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Customer"
+      ],
+      "writes": [
+        "Customer"
+      ]
+    },
+    {
+      "name": "list_customers_paginated",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "Provide CRUD operations and a paginated listing operation.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "page_number",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D4"
+          },
+          {
+            "name": "page_size",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D4"
+          }
+        ],
+        "returns": "{items: list<Customer>, total_pages: int}"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "page_number or page_size is invalid, or page_number is out of range",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Customer"
+      ],
+      "writes": []
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What interface should the application expose?",
+      "context": "The prompt asks for a Python 3.12 application but does not specify a CLI, API, library or graphical interface.",
+      "source": "Create a Python 3.12 application for managing customers.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Command-line interface with commands for customer operations and paginated listing.",
+          "consequences": "The contract includes commands, arguments, exit codes and textual output."
+        },
+        {
+          "id": "D1.b",
+          "label": "Python library or service API without a CLI.",
+          "consequences": "Operations are exposed as functions or classes and tested directly."
+        },
+        {
+          "id": "D1.c",
+          "label": "Graphical or interactive interface.",
+          "consequences": "The application needs additional UI layout and interaction choices."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "Which attributes should Customer have?",
+      "context": "The prompt names customers and requires CRUD operations but does not name any customer fields.",
+      "source": "Create a Python 3.12 application for managing customers.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Customer has required name and email plus optional phone number.",
+          "consequences": "The proposed candidate fields match this model and creation requires name and email."
+        },
+        {
+          "id": "D2.b",
+          "label": "Customer has only an identifier and a name.",
+          "consequences": "The model drops email and phone fields and create/update accept only name."
+        },
+        {
+          "id": "D2.c",
+          "label": "Customer attributes are configurable or defined by the caller.",
+          "consequences": "The application requires an additional schema definition mechanism and validation rules."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What metadata should the paginated result include to determine total pages?",
+      "context": "The prompt requires enough information to determine the total number of pages but does not specify the result shape or metadata field names.",
+      "source": "The application must return the requested items and enough information to determine the total number of pages.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Return items and total_pages directly.",
+          "consequences": "Callers read total_pages from the result without computing it."
+        },
+        {
+          "id": "D3.b",
+          "label": "Return items and total_items, letting the caller compute total pages from page_size.",
+          "consequences": "The result omits total_pages; callers compute ceiling division of total_items by page_size."
+        },
+        {
+          "id": "D3.c",
+          "label": "Return items, total_items, total_pages and current page metadata.",
+          "consequences": "The result carries both count and derived page metadata."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How should invalid pagination parameters, out-of-range pages and CRUD failures be validated and reported?",
+      "context": "The prompt does not define validation rules for page number and page size, behavior for out-of-range pages, or the error reporting contract.",
+      "source": "The caller specifies page number and page size.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Dedicated exceptions; non-positive page parameters and out-of-range pages are rejected.",
+          "consequences": "Each invalid case raises a named domain exception with clear validation rules."
+        },
+        {
+          "id": "D4.b",
+          "label": "Generic Python exceptions such as ValueError or KeyError; invalid pagination is rejected.",
+          "consequences": "Invalid calls raise generic exceptions and out-of-range pages fail explicitly."
+        },
+        {
+          "id": "D4.c",
+          "label": "Result object with error status for invalid identifiers or pagination parameters.",
+          "consequences": "Operations return a status object rather than raising exceptions."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "What ordering should paginated customer results use across pages?",
+      "context": "The prompt requires pagination but does not specify the ordering of customers within or across pages.",
+      "source": "Provide CRUD operations and a paginated listing operation.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Order by customer identifier ascending.",
+          "consequences": "Pages are deterministic and customers appear in creation identifier order."
+        },
+        {
+          "id": "D5.b",
+          "label": "Order by customer name ascending with identifier tie-break.",
+          "consequences": "Pages are deterministic and sorted alphabetically by name."
+        },
+        {
+          "id": "D5.c",
+          "label": "Order is unspecified and follows storage iteration order.",
+          "consequences": "Page boundaries are not stable unless storage guarantees an order."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "How should customer data be stored?",
+      "context": "The prompt does not require persistence or name a storage technology.",
+      "source": "the prompt leaves storage unstated for the customer application",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "In-memory storage for the application lifetime.",
+          "consequences": "Data is lost when the process ends; no database schema is needed."
+        },
+        {
+          "id": "D6.b",
+          "label": "SQLite database persistence.",
+          "consequences": "Customers survive restarts and require a schema and SQLite dependency."
+        },
+        {
+          "id": "D6.c",
+          "label": "File-based persistence such as JSON or CSV.",
+          "consequences": "Customers survive restarts with a simple file format and concurrency considerations."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a Python 3.12 application for managing customers.",
+      "meaning": "Provide a Python 3.12 application for managing customers.",
+      "realized_by": [
+        "constraint:C1",
+        "entity:Customer",
+        "decision:D1"
+      ],
+      "test": "The application runs under Python 3.12 and exposes customer management through the interface chosen by D1."
+    },
+    {
+      "id": "O2",
+      "quote": "Provide CRUD operations",
+      "meaning": "Provide create, read, update and delete operations for Customer.",
+      "realized_by": [
+        "operation:create_customer",
+        "operation:read_customers",
+        "operation:update_customer",
+        "operation:delete_customer",
+        "constraint:C2",
+        "decision:D2",
+        "decision:D4",
+        "decision:D6"
+      ],
+      "test": "Create, read, update and delete a customer using fields chosen in D2; verify failures follow D4 and storage follows D6."
+    },
+    {
+      "id": "O3",
+      "quote": "and a paginated listing operation.",
+      "meaning": "Provide a paginated listing query for customers.",
+      "realized_by": [
+        "operation:list_customers_paginated",
+        "decision:D3",
+        "decision:D5"
+      ],
+      "test": "Insert more customers than one page and call the paginated listing; verify items and metadata follow D3 and ordering follows D5."
+    },
+    {
+      "id": "O4",
+      "quote": "The caller specifies page number and page size.",
+      "meaning": "The paginated listing accepts caller-supplied page number and page size parameters.",
+      "realized_by": [
+        "operation:list_customers_paginated",
+        "decision:D4"
+      ],
+      "test": "Call the paginated listing with various page number and page size values and verify validation follows D4."
+    },
+    {
+      "id": "O5",
+      "quote": "The application must return the requested items and enough information to determine the total number of pages.",
+      "meaning": "The paginated listing returns the customers for the requested page plus metadata sufficient to determine the total number of pages.",
+      "realized_by": [
+        "operation:list_customers_paginated",
+        "decision:D3",
+        "decision:D5"
+      ],
+      "test": "With a known number of customers, verify each page returns the expected slice and the metadata yields the correct total page count."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: manage customers in Python 3.12.",
+    "Display/documentation only: expose CRUD operations and a paginated customer listing with page number, page size and total-pages information."
+  ]
+}

@@ -1,0 +1,644 @@
+{
+  "prompt_id": "validation/prompt_13",
+  "source_file": "prompts/validation/prompt_13.txt",
+  "prompt": "Create a Python 3.12 inventory application. Products have a SKU, name, category, price and stock quantity. SKUs must be unique. Provide CRUD operations, product search, category filtering and low-stock reporting.",
+  "model": {
+    "entities": [
+      {
+        "name": "Product",
+        "origin": "explicit",
+        "source": "Products have a SKU, name, category, price and stock quantity.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: entity identifier required by update and delete operations",
+            "decision_ref": null
+          },
+          {
+            "name": "sku",
+            "type": "string",
+            "required": true,
+            "unique": true,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "SKUs must be unique.",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Products have a SKU, name, category, price and stock quantity.",
+            "decision_ref": null
+          },
+          {
+            "name": "category",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Products have a SKU, name, category, price and stock quantity.",
+            "decision_ref": null
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Products have a SKU, name, category, price and stock quantity.",
+            "decision_ref": null
+          },
+          {
+            "name": "stock_quantity",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Products have a SKU, name, category, price and stock quantity.",
+            "decision_ref": null
+          }
+        ]
+      }
+    ],
+    "relations": [],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "Python 3.12 inventory application",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 inventory application.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "persistence",
+      "statement": "Product storage mechanism is not specified by the prompt.",
+      "origin": "candidate",
+      "source": "the prompt does not state whether products are persisted and in what storage",
+      "decision_ref": "D2"
+    }
+  ],
+  "operations": [
+    {
+      "name": "create_product",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "sku",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "category",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "stock_quantity",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Product"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "sku is not already used by an existing product",
+          "source": "SKUs must be unique.",
+          "decision_ref": "D6"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Product",
+          "op": "create",
+          "fields": {
+            "sku": "sku",
+            "name": "name",
+            "category": "category",
+            "price": "price",
+            "stock_quantity": "stock_quantity"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "sku already exists on another product",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D6"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product"
+      ],
+      "writes": [
+        "Product"
+      ]
+    },
+    {
+      "name": "read_products",
+      "kind": "query",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [],
+        "returns": "list<Product>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product"
+      ],
+      "writes": []
+    },
+    {
+      "name": "update_product",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "product_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "sku",
+            "type": "string",
+            "required": false,
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "decision_ref": null
+          },
+          {
+            "name": "category",
+            "type": "string",
+            "required": false,
+            "decision_ref": null
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": false,
+            "decision_ref": null
+          },
+          {
+            "name": "stock_quantity",
+            "type": "int",
+            "required": false,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Product"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "when sku is provided, it is not already used by another product",
+          "source": "SKUs must be unique.",
+          "decision_ref": "D6"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Product",
+          "op": "set",
+          "fields": [
+            "sku",
+            "name",
+            "category",
+            "price",
+            "stock_quantity"
+          ],
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "product_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D6"
+        },
+        {
+          "id": "E2",
+          "when": "provided sku already exists on another product",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D6"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product"
+      ],
+      "writes": [
+        "Product"
+      ]
+    },
+    {
+      "name": "delete_product",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "product_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Product",
+          "op": "delete",
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "product_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D6"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product"
+      ],
+      "writes": [
+        "Product"
+      ]
+    },
+    {
+      "name": "search_products",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "product search",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "criteria",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D3"
+          }
+        ],
+        "returns": "list<Product>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product"
+      ],
+      "writes": []
+    },
+    {
+      "name": "filter_products_by_category",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "category filtering",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "category",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D4"
+          }
+        ],
+        "returns": "list<Product>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product"
+      ],
+      "writes": []
+    },
+    {
+      "name": "low_stock_report",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "low-stock reporting.",
+      "decision_ref": "D5",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product"
+      ],
+      "writes": []
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "Product.sku is unique across all stored products.",
+      "origin": "explicit",
+      "source": "SKUs must be unique.",
+      "decision_ref": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What interface should the application expose?",
+      "context": "The prompt asks for a Python 3.12 inventory application but does not specify a CLI, API, library or graphical interface.",
+      "source": "Create a Python 3.12 inventory application.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Command-line interface with commands for product operations and reports.",
+          "consequences": "The contract includes commands, arguments, exit codes and textual output."
+        },
+        {
+          "id": "D1.b",
+          "label": "Python library or service API without a CLI.",
+          "consequences": "Operations are exposed as functions or classes and tested directly."
+        },
+        {
+          "id": "D1.c",
+          "label": "Graphical or interactive interface.",
+          "consequences": "The application needs additional UI layout and interaction choices."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "How should product data be stored?",
+      "context": "The prompt does not require persistence or name a storage technology.",
+      "source": "the prompt leaves storage unstated for the inventory application",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "In-memory storage for the application lifetime.",
+          "consequences": "Data is lost when the process ends; no database schema is needed."
+        },
+        {
+          "id": "D2.b",
+          "label": "SQLite database persistence.",
+          "consequences": "Products survive restarts and require a schema and SQLite dependency."
+        },
+        {
+          "id": "D2.c",
+          "label": "File-based persistence such as JSON or CSV.",
+          "consequences": "Products survive restarts with a simple file format and concurrency considerations."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "Which fields and matching rules should product search use?",
+      "context": "The prompt requires product search but does not state the searchable fields, whether search is free-text or structured, or how matching works.",
+      "source": "product search",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Search by product name using case-insensitive substring matching.",
+          "consequences": "Search takes a name fragment and returns products whose name contains it."
+        },
+        {
+          "id": "D3.b",
+          "label": "Structured search over SKU, name and category with defined per-field matching.",
+          "consequences": "The search contract exposes criteria per field and defines matching semantics for each."
+        },
+        {
+          "id": "D3.c",
+          "label": "Free-text search across SKU, name and category.",
+          "consequences": "Search matches a query token against multiple attributes with defined tokenization."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How should category filtering compare categories?",
+      "context": "The prompt requires category filtering but does not specify exact matching or case handling.",
+      "source": "category filtering",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Exact category match, case-sensitive.",
+          "consequences": "Only products whose category equals the supplied text exactly are returned."
+        },
+        {
+          "id": "D4.b",
+          "label": "Exact category match, case-insensitive.",
+          "consequences": "Category comparison ignores letter case."
+        },
+        {
+          "id": "D4.c",
+          "label": "Partial or substring category match, case-insensitive.",
+          "consequences": "Products whose category contains the supplied text are returned."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "What defines low stock and what format should the low-stock report have?",
+      "context": "The prompt asks for low-stock reporting but does not define the low-stock threshold, whether the threshold is caller-supplied or configured, or the report output format.",
+      "source": "low-stock reporting.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Caller supplies a threshold and the report returns product list entries with stock quantities.",
+          "consequences": "The report operation takes a threshold parameter and returns structured product or row data for products below it."
+        },
+        {
+          "id": "D5.b",
+          "label": "Application uses a configured threshold and returns a formatted text table.",
+          "consequences": "The threshold is a configuration value and the report output is human-readable text."
+        },
+        {
+          "id": "D5.c",
+          "label": "Application uses a configured threshold and returns structured product records sorted by stock quantity.",
+          "consequences": "The report has a defined structured shape and ordering rule."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "What error contract should operations use, including duplicate SKUs and unknown product identifiers?",
+      "context": "The prompt requires unique SKUs and CRUD operations but does not state how failures are reported.",
+      "source": "SKUs must be unique.",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "Dedicated domain exceptions with named duplicate-SKU and not-found errors.",
+          "consequences": "Each failure case has a named exception that callers and tests can catch."
+        },
+        {
+          "id": "D6.b",
+          "label": "Generic Python exceptions such as ValueError or KeyError.",
+          "consequences": "Failure handling is simpler but less explicit for callers and tests."
+        },
+        {
+          "id": "D6.c",
+          "label": "Result object or error message returned without raising an exception.",
+          "consequences": "Signatures return a status or result object that tests inspect."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a Python 3.12 inventory application.",
+      "meaning": "Provide a Python 3.12 inventory application.",
+      "realized_by": [
+        "constraint:C1",
+        "entity:Product",
+        "decision:D1"
+      ],
+      "test": "The application runs under Python 3.12 and exposes its interface as chosen by D1."
+    },
+    {
+      "id": "O2",
+      "quote": "Products have a SKU, name, category, price and stock quantity.",
+      "meaning": "Model Product with SKU, name, category, price and stock quantity.",
+      "realized_by": [
+        "entity:Product",
+        "field:Product.sku",
+        "field:Product.name",
+        "field:Product.category",
+        "field:Product.price",
+        "field:Product.stock_quantity"
+      ],
+      "test": "Create a product with SKU, name, category, price and stock quantity and verify all attributes are stored and returned."
+    },
+    {
+      "id": "O3",
+      "quote": "SKUs must be unique.",
+      "meaning": "Reject creating or updating a product with a SKU already assigned to another product.",
+      "realized_by": [
+        "invariant:I1",
+        "field:Product.sku",
+        "operation:create_product",
+        "operation:update_product",
+        "decision:D6"
+      ],
+      "test": "Create a product with a SKU, then attempt to create or update another product with the same SKU and verify rejection."
+    },
+    {
+      "id": "O4",
+      "quote": "Provide CRUD operations",
+      "meaning": "Provide create, read, update and delete operations for Product.",
+      "realized_by": [
+        "operation:create_product",
+        "operation:read_products",
+        "operation:update_product",
+        "operation:delete_product",
+        "constraint:C2",
+        "decision:D2",
+        "decision:D6"
+      ],
+      "test": "Create, read, update and delete a product; verify storage follows D2 and failures follow D6."
+    },
+    {
+      "id": "O5",
+      "quote": "product search",
+      "meaning": "Provide a search query over products according to the criteria chosen in D3.",
+      "realized_by": [
+        "operation:search_products",
+        "decision:D3"
+      ],
+      "test": "Populate products and run searches; verify returned products match the criteria and matching rules chosen in D3."
+    },
+    {
+      "id": "O6",
+      "quote": "category filtering",
+      "meaning": "Provide a query filtering products by category according to D4.",
+      "realized_by": [
+        "operation:filter_products_by_category",
+        "field:Product.category",
+        "decision:D4"
+      ],
+      "test": "Create products in different categories and filter by one category; verify results match D4."
+    },
+    {
+      "id": "O7",
+      "quote": "low-stock reporting.",
+      "meaning": "Provide a low-stock report based on product stock quantities according to the threshold and format chosen in D5.",
+      "realized_by": [
+        "operation:low_stock_report",
+        "field:Product.stock_quantity",
+        "decision:D5"
+      ],
+      "test": "Create products with varying stock quantities and run the low-stock report; verify entries and format follow D5."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: manage inventory products with SKU, name, category, price and stock quantity in Python 3.12.",
+    "Display/documentation only: expose CRUD, product search, category filtering and low-stock reporting.",
+    "Display/documentation only: enforce unique SKUs."
+  ]
+}

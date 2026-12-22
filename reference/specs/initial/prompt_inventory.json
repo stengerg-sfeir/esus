@@ -1,0 +1,1441 @@
+{
+  "prompt_id": "initial/prompt_inventory",
+  "source_file": "prompts/initial/prompt_inventory.txt",
+  "prompt": "Create a multi-module Python inventory management system with the following features:\n\n1. **Category model** — id, name (unique), description, reorder_threshold (optional int)\n2. **Product model** — id, sku (unique), name, category_id (FK), price_cents (int), stock_qty (int), low_active (optional bool, default False, whether the product is still sold)\n3. **CategoryRepository** — SQLite storage with CRUD + find all products belonging to a category\n4. **ProductRepository** — SQLite storage with CRUD + find products by category + find low-stock products (stock_qty below reorder_threshold) + aggregate total stock value by category\n5. **InventoryService** — business logic:\n   - add_product(sku, name, category_id, price_cents, stock_qty): validates the category exists and the sku is unique, then adds the product\n   - update_product(id, data): updates a product's fields\n   - delete_product(id): deletes a product by ID\n   - get_product_by_id(id): returns a single product by its ID\n   - list_products(category_id (Optional[int]), low_only (Optional[bool])): lists products filtered by optional category and optionally only low-stock ones; no filters returns all products\n   - restock(id, qty): increases a product's stock_qty\n   - low_stock_report(): returns products whose stock_qty is below their category's reorder_threshold\n   - stock_value_by_category(): returns the total price_cents * stock_qty per category\n6. **CLI interface using click** with nested command groups:\n   - `product add --sku --name --category --price --stock [--stock]`\n   - `product list [--category] [--low-only]`\n   - `product update --id [--name] [--price] [---category]`\n   - `product delete --id`\n   - `product restock --id --qty`\n   - `product report low-stock`\n   - `product report value`\n   - `category add --name [--description] [--threshold]`\n   - `category list`\n   - `category update --id [--name] [--description] [--threshold]`\n   - `category delete --id`\n\nUse type hints throughout. Use SQLite with foreign keys enabled. All monetary values must be stored as integers (cents) to avoid floating-point issues. All IDs must be auto-incremented primary keys that are optional (default None) in the domain models. Implement proper error handling with custom exception classes: CategoryNotFoundError, ProductNotFoundError.",
+  "model": {
+    "entities": [
+      {
+        "name": "Category",
+        "origin": "explicit",
+        "source": "1. **Category model** — id, name (unique), description, reorder_threshold (optional int)",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": false,
+            "unique": true,
+            "primary_key": true,
+            "origin": "explicit",
+            "source": "All IDs must be auto-incremented primary keys that are optional (default None) in the domain models.",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": true,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "1. **Category model** — id, name (unique), description, reorder_threshold (optional int)",
+            "decision_ref": null
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "1. **Category model** — id, name (unique), description, reorder_threshold (optional int)",
+            "decision_ref": "D8"
+          },
+          {
+            "name": "reorder_threshold",
+            "type": "int",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "1. **Category model** — id, name (unique), description, reorder_threshold (optional int)",
+            "decision_ref": null
+          }
+        ]
+      },
+      {
+        "name": "Product",
+        "origin": "explicit",
+        "source": "2. **Product model** — id, sku (unique), name, category_id (FK), price_cents (int), stock_qty (int), low_active (optional bool, default False, whether the product is still sold)",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": false,
+            "unique": true,
+            "primary_key": true,
+            "origin": "explicit",
+            "source": "All IDs must be auto-incremented primary keys that are optional (default None) in the domain models.",
+            "decision_ref": null
+          },
+          {
+            "name": "sku",
+            "type": "string",
+            "required": true,
+            "unique": true,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "2. **Product model** — id, sku (unique), name, category_id (FK), price_cents (int), stock_qty (int), low_active (optional bool, default False, whether the product is still sold)",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "2. **Product model** — id, sku (unique), name, category_id (FK), price_cents (int), stock_qty (int), low_active (optional bool, default False, whether the product is still sold)",
+            "decision_ref": null
+          },
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "2. **Product model** — id, sku (unique), name, category_id (FK), price_cents (int), stock_qty (int), low_active (optional bool, default False, whether the product is still sold)",
+            "decision_ref": null
+          },
+          {
+            "name": "price_cents",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "2. **Product model** — id, sku (unique), name, category_id (FK), price_cents (int), stock_qty (int), low_active (optional bool, default False, whether the product is still sold)",
+            "decision_ref": null
+          },
+          {
+            "name": "stock_qty",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "2. **Product model** — id, sku (unique), name, category_id (FK), price_cents (int), stock_qty (int), low_active (optional bool, default False, whether the product is still sold)",
+            "decision_ref": null
+          },
+          {
+            "name": "low_active",
+            "type": "boolean",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "2. **Product model** — id, sku (unique), name, category_id (FK), price_cents (int), stock_qty (int), low_active (optional bool, default False, whether the product is still sold)",
+            "decision_ref": null
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Product",
+        "field": "category_id",
+        "to": "Category",
+        "cardinality": "many_to_one",
+        "origin": "explicit",
+        "source": "category_id (FK)",
+        "decision_ref": "D1"
+      }
+    ],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "The system is a multi-module Python inventory management system.",
+      "origin": "explicit",
+      "source": "Create a multi-module Python inventory management system with the following features:",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "persistence",
+      "statement": "Use SQLite with foreign keys enabled.",
+      "origin": "explicit",
+      "source": "Use SQLite with foreign keys enabled.",
+      "decision_ref": null
+    },
+    {
+      "id": "C3",
+      "kind": "quality",
+      "statement": "Use type hints throughout.",
+      "origin": "explicit",
+      "source": "Use type hints throughout.",
+      "decision_ref": null
+    },
+    {
+      "id": "C4",
+      "kind": "persistence",
+      "statement": "All monetary values are stored as integers in cents to avoid floating-point issues.",
+      "origin": "explicit",
+      "source": "All monetary values must be stored as integers (cents) to avoid floating-point issues.",
+      "decision_ref": "D7"
+    },
+    {
+      "id": "C5",
+      "kind": "persistence",
+      "statement": "All IDs are auto-incremented primary keys that are optional (default None) in domain models.",
+      "origin": "explicit",
+      "source": "All IDs must be auto-incremented primary keys that are optional (default None) in the domain models.",
+      "decision_ref": null
+    },
+    {
+      "id": "C6",
+      "kind": "quality",
+      "statement": "Implement error handling with custom exception classes CategoryNotFoundError and ProductNotFoundError.",
+      "origin": "explicit",
+      "source": "Implement proper error handling with custom exception classes: CategoryNotFoundError, ProductNotFoundError.",
+      "decision_ref": "D9"
+    },
+    {
+      "id": "C7",
+      "kind": "architecture",
+      "statement": "CategoryRepository provides SQLite storage with CRUD and finds all products belonging to a category.",
+      "origin": "explicit",
+      "source": "3. **CategoryRepository** — SQLite storage with CRUD + find all products belonging to a category",
+      "decision_ref": null
+    },
+    {
+      "id": "C8",
+      "kind": "architecture",
+      "statement": "ProductRepository provides SQLite storage with CRUD, find products by category, find low-stock products, and aggregate total stock value by category.",
+      "origin": "explicit",
+      "source": "4. **ProductRepository** — SQLite storage with CRUD + find products by category + find low-stock products (stock_qty below reorder_threshold) + aggregate total stock value by category",
+      "decision_ref": "D4"
+    },
+    {
+      "id": "C9",
+      "kind": "architecture",
+      "statement": "InventoryService contains the listed business logic methods.",
+      "origin": "explicit",
+      "source": "5. **InventoryService** — business logic:",
+      "decision_ref": null
+    },
+    {
+      "id": "C10",
+      "kind": "interface",
+      "statement": "CLI interface uses click with nested command groups.",
+      "origin": "explicit",
+      "source": "6. **CLI interface using click** with nested command groups:",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "create_category",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "category add --name [--description] [--threshold]",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D8"
+          },
+          {
+            "name": "reorder_threshold",
+            "type": "int",
+            "required": false,
+            "decision_ref": "D7"
+          }
+        ],
+        "returns": "Category"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Category name is unique among existing categories.",
+          "source": "name (unique)",
+          "decision_ref": "D9"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Category",
+          "op": "create",
+          "fields": {
+            "name": "name",
+            "description": "description",
+            "reorder_threshold": "reorder_threshold"
+          },
+          "decision_ref": "D8"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "category name already exists",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D9"
+        },
+        {
+          "id": "E2",
+          "when": "description omitted when required by the selected model rule",
+          "behavior": "follow D8",
+          "error_name": null,
+          "decision_ref": "D8"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Category"
+      ],
+      "writes": [
+        "Category"
+      ]
+    },
+    {
+      "name": "list_categories",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "category list",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [],
+        "returns": "list<Category>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Category"
+      ],
+      "writes": []
+    },
+    {
+      "name": "update_category",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "category update --id [--name] [--description] [--threshold]",
+      "decision_ref": "D8",
+      "signature": {
+        "inputs": [
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "decision_ref": null
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D8"
+          },
+          {
+            "name": "reorder_threshold",
+            "type": "int",
+            "required": false,
+            "decision_ref": "D7"
+          }
+        ],
+        "returns": "Category"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The category with category_id exists.",
+          "source": "category update --id [--name] [--description] [--threshold]",
+          "decision_ref": "D9"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Category",
+          "op": "set",
+          "fields": [
+            "name",
+            "description",
+            "reorder_threshold"
+          ],
+          "decision_ref": "D8"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "category_id does not exist",
+          "behavior": "reject",
+          "error_name": "CategoryNotFoundError",
+          "decision_ref": null
+        },
+        {
+          "id": "E2",
+          "when": "updated name duplicates another category name",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D9"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Category"
+      ],
+      "writes": [
+        "Category"
+      ]
+    },
+    {
+      "name": "delete_category",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "category delete --id",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The category with category_id exists.",
+          "source": "category delete --id",
+          "decision_ref": "D9"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Category",
+          "op": "delete",
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "category_id does not exist",
+          "behavior": "reject",
+          "error_name": "CategoryNotFoundError",
+          "decision_ref": null
+        },
+        {
+          "id": "E2",
+          "when": "Products reference the category",
+          "behavior": "follow D1",
+          "error_name": null,
+          "decision_ref": "D1"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Category",
+        "Product"
+      ],
+      "writes": [
+        "Category"
+      ]
+    },
+    {
+      "name": "find_products_by_category",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "find all products belonging to a category",
+      "decision_ref": "D9",
+      "signature": {
+        "inputs": [
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "list<Product>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Category",
+        "Product"
+      ],
+      "writes": []
+    },
+    {
+      "name": "create_product",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "add_product(sku, name, category_id, price_cents, stock_qty): validates the category exists and the sku is unique, then adds the product",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "sku",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "price_cents",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D7"
+          },
+          {
+            "name": "stock_qty",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Product"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "category_id refers to an existing Category.",
+          "source": "add_product(sku, name, category_id, price_cents, stock_qty): validates the category exists and the sku is unique, then adds the product",
+          "decision_ref": null
+        },
+        {
+          "id": "P2",
+          "condition": "sku is unique among existing products.",
+          "source": "add_product(sku, name, category_id, price_cents, stock_qty): validates the category exists and the sku is unique, then adds the product",
+          "decision_ref": "D3"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Product",
+          "op": "create",
+          "fields": {
+            "sku": "sku",
+            "name": "name",
+            "category_id": "category_id",
+            "price_cents": "price_cents",
+            "stock_qty": "stock_qty"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "category_id does not exist",
+          "behavior": "reject",
+          "error_name": "CategoryNotFoundError",
+          "decision_ref": null
+        },
+        {
+          "id": "E2",
+          "when": "sku already exists",
+          "behavior": "follow D3",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Category",
+        "Product"
+      ],
+      "writes": [
+        "Product"
+      ]
+    },
+    {
+      "name": "get_product_by_id",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "get_product_by_id(id): returns a single product by its ID",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Product"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "id does not match any product",
+          "behavior": "reject",
+          "error_name": "ProductNotFoundError",
+          "decision_ref": null
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product"
+      ],
+      "writes": []
+    },
+    {
+      "name": "list_products",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "list_products(category_id (Optional[int]), low_only (Optional[bool])): lists products filtered by optional category and optionally only low-stock ones; no filters returns all products",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": false,
+            "decision_ref": null
+          },
+          {
+            "name": "low_only",
+            "type": "boolean",
+            "required": false,
+            "decision_ref": "D4"
+          }
+        ],
+        "returns": "list<Product>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product",
+        "Category"
+      ],
+      "writes": []
+    },
+    {
+      "name": "update_product",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "update_product(id, data): updates a product's fields",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The product with id exists.",
+          "source": "update_product(id, data): updates a product's fields",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Product",
+          "op": "set",
+          "fields": [],
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "id does not match any product",
+          "behavior": "reject",
+          "error_name": "ProductNotFoundError",
+          "decision_ref": null
+        },
+        {
+          "id": "E2",
+          "when": "data assigns unknown category_id or violates D2 rules",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        },
+        {
+          "id": "E3",
+          "when": "updated sku duplicates another product sku",
+          "behavior": "follow D3",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product",
+        "Category"
+      ],
+      "writes": [
+        "Product"
+      ]
+    },
+    {
+      "name": "delete_product",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "delete_product(id): deletes a product by ID",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Product",
+          "op": "delete",
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "id does not match any product",
+          "behavior": "reject",
+          "error_name": "ProductNotFoundError",
+          "decision_ref": null
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product"
+      ],
+      "writes": [
+        "Product"
+      ]
+    },
+    {
+      "name": "restock",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "restock(id, qty): increases a product's stock_qty",
+      "decision_ref": "D5",
+      "signature": {
+        "inputs": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "qty",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D5"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The product with id exists.",
+          "source": "restock(id, qty): increases a product's stock_qty",
+          "decision_ref": "D9"
+        },
+        {
+          "id": "P2",
+          "condition": "qty satisfies the validation rules selected by D5.",
+          "source": "restock(id, qty): increases a product's stock_qty",
+          "decision_ref": "D5"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Product",
+          "op": "increment",
+          "fields": {
+            "stock_qty": "qty"
+          },
+          "decision_ref": "D5"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "id does not match any product",
+          "behavior": "reject",
+          "error_name": "ProductNotFoundError",
+          "decision_ref": null
+        },
+        {
+          "id": "E2",
+          "when": "qty is invalid under D5 rules",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D5"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product"
+      ],
+      "writes": [
+        "Product"
+      ]
+    },
+    {
+      "name": "low_stock_report",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "low_stock_report(): returns products whose stock_qty is below their category's reorder_threshold",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [],
+        "returns": "list<Product>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product",
+        "Category"
+      ],
+      "writes": []
+    },
+    {
+      "name": "stock_value_by_category",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "stock_value_by_category(): returns the total price_cents * stock_qty per category",
+      "decision_ref": "D6",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product",
+        "Category"
+      ],
+      "writes": []
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "A low-stock product has stock_qty strictly below its category's reorder_threshold.",
+      "origin": "explicit",
+      "source": "find low-stock products (stock_qty below reorder_threshold)",
+      "decision_ref": "D4"
+    },
+    {
+      "id": "I2",
+      "statement": "stock_value_by_category computes the sum of price_cents * stock_qty per category.",
+      "origin": "explicit",
+      "source": "stock_value_by_category(): returns the total price_cents * stock_qty per category",
+      "decision_ref": null
+    },
+    {
+      "id": "I3",
+      "statement": "Product.low_active is an optional boolean defaulting to False that indicates whether the product is still sold.",
+      "origin": "explicit",
+      "source": "low_active (optional bool, default False, whether the product is still sold)",
+      "decision_ref": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What happens when deleting a Category that still has Products, and how is Product.category_id referential integrity enforced?",
+      "context": "SQLite foreign keys are enabled and category delete exists through CLI/repository CRUD, but the prompt does not state on-delete behavior.",
+      "source": "category delete --id",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Reject category deletion while products reference it with an error; foreign key restrict.",
+          "consequences": "Callers must reassign or delete products before deleting the category."
+        },
+        {
+          "id": "D1.b",
+          "label": "Cascade deletion of all products in the category.",
+          "consequences": "Deleting a category removes its products and any inventory history tied to them."
+        },
+        {
+          "id": "D1.c",
+          "label": "Detach products by setting category_id to null or reassigning to a fallback category, requiring nullable FK or reassignment rule.",
+          "consequences": "Model/schema must allow null category references or define a fallback, and low-stock/report logic must handle them."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "What update semantics apply to update_product(id, data)?",
+      "context": "The prompt passes an opaque data argument and does not state mutable fields, partial versus full replacement, or validation when category_id changes.",
+      "source": "update_product(id, data): updates a product's fields",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Partial update of any subset of sku, name, category_id, price_cents, stock_qty, low_active; supplied category_id must exist and supplied sku must remain unique.",
+          "consequences": "Only supplied fields change with service-level validation of category and sku uniqueness."
+        },
+        {
+          "id": "D2.b",
+          "label": "Full replacement requiring all product fields; validates category existence, sku uniqueness, and numeric constraints.",
+          "consequences": "Callers send complete records; validation mirrors create_product."
+        },
+        {
+          "id": "D2.c",
+          "label": "Repository-level field-map update without business validation or low-stock checks; SQLite constraints enforce FK and uniqueness.",
+          "consequences": "Direct field updates allowed; service-level business checks can be bypassed."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "How should duplicate SKU creation or update be reported?",
+      "context": "Product.sku is unique and create_product validates sku uniqueness, but the prompt names only CategoryNotFoundError and ProductNotFoundError, not a duplicate-SKU exception.",
+      "source": "add_product(sku, name, category_id, price_cents, stock_qty): validates the category exists and the sku is unique, then adds the product",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Raise a dedicated duplicate-SKU custom exception mapped to non-zero CLI exit.",
+          "consequences": "Explicit testable error type beyond the two named exceptions."
+        },
+        {
+          "id": "D3.b",
+          "label": "Rely on SQLite UNIQUE constraint/IntegrityError or ValueError and map it to a CLI error message and non-zero exit.",
+          "consequences": "Fewer custom classes; error type depends on persistence layer."
+        },
+        {
+          "id": "D3.c",
+          "label": "Return a status/result object indicating duplicate SKU without raising.",
+          "consequences": "Result-based contract; callers inspect duplicate status."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How is low-stock determined when reorder_threshold is missing and what role does low_active play in low_only filtering and low_stock_report?",
+      "context": "Category.reorder_threshold is optional and Product.low_active defaults False meaning whether the product is still sold, but the prompt defines low stock as stock_qty below reorder_threshold without saying how null thresholds or inactive products are treated.",
+      "source": "low_stock_report(): returns products whose stock_qty is below their category's reorder_threshold",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Strict comparison stock_qty < category.reorder_threshold; categories with null threshold yield no low-stock results; low_active is independent so active and inactive products can appear in low-stock/list results.",
+          "consequences": "Null thresholds exclude all products; low_active does not filter reports or low_only."
+        },
+        {
+          "id": "D4.b",
+          "label": "Strict comparison, but low_active=false products are omitted from low_only lists and low_stock_report; categories with null threshold yield no low-stock results.",
+          "consequences": "Inactive products are excluded from operational low-stock views."
+        },
+        {
+          "id": "D4.c",
+          "label": "Null threshold falls back to a configurable default threshold, and low_active=false products are omitted unless an explicit include-inactive option is selected.",
+          "consequences": "Requires configuration for fallback threshold and an include-inactive option."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "What quantity values does restock accept and how are invalid quantities handled?",
+      "context": "restock(id, qty) increases stock_qty but the prompt does not state whether qty must be strictly positive, can be zero, or can be negative.",
+      "source": "restock(id, qty): increases a product's stock_qty",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Accept only positive integers; reject zero and negative qty with a validation error.",
+          "consequences": "Every restock strictly increases stock; zero/negative calls error."
+        },
+        {
+          "id": "D5.b",
+          "label": "Accept positive or zero qty; zero is a no-op and negative qty is rejected.",
+          "consequences": "Zero restock succeeds without changing stock; negatives error."
+        },
+        {
+          "id": "D5.c",
+          "label": "Accept signed integers as deltas while enforcing stock_qty >= 0 after update; negative decreases below zero rejected.",
+          "consequences": "Restock can also decrement stock within non-negative bounds."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "What result structure and ordering should low_stock_report and stock_value_by_category use?",
+      "context": "The prompt specifies low-stock product membership and total price_cents * stock_qty per category but not result record shapes, category inclusion, or ordering.",
+      "source": "stock_value_by_category(): returns the total price_cents * stock_qty per category",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "stock_value_by_category returns list<{category: Category, total_value_cents: int}> for categories that have products ordered by category id; low_stock_report returns list<Product> ordered by sku.",
+          "consequences": "Deterministic ordering and only non-empty categories."
+        },
+        {
+          "id": "D6.b",
+          "label": "Return records keyed by category name with total in integer cents including all categories (zero when empty), ordered alphabetically; low_stock_report ordered by product name.",
+          "consequences": "All categories included; ordering depends on names/collation."
+        },
+        {
+          "id": "D6.c",
+          "label": "Return list<{category_id, total_value_cents}> sorted descending by total value, and low_stock_report enriched with threshold/stock fields sorted by severity.",
+          "consequences": "Ranking-focused report; low-stock output includes computed context fields."
+        }
+      ]
+    },
+    {
+      "id": "D7",
+      "question": "How should CLI option quirks and units be interpreted, including repeated [--stock], ---category, --price units, and --threshold?",
+      "context": "The CLI command list shows product add with a repeated [--stock], product update with ---category, and options --price and --threshold without stating cents-versus-decimal units, quantity semantics, or defaults.",
+      "source": "product update --id [--name] [--price] [---category]",
+      "options": [
+        {
+          "id": "D7.a",
+          "label": "Interpret ---category as a typo for --category and accept aliases; --price accepts decimal currency converted to integer cents; repeated --stock supplies initial stock plus optional additional stock summed; --threshold is an integer stock quantity.",
+          "consequences": "CLI parsing normalizes aliases and units; requires decimal-to-cents conversion and duplicate-option handling."
+        },
+        {
+          "id": "D7.b",
+          "label": "Treat option spellings and units literally: ---category must be passed as written if supported, --price accepts integer cents, and repeated --stock is rejected or last one wins; --threshold is integer stock quantity.",
+          "consequences": "Literal CLI surface; users must compute cents and duplicate flags need explicit resolution."
+        },
+        {
+          "id": "D7.c",
+          "label": "Support normalized aliases and accept either cents or decimal units via an explicit flag/unit; reject duplicate --stock with a validation error; --threshold accepts integer quantity or null.",
+          "consequences": "Most flexible with explicit validation and wider test matrix."
+        }
+      ]
+    },
+    {
+      "id": "D8",
+      "question": "Is Category.description required or optional, and how do category update omissions behave?",
+      "context": "The Category model lists description without an optional marker, while CLI category add shows [--description] optional and update allows omitting fields.",
+      "source": "category add --name [--description] [--threshold]",
+      "options": [
+        {
+          "id": "D8.a",
+          "label": "description is a required string in the domain model; CLI supplies an empty string when --description is omitted; category update is partial over supplied options.",
+          "consequences": "Model always has description text; CLI omission stores empty string."
+        },
+        {
+          "id": "D8.b",
+          "label": "description is optional/nullable; CLI omission stores null/None; category update leaves omitted fields unchanged.",
+          "consequences": "Allows missing descriptions; model and persistence allow null."
+        },
+        {
+          "id": "D8.c",
+          "label": "description is required and CLI rejects an omitted --description despite brackets; category update partial but validates required fields present on resulting record.",
+          "consequences": "Stricter validation; optional brackets in CLI listing are not accepted as omission."
+        }
+      ]
+    },
+    {
+      "id": "D9",
+      "question": "When and how are CategoryNotFoundError and ProductNotFoundError raised, and how are other failures or CLI outputs presented?",
+      "context": "The prompt names two exceptions and asks for proper error handling but does not map every failure (duplicate category name, invalid query category, invalid restock quantity) or specify CLI output format and exit codes.",
+      "source": "Implement proper error handling with custom exception classes: CategoryNotFoundError, ProductNotFoundError.",
+      "options": [
+        {
+          "id": "D9.a",
+          "label": "Raise CategoryNotFoundError whenever a referenced or queried category ID is absent and ProductNotFoundError whenever a product ID is absent; CLI prints errors to stderr and exits non-zero; other invalid inputs raise ValueError or dedicated exceptions mapped to the same CLI behavior.",
+          "consequences": "Consistent exception-to-CLI mapping across mutations and queries."
+        },
+        {
+          "id": "D9.b",
+          "label": "Only mutating operations raise the named exceptions; queries return empty results for missing IDs; CLI prints tables/JSON to stdout and errors to stderr with non-zero exit.",
+          "consequences": "Query/mutation behavior differs for missing IDs; empty lists instead of errors on read."
+        },
+        {
+          "id": "D9.c",
+          "label": "All operations return result objects with status/error codes; the named exception classes exist for repository-layer use only; CLI maps result codes to messages and exit statuses.",
+          "consequences": "Result-oriented contract with repository exceptions separated from application results."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a multi-module Python inventory management system with the following features:",
+      "meaning": "Build the inventory system as a multi-module Python application.",
+      "realized_by": [
+        "constraint:C1"
+      ],
+      "test": "Import the modules under Python and verify the multi-module structure."
+    },
+    {
+      "id": "O2",
+      "quote": "1. **Category model** — id, name (unique), description, reorder_threshold (optional int)",
+      "meaning": "Model Category with id, unique name, description, and optional reorder_threshold.",
+      "realized_by": [
+        "entity:Category",
+        "field:Category.id",
+        "field:Category.name",
+        "field:Category.description",
+        "field:Category.reorder_threshold",
+        "decision:D8"
+      ],
+      "test": "Create and read categories with and without reorder_threshold; verify name uniqueness and description handling per D8."
+    },
+    {
+      "id": "O3",
+      "quote": "2. **Product model** — id, sku (unique), name, category_id (FK), price_cents (int), stock_qty (int), low_active (optional bool, default False, whether the product is still sold)",
+      "meaning": "Model Product with id, unique sku, name, category FK, price_cents, stock_qty, and optional low_active defaulting False.",
+      "realized_by": [
+        "entity:Product",
+        "field:Product.id",
+        "field:Product.sku",
+        "field:Product.name",
+        "field:Product.category_id",
+        "field:Product.price_cents",
+        "field:Product.stock_qty",
+        "field:Product.low_active",
+        "relation:Product->Category",
+        "invariant:I3"
+      ],
+      "test": "Create and read products; verify unique sku, category foreign key, integer price_cents and stock_qty, and low_active default/optionality."
+    },
+    {
+      "id": "O4",
+      "quote": "3. **CategoryRepository** — SQLite storage with CRUD + find all products belonging to a category",
+      "meaning": "Provide CategoryRepository with SQLite CRUD and lookup of products by category.",
+      "realized_by": [
+        "constraint:C7",
+        "operation:create_category",
+        "operation:list_categories",
+        "operation:update_category",
+        "operation:delete_category",
+        "operation:find_products_by_category",
+        "decision:D1",
+        "decision:D9"
+      ],
+      "test": "Exercise category CRUD and product-by-category lookup; verify category deletion behavior per D1."
+    },
+    {
+      "id": "O5",
+      "quote": "4. **ProductRepository** — SQLite storage with CRUD + find products by category + find low-stock products (stock_qty below reorder_threshold) + aggregate total stock value by category",
+      "meaning": "Provide ProductRepository with SQLite CRUD, category filter, low-stock query, and stock value aggregation by category.",
+      "realized_by": [
+        "constraint:C8",
+        "operation:create_product",
+        "operation:list_products",
+        "operation:update_product",
+        "operation:delete_product",
+        "operation:low_stock_report",
+        "operation:stock_value_by_category",
+        "decision:D4",
+        "decision:D6"
+      ],
+      "test": "Exercise product CRUD, category/low-stock filtering, and total stock value aggregation; verify D4/D6 semantics."
+    },
+    {
+      "id": "O6",
+      "quote": "5. **InventoryService** — business logic:",
+      "meaning": "Place the listed business logic in InventoryService.",
+      "realized_by": [
+        "constraint:C9"
+      ],
+      "test": "Verify InventoryService exposes the listed service methods and delegates persistence to repositories."
+    },
+    {
+      "id": "O7",
+      "quote": "add_product(sku, name, category_id, price_cents, stock_qty): validates the category exists and the sku is unique, then adds the product",
+      "meaning": "add_product validates existing category and unique sku then creates the product.",
+      "realized_by": [
+        "operation:create_product",
+        "decision:D3"
+      ],
+      "test": "Add a product with valid category and unique sku; add with missing category (CategoryNotFoundError) and duplicate sku per D3."
+    },
+    {
+      "id": "O8",
+      "quote": "update_product(id, data): updates a product's fields",
+      "meaning": "update_product updates a product fields according to D2.",
+      "realized_by": [
+        "operation:update_product",
+        "decision:D2"
+      ],
+      "test": "Update an existing product and verify changes; verify missing product and validation behavior per D2/D3."
+    },
+    {
+      "id": "O9",
+      "quote": "delete_product(id): deletes a product by ID",
+      "meaning": "delete_product deletes a product by ID.",
+      "realized_by": [
+        "operation:delete_product"
+      ],
+      "test": "Delete an existing product and verify removal; missing ID raises ProductNotFoundError."
+    },
+    {
+      "id": "O10",
+      "quote": "get_product_by_id(id): returns a single product by its ID",
+      "meaning": "get_product_by_id returns one product by ID.",
+      "realized_by": [
+        "operation:get_product_by_id"
+      ],
+      "test": "Fetch existing product by ID; missing ID raises ProductNotFoundError."
+    },
+    {
+      "id": "O11",
+      "quote": "list_products(category_id (Optional[int]), low_only (Optional[bool])): lists products filtered by optional category and optionally only low-stock ones; no filters returns all products",
+      "meaning": "list_products filters by optional category and optional low-stock-only flag; no filters returns all products.",
+      "realized_by": [
+        "operation:list_products",
+        "decision:D4"
+      ],
+      "test": "Call list_products with no filters, category filter, and low_only flag; verify results match D4 low-stock semantics."
+    },
+    {
+      "id": "O12",
+      "quote": "restock(id, qty): increases a product's stock_qty",
+      "meaning": "restock increases a product's stock_qty by qty.",
+      "realized_by": [
+        "operation:restock",
+        "decision:D5"
+      ],
+      "test": "Restock an existing product and verify stock_qty increase; verify invalid qty and missing product behavior per D5/D9."
+    },
+    {
+      "id": "O13",
+      "quote": "low_stock_report(): returns products whose stock_qty is below their category's reorder_threshold",
+      "meaning": "low_stock_report returns products whose stock_qty is below their category reorder_threshold.",
+      "realized_by": [
+        "operation:low_stock_report",
+        "invariant:I1",
+        "decision:D4",
+        "decision:D6"
+      ],
+      "test": "Seed products with stock below/at/above thresholds including null thresholds; verify report membership, shape, and order per D4/D6."
+    },
+    {
+      "id": "O14",
+      "quote": "stock_value_by_category(): returns the total price_cents * stock_qty per category",
+      "meaning": "stock_value_by_category returns total price_cents * stock_qty per category.",
+      "realized_by": [
+        "operation:stock_value_by_category",
+        "invariant:I2",
+        "decision:D6"
+      ],
+      "test": "Seed products in multiple categories; call stock_value_by_category and verify totals equal sum of price_cents * stock_qty per D6 shape."
+    },
+    {
+      "id": "O15",
+      "quote": "6. **CLI interface using click** with nested command groups:",
+      "meaning": "Expose a click-based CLI with nested command groups.",
+      "realized_by": [
+        "constraint:C10"
+      ],
+      "test": "Invoke CLI help and verify product report and category command groups exist."
+    },
+    {
+      "id": "O16",
+      "quote": "product add --sku --name --category --price --stock [--stock]",
+      "meaning": "CLI command adds a product with listed flags including repeated stock flag.",
+      "realized_by": [
+        "operation:create_product",
+        "decision:D7"
+      ],
+      "test": "Run product add with required flags and repeated --stock form per D7; verify product stored with expected price/stock conversion."
+    },
+    {
+      "id": "O17",
+      "quote": "product list [--category] [--low-only]",
+      "meaning": "CLI command lists products filtered by optional category/low-only.",
+      "realized_by": [
+        "operation:list_products",
+        "decision:D4"
+      ],
+      "test": "Run product list with each filter combination and verify results per D4."
+    },
+    {
+      "id": "O18",
+      "quote": "product update --id [--name] [--price] [---category]",
+      "meaning": "CLI command updates a product by ID with optional fields including ---category spelling.",
+      "realized_by": [
+        "operation:update_product",
+        "decision:D2",
+        "decision:D7"
+      ],
+      "test": "Run product update and verify option interpretation per D7 and update semantics per D2."
+    },
+    {
+      "id": "O19",
+      "quote": "product delete --id",
+      "meaning": "CLI command deletes a product by ID.",
+      "realized_by": [
+        "operation:delete_product"
+      ],
+      "test": "Run product delete and verify product removal and missing-ID error."
+    },
+    {
+      "id": "O20",
+      "quote": "product restock --id --qty",
+      "meaning": "CLI command restocks a product by quantity.",
+      "realized_by": [
+        "operation:restock",
+        "decision:D5"
+      ],
+      "test": "Run product restock and verify stock change and invalid quantity handling per D5."
+    },
+    {
+      "id": "O21",
+      "quote": "product report low-stock",
+      "meaning": "CLI command prints the low-stock report.",
+      "realized_by": [
+        "operation:low_stock_report",
+        "decision:D4",
+        "decision:D6"
+      ],
+      "test": "Run product report low-stock and verify membership/ordering per D4/D6."
+    },
+    {
+      "id": "O22",
+      "quote": "product report value",
+      "meaning": "CLI command prints stock value by category.",
+      "realized_by": [
+        "operation:stock_value_by_category",
+        "decision:D6"
+      ],
+      "test": "Run product report value and verify category totals and shape per D6."
+    },
+    {
+      "id": "O23",
+      "quote": "category add --name [--description] [--threshold]",
+      "meaning": "CLI command adds a category with optional description and threshold.",
+      "realized_by": [
+        "operation:create_category",
+        "decision:D7",
+        "decision:D8"
+      ],
+      "test": "Run category add with and without optional flags; verify description/threshold handling per D7/D8."
+    },
+    {
+      "id": "O24",
+      "quote": "category list",
+      "meaning": "CLI command lists categories.",
+      "realized_by": [
+        "operation:list_categories"
+      ],
+      "test": "Run category list and verify created categories appear."
+    },
+    {
+      "id": "O25",
+      "quote": "category update --id [--name] [--description] [--threshold]",
+      "meaning": "CLI command updates a category by ID with optional fields.",
+      "realized_by": [
+        "operation:update_category",
+        "decision:D8"
+      ],
+      "test": "Run category update and verify partial field updates per D8."
+    },
+    {
+      "id": "O26",
+      "quote": "category delete --id",
+      "meaning": "CLI command deletes a category by ID.",
+      "realized_by": [
+        "operation:delete_category",
+        "decision:D1"
+      ],
+      "test": "Run category delete and verify behavior with/without referencing products per D1."
+    },
+    {
+      "id": "O27",
+      "quote": "Use type hints throughout.",
+      "meaning": "Add type hints throughout.",
+      "realized_by": [
+        "constraint:C3"
+      ],
+      "test": "Inspect functions/methods for type annotations."
+    },
+    {
+      "id": "O28",
+      "quote": "Use SQLite with foreign keys enabled.",
+      "meaning": "Use SQLite with foreign key enforcement enabled.",
+      "realized_by": [
+        "constraint:C2"
+      ],
+      "test": "Inspect SQLite connection PRAGMA foreign_keys and verify enabled."
+    },
+    {
+      "id": "O29",
+      "quote": "All monetary values must be stored as integers (cents) to avoid floating-point issues.",
+      "meaning": "Store all monetary values as integer cents.",
+      "realized_by": [
+        "constraint:C4",
+        "decision:D7"
+      ],
+      "test": "Inspect stored price_cents values and verify integer representation; verify CLI --price conversion per D7."
+    },
+    {
+      "id": "O30",
+      "quote": "All IDs must be auto-incremented primary keys that are optional (default None) in the domain models.",
+      "meaning": "Use auto-incremented primary keys optional default None in domain models.",
+      "realized_by": [
+        "constraint:C5",
+        "field:Category.id",
+        "field:Product.id"
+      ],
+      "test": "Instantiate models with id None; insert and verify auto-incremented IDs are assigned."
+    },
+    {
+      "id": "O31",
+      "quote": "Implement proper error handling with custom exception classes: CategoryNotFoundError, ProductNotFoundError.",
+      "meaning": "Use custom exception classes CategoryNotFoundError and ProductNotFoundError for error handling.",
+      "realized_by": [
+        "constraint:C6",
+        "decision:D9"
+      ],
+      "test": "Trigger missing category and missing product paths and verify the named exception classes are raised/declared."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: provide a multi-module Python inventory management system with Category and Product models in SQLite.",
+    "Display/documentation only: expose repositories and InventoryService for CRUD, filtering, restock, low-stock reporting, and stock valuation.",
+    "Display/documentation only: provide a click-based CLI with product, report, and category commands and custom error classes."
+  ]
+}

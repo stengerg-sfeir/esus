@@ -1,0 +1,768 @@
+{
+  "prompt_id": "zeroshot/prompt_ood_04_art_gallery_gui",
+  "source_file": "prompts/zeroshot/prompt_ood_04_art_gallery_gui.txt",
+  "prompt": "Build a Python 3.12 desktop GUI application for an independent art gallery to manage artworks and exhibition rooms.\n\n- Persist all data locally in SQLite with strict separation between GUI, service layer, and persistence repositories.\n- Artwork: id, catalog_ref (unique), title, artist_name, acquisition_cost, asking_price, status (in_storage, on_display, sold), room_id (optional).\n- ExhibitionRoom: id, name (unique), floor (int), max_artworks (int).\n- Rules:\n  1. Asking price must exceed acquisition cost (`InvalidArtworkPricingError`).\n  2. An exhibition room cannot hold more artworks with status `on_display` than `max_artworks` (`GalleryRoomFullError`).\n  3. Sold artworks cannot be assigned to an exhibition room (`ArtworkAlreadySoldError`).\n  4. Prevent deleting an exhibition room while artworks are still assigned to it.",
+  "model": {
+    "entities": [
+      {
+        "name": "Artwork",
+        "origin": "explicit",
+        "source": "Artwork: id, catalog_ref (unique), title, artist_name, acquisition_cost, asking_price, status (in_storage, on_display, sold), room_id (optional).",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "catalog_ref",
+            "type": "string",
+            "required": true,
+            "unique": true,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Artwork: id, catalog_ref (unique), title, artist_name, acquisition_cost, asking_price, status (in_storage, on_display, sold), room_id (optional).",
+            "decision_ref": null
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Artwork: id, catalog_ref (unique), title, artist_name, acquisition_cost, asking_price, status (in_storage, on_display, sold), room_id (optional).",
+            "decision_ref": null
+          },
+          {
+            "name": "artist_name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Artwork: id, catalog_ref (unique), title, artist_name, acquisition_cost, asking_price, status (in_storage, on_display, sold), room_id (optional).",
+            "decision_ref": null
+          },
+          {
+            "name": "acquisition_cost",
+            "type": "decimal",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Artwork: id, catalog_ref (unique), title, artist_name, acquisition_cost, asking_price, status (in_storage, on_display, sold), room_id (optional).",
+            "decision_ref": null
+          },
+          {
+            "name": "asking_price",
+            "type": "decimal",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Artwork: id, catalog_ref (unique), title, artist_name, acquisition_cost, asking_price, status (in_storage, on_display, sold), room_id (optional).",
+            "decision_ref": null
+          },
+          {
+            "name": "status",
+            "type": "enum:ArtworkStatus",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Artwork: id, catalog_ref (unique), title, artist_name, acquisition_cost, asking_price, status (in_storage, on_display, sold), room_id (optional).",
+            "decision_ref": null
+          },
+          {
+            "name": "room_id",
+            "type": "int",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Artwork: id, catalog_ref (unique), title, artist_name, acquisition_cost, asking_price, status (in_storage, on_display, sold), room_id (optional).",
+            "decision_ref": null
+          }
+        ]
+      },
+      {
+        "name": "ExhibitionRoom",
+        "origin": "explicit",
+        "source": "ExhibitionRoom: id, name (unique), floor (int), max_artworks (int).",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": true,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "ExhibitionRoom: id, name (unique), floor (int), max_artworks (int).",
+            "decision_ref": null
+          },
+          {
+            "name": "floor",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "ExhibitionRoom: id, name (unique), floor (int), max_artworks (int).",
+            "decision_ref": null
+          },
+          {
+            "name": "max_artworks",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "ExhibitionRoom: id, name (unique), floor (int), max_artworks (int).",
+            "decision_ref": null
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Artwork",
+        "field": "room_id",
+        "to": "ExhibitionRoom",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "derived: Artwork includes optional room_id referencing an ExhibitionRoom",
+        "decision_ref": null
+      }
+    ],
+    "enums": [
+      {
+        "name": "ArtworkStatus",
+        "entity": "Artwork",
+        "field": "status",
+        "values": [
+          "in_storage",
+          "on_display",
+          "sold"
+        ],
+        "origin": "explicit",
+        "source": "Artwork: id, catalog_ref (unique), title, artist_name, acquisition_cost, asking_price, status (in_storage, on_display, sold), room_id (optional).",
+        "decision_ref": null
+      }
+    ]
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "The application is built on Python 3.12.",
+      "origin": "explicit",
+      "source": "Build a Python 3.12 desktop GUI application for an independent art gallery to manage artworks and exhibition rooms.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "interface",
+      "statement": "The application is a desktop GUI.",
+      "origin": "explicit",
+      "source": "Build a Python 3.12 desktop GUI application for an independent art gallery to manage artworks and exhibition rooms.",
+      "decision_ref": null
+    },
+    {
+      "id": "C3",
+      "kind": "persistence",
+      "statement": "All data is persisted locally in SQLite.",
+      "origin": "explicit",
+      "source": "Persist all data locally in SQLite",
+      "decision_ref": null
+    },
+    {
+      "id": "C4",
+      "kind": "architecture",
+      "statement": "Maintain strict separation between GUI, service layer, and persistence repositories.",
+      "origin": "explicit",
+      "source": "with strict separation between GUI, service layer, and persistence repositories.",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "manage_artworks",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "for an independent art gallery to manage artworks and exhibition rooms.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [
+          {
+            "name": "artwork_form",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Artwork.asking_price is strictly greater than Artwork.acquisition_cost",
+          "source": "Asking price must exceed acquisition cost (`InvalidArtworkPricingError`).",
+          "decision_ref": "D3"
+        }
+      ],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "asking_price is less than or equal to acquisition_cost",
+          "behavior": "reject",
+          "error_name": "InvalidArtworkPricingError",
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Artwork"
+      ],
+      "writes": [
+        "Artwork"
+      ]
+    },
+    {
+      "name": "manage_exhibition_rooms",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "for an independent art gallery to manage artworks and exhibition rooms.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [
+          {
+            "name": "room_form",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "room input is invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "ExhibitionRoom"
+      ],
+      "writes": [
+        "ExhibitionRoom"
+      ]
+    },
+    {
+      "name": "assign_artwork_to_room",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Sold artworks cannot be assigned to an exhibition room (`ArtworkAlreadySoldError`).",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "artwork_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "room_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Artwork"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Artwork exists and its status is not sold",
+          "source": "Sold artworks cannot be assigned to an exhibition room (`ArtworkAlreadySoldError`).",
+          "decision_ref": "D2"
+        },
+        {
+          "id": "P2",
+          "condition": "Assigning the artwork does not cause the room to hold more on_display artworks than max_artworks",
+          "source": "An exhibition room cannot hold more artworks with status `on_display` than `max_artworks` (`GalleryRoomFullError`).",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Artwork",
+          "op": "set",
+          "fields": {
+            "room_id": "room_id"
+          },
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "artwork status is sold",
+          "behavior": "reject",
+          "error_name": "ArtworkAlreadySoldError",
+          "decision_ref": "D2"
+        },
+        {
+          "id": "E2",
+          "when": "room on_display count would exceed max_artworks",
+          "behavior": "reject",
+          "error_name": "GalleryRoomFullError",
+          "decision_ref": "D2"
+        },
+        {
+          "id": "E3",
+          "when": "artwork or room does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Artwork",
+        "ExhibitionRoom"
+      ],
+      "writes": [
+        "Artwork"
+      ]
+    },
+    {
+      "name": "set_artwork_status",
+      "kind": "command",
+      "origin": "candidate",
+      "source": "An exhibition room cannot hold more artworks with status `on_display` than `max_artworks` (`GalleryRoomFullError`).",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "artwork_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "status",
+            "type": "enum:ArtworkStatus",
+            "required": true,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "Artwork"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Setting status to on_display keeps the assigned room's on_display count at or below max_artworks",
+          "source": "An exhibition room cannot hold more artworks with status `on_display` than `max_artworks` (`GalleryRoomFullError`).",
+          "decision_ref": "D2"
+        },
+        {
+          "id": "P2",
+          "condition": "A sold artwork is not left assigned to an exhibition room",
+          "source": "Sold artworks cannot be assigned to an exhibition room (`ArtworkAlreadySoldError`).",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Artwork",
+          "op": "set",
+          "fields": {
+            "status": "status"
+          },
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "room capacity would be exceeded",
+          "behavior": "reject",
+          "error_name": "GalleryRoomFullError",
+          "decision_ref": "D2"
+        },
+        {
+          "id": "E2",
+          "when": "sold status would conflict with room assignment",
+          "behavior": "reject",
+          "error_name": "ArtworkAlreadySoldError",
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Artwork",
+        "ExhibitionRoom"
+      ],
+      "writes": [
+        "Artwork"
+      ]
+    },
+    {
+      "name": "delete_exhibition_room",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Prevent deleting an exhibition room while artworks are still assigned to it.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "room_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "No Artwork has room_id equal to the exhibition room being deleted",
+          "source": "Prevent deleting an exhibition room while artworks are still assigned to it.",
+          "decision_ref": null
+        }
+      ],
+      "effects": [
+        {
+          "target": "ExhibitionRoom",
+          "op": "delete",
+          "fields": {},
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "artworks are still assigned to the room",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Artwork",
+        "ExhibitionRoom"
+      ],
+      "writes": [
+        "ExhibitionRoom"
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "Artwork.asking_price is strictly greater than Artwork.acquisition_cost in every state; violation raises InvalidArtworkPricingError.",
+      "origin": "explicit",
+      "source": "Asking price must exceed acquisition cost (`InvalidArtworkPricingError`).",
+      "decision_ref": null
+    },
+    {
+      "id": "I2",
+      "statement": "For each ExhibitionRoom, the number of Artwork records with status on_display and room_id equal to that room id is at most ExhibitionRoom.max_artworks; violation raises GalleryRoomFullError.",
+      "origin": "explicit",
+      "source": "An exhibition room cannot hold more artworks with status `on_display` than `max_artworks` (`GalleryRoomFullError`).",
+      "decision_ref": null
+    },
+    {
+      "id": "I3",
+      "statement": "An Artwork with status sold is never assigned to an ExhibitionRoom; violation raises ArtworkAlreadySoldError.",
+      "origin": "explicit",
+      "source": "Sold artworks cannot be assigned to an exhibition room (`ArtworkAlreadySoldError`).",
+      "decision_ref": "D2"
+    },
+    {
+      "id": "I4",
+      "statement": "An ExhibitionRoom cannot be deleted while any Artwork references it through room_id.",
+      "origin": "explicit",
+      "source": "Prevent deleting an exhibition room while artworks are still assigned to it.",
+      "decision_ref": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What operations and input forms are required to manage artworks and exhibition rooms in the GUI?",
+      "context": "The prompt says manage artworks and exhibition rooms but does not list GUI screens, CRUD coverage, or form behavior.",
+      "source": "for an independent art gallery to manage artworks and exhibition rooms.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Provide full CRUD screens for artworks and exhibition rooms with forms for all fields.",
+          "consequences": "Each entity has create, list, edit, and delete UI flows and validation messages."
+        },
+        {
+          "id": "D1.b",
+          "label": "Provide artwork and room catalog screens plus assignment and status controls, with no deletion of artworks.",
+          "consequences": "The GUI focuses on catalog maintenance, room assignment, and status changes."
+        },
+        {
+          "id": "D1.c",
+          "label": "Provide CRUD screens plus bulk import or export of catalog data.",
+          "consequences": "The application adds file import/export flows and their validation."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "How do artwork status changes and room assignment interact?",
+      "context": "The prompt defines status values, optional room_id, and capacity and sold rules but not whether assigning a room sets status on_display or whether selling clears room_id.",
+      "source": "An exhibition room cannot hold more artworks with status `on_display` than `max_artworks` (`GalleryRoomFullError`).",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Assigning an artwork to a room sets its status to on_display; removing it returns it to in_storage; selling clears room_id.",
+          "consequences": "room_id and status change together and capacity is checked on every assignment or status update."
+        },
+        {
+          "id": "D2.b",
+          "label": "Room assignment and status are independent, and capacity is checked only when an artwork has status on_display.",
+          "consequences": "An artwork in storage or sold can reference a room subject to the sold prohibition; UI exposes separate assignment and status actions."
+        },
+        {
+          "id": "D2.c",
+          "label": "Status on_display requires a room assignment and selling automatically unassigns the room with explicit confirmation.",
+          "consequences": "Validation enforces consistency between on_display and room_id and updates are coordinated."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "How are validation failures and named errors surfaced in the GUI and what errors apply elsewhere?",
+      "context": "Three named error classes are stated for rules but GUI error display, input validation rules, and other failures such as duplicate catalog_ref or room deletion are not specified.",
+      "source": "Asking price must exceed acquisition cost (`InvalidArtworkPricingError`).",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Show modal error dialogs mapped from dedicated service exceptions for all validation and rule failures.",
+          "consequences": "Each failure has a named exception or mapped message and the GUI displays blocking dialogs."
+        },
+        {
+          "id": "D3.b",
+          "label": "Show inline form errors for input validation and status messages for service rule errors.",
+          "consequences": "Field validation appears beside inputs while business rule errors appear in a status area."
+        },
+        {
+          "id": "D3.c",
+          "label": "Return error result objects from the service layer and render them in a central message panel or log.",
+          "consequences": "The service API avoids exceptions and the GUI translates result codes into visible feedback."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How should the GUI, service layer, and persistence repositories be wired and separated?",
+      "context": "The prompt requires strict separation but does not prescribe repository interfaces, dependency injection, or module structure.",
+      "source": "with strict separation between GUI, service layer, and persistence repositories.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Define repository interfaces used by services and inject SQLite repository implementations from a composition root into the GUI.",
+          "consequences": "GUI depends only on service APIs and services depend on repository abstractions."
+        },
+        {
+          "id": "D4.b",
+          "label": "Organize packages by layer with GUI controllers calling service facades that own repository instances.",
+          "consequences": "Layer boundaries are enforced by package structure and services create or receive repositories."
+        },
+        {
+          "id": "D4.c",
+          "label": "Use a clean architecture or hexagonal layout with domain ports and SQLite adapters.",
+          "consequences": "Domain and application layers are isolated from UI and infrastructure adapters."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "What atomicity and concurrency guarantees apply to pricing, capacity, assignment, and room deletion checks?",
+      "context": "The rules constrain combined changes but the prompt does not specify transaction scope or concurrent GUI actions.",
+      "source": "Persist all data locally in SQLite",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Run each service command in a single SQLite transaction with serialized writes.",
+          "consequences": "Checks and updates commit atomically and concurrent operations cannot violate invariants."
+        },
+        {
+          "id": "D5.b",
+          "label": "Use optimistic version checks on artworks and rooms and refresh the GUI on conflict.",
+          "consequences": "Concurrent edits can fail with conflict feedback and entities carry version fields."
+        },
+        {
+          "id": "D5.c",
+          "label": "Serialize GUI actions through a single service worker thread without database transactions.",
+          "consequences": "Invariants hold within one application instance but external database access could bypass them."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Build a Python 3.12 desktop GUI application",
+      "meaning": "Deliver a desktop GUI application implemented in Python 3.12.",
+      "realized_by": [
+        "constraint:C1",
+        "constraint:C2",
+        "decision:D1",
+        "decision:D3"
+      ],
+      "test": "Launch the desktop GUI under Python 3.12 and verify the management screens are usable."
+    },
+    {
+      "id": "O2",
+      "quote": "for an independent art gallery to manage artworks and exhibition rooms.",
+      "meaning": "Provide GUI management capabilities and models for artworks and exhibition rooms.",
+      "realized_by": [
+        "entity:Artwork",
+        "entity:ExhibitionRoom",
+        "operation:manage_artworks",
+        "operation:manage_exhibition_rooms",
+        "decision:D1"
+      ],
+      "test": "Create, view, update and delete artworks and exhibition rooms through the GUI and verify state changes."
+    },
+    {
+      "id": "O3",
+      "quote": "Persist all data locally in SQLite",
+      "meaning": "Store all artworks, rooms, and relationships locally in SQLite.",
+      "realized_by": [
+        "constraint:C3",
+        "decision:D5"
+      ],
+      "test": "Create records, restart the GUI application, and verify all data is read back from the local SQLite database."
+    },
+    {
+      "id": "O4",
+      "quote": "with strict separation between GUI, service layer, and persistence repositories.",
+      "meaning": "Separate GUI code, business service logic, and persistence repositories with clear boundaries.",
+      "realized_by": [
+        "constraint:C4",
+        "decision:D4"
+      ],
+      "test": "Inspect dependencies and run service tests with in-memory repositories to confirm the GUI does not access persistence directly."
+    },
+    {
+      "id": "O5",
+      "quote": "Artwork: id, catalog_ref (unique), title, artist_name, acquisition_cost, asking_price, status (in_storage, on_display, sold), room_id (optional).",
+      "meaning": "Model Artwork with the listed fields, unique catalog_ref, the three status values, and optional room_id.",
+      "realized_by": [
+        "entity:Artwork",
+        "field:Artwork.id",
+        "field:Artwork.catalog_ref",
+        "field:Artwork.title",
+        "field:Artwork.artist_name",
+        "field:Artwork.acquisition_cost",
+        "field:Artwork.asking_price",
+        "field:Artwork.status",
+        "field:Artwork.room_id",
+        "enum:ArtworkStatus",
+        "relation:Artwork->ExhibitionRoom"
+      ],
+      "test": "Create artworks with all fields, verify unique catalog_ref enforcement, allowed statuses, and optional room assignment."
+    },
+    {
+      "id": "O6",
+      "quote": "ExhibitionRoom: id, name (unique), floor (int), max_artworks (int).",
+      "meaning": "Model ExhibitionRoom with id, unique name, int floor, and int max_artworks.",
+      "realized_by": [
+        "entity:ExhibitionRoom",
+        "field:ExhibitionRoom.id",
+        "field:ExhibitionRoom.name",
+        "field:ExhibitionRoom.floor",
+        "field:ExhibitionRoom.max_artworks"
+      ],
+      "test": "Create exhibition rooms with all fields and verify unique name and numeric constraints."
+    },
+    {
+      "id": "O7",
+      "quote": "Asking price must exceed acquisition cost (`InvalidArtworkPricingError`).",
+      "meaning": "Enforce asking_price greater than acquisition_cost and raise InvalidArtworkPricingError on violation.",
+      "realized_by": [
+        "invariant:I1",
+        "operation:manage_artworks",
+        "decision:D3"
+      ],
+      "test": "Submit an artwork with asking_price less than or equal to acquisition_cost and verify InvalidArtworkPricingError is raised and shown."
+    },
+    {
+      "id": "O8",
+      "quote": "An exhibition room cannot hold more artworks with status `on_display` than `max_artworks` (`GalleryRoomFullError`).",
+      "meaning": "Enforce the on_display artwork count per room against max_artworks and raise GalleryRoomFullError on violation.",
+      "realized_by": [
+        "invariant:I2",
+        "operation:assign_artwork_to_room",
+        "operation:set_artwork_status",
+        "field:Artwork.status",
+        "field:ExhibitionRoom.max_artworks",
+        "decision:D2"
+      ],
+      "test": "Fill a room to max_artworks on_display artworks, attempt another display status or assignment, and verify GalleryRoomFullError is raised."
+    },
+    {
+      "id": "O9",
+      "quote": "Sold artworks cannot be assigned to an exhibition room (`ArtworkAlreadySoldError`).",
+      "meaning": "Reject assigning a sold artwork to an exhibition room and raise ArtworkAlreadySoldError.",
+      "realized_by": [
+        "invariant:I3",
+        "operation:assign_artwork_to_room",
+        "operation:set_artwork_status",
+        "field:Artwork.status",
+        "field:Artwork.room_id",
+        "decision:D2"
+      ],
+      "test": "Mark an artwork sold and attempt room assignment or sold status with a room and verify ArtworkAlreadySoldError is raised."
+    },
+    {
+      "id": "O10",
+      "quote": "Prevent deleting an exhibition room while artworks are still assigned to it.",
+      "meaning": "Reject deletion of an exhibition room that is referenced by at least one artwork.",
+      "realized_by": [
+        "invariant:I4",
+        "operation:delete_exhibition_room",
+        "field:Artwork.room_id",
+        "decision:D3"
+      ],
+      "test": "Assign an artwork to a room, attempt room deletion, and verify it is rejected until the artwork is unassigned."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: provide a Python 3.12 desktop GUI to manage artworks and exhibition rooms.",
+    "Display/documentation only: persist data locally in SQLite with separated GUI, service, and repository layers.",
+    "Display/documentation only: enforce artwork pricing, exhibition room capacity, sold-artwork assignment, and room deletion rules."
+  ]
+}

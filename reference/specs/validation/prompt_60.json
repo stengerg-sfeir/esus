@@ -1,0 +1,1500 @@
+{
+  "prompt_id": "validation/prompt_60",
+  "source_file": "prompts/validation/prompt_60.txt",
+  "prompt": "Build a Python 3.12 application for a small business that manages customers, products, orders and invoices. Customers can place orders containing multiple products. Products belong to categories and have stock quantities. Orders can be pending, confirmed, shipped or cancelled. Confirming an order reserves stock. Cancelling a confirmed order releases the reserved stock. An invoice is created when an order is confirmed. Customers should be able to search their orders and invoices. Administrators should be able to manage products and categories. The application must persist all data in SQLite, expose the main operations through a CLI, validate input, handle errors cleanly, keep business logic separate from persistence and remain reasonably modular.",
+  "model": {
+    "entities": [
+      {
+        "name": "Customer",
+        "origin": "explicit",
+        "source": "Build a Python 3.12 application for a small business that manages customers, products, orders and invoices.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "customers are managed but customer fields are not stated",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "customers are managed but customer fields are not stated",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "Category",
+        "origin": "explicit",
+        "source": "Products belong to categories and have stock quantities.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "administrators manage categories but category fields are not stated",
+            "decision_ref": "D2"
+          }
+        ]
+      },
+      {
+        "name": "Product",
+        "origin": "explicit",
+        "source": "Products belong to categories and have stock quantities.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "Products belong to categories but the cardinality is not explicit",
+            "decision_ref": "D3"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "administrators manage products but product fields are not stated",
+            "decision_ref": "D2"
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "administrators manage products but product fields are not stated",
+            "decision_ref": "D2"
+          },
+          {
+            "name": "stock_quantity",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Products belong to categories and have stock quantities.",
+            "decision_ref": null
+          },
+          {
+            "name": "reserved_quantity",
+            "type": "int",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "Confirming an order reserves stock but the reservation representation is not stated",
+            "decision_ref": "D4"
+          }
+        ]
+      },
+      {
+        "name": "Order",
+        "origin": "explicit",
+        "source": "Customers can place orders containing multiple products.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "customer_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: Customers can place orders containing multiple products.",
+            "decision_ref": null
+          },
+          {
+            "name": "status",
+            "type": "enum:OrderStatus",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Orders can be pending, confirmed, shipped or cancelled.",
+            "decision_ref": null
+          }
+        ]
+      },
+      {
+        "name": "OrderItem",
+        "origin": "derived",
+        "source": "derived: join entity for orders containing multiple products",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted join entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "order_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key linking an order to its products",
+            "decision_ref": null
+          },
+          {
+            "name": "product_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key linking an order item to a product",
+            "decision_ref": null
+          },
+          {
+            "name": "quantity",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "orders contain multiple products but line quantity fields are not stated",
+            "decision_ref": "D5"
+          }
+        ]
+      },
+      {
+        "name": "Invoice",
+        "origin": "explicit",
+        "source": "An invoice is created when an order is confirmed.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "order_id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key linking an invoice to the confirmed order",
+            "decision_ref": null
+          },
+          {
+            "name": "invoice_number",
+            "type": "string",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "An invoice is created when an order is confirmed but invoice fields are not stated",
+            "decision_ref": "D6"
+          },
+          {
+            "name": "issued_at",
+            "type": "datetime",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "An invoice is created when an order is confirmed but invoice fields are not stated",
+            "decision_ref": "D6"
+          },
+          {
+            "name": "amount",
+            "type": "decimal",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "An invoice is created when an order is confirmed but invoice fields are not stated",
+            "decision_ref": "D6"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Order",
+        "field": "customer_id",
+        "to": "Customer",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "derived: Customers can place orders containing multiple products.",
+        "decision_ref": null
+      },
+      {
+        "from": "Product",
+        "field": "category_id",
+        "to": "Category",
+        "cardinality": "many_to_one",
+        "origin": "candidate",
+        "source": "Products belong to categories but the cardinality is not explicit",
+        "decision_ref": "D3"
+      },
+      {
+        "from": "OrderItem",
+        "field": "order_id",
+        "to": "Order",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "derived: orders containing multiple products",
+        "decision_ref": null
+      },
+      {
+        "from": "OrderItem",
+        "field": "product_id",
+        "to": "Product",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "derived: orders containing multiple products",
+        "decision_ref": null
+      },
+      {
+        "from": "Invoice",
+        "field": "order_id",
+        "to": "Order",
+        "cardinality": "one_to_one",
+        "origin": "derived",
+        "source": "derived: An invoice is created when an order is confirmed.",
+        "decision_ref": null
+      }
+    ],
+    "enums": [
+      {
+        "name": "OrderStatus",
+        "entity": "Order",
+        "field": "status",
+        "values": [
+          "pending",
+          "confirmed",
+          "shipped",
+          "cancelled"
+        ],
+        "origin": "explicit",
+        "source": "Orders can be pending, confirmed, shipped or cancelled.",
+        "decision_ref": null
+      }
+    ]
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "The application runs on Python 3.12.",
+      "origin": "explicit",
+      "source": "Build a Python 3.12 application for a small business that manages customers, products, orders and invoices.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "persistence",
+      "statement": "All application data is persisted in SQLite.",
+      "origin": "explicit",
+      "source": "The application must persist all data in SQLite",
+      "decision_ref": null
+    },
+    {
+      "id": "C3",
+      "kind": "interface",
+      "statement": "The main operations are exposed through a CLI.",
+      "origin": "explicit",
+      "source": "expose the main operations through a CLI",
+      "decision_ref": null
+    },
+    {
+      "id": "C4",
+      "kind": "quality",
+      "statement": "Input is validated.",
+      "origin": "explicit",
+      "source": "validate input",
+      "decision_ref": null
+    },
+    {
+      "id": "C5",
+      "kind": "quality",
+      "statement": "Errors are handled cleanly.",
+      "origin": "explicit",
+      "source": "handle errors cleanly",
+      "decision_ref": null
+    },
+    {
+      "id": "C6",
+      "kind": "architecture",
+      "statement": "Business logic is kept separate from persistence.",
+      "origin": "explicit",
+      "source": "keep business logic separate from persistence",
+      "decision_ref": null
+    },
+    {
+      "id": "C7",
+      "kind": "architecture",
+      "statement": "The application remains reasonably modular.",
+      "origin": "explicit",
+      "source": "remain reasonably modular.",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "manage_customers",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Build a Python 3.12 application for a small business that manages customers, products, orders and invoices.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [
+          {
+            "name": "customer_command",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "customer input is invalid or customer does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Customer"
+      ],
+      "writes": [
+        "Customer"
+      ]
+    },
+    {
+      "name": "place_order",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Customers can place orders containing multiple products.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "customer_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D7"
+          },
+          {
+            "name": "products",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D5"
+          }
+        ],
+        "returns": "Order"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Customer exists and is authorized to place orders",
+          "source": "Customers can place orders containing multiple products.",
+          "decision_ref": "D7"
+        },
+        {
+          "id": "P2",
+          "condition": "Requested products exist and quantities are valid",
+          "source": "Customers can place orders containing multiple products.",
+          "decision_ref": "D10"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Order",
+          "op": "create",
+          "fields": {
+            "customer_id": "customer_id",
+            "status": "pending"
+          },
+          "decision_ref": "D9"
+        },
+        {
+          "target": "OrderItem",
+          "op": "create",
+          "fields": {
+            "order_id": "order.id",
+            "product_id": "products[].product_id",
+            "quantity": "products[].quantity"
+          },
+          "decision_ref": "D5"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "customer or product is unknown, or input validation fails",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Customer",
+        "Product"
+      ],
+      "writes": [
+        "Order",
+        "OrderItem"
+      ]
+    },
+    {
+      "name": "confirm_order",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Confirming an order reserves stock.",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "order_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Order"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Order exists and is in a state from which confirmation is allowed",
+          "source": "Orders can be pending, confirmed, shipped or cancelled.",
+          "decision_ref": "D9"
+        },
+        {
+          "id": "P2",
+          "condition": "Stock is available for every order item",
+          "source": "Confirming an order reserves stock.",
+          "decision_ref": "D4"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Order",
+          "op": "set",
+          "fields": {
+            "status": "confirmed"
+          },
+          "decision_ref": "D9"
+        },
+        {
+          "target": "Product",
+          "op": "decrement",
+          "fields": {
+            "stock_quantity": "order_item_quantity"
+          },
+          "decision_ref": "D4"
+        },
+        {
+          "target": "Invoice",
+          "op": "create",
+          "fields": {
+            "order_id": "order_id"
+          },
+          "decision_ref": "D6"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "order is missing or invalid for confirmation",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        },
+        {
+          "id": "E2",
+          "when": "requested stock is insufficient",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Order",
+        "OrderItem",
+        "Product"
+      ],
+      "writes": [
+        "Order",
+        "Product",
+        "Invoice"
+      ]
+    },
+    {
+      "name": "ship_order",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Orders can be pending, confirmed, shipped or cancelled.",
+      "decision_ref": "D9",
+      "signature": {
+        "inputs": [
+          {
+            "name": "order_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Order"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Order exists and its current status permits transition to shipped",
+          "source": "Orders can be pending, confirmed, shipped or cancelled.",
+          "decision_ref": "D9"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Order",
+          "op": "set",
+          "fields": {
+            "status": "shipped"
+          },
+          "decision_ref": "D9"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "order is missing or status transition is invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Order"
+      ],
+      "writes": [
+        "Order"
+      ]
+    },
+    {
+      "name": "cancel_order",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Cancelling a confirmed order releases the reserved stock.",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "order_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Order"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Order exists and is confirmed, or another cancellation state is allowed by the status policy",
+          "source": "Cancelling a confirmed order releases the reserved stock.",
+          "decision_ref": "D9"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Order",
+          "op": "set",
+          "fields": {
+            "status": "cancelled"
+          },
+          "decision_ref": "D9"
+        },
+        {
+          "target": "Product",
+          "op": "increment",
+          "fields": {
+            "stock_quantity": "order_item_quantity"
+          },
+          "decision_ref": "D4"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "order is missing or not in a cancellable state",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Order",
+        "OrderItem",
+        "Product"
+      ],
+      "writes": [
+        "Order",
+        "Product"
+      ]
+    },
+    {
+      "name": "manage_products",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Administrators should be able to manage products and categories.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "admin_context",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D7"
+          },
+          {
+            "name": "product_command",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Caller is an administrator",
+          "source": "Administrators should be able to manage products and categories.",
+          "decision_ref": "D7"
+        }
+      ],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "input is invalid or caller is not authorized",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product",
+        "Category"
+      ],
+      "writes": [
+        "Product"
+      ]
+    },
+    {
+      "name": "manage_categories",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Administrators should be able to manage products and categories.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "admin_context",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D7"
+          },
+          {
+            "name": "category_command",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Caller is an administrator",
+          "source": "Administrators should be able to manage products and categories.",
+          "decision_ref": "D7"
+        }
+      ],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "input is invalid or caller is not authorized",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Category"
+      ],
+      "writes": [
+        "Category"
+      ]
+    },
+    {
+      "name": "manage_invoices",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Build a Python 3.12 application for a small business that manages customers, products, orders and invoices.",
+      "decision_ref": "D11",
+      "signature": {
+        "inputs": [
+          {
+            "name": "invoice_command",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D11"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "invoice operation is invalid or invoice does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Invoice"
+      ],
+      "writes": [
+        "Invoice"
+      ]
+    },
+    {
+      "name": "search_orders",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "Customers should be able to search their orders and invoices.",
+      "decision_ref": "D12",
+      "signature": {
+        "inputs": [
+          {
+            "name": "customer_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D7"
+          },
+          {
+            "name": "criteria",
+            "type": "unknown",
+            "required": false,
+            "decision_ref": "D12"
+          }
+        ],
+        "returns": "list<Order>"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Caller is the customer whose orders are searched or is authorized for that customer scope",
+          "source": "Customers should be able to search their orders and invoices.",
+          "decision_ref": "D7"
+        }
+      ],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "search criteria or customer identity is invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Order"
+      ],
+      "writes": []
+    },
+    {
+      "name": "search_invoices",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "Customers should be able to search their orders and invoices.",
+      "decision_ref": "D12",
+      "signature": {
+        "inputs": [
+          {
+            "name": "customer_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D7"
+          },
+          {
+            "name": "criteria",
+            "type": "unknown",
+            "required": false,
+            "decision_ref": "D12"
+          }
+        ],
+        "returns": "list<Invoice>"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Caller is the customer whose invoices are searched or is authorized for that customer scope",
+          "source": "Customers should be able to search their orders and invoices.",
+          "decision_ref": "D7"
+        }
+      ],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "search criteria or customer identity is invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D10"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Invoice",
+        "Order"
+      ],
+      "writes": []
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "Confirming an order reserves stock for its products.",
+      "origin": "explicit",
+      "source": "Confirming an order reserves stock.",
+      "decision_ref": "D4"
+    },
+    {
+      "id": "I2",
+      "statement": "Cancelling a confirmed order releases the reserved stock of its products.",
+      "origin": "explicit",
+      "source": "Cancelling a confirmed order releases the reserved stock.",
+      "decision_ref": "D4"
+    },
+    {
+      "id": "I3",
+      "statement": "An invoice is created when an order is confirmed.",
+      "origin": "explicit",
+      "source": "An invoice is created when an order is confirmed.",
+      "decision_ref": "D6"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What fields and management operations are required for customers?",
+      "context": "The prompt says the application manages customers but does not specify customer attributes or commands.",
+      "source": "manages customers",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Provide CRUD operations with name, email, and basic profile fields.",
+          "consequences": "A customer table stores profile data and the CLI exposes customer management commands."
+        },
+        {
+          "id": "D1.b",
+          "label": "Provide registration and lookup only with an identifier and name.",
+          "consequences": "Customer records are created and queried without update or delete commands."
+        },
+        {
+          "id": "D1.c",
+          "label": "Provide CRUD with contact and billing fields and search by those fields.",
+          "consequences": "The customer schema grows and additional validation and search queries are required."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "What fields and administrator operations apply to products and categories?",
+      "context": "The prompt says administrators manage products and categories but does not enumerate attributes, CRUD coverage, or validation rules.",
+      "source": "Administrators should be able to manage products and categories.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Provide CRUD over products and categories with names, prices, and stock fields.",
+          "consequences": "Admin commands cover creation, listing, updates, and deletion for both entities."
+        },
+        {
+          "id": "D2.b",
+          "label": "Provide create and update operations only, preventing deletion of referenced categories or products.",
+          "consequences": "Deletion is absent or restricted; admin commands focus on catalog maintenance."
+        },
+        {
+          "id": "D2.c",
+          "label": "Provide CRUD plus bulk catalog import or export.",
+          "consequences": "Admin workflows include file import or export formats and validation."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "Can a product belong to one category or multiple categories?",
+      "context": "The prompt says products belong to categories but does not state whether the product-category relation is many-to-one or many-to-many.",
+      "source": "Products belong to categories",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Each product belongs to exactly one category through Product.category_id.",
+          "consequences": "The relation is many products to one category and category_id is required."
+        },
+        {
+          "id": "D3.b",
+          "label": "A product can belong to multiple categories through a join table.",
+          "consequences": "The model adds a product-category join entity and admin assignment operations."
+        },
+        {
+          "id": "D3.c",
+          "label": "A product may optionally belong to a category.",
+          "consequences": "category_id is nullable and uncategorized products are allowed."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How is stock reserved on confirmation and released on cancellation?",
+      "context": "The prompt states that confirmation reserves stock and cancelling a confirmed order releases it but does not define whether stock_quantity decreases, a separate reserved counter grows, or a reservation ledger records holds.",
+      "source": "Confirming an order reserves stock. Cancelling a confirmed order releases the reserved stock.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Decrement Product.stock_quantity on confirmation and increment it on cancellation.",
+          "consequences": "stock_quantity represents available unreserved stock and reserved_quantity is not needed."
+        },
+        {
+          "id": "D4.b",
+          "label": "Keep stock_quantity and maintain a separate reserved_quantity that increases on confirmation and decreases on cancellation.",
+          "consequences": "Available stock is computed as stock_quantity minus reserved_quantity and both values are checked."
+        },
+        {
+          "id": "D4.c",
+          "label": "Record reservation ledger entries per order item that reduce availability while active and are released on cancellation.",
+          "consequences": "The model adds a reservation or stock movement table and aggregates active holds."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "What is the order line structure and what inputs place an order with multiple products?",
+      "context": "The prompt says orders contain multiple products but does not specify line quantities, duplicate product handling, or order placement inputs.",
+      "source": "Customers can place orders containing multiple products.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Allow order items with product_id and positive quantity, merging duplicate products into one line.",
+          "consequences": "Order placement accepts a list of product identifiers and quantities and combines repeats."
+        },
+        {
+          "id": "D5.b",
+          "label": "Allow distinct order items with independent quantities and reject duplicate products in one order.",
+          "consequences": "Validation rejects repeated product identifiers in the same order."
+        },
+        {
+          "id": "D5.c",
+          "label": "Snapshot product price and name on each order item at placement time.",
+          "consequences": "Historical orders keep their placement-time product details even if catalog values change."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "What fields and generation rules apply to invoices created on order confirmation?",
+      "context": "The prompt requires invoice creation on confirmation but does not define invoice number, date, amount, taxes, or line detail.",
+      "source": "An invoice is created when an order is confirmed.",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "Create an invoice with identifier, order reference, creation timestamp, and total amount from order items.",
+          "consequences": "Invoice fields are derived from the confirmed order and its item totals."
+        },
+        {
+          "id": "D6.b",
+          "label": "Create a full invoice snapshot including customer, product lines, prices, and totals.",
+          "consequences": "The invoice stores enough detail to render independently of later product changes."
+        },
+        {
+          "id": "D6.c",
+          "label": "Create a minimal invoice containing only order_id and a generated reference number.",
+          "consequences": "Invoice details are resolved through the linked order when queried."
+        }
+      ]
+    },
+    {
+      "id": "D7",
+      "question": "How are customer and administrator identities and authorization supplied?",
+      "context": "The prompt refers to customers searching their records and administrators managing products, but does not define login, accounts, roles, or command arguments.",
+      "source": "Customers should be able to search their orders and invoices. Administrators should be able to manage products and categories.",
+      "options": [
+        {
+          "id": "D7.a",
+          "label": "Pass a customer or administrator identifier or role option on CLI commands and enforce scope in the service layer.",
+          "consequences": "Each command accepts identity context and checks permitted operations."
+        },
+        {
+          "id": "D7.b",
+          "label": "Authenticate CLI users with stored accounts and roles.",
+          "consequences": "The model adds credentials or account records and login/session behavior."
+        },
+        {
+          "id": "D7.c",
+          "label": "Use separate administrative and customer CLI commands or profiles with configured identity.",
+          "consequences": "Command groups or configuration files encode the acting role."
+        }
+      ]
+    },
+    {
+      "id": "D8",
+      "question": "What atomicity and concurrency guarantees apply to multi-step order and stock operations?",
+      "context": "The prompt requires SQLite persistence but does not specify transaction boundaries or behavior when concurrent modifications occur.",
+      "source": "The application must persist all data in SQLite",
+      "options": [
+        {
+          "id": "D8.a",
+          "label": "Wrap each command in a SQLite transaction with serialized writers.",
+          "consequences": "All effects of placing, confirming, cancelling, or invoicing commit or roll back together."
+        },
+        {
+          "id": "D8.b",
+          "label": "Use optimistic version checks with retry inside transactions.",
+          "consequences": "Concurrent stock or status changes may retry and entities store version numbers."
+        },
+        {
+          "id": "D8.c",
+          "label": "Write changes sequentially without an explicit multi-step transaction guarantee.",
+          "consequences": "Partial failures could leave order status, stock, and invoice effects inconsistent."
+        }
+      ]
+    },
+    {
+      "id": "D9",
+      "question": "Which status transitions are allowed among pending, confirmed, shipped, and cancelled?",
+      "context": "The prompt lists four order states and two transitions but does not define every allowed or forbidden transition, such as cancelling pending or shipped orders.",
+      "source": "Orders can be pending, confirmed, shipped or cancelled.",
+      "options": [
+        {
+          "id": "D9.a",
+          "label": "Allow pending to confirmed, confirmed to shipped or cancelled, and no transitions out of cancelled or shipped.",
+          "consequences": "Only confirmed orders can be cancelled and shipped orders are terminal."
+        },
+        {
+          "id": "D9.b",
+          "label": "Allow pending or confirmed orders to be cancelled and pending or confirmed orders to be shipped.",
+          "consequences": "Cancellation from pending is allowed and stock release applies only when stock was reserved."
+        },
+        {
+          "id": "D9.c",
+          "label": "Allow arbitrary transitions through explicit admin commands while validating stock and invoice side effects.",
+          "consequences": "Every transition needs side-effect rules for stock reservation and invoice creation."
+        }
+      ]
+    },
+    {
+      "id": "D10",
+      "question": "What input validation rules and error contract should the CLI use?",
+      "context": "The prompt requires validating input and handling errors cleanly but does not specify validation constraints, error types, messages, or exit codes.",
+      "source": "validate input, handle errors cleanly",
+      "options": [
+        {
+          "id": "D10.a",
+          "label": "Validate required fields, positive quantities, known references, and allowed states; raise dedicated domain errors mapped to CLI messages and non-zero exit codes.",
+          "consequences": "Validation and error mapping are explicit and testable through the CLI and service layer."
+        },
+        {
+          "id": "D10.b",
+          "label": "Use generic exceptions and print error messages to stderr with a fixed non-zero exit code.",
+          "consequences": "Error handling is simpler but exception types are less specific."
+        },
+        {
+          "id": "D10.c",
+          "label": "Return structured error results with codes and messages without raising exceptions.",
+          "consequences": "Operations return result objects and CLI commands translate them to output and exit codes."
+        }
+      ]
+    },
+    {
+      "id": "D11",
+      "question": "What is the invoice lifecycle and what does managing invoices include?",
+      "context": "The prompt says invoices are created on confirmation and the application manages invoices but does not say whether invoices can be edited, voided, or retained when an order is later cancelled.",
+      "source": "An invoice is created when an order is confirmed.",
+      "options": [
+        {
+          "id": "D11.a",
+          "label": "Invoices are read-only after automatic creation and remain unchanged if the order is cancelled later.",
+          "consequences": "Manage-invoices is limited to listing or lookup and cancellation does not alter invoices."
+        },
+        {
+          "id": "D11.b",
+          "label": "Invoices can be voided or credited when a confirmed order is cancelled.",
+          "consequences": "Cancellation adds an invoice-status effect and invoice lifecycle fields."
+        },
+        {
+          "id": "D11.c",
+          "label": "Administrators can edit invoice details and regenerate invoices for confirmed orders.",
+          "consequences": "Invoice update operations and validation are added and invoice history may change."
+        }
+      ]
+    },
+    {
+      "id": "D12",
+      "question": "What search criteria, sorting, and ownership rules apply to customers searching their orders and invoices?",
+      "context": "The prompt says customers search their orders and invoices but does not name searchable fields, filters, pagination, or sorting.",
+      "source": "Customers should be able to search their orders and invoices.",
+      "options": [
+        {
+          "id": "D12.a",
+          "label": "List and filter a customer's orders and invoices by status, date range, or invoice reference with deterministic sorting.",
+          "consequences": "Search accepts optional filter criteria and always restricts results to the requesting customer."
+        },
+        {
+          "id": "D12.b",
+          "label": "Provide a simple keyword search over identifiers and status text.",
+          "consequences": "Search matches text in declared search fields and returns matching records for that customer."
+        },
+        {
+          "id": "D12.c",
+          "label": "Provide paginated search with sorting and combined filters over multiple fields.",
+          "consequences": "Search results include pagination metadata and support ordering parameters."
+        }
+      ]
+    },
+    {
+      "id": "D13",
+      "question": "How should business logic be separated from persistence and modules be organized?",
+      "context": "The prompt requires separation and reasonable modularity but does not prescribe repositories, dependency injection, or package layout.",
+      "source": "keep business logic separate from persistence and remain reasonably modular.",
+      "options": [
+        {
+          "id": "D13.a",
+          "label": "Use a service layer with repository interfaces and SQLite adapter modules plus CLI modules.",
+          "consequences": "Business services depend on repository abstractions and CLI commands call services."
+        },
+        {
+          "id": "D13.b",
+          "label": "Split into domain, application, infrastructure, and CLI packages with dependency inversion at repository boundaries.",
+          "consequences": "Each layer has explicit responsibilities and infrastructure implements domain ports."
+        },
+        {
+          "id": "D13.c",
+          "label": "Group modules by domain feature, each containing service, repository, and CLI handlers.",
+          "consequences": "Features stay co-located while a shared database module provides connection management."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Build a Python 3.12 application",
+      "meaning": "Deliver an application runnable on Python 3.12.",
+      "realized_by": [
+        "constraint:C1",
+        "operation:place_order",
+        "operation:confirm_order",
+        "operation:cancel_order"
+      ],
+      "test": "Start the application under Python 3.12 and verify the CLI and core operations run."
+    },
+    {
+      "id": "O2",
+      "quote": "for a small business that manages customers, products, orders and invoices.",
+      "meaning": "Provide models and management capabilities for customers, products, orders, and invoices.",
+      "realized_by": [
+        "entity:Customer",
+        "entity:Product",
+        "entity:Order",
+        "entity:Invoice",
+        "operation:manage_customers",
+        "operation:manage_products",
+        "operation:manage_invoices",
+        "decision:D1",
+        "decision:D2",
+        "decision:D11"
+      ],
+      "test": "Create and query customers, products, orders, and invoices and verify each entity has its management path."
+    },
+    {
+      "id": "O3",
+      "quote": "Customers can place orders containing multiple products.",
+      "meaning": "Allow placing an order for a customer with multiple product lines.",
+      "realized_by": [
+        "operation:place_order",
+        "entity:Order",
+        "entity:OrderItem",
+        "relation:Order->Customer",
+        "relation:OrderItem->Order",
+        "relation:OrderItem->Product",
+        "decision:D5"
+      ],
+      "test": "Place an order with several products and verify the order and its items are stored for the customer."
+    },
+    {
+      "id": "O4",
+      "quote": "Products belong to categories",
+      "meaning": "Associate products with categories according to the chosen cardinality.",
+      "realized_by": [
+        "entity:Product",
+        "entity:Category",
+        "field:Product.category_id",
+        "relation:Product->Category",
+        "decision:D3"
+      ],
+      "test": "Manage categories, assign a product to a category, and verify the association is stored and queryable."
+    },
+    {
+      "id": "O5",
+      "quote": "and have stock quantities.",
+      "meaning": "Store stock quantities for products.",
+      "realized_by": [
+        "entity:Product",
+        "field:Product.stock_quantity"
+      ],
+      "test": "Create a product with a stock quantity and verify the stored value is returned."
+    },
+    {
+      "id": "O6",
+      "quote": "Orders can be pending, confirmed, shipped or cancelled.",
+      "meaning": "Support the four order states and transitions among them.",
+      "realized_by": [
+        "enum:OrderStatus",
+        "field:Order.status",
+        "operation:confirm_order",
+        "operation:ship_order",
+        "operation:cancel_order",
+        "decision:D9"
+      ],
+      "test": "Drive an order through allowed statuses and verify forbidden transitions are rejected."
+    },
+    {
+      "id": "O7",
+      "quote": "Confirming an order reserves stock.",
+      "meaning": "Confirmation updates order status to confirmed and reserves stock for its items.",
+      "realized_by": [
+        "operation:confirm_order",
+        "invariant:I1",
+        "decision:D4",
+        "decision:D8",
+        "decision:D10"
+      ],
+      "test": "Confirm an order and verify its status becomes confirmed and product stock availability reflects the reserved quantities."
+    },
+    {
+      "id": "O8",
+      "quote": "Cancelling a confirmed order releases the reserved stock.",
+      "meaning": "Cancellation changes a confirmed order to cancelled and releases the reserved stock quantities.",
+      "realized_by": [
+        "operation:cancel_order",
+        "invariant:I2",
+        "decision:D4",
+        "decision:D8",
+        "decision:D10"
+      ],
+      "test": "Confirm then cancel an order and verify status becomes cancelled and product stock availability is restored by the reserved quantities."
+    },
+    {
+      "id": "O9",
+      "quote": "An invoice is created when an order is confirmed.",
+      "meaning": "Create an invoice linked to the order as part of confirmation.",
+      "realized_by": [
+        "operation:confirm_order",
+        "entity:Invoice",
+        "relation:Invoice->Order",
+        "invariant:I3",
+        "decision:D6",
+        "decision:D11"
+      ],
+      "test": "Confirm an order and verify exactly one invoice linked to that order exists."
+    },
+    {
+      "id": "O10",
+      "quote": "Customers should be able to search their orders",
+      "meaning": "Provide a customer-scoped query for orders with search criteria.",
+      "realized_by": [
+        "operation:search_orders",
+        "decision:D7",
+        "decision:D12"
+      ],
+      "test": "Search orders as a customer and verify only that customer's matching orders are returned."
+    },
+    {
+      "id": "O11",
+      "quote": "and invoices.",
+      "meaning": "Provide a customer-scoped query for invoices with search criteria.",
+      "realized_by": [
+        "operation:search_invoices",
+        "decision:D7",
+        "decision:D12"
+      ],
+      "test": "Search invoices as a customer and verify only that customer's matching invoices are returned."
+    },
+    {
+      "id": "O12",
+      "quote": "Administrators should be able to manage products and categories.",
+      "meaning": "Provide administrator-authorized operations for maintaining products and categories.",
+      "realized_by": [
+        "operation:manage_products",
+        "operation:manage_categories",
+        "decision:D2",
+        "decision:D7"
+      ],
+      "test": "As an administrator, create and update products and categories; verify non-admins cannot manage them."
+    },
+    {
+      "id": "O13",
+      "quote": "The application must persist all data in SQLite",
+      "meaning": "Persist all application entities and modifications in SQLite.",
+      "realized_by": [
+        "constraint:C2",
+        "decision:D8"
+      ],
+      "test": "Create data, restart the application, and verify all records are read from SQLite unchanged."
+    },
+    {
+      "id": "O14",
+      "quote": "expose the main operations through a CLI",
+      "meaning": "Expose the main application operations as command-line commands.",
+      "realized_by": [
+        "constraint:C3",
+        "operation:place_order",
+        "operation:confirm_order",
+        "operation:cancel_order",
+        "operation:search_orders",
+        "operation:search_invoices"
+      ],
+      "test": "Invoke the main operations through CLI commands and verify expected outputs and exit statuses."
+    },
+    {
+      "id": "O15",
+      "quote": "validate input",
+      "meaning": "Validate CLI and service inputs before applying operations.",
+      "realized_by": [
+        "constraint:C4",
+        "decision:D10"
+      ],
+      "test": "Submit invalid, missing, and out-of-range inputs through the CLI and verify they are rejected before state changes."
+    },
+    {
+      "id": "O16",
+      "quote": "handle errors cleanly",
+      "meaning": "Report errors predictably without corrupting state or crashing unexpectedly.",
+      "realized_by": [
+        "constraint:C5",
+        "decision:D10"
+      ],
+      "test": "Trigger domain and validation errors and verify messages, exit codes, and rollback leave application state consistent."
+    },
+    {
+      "id": "O17",
+      "quote": "keep business logic separate from persistence",
+      "meaning": "Keep domain and service logic decoupled from SQLite persistence code.",
+      "realized_by": [
+        "constraint:C6",
+        "decision:D13"
+      ],
+      "test": "Inspect imports and run service tests with an in-memory repository implementation to confirm persistence isolation."
+    },
+    {
+      "id": "O18",
+      "quote": "and remain reasonably modular.",
+      "meaning": "Organize the application into coherent, reasonably sized modules.",
+      "realized_by": [
+        "constraint:C7",
+        "decision:D13"
+      ],
+      "test": "Review the module layout and verify distinct responsibilities are separated into appropriate modules."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: manage customers, products, categories, orders, and invoices for a small business.",
+    "Display/documentation only: let customers place multi-product orders and search their orders and invoices.",
+    "Display/documentation only: let administrators manage products and categories.",
+    "Display/documentation only: track order states, reserve stock on confirmation, release stock on cancellation, and create invoices.",
+    "Display/documentation only: persist data in SQLite with CLI operations, validation, clean errors, separated business logic, and modular structure."
+  ]
+}

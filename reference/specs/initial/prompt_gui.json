@@ -1,0 +1,976 @@
+{
+  "prompt_id": "initial/prompt_gui",
+  "source_file": "prompts/initial/prompt_gui.txt",
+  "prompt": "Build a Python 3.12 application for a local wine shop owner to manage their premium wine inventory and tracks bottle storage locations.\n\nThe system must satisfy the following criteria:\n\n1. Core Features & Architecture:\n   - Provide a responsive GUI (Graphical User Interface) for the shop owner to visually manage the bottles, update stock levels, and assign bottles to physical locations (e.g., Rack A, Shelf 3).\n   - The application must persist all data locally across sessions.\n   - Enforce a strict separation between the visual presentation layer, the data persistence access layer, and the core domain logic.\n\n2. Expected Data Structure:\n   - Wine Model: unique identifier, name, vintage year (int), wine type (red, white, rosé, sparkling), country of origin, cost price, selling price, and total current stock quantity.\n   - Storage Location Model: unique identifier, zone name (e.g., \"Main Cellar\", \"Front Display\"), row number, shelf number, and maximum bottle capacity.\n   - Each wine bottle entry must point to exactly one primary storage location.\n\n3. Key Constraints & Rules:\n   - The selling price of a wine bottle must always be strictly greater than its cost price.\n   - A wine's stock quantity can never drop below zero.\n   - The total number of bottles assigned to a specific storage location cannot exceed that location's defined maximum bottle capacity.\n   - All wine names must be unique in the system.\n   - Prevent the removal of a storage location if wine bottles are currently assigned to it.\n\n4. Robustness:\n   - Implement clean user validation with intuitive error handling.\n   - Raise custom domain exceptions when business constraints are violated, such as NegativeStockError, LocationOverCapacityException, or InvalidPricingException.",
+  "model": {
+    "entities": [
+      {
+        "name": "Wine",
+        "origin": "explicit",
+        "source": "Wine Model: unique identifier, name, vintage year (int), wine type (red, white, rosé, sparkling), country of origin, cost price, selling price, and total current stock quantity.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key for the specified unique identifier",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": true,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Wine Model: unique identifier, name, vintage year (int), wine type (red, white, rosé, sparkling), country of origin, cost price, selling price, and total current stock quantity.",
+            "decision_ref": null
+          },
+          {
+            "name": "vintage_year",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Wine Model: unique identifier, name, vintage year (int), wine type (red, white, rosé, sparkling), country of origin, cost price, selling price, and total current stock quantity.",
+            "decision_ref": null
+          },
+          {
+            "name": "wine_type",
+            "type": "enum:WineType",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Wine Model: unique identifier, name, vintage year (int), wine type (red, white, rosé, sparkling), country of origin, cost price, selling price, and total current stock quantity.",
+            "decision_ref": null
+          },
+          {
+            "name": "country_of_origin",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Wine Model: unique identifier, name, vintage year (int), wine type (red, white, rosé, sparkling), country of origin, cost price, selling price, and total current stock quantity.",
+            "decision_ref": null
+          },
+          {
+            "name": "cost_price",
+            "type": "decimal",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Wine Model: unique identifier, name, vintage year (int), wine type (red, white, rosé, sparkling), country of origin, cost price, selling price, and total current stock quantity.",
+            "decision_ref": null
+          },
+          {
+            "name": "selling_price",
+            "type": "decimal",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Wine Model: unique identifier, name, vintage year (int), wine type (red, white, rosé, sparkling), country of origin, cost price, selling price, and total current stock quantity.",
+            "decision_ref": null
+          },
+          {
+            "name": "stock_quantity",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Wine Model: unique identifier, name, vintage year (int), wine type (red, white, rosé, sparkling), country of origin, cost price, selling price, and total current stock quantity.",
+            "decision_ref": null
+          },
+          {
+            "name": "location_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "Each wine bottle entry must point to exactly one primary storage location.",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "StorageLocation",
+        "origin": "explicit",
+        "source": "Storage Location Model: unique identifier, zone name (e.g., \"Main Cellar\", \"Front Display\"), row number, shelf number, and maximum bottle capacity.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key for the specified unique identifier",
+            "decision_ref": null
+          },
+          {
+            "name": "zone_name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Storage Location Model: unique identifier, zone name (e.g., \"Main Cellar\", \"Front Display\"), row number, shelf number, and maximum bottle capacity.",
+            "decision_ref": null
+          },
+          {
+            "name": "row_number",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Storage Location Model: unique identifier, zone name (e.g., \"Main Cellar\", \"Front Display\"), row number, shelf number, and maximum bottle capacity.",
+            "decision_ref": null
+          },
+          {
+            "name": "shelf_number",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Storage Location Model: unique identifier, zone name (e.g., \"Main Cellar\", \"Front Display\"), row number, shelf number, and maximum bottle capacity.",
+            "decision_ref": null
+          },
+          {
+            "name": "max_capacity",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Storage Location Model: unique identifier, zone name (e.g., \"Main Cellar\", \"Front Display\"), row number, shelf number, and maximum bottle capacity.",
+            "decision_ref": null
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Wine",
+        "field": "location_id",
+        "to": "StorageLocation",
+        "cardinality": "many_to_one",
+        "origin": "candidate",
+        "source": "Each wine bottle entry must point to exactly one primary storage location.",
+        "decision_ref": "D1"
+      }
+    ],
+    "enums": [
+      {
+        "name": "WineType",
+        "entity": "Wine",
+        "field": "wine_type",
+        "values": [
+          "red",
+          "white",
+          "rosé",
+          "sparkling"
+        ],
+        "origin": "explicit",
+        "source": "wine type (red, white, rosé, sparkling)",
+        "decision_ref": null
+      }
+    ]
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "Build the application on Python 3.12.",
+      "origin": "explicit",
+      "source": "Build a Python 3.12 application for a local wine shop owner to manage their premium wine inventory and tracks bottle storage locations.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "interface",
+      "statement": "Provide a responsive GUI for the shop owner to manage bottles, stock levels, and storage assignments.",
+      "origin": "explicit",
+      "source": "Provide a responsive GUI (Graphical User Interface) for the shop owner to visually manage the bottles, update stock levels, and assign bottles to physical locations (e.g., Rack A, Shelf 3).",
+      "decision_ref": "D3"
+    },
+    {
+      "id": "C3",
+      "kind": "persistence",
+      "statement": "Persist all data locally across sessions.",
+      "origin": "explicit",
+      "source": "The application must persist all data locally across sessions.",
+      "decision_ref": "D2"
+    },
+    {
+      "id": "C4",
+      "kind": "architecture",
+      "statement": "Enforce strict separation between visual presentation, data persistence access, and core domain logic.",
+      "origin": "explicit",
+      "source": "Enforce a strict separation between the visual presentation layer, the data persistence access layer, and the core domain logic.",
+      "decision_ref": null
+    },
+    {
+      "id": "C5",
+      "kind": "quality",
+      "statement": "Implement clean user validation with intuitive error handling.",
+      "origin": "explicit",
+      "source": "Implement clean user validation with intuitive error handling.",
+      "decision_ref": "D7"
+    },
+    {
+      "id": "C6",
+      "kind": "quality",
+      "statement": "Raise custom domain exceptions for business constraint violations such as NegativeStockError, LocationOverCapacityException, or InvalidPricingException.",
+      "origin": "explicit",
+      "source": "Raise custom domain exceptions when business constraints are violated, such as NegativeStockError, LocationOverCapacityException, or InvalidPricingException.",
+      "decision_ref": "D7"
+    }
+  ],
+  "operations": [
+    {
+      "name": "manage_wines",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "manage their premium wine inventory",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "operation_data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D3"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "operation would set selling_price <= cost_price",
+          "behavior": "reject",
+          "error_name": "InvalidPricingException",
+          "decision_ref": "D3"
+        },
+        {
+          "id": "E2",
+          "when": "operation would duplicate an existing wine name",
+          "behavior": "follow D7",
+          "error_name": null,
+          "decision_ref": "D7"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Wine"
+      ],
+      "writes": [
+        "Wine"
+      ]
+    },
+    {
+      "name": "manage_storage_locations",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "tracks bottle storage locations",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "operation_data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D3"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "operation would reduce max_capacity below currently assigned bottles",
+          "behavior": "follow D6",
+          "error_name": null,
+          "decision_ref": "D6"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "StorageLocation"
+      ],
+      "writes": [
+        "StorageLocation"
+      ]
+    },
+    {
+      "name": "update_stock_levels",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "update stock levels",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "wine_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "stock_update",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D4"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Wine",
+          "op": "set",
+          "fields": [
+            "stock_quantity"
+          ],
+          "decision_ref": "D4"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "resulting stock quantity would be below zero",
+          "behavior": "reject",
+          "error_name": "NegativeStockError",
+          "decision_ref": null
+        },
+        {
+          "id": "E2",
+          "when": "wine_id does not exist or input is invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D7"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Wine"
+      ],
+      "writes": [
+        "Wine"
+      ]
+    },
+    {
+      "name": "assign_bottles_to_location",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "assign bottles to physical locations (e.g., Rack A, Shelf 3)",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [
+          {
+            "name": "wine_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "location_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "quantity",
+            "type": "int",
+            "required": false,
+            "decision_ref": "D5"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Assigning does not make total bottles assigned to the location exceed its maximum bottle capacity.",
+          "source": "The total number of bottles assigned to a specific storage location cannot exceed that location's defined maximum bottle capacity.",
+          "decision_ref": "D5"
+        },
+        {
+          "id": "P2",
+          "condition": "The referenced wine and storage location exist.",
+          "source": "Provide a responsive GUI (Graphical User Interface) for the shop owner to visually manage the bottles, update stock levels, and assign bottles to physical locations (e.g., Rack A, Shelf 3).",
+          "decision_ref": "D7"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Wine",
+          "op": "set",
+          "fields": [
+            "location_id"
+          ],
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "assignment would exceed storage location maximum bottle capacity",
+          "behavior": "reject",
+          "error_name": "LocationOverCapacityException",
+          "decision_ref": "D5"
+        },
+        {
+          "id": "E2",
+          "when": "referenced wine or storage location does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D7"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Wine",
+        "StorageLocation"
+      ],
+      "writes": [
+        "Wine",
+        "StorageLocation"
+      ]
+    },
+    {
+      "name": "remove_storage_location",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Prevent the removal of a storage location if wine bottles are currently assigned to it.",
+      "decision_ref": "D7",
+      "signature": {
+        "inputs": [
+          {
+            "name": "location_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "No wine bottles are currently assigned to the storage location.",
+          "source": "Prevent the removal of a storage location if wine bottles are currently assigned to it.",
+          "decision_ref": null
+        }
+      ],
+      "effects": [
+        {
+          "target": "StorageLocation",
+          "op": "delete",
+          "decision_ref": "D7"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "wine bottles are currently assigned to the storage location",
+          "behavior": "follow D7",
+          "error_name": null,
+          "decision_ref": "D7"
+        },
+        {
+          "id": "E2",
+          "when": "location_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D7"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "StorageLocation",
+        "Wine"
+      ],
+      "writes": [
+        "StorageLocation"
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "Wine.selling_price is strictly greater than Wine.cost_price.",
+      "origin": "explicit",
+      "source": "The selling price of a wine bottle must always be strictly greater than its cost price.",
+      "decision_ref": null
+    },
+    {
+      "id": "I2",
+      "statement": "Wine.stock_quantity can never be below zero.",
+      "origin": "explicit",
+      "source": "A wine's stock quantity can never drop below zero.",
+      "decision_ref": null
+    },
+    {
+      "id": "I3",
+      "statement": "The total number of bottles assigned to a storage location cannot exceed StorageLocation.max_capacity.",
+      "origin": "explicit",
+      "source": "The total number of bottles assigned to a specific storage location cannot exceed that location's defined maximum bottle capacity.",
+      "decision_ref": "D5"
+    },
+    {
+      "id": "I4",
+      "statement": "All wine names are unique in the system.",
+      "origin": "explicit",
+      "source": "All wine names must be unique in the system.",
+      "decision_ref": null
+    },
+    {
+      "id": "I5",
+      "statement": "A storage location cannot be removed while wine bottles are currently assigned to it.",
+      "origin": "explicit",
+      "source": "Prevent the removal of a storage location if wine bottles are currently assigned to it.",
+      "decision_ref": null
+    },
+    {
+      "id": "I6",
+      "statement": "Each wine bottle entry points to exactly one primary storage location.",
+      "origin": "explicit",
+      "source": "Each wine bottle entry must point to exactly one primary storage location.",
+      "decision_ref": "D1"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "How should bottle entries and their primary storage location be modeled?",
+      "context": "The prompt defines Wine and StorageLocation models and says each wine bottle entry must point to exactly one primary storage location, but does not state whether location is stored on Wine, on separate bottle entries, or through assignment quantities.",
+      "source": "Each wine bottle entry must point to exactly one primary storage location.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Wine has a required location_id foreign key to StorageLocation; each Wine record represents a bottle entry assigned to one location.",
+          "consequences": "Simple many-to-one relation; capacity accounting associates Wine records/stock with locations."
+        },
+        {
+          "id": "D1.b",
+          "label": "Separate Bottle/WineBottle entity with id, wine_id, required location_id, and optional bottle attributes; Wine keeps total stock.",
+          "consequences": "Tracks each bottle instance; capacity counts Bottle rows; adds entity and CRUD surface."
+        },
+        {
+          "id": "D1.c",
+          "label": "Assignment entity (wine_id, location_id, quantity) allowing a wine split across locations while each bottle is attributed to one location.",
+          "consequences": "Supports quantities per location; enforcing one primary location per bottle needs extra rules and capacity sums quantities."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "Which local persistence mechanism should keep data across sessions?",
+      "context": "The prompt requires all data persisted locally across sessions but does not name a storage technology.",
+      "source": "The application must persist all data locally across sessions.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "SQLite database file accessed through repository classes.",
+          "consequences": "Relational persistence with transactions and queries; requires schema setup."
+        },
+        {
+          "id": "D2.b",
+          "label": "JSON or CSV files managed by file-backed repositories.",
+          "consequences": "Simple local files; requires handling partial writes, concurrency, and schema evolution manually."
+        },
+        {
+          "id": "D2.c",
+          "label": "Embedded local key-value store or object serialization store.",
+          "consequences": "Adds storage library dependency; repository layers abstract serialization."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What management operations and GUI interaction flow should constitute managing bottles and a responsive GUI?",
+      "context": "The prompt gives high-level goals to visually manage bottles and uses vague manage/validation terms without screens, layouts, CRUD scope, or validation presentation.",
+      "source": "Provide a responsive GUI (Graphical User Interface) for the shop owner to visually manage the bottles, update stock levels, and assign bottles to physical locations (e.g., Rack A, Shelf 3).",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Desktop GUI with forms and tables for create/read/update/delete Wine and StorageLocation plus stock and assignment actions with inline error dialogs.",
+          "consequences": "Full CRUD management scope; UI tests require a headless GUI driver."
+        },
+        {
+          "id": "D3.b",
+          "label": "Desktop GUI focused on inventory dashboard for editing wine details/stock and assigning bottles to locations, with location management in a secondary view.",
+          "consequences": "Narrower primary workflow; some operations only reachable from secondary view."
+        },
+        {
+          "id": "D3.c",
+          "label": "Local web-style GUI served on localhost with responsive layout and REST/service backend.",
+          "consequences": "Adds local server/browser dependency and a service API boundary."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How are stock levels updated and what input does update_stock_levels accept?",
+      "context": "The prompt asks to update stock levels and says stock cannot drop below zero, but does not state whether updates set absolute counts or apply increments/decrements.",
+      "source": "update stock levels",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Absolute set: caller supplies the new stock_quantity; reject values below zero with NegativeStockError.",
+          "consequences": "UI edits current count; concurrent or direct changes may be overwritten."
+        },
+        {
+          "id": "D4.b",
+          "label": "Relative change: caller supplies a positive restock or negative decrement; reject resulting value below zero with NegativeStockError.",
+          "consequences": "Requires arithmetic and current-value reads; supports additive adjustments."
+        },
+        {
+          "id": "D4.c",
+          "label": "Assignment-driven: stock changes only through adding or removing bottle entries assigned to locations; direct stock edit disabled.",
+          "consequences": "Ties stock and assignment tightly; model choice D1 determines implementation."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "How are assignments counted toward stock and storage capacity, and how are over-capacity or invalid assignments handled?",
+      "context": "The prompt says each bottle entry points to one primary location and location capacity cannot be exceeded, but does not define assignment quantity updates, whether assignment affects Wine.stock_quantity, or atomicity.",
+      "source": "The total number of bottles assigned to a specific storage location cannot exceed that location's defined maximum bottle capacity.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Each assignment increments the location assigned bottle count by the number of bottles assigned without changing Wine.stock_quantity; reject over-capacity with LocationOverCapacityException.",
+          "consequences": "Stock total and location assignments are independent counters; capacity checked on assignment."
+        },
+        {
+          "id": "D5.b",
+          "label": "Assignment moves bottles from unlocated stock into a location, reducing unlocated stock while total stock stays unchanged; over-capacity rejected.",
+          "consequences": "Requires tracking unassigned stock and allocating between locations."
+        },
+        {
+          "id": "D5.c",
+          "label": "Assignment quantity must equal the wine full stock_quantity and moves all bottles to one location; reassignment replaces previous location; capacity checked.",
+          "consequences": "One location per wine; simpler but disallows splitting or partial allocation."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "What happens when updating a StorageLocation maximum bottle capacity below the number of currently assigned bottles?",
+      "context": "StorageLocation has maximum bottle capacity and an invariant caps assigned bottles, but the prompt does not state update-time behavior for reduced capacity.",
+      "source": "The total number of bottles assigned to a specific storage location cannot exceed that location's defined maximum bottle capacity.",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "Reject the capacity reduction with LocationOverCapacityException or a validation error, keeping the old capacity.",
+          "consequences": "Invariant preserved by rejecting updates that would be immediately invalid."
+        },
+        {
+          "id": "D6.b",
+          "label": "Allow reduction only after reassigning or removing excess bottles in the same operation; otherwise reject.",
+          "consequences": "Requires atomic reassignment/eviction workflow."
+        },
+        {
+          "id": "D6.c",
+          "label": "Clamp capacity to current assigned count or set excess bottles unassigned automatically; record outcome in UI.",
+          "consequences": "Permissive update with automatic side effects on assignments."
+        }
+      ]
+    },
+    {
+      "id": "D7",
+      "question": "Which errors and user-facing validation behaviors apply to duplicate wine names, removing in-use locations, and invalid GUI input not covered by the named exceptions?",
+      "context": "The prompt names NegativeStockError, LocationOverCapacityException, and InvalidPricingException, asks for clean validation and intuitive error handling, but does not name errors for duplicates or deletion of in-use locations or specify presentation.",
+      "source": "Implement clean user validation with intuitive error handling.",
+      "options": [
+        {
+          "id": "D7.a",
+          "label": "Add dedicated custom domain exceptions for duplicate wine names and in-use location removal; GUI shows modal error messages and blocks invalid submissions.",
+          "consequences": "Uniform exception taxonomy with explicit UI error dialogs."
+        },
+        {
+          "id": "D7.b",
+          "label": "Use generic ValueError or existing named exceptions for unnamed cases; GUI shows status-bar messages and field validation highlights.",
+          "consequences": "Fewer exception classes; error presentation less modal."
+        },
+        {
+          "id": "D7.c",
+          "label": "Return validation result objects to the GUI with field-level errors; named exceptions remain reserved for invariant violations.",
+          "consequences": "Result-based UI contract mixed with invariant exceptions."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Build a Python 3.12 application for a local wine shop owner to manage their premium wine inventory and tracks bottle storage locations.",
+      "meaning": "Build a Python 3.12 application for a local wine shop owner to manage wine inventory and track bottle storage locations.",
+      "realized_by": [
+        "constraint:C1",
+        "entity:Wine",
+        "entity:StorageLocation",
+        "operation:manage_wines",
+        "operation:manage_storage_locations",
+        "decision:D3"
+      ],
+      "test": "Run the application under Python 3.12 and verify wine inventory and storage location management functionality exists."
+    },
+    {
+      "id": "O2",
+      "quote": "The system must satisfy the following criteria:",
+      "meaning": "The criteria listed in the prompt are mandatory system requirements.",
+      "realized_by": [
+        "constraint:C2",
+        "constraint:C3",
+        "constraint:C4"
+      ],
+      "test": "Verify each criterion section requirement is implemented and testable."
+    },
+    {
+      "id": "O3",
+      "quote": "Provide a responsive GUI (Graphical User Interface) for the shop owner to visually manage the bottles",
+      "meaning": "Provide a responsive GUI through which the shop owner visually manages bottles.",
+      "realized_by": [
+        "constraint:C2",
+        "operation:manage_wines",
+        "decision:D3"
+      ],
+      "test": "Launch GUI and verify responsive layout and bottle management interactions per D3."
+    },
+    {
+      "id": "O4",
+      "quote": "update stock levels",
+      "meaning": "The GUI allows updating stock levels.",
+      "realized_by": [
+        "operation:update_stock_levels",
+        "invariant:I2",
+        "decision:D4"
+      ],
+      "test": "Update stock through the GUI/operation and verify stock changes per D4 and never becomes negative."
+    },
+    {
+      "id": "O5",
+      "quote": "assign bottles to physical locations (e.g., Rack A, Shelf 3)",
+      "meaning": "The GUI allows assigning bottles to physical storage locations.",
+      "realized_by": [
+        "operation:assign_bottles_to_location",
+        "relation:Wine->StorageLocation",
+        "invariant:I3",
+        "invariant:I6",
+        "decision:D1",
+        "decision:D5"
+      ],
+      "test": "Assign bottles to a location through the GUI/operation and verify exactly one primary location and capacity enforcement per D1/D5."
+    },
+    {
+      "id": "O6",
+      "quote": "The application must persist all data locally across sessions.",
+      "meaning": "Persist all application data locally so it remains available across sessions.",
+      "realized_by": [
+        "constraint:C3",
+        "decision:D2"
+      ],
+      "test": "Create wine/location data, close and reopen the application, and verify data remains loaded locally."
+    },
+    {
+      "id": "O7",
+      "quote": "Enforce a strict separation between the visual presentation layer, the data persistence access layer, and the core domain logic.",
+      "meaning": "Separate visual presentation, persistence access, and core domain logic layers.",
+      "realized_by": [
+        "constraint:C4"
+      ],
+      "test": "Inspect module dependencies and verify GUI does not directly access persistence and domain logic is independent of UI/storage."
+    },
+    {
+      "id": "O8",
+      "quote": "Wine Model: unique identifier, name, vintage year (int), wine type (red, white, rosé, sparkling), country of origin, cost price, selling price, and total current stock quantity.",
+      "meaning": "Model Wine with unique identifier, name, vintage year int, wine type enum, country of origin, cost price, selling price, and total current stock quantity.",
+      "realized_by": [
+        "entity:Wine",
+        "field:Wine.id",
+        "field:Wine.name",
+        "field:Wine.vintage_year",
+        "field:Wine.wine_type",
+        "field:Wine.country_of_origin",
+        "field:Wine.cost_price",
+        "field:Wine.selling_price",
+        "field:Wine.stock_quantity",
+        "enum:WineType"
+      ],
+      "test": "Create and read a Wine with all specified fields; verify vintage_year int and wine_type values red/white/rosé/sparkling."
+    },
+    {
+      "id": "O9",
+      "quote": "Storage Location Model: unique identifier, zone name (e.g., \"Main Cellar\", \"Front Display\"), row number, shelf number, and maximum bottle capacity.",
+      "meaning": "Model StorageLocation with unique identifier, zone name, row number, shelf number, and maximum bottle capacity.",
+      "realized_by": [
+        "entity:StorageLocation",
+        "field:StorageLocation.id",
+        "field:StorageLocation.zone_name",
+        "field:StorageLocation.row_number",
+        "field:StorageLocation.shelf_number",
+        "field:StorageLocation.max_capacity"
+      ],
+      "test": "Create and read a StorageLocation with all specified fields and capacity."
+    },
+    {
+      "id": "O10",
+      "quote": "Each wine bottle entry must point to exactly one primary storage location.",
+      "meaning": "Each wine bottle entry points to exactly one primary storage location.",
+      "realized_by": [
+        "field:Wine.location_id",
+        "relation:Wine->StorageLocation",
+        "invariant:I6",
+        "decision:D1"
+      ],
+      "test": "Verify each bottle entry resolves to exactly one primary location and no assignment yields zero or multiple primary locations per D1."
+    },
+    {
+      "id": "O11",
+      "quote": "The selling price of a wine bottle must always be strictly greater than its cost price.",
+      "meaning": "Selling price is always strictly greater than cost price.",
+      "realized_by": [
+        "invariant:I1",
+        "operation:manage_wines"
+      ],
+      "test": "Attempt to create/update a wine with selling_price <= cost_price and verify InvalidPricingException; valid higher price succeeds."
+    },
+    {
+      "id": "O12",
+      "quote": "A wine's stock quantity can never drop below zero.",
+      "meaning": "Wine stock quantity never drops below zero.",
+      "realized_by": [
+        "invariant:I2",
+        "operation:update_stock_levels"
+      ],
+      "test": "Attempt to reduce stock below zero and verify NegativeStockError and unchanged stock."
+    },
+    {
+      "id": "O13",
+      "quote": "The total number of bottles assigned to a specific storage location cannot exceed that location's defined maximum bottle capacity.",
+      "meaning": "Total bottles assigned to a location cannot exceed its maximum bottle capacity.",
+      "realized_by": [
+        "invariant:I3",
+        "operation:assign_bottles_to_location",
+        "operation:manage_storage_locations",
+        "decision:D5",
+        "decision:D6"
+      ],
+      "test": "Assign bottles up to capacity then one more; verify LocationOverCapacityException and unchanged assignments."
+    },
+    {
+      "id": "O14",
+      "quote": "All wine names must be unique in the system.",
+      "meaning": "Wine names are unique across the system.",
+      "realized_by": [
+        "invariant:I4",
+        "field:Wine.name",
+        "decision:D7"
+      ],
+      "test": "Attempt to create or rename a wine to an existing name and verify rejection per D7."
+    },
+    {
+      "id": "O15",
+      "quote": "Prevent the removal of a storage location if wine bottles are currently assigned to it.",
+      "meaning": "Removal of a storage location with assigned bottles is prevented.",
+      "realized_by": [
+        "invariant:I5",
+        "operation:remove_storage_location",
+        "decision:D7"
+      ],
+      "test": "Attempt to remove an in-use storage location and verify removal is rejected per D7; removing empty location succeeds."
+    },
+    {
+      "id": "O16",
+      "quote": "Implement clean user validation with intuitive error handling.",
+      "meaning": "Provide clean user validation and intuitive error handling in the application.",
+      "realized_by": [
+        "constraint:C5",
+        "decision:D3",
+        "decision:D7"
+      ],
+      "test": "Submit invalid data through GUI and verify clear validation feedback and blocked invalid operations per D3/D7."
+    },
+    {
+      "id": "O17",
+      "quote": "Raise custom domain exceptions when business constraints are violated, such as NegativeStockError, LocationOverCapacityException, or InvalidPricingException.",
+      "meaning": "Raise custom domain exceptions NegativeStockError, LocationOverCapacityException, and InvalidPricingException when business constraints are violated.",
+      "realized_by": [
+        "constraint:C6",
+        "operation:update_stock_levels",
+        "operation:assign_bottles_to_location",
+        "operation:manage_wines",
+        "decision:D7"
+      ],
+      "test": "Trigger negative stock, over-capacity assignment, and invalid pricing paths and verify the named exception classes are raised/declared."
+    },
+    {
+      "id": "O18",
+      "quote": "1. Core Features & Architecture:",
+      "meaning": "The application must satisfy the core features and architecture requirements in this section.",
+      "realized_by": [
+        "constraint:C2",
+        "constraint:C4",
+        "constraint:C6"
+      ],
+      "test": "Verify the requirements grouped under this section heading are implemented and observable."
+    },
+    {
+      "id": "O19",
+      "quote": "2. Expected Data Structure:",
+      "meaning": "The application must satisfy the expected data structure requirements in this section.",
+      "realized_by": [
+        "entity:Wine",
+        "entity:StorageLocation"
+      ],
+      "test": "Verify the requirements grouped under this section heading are implemented and observable."
+    },
+    {
+      "id": "O20",
+      "quote": "3. Key Constraints & Rules:",
+      "meaning": "The application must satisfy the key constraints and rules in this section.",
+      "realized_by": [
+        "invariant:I1",
+        "invariant:I2",
+        "invariant:I3",
+        "invariant:I4",
+        "invariant:I5"
+      ],
+      "test": "Verify the requirements grouped under this section heading are implemented and observable."
+    },
+    {
+      "id": "O21",
+      "quote": "4. Robustness:",
+      "meaning": "The application must satisfy the robustness requirements in this section.",
+      "realized_by": [
+        "constraint:C5",
+        "constraint:C6"
+      ],
+      "test": "Verify the requirements grouped under this section heading are implemented and observable."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: provide a Python 3.12 responsive GUI for a local wine shop owner to manage premium wine inventory and bottle storage locations locally across sessions.",
+    "Display/documentation only: model wines and storage locations with unique identifiers, prices, stock, and capacity constraints separated into presentation, persistence, and domain layers.",
+    "Display/documentation only: enforce selling price > cost price, non-negative stock, unique wine names, capacity limits, and prevent removal of in-use locations with custom domain exceptions."
+  ]
+}

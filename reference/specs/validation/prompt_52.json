@@ -1,0 +1,476 @@
+{
+  "prompt_id": "validation/prompt_52",
+  "source_file": "prompts/validation/prompt_52.txt",
+  "prompt": "Create a library management application where a book can be borrowed by members. A book that is currently being borrowed should not appear as available. When it is returned, it should become available again.",
+  "model": {
+    "entities": [
+      {
+        "name": "Book",
+        "origin": "explicit",
+        "source": "a book can be borrowed by members",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name book fields",
+            "decision_ref": "D3"
+          },
+          {
+            "name": "available",
+            "type": "boolean",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "A book that is currently being borrowed should not appear as available. When it is returned, it should become available again.",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "Member",
+        "origin": "explicit",
+        "source": "a book can be borrowed by members",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name member fields",
+            "decision_ref": "D3"
+          }
+        ]
+      },
+      {
+        "name": "Loan",
+        "origin": "derived",
+        "source": "derived: join entity for a book borrowed by members",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "book_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key for the book-member borrowing relation",
+            "decision_ref": null
+          },
+          {
+            "name": "member_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key for the book-member borrowing relation",
+            "decision_ref": null
+          },
+          {
+            "name": "borrowed_at",
+            "type": "datetime",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name loan date fields",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "returned_at",
+            "type": "datetime",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt states return makes the book available but does not name a return timestamp or status field",
+            "decision_ref": "D1"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Loan",
+        "field": "book_id",
+        "to": "Book",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "derived: join entity for a book borrowed by members",
+        "decision_ref": null
+      },
+      {
+        "from": "Loan",
+        "field": "member_id",
+        "to": "Member",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "derived: join entity for a book borrowed by members",
+        "decision_ref": null
+      }
+    ],
+    "enums": []
+  },
+  "constraints": [],
+  "operations": [
+    {
+      "name": "manage_books",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Create a library management application where a book can be borrowed by members.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Book"],
+      "writes": ["Book"]
+    },
+    {
+      "name": "manage_members",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Create a library management application where a book can be borrowed by members.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Member"],
+      "writes": ["Member"]
+    },
+    {
+      "name": "borrow_book",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "a book can be borrowed by members.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "book_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "member_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "borrowed_at",
+            "type": "datetime",
+            "required": false,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "Loan"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The book is currently available",
+          "source": "A book that is currently being borrowed should not appear as available.",
+          "decision_ref": "D1"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Loan",
+          "op": "create",
+          "fields": {
+            "book_id": "book_id",
+            "member_id": "member_id",
+            "borrowed_at": "borrowed_at"
+          },
+          "decision_ref": "D1"
+        },
+        {
+          "target": "Book",
+          "op": "set",
+          "fields": ["available"],
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "The book is already borrowed and not available",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": ["Book", "Member", "Loan"],
+      "writes": ["Loan", "Book"]
+    },
+    {
+      "name": "return_book",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "When it is returned, it should become available again.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "loan_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "returned_at",
+            "type": "datetime",
+            "required": false,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "Loan"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The referenced Loan is active and has not been returned",
+          "source": "When it is returned, it should become available again.",
+          "decision_ref": "D1"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Loan",
+          "op": "set",
+          "fields": ["returned_at"],
+          "decision_ref": "D1"
+        },
+        {
+          "target": "Book",
+          "op": "set",
+          "fields": ["available"],
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "The loan does not exist or is already returned",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": ["Loan", "Book"],
+      "writes": ["Loan", "Book"]
+    },
+    {
+      "name": "list_available_books",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "A book that is currently being borrowed should not appear as available.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "list<Book>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Book", "Loan"],
+      "writes": []
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "A Book that is currently being borrowed is not available.",
+      "origin": "explicit",
+      "source": "A book that is currently being borrowed should not appear as available.",
+      "decision_ref": "D1"
+    },
+    {
+      "id": "I2",
+      "statement": "A Book becomes available again when its Loan is returned.",
+      "origin": "explicit",
+      "source": "When it is returned, it should become available again.",
+      "decision_ref": "D1"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "How should borrowing state and book availability be modeled?",
+      "context": "The prompt describes borrowed books not appearing available and becoming available on return but does not prescribe a Loan entity, status field or stored versus derived availability.",
+      "source": "A book that is currently being borrowed should not appear as available. When it is returned, it should become available again.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Loan(id, book_id, member_id, borrowed_at, returned_at) with Book.available derived from the absence of an active Loan.",
+          "consequences": "Availability is always consistent with active loans; list queries compute availability from Loan."
+        },
+        {
+          "id": "D1.b",
+          "label": "Loan entity plus a stored Book.available boolean updated on borrow and return.",
+          "consequences": "Availability reads directly from Book but borrow and return must update both records atomically."
+        },
+        {
+          "id": "D1.c",
+          "label": "No Loan history; Book stores borrower and availability status updated on borrow and return.",
+          "consequences": "Simple single-record model but loses borrowing history and member-loan listing."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "What validation, error and concurrency behavior should borrowing and returning enforce?",
+      "context": "The prompt does not state what happens when borrowing an unavailable book, returning a non-borrowed book, borrowing limits, due dates or how concurrent borrows are serialized.",
+      "source": "a book can be borrowed by members.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Borrowing rejects unavailable books with a dedicated error, returning rejects non-active loans, and one active loan per book is enforced transactionally.",
+          "consequences": "Requires conflict error types and atomic check-and-update."
+        },
+        {
+          "id": "D2.b",
+          "label": "Borrowing returns a failure result object instead of raising, and due dates and member borrowing limits are also validated.",
+          "consequences": "Signatures return result statuses and add due-date and limit rules."
+        },
+        {
+          "id": "D2.c",
+          "label": "Application-level check without transactions and generic errors.",
+          "consequences": "Simpler code but concurrent borrows can create two active loans unless separately locked."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What fields and management operations should the library application provide for books, members and loans?",
+      "context": "The prompt asks for a library management application but only specifies borrowing and availability behavior, leaving book and member fields, catalog operations and interface open.",
+      "source": "Create a library management application where a book can be borrowed by members.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Book(id, title, available) and Member(id, name) with add, edit, delete and list operations for books and members and a command-line interface.",
+          "consequences": "Minimal catalog and member management with CLI commands."
+        },
+        {
+          "id": "D3.b",
+          "label": "Extended book metadata with multiple copies per title and member contact fields.",
+          "consequences": "Availability becomes per copy and borrowing rules must reference a specific copy."
+        },
+        {
+          "id": "D3.c",
+          "label": "Python library or service exposing book, member and loan operations without a mandatory interface.",
+          "consequences": "Operations are tested as functions or classes; fields remain minimal."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a library management application",
+      "meaning": "Deliver an application that manages a library's books, members and borrowing.",
+      "realized_by": [
+        "entity:Book",
+        "entity:Member",
+        "operation:manage_books",
+        "operation:manage_members",
+        "decision:D3"
+      ],
+      "test": "The application manages books and members through the operations and interface settled by D3."
+    },
+    {
+      "id": "O2",
+      "quote": "where a book can be borrowed by members.",
+      "meaning": "Allow members to borrow books, recording the borrowing relation.",
+      "realized_by": [
+        "entity:Loan",
+        "relation:Loan->Book",
+        "relation:Loan->Member",
+        "operation:borrow_book",
+        "decision:D1",
+        "decision:D2"
+      ],
+      "test": "Borrowing an available book creates an active Loan linking the book and member according to D1."
+    },
+    {
+      "id": "O3",
+      "quote": "A book that is currently being borrowed should not appear as available.",
+      "meaning": "Make an actively borrowed book unavailable in the model and availability listing.",
+      "realized_by": [
+        "field:Book.available",
+        "invariant:I1",
+        "operation:borrow_book",
+        "operation:list_available_books",
+        "decision:D1"
+      ],
+      "test": "After borrowing a book, list_available_books omits it and Book.available reflects the borrowed state settled by D1."
+    },
+    {
+      "id": "O4",
+      "quote": "When it is returned, it should become available again.",
+      "meaning": "Restore book availability when the active loan is returned.",
+      "realized_by": [
+        "invariant:I2",
+        "operation:return_book",
+        "decision:D1",
+        "decision:D2"
+      ],
+      "test": "After return_book on an active loan, the book appears available again and the loan is marked returned."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: provide a library application where members borrow books.",
+    "Display/documentation only: hide borrowed books from availability and make them available again on return."
+  ]
+}

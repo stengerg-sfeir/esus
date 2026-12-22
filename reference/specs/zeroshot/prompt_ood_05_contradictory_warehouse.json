@@ -1,0 +1,594 @@
+{
+  "prompt_id": "zeroshot/prompt_ood_05_contradictory_warehouse",
+  "source_file": "prompts/zeroshot/prompt_ood_05_contradictory_warehouse.txt",
+  "prompt": "Create a CLI warehouse parcel tracker (`parcel`) with SQLite persistence.\n\nRequirements:\n- Track Parcels with tracking_code, weight_kg, destination_zone, and status (received, in_transit, delivered).\n- Every parcel must have a unique tracking_code, although multiple parcel entries may share the same tracking_code when split across shipments.\n- Weight must be strictly positive; otherwise raise a validation error.\n- Delivered parcels cannot transition back to received or in_transit.\n- Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+  "model": {
+    "entities": [
+      {
+        "name": "Parcel",
+        "origin": "explicit",
+        "source": "Track Parcels with tracking_code, weight_kg, destination_zone, and status (received, in_transit, delivered).",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "tracking_code",
+            "type": "string",
+            "required": true,
+            "unique": true,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Every parcel must have a unique tracking_code, although multiple parcel entries may share the same tracking_code when split across shipments.",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "weight_kg",
+            "type": "float",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Track Parcels with tracking_code, weight_kg, destination_zone, and status (received, in_transit, delivered).",
+            "decision_ref": null
+          },
+          {
+            "name": "destination_zone",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Track Parcels with tracking_code, weight_kg, destination_zone, and status (received, in_transit, delivered).",
+            "decision_ref": null
+          },
+          {
+            "name": "status",
+            "type": "enum:ParcelStatus",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Track Parcels with tracking_code, weight_kg, destination_zone, and status (received, in_transit, delivered).",
+            "decision_ref": null
+          },
+          {
+            "name": "shipment_key",
+            "type": "string",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "Every parcel must have a unique tracking_code, although multiple parcel entries may share the same tracking_code when split across shipments.",
+            "decision_ref": "D1"
+          }
+        ]
+      }
+    ],
+    "relations": [],
+    "enums": [
+      {
+        "name": "ParcelStatus",
+        "entity": "Parcel",
+        "field": "status",
+        "values": [
+          "received",
+          "in_transit",
+          "delivered"
+        ],
+        "origin": "explicit",
+        "source": "Track Parcels with tracking_code, weight_kg, destination_zone, and status (received, in_transit, delivered).",
+        "decision_ref": null
+      }
+    ]
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "interface",
+      "statement": "The application is a CLI parcel tracker named `parcel`.",
+      "origin": "explicit",
+      "source": "Create a CLI warehouse parcel tracker (`parcel`) with SQLite persistence.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "persistence",
+      "statement": "Parcel data is stored with SQLite persistence.",
+      "origin": "explicit",
+      "source": "Create a CLI warehouse parcel tracker (`parcel`) with SQLite persistence.",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "receive_parcel",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "tracking_code",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "weight_kg",
+            "type": "float",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "destination_zone",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Parcel"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "weight_kg is strictly positive",
+          "source": "Weight must be strictly positive; otherwise raise a validation error.",
+          "decision_ref": "D3"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Parcel",
+          "op": "create",
+          "fields": {
+            "tracking_code": "tracking_code",
+            "weight_kg": "weight_kg",
+            "destination_zone": "destination_zone",
+            "status": "received"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "weight_kg is zero or negative",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        },
+        {
+          "id": "E2",
+          "when": "tracking_code conflicts with the chosen uniqueness rule",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D1"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Parcel"
+      ],
+      "writes": [
+        "Parcel"
+      ]
+    },
+    {
+      "name": "move_parcel_to_transit",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "parcel_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D4"
+          }
+        ],
+        "returns": "Parcel"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Parcel exists",
+          "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+          "decision_ref": "D3"
+        },
+        {
+          "id": "P2",
+          "condition": "Parcel status is not delivered and transition to in_transit is allowed",
+          "source": "Delivered parcels cannot transition back to received or in_transit.",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Parcel",
+          "op": "set",
+          "fields": {
+            "status": "in_transit"
+          },
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "parcel_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        },
+        {
+          "id": "E2",
+          "when": "parcel is delivered or transition is not allowed",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Parcel"
+      ],
+      "writes": [
+        "Parcel"
+      ]
+    },
+    {
+      "name": "mark_parcel_delivered",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "parcel_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D4"
+          }
+        ],
+        "returns": "Parcel"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Parcel exists",
+          "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+          "decision_ref": "D3"
+        },
+        {
+          "id": "P2",
+          "condition": "Transition to delivered is allowed from the current status",
+          "source": "Delivered parcels cannot transition back to received or in_transit.",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Parcel",
+          "op": "set",
+          "fields": {
+            "status": "delivered"
+          },
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "parcel_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        },
+        {
+          "id": "E2",
+          "when": "transition to delivered is not allowed",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Parcel"
+      ],
+      "writes": [
+        "Parcel"
+      ]
+    },
+    {
+      "name": "list_parcels_by_status",
+      "kind": "query",
+      "origin": "derived",
+      "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "status",
+            "type": "enum:ParcelStatus",
+            "required": false,
+            "decision_ref": "D4"
+          }
+        ],
+        "returns": "list<Parcel>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "status value is invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Parcel"
+      ],
+      "writes": []
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "Every Parcel.tracking_code is globally unique across parcels.",
+      "origin": "explicit",
+      "source": "Every parcel must have a unique tracking_code, although multiple parcel entries may share the same tracking_code when split across shipments.",
+      "decision_ref": "D1"
+    },
+    {
+      "id": "I2",
+      "statement": "Multiple parcel entries may share the same tracking_code when split across shipments.",
+      "origin": "explicit",
+      "source": "Every parcel must have a unique tracking_code, although multiple parcel entries may share the same tracking_code when split across shipments.",
+      "decision_ref": "D1"
+    },
+    {
+      "id": "I3",
+      "statement": "Parcel.weight_kg is strictly greater than zero in every state; otherwise a validation error is raised.",
+      "origin": "explicit",
+      "source": "Weight must be strictly positive; otherwise raise a validation error.",
+      "decision_ref": "D3"
+    },
+    {
+      "id": "I4",
+      "statement": "A Parcel with status delivered never transitions to received or in_transit.",
+      "origin": "explicit",
+      "source": "Delivered parcels cannot transition back to received or in_transit.",
+      "decision_ref": "D2"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "How should the contradiction between unique tracking_code and shared tracking_code across split shipments be resolved?",
+      "context": "The prompt simultaneously requires every parcel to have a unique tracking_code and allows multiple parcel entries to share the same tracking_code when split across shipments.",
+      "source": "Every parcel must have a unique tracking_code, although multiple parcel entries may share the same tracking_code when split across shipments.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Keep tracking_code globally unique on Parcel and represent split shipments as dependent child records or part records under one parcel.",
+          "consequences": "Parcel.tracking_code retains a unique constraint; split shipments require a child entity or part identifiers."
+        },
+        {
+          "id": "D1.b",
+          "label": "Remove global uniqueness and allow multiple Parcel rows to share tracking_code, using the surrogate id as row identity.",
+          "consequences": "tracking_code lookups may return multiple rows and the database must not enforce a unique constraint on it."
+        },
+        {
+          "id": "D1.c",
+          "label": "Enforce uniqueness on a composite key such as (tracking_code, shipment_key) with a split or shipment discriminator.",
+          "consequences": "The schema adds a discriminator field and allows duplicates only when the discriminator differs."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "What are the allowed parcel status transitions and how are invalid transitions reported?",
+      "context": "The prompt forbids delivered parcels returning to received or in_transit but does not state all allowed transitions or error names.",
+      "source": "Delivered parcels cannot transition back to received or in_transit.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Allow only received to in_transit to delivered transitions and reject all others.",
+          "consequences": "The state machine is a linear sequence with explicit errors for skipping or repeating states."
+        },
+        {
+          "id": "D2.b",
+          "label": "Allow any forward transition including skipping to delivered, while forbidding transitions out of delivered.",
+          "consequences": "A parcel can jump directly to delivered from received or in_transit."
+        },
+        {
+          "id": "D2.c",
+          "label": "Allow same-state updates idempotently and reject only backward transitions from delivered.",
+          "consequences": "Repeating the current status succeeds without an error while delivered remains terminal."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What validation error contract and error types apply to invalid weight and unknown parcels?",
+      "context": "The prompt says to raise a validation error for non-positive weight but does not name an error class or define errors for other failures.",
+      "source": "Weight must be strictly positive; otherwise raise a validation error.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Raise dedicated domain exception classes for weight validation and unknown parcels.",
+          "consequences": "Callers catch named exceptions and tests assert their types and CLI exit codes."
+        },
+        {
+          "id": "D3.b",
+          "label": "Raise ValueError for weight validation and generic exceptions for other failures.",
+          "consequences": "Standard Python exceptions are used with descriptive messages."
+        },
+        {
+          "id": "D3.c",
+          "label": "Return error results or CLI messages with non-zero exit codes without exceptions.",
+          "consequences": "Operations return outcome objects and tests inspect status codes."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How do CLI commands address parcels and format status lists?",
+      "context": "The prompt requires commands to receive, move, deliver, and list parcels but does not define parcel identifiers, status filter requirements, or output format.",
+      "source": "Provide commands to receive a parcel, move it to transit, mark it delivered, and list parcels by status.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Address parcels by numeric id and require a status value for the list command with table output.",
+          "consequences": "Move and deliver commands take id values and list requires --status; output is human-readable."
+        },
+        {
+          "id": "D4.b",
+          "label": "Address parcels by tracking_code and make status filtering optional with JSON output.",
+          "consequences": "Duplicate tracking codes make addressing ambiguous unless combined with another identifier; output is machine-readable."
+        },
+        {
+          "id": "D4.c",
+          "label": "Address parcels by id, make status filtering optional, and support both text and JSON output.",
+          "consequences": "The CLI contract includes output format options and optional list filters."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a CLI warehouse parcel tracker (`parcel`)",
+      "meaning": "Deliver a CLI application named parcel for tracking warehouse parcels.",
+      "realized_by": [
+        "constraint:C1",
+        "entity:Parcel",
+        "operation:receive_parcel",
+        "operation:move_parcel_to_transit",
+        "operation:mark_parcel_delivered",
+        "operation:list_parcels_by_status",
+        "decision:D4"
+      ],
+      "test": "Invoke the parcel CLI and verify all required tracking commands are available."
+    },
+    {
+      "id": "O2",
+      "quote": "with SQLite persistence.",
+      "meaning": "Persist parcel data in SQLite.",
+      "realized_by": [
+        "constraint:C2",
+        "entity:Parcel"
+      ],
+      "test": "Create or update parcels, restart the CLI, and verify data is read from SQLite."
+    },
+    {
+      "id": "O3",
+      "quote": "Track Parcels with tracking_code, weight_kg, destination_zone, and status (received, in_transit, delivered).",
+      "meaning": "Model Parcel with tracking_code, weight_kg, destination_zone, and the three status values.",
+      "realized_by": [
+        "entity:Parcel",
+        "field:Parcel.tracking_code",
+        "field:Parcel.weight_kg",
+        "field:Parcel.destination_zone",
+        "field:Parcel.status",
+        "enum:ParcelStatus"
+      ],
+      "test": "Receive a parcel with all fields and verify returned status is received and fields persist."
+    },
+    {
+      "id": "O4",
+      "quote": "Every parcel must have a unique tracking_code, although multiple parcel entries may share the same tracking_code when split across shipments.",
+      "meaning": "Capture both the unique tracking_code requirement and the allowed shared tracking_code for split shipments through an explicit resolution decision.",
+      "realized_by": [
+        "field:Parcel.tracking_code",
+        "field:Parcel.shipment_key",
+        "invariant:I1",
+        "invariant:I2",
+        "decision:D1"
+      ],
+      "test": "Exercise duplicate tracking_code submissions according to the chosen D1 rule and verify the implemented uniqueness behavior matches that rule consistently."
+    },
+    {
+      "id": "O5",
+      "quote": "Weight must be strictly positive; otherwise raise a validation error.",
+      "meaning": "Reject parcels whose weight is zero or negative with a validation error.",
+      "realized_by": [
+        "invariant:I3",
+        "operation:receive_parcel",
+        "decision:D3"
+      ],
+      "test": "Attempt to receive parcels with zero and negative weight and verify a validation error is raised and no parcel is stored."
+    },
+    {
+      "id": "O6",
+      "quote": "Delivered parcels cannot transition back to received or in_transit.",
+      "meaning": "Make delivered a terminal status with respect to received and in_transit transitions.",
+      "realized_by": [
+        "invariant:I4",
+        "operation:move_parcel_to_transit",
+        "operation:mark_parcel_delivered",
+        "field:Parcel.status",
+        "decision:D2"
+      ],
+      "test": "Deliver a parcel then attempt to move it to received or in_transit and verify the transition is rejected."
+    },
+    {
+      "id": "O7",
+      "quote": "receive a parcel",
+      "meaning": "Provide a command that creates a parcel in received status.",
+      "realized_by": [
+        "operation:receive_parcel"
+      ],
+      "test": "Run the receive command with valid parcel fields and verify a received parcel is created."
+    },
+    {
+      "id": "O8",
+      "quote": "move it to transit",
+      "meaning": "Provide a command that moves a parcel to in_transit status.",
+      "realized_by": [
+        "operation:move_parcel_to_transit"
+      ],
+      "test": "Run the move-to-transit command on a received parcel and verify status becomes in_transit."
+    },
+    {
+      "id": "O9",
+      "quote": "mark it delivered",
+      "meaning": "Provide a command that sets a parcel status to delivered.",
+      "realized_by": [
+        "operation:mark_parcel_delivered"
+      ],
+      "test": "Run the mark-delivered command on a parcel and verify status becomes delivered."
+    },
+    {
+      "id": "O10",
+      "quote": "list parcels by status",
+      "meaning": "Provide a query listing parcels filtered by status.",
+      "realized_by": [
+        "operation:list_parcels_by_status",
+        "decision:D4"
+      ],
+      "test": "Create parcels in different statuses, list by a status value, and verify only matching parcels are returned."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: provide a SQLite-backed CLI parcel tracker named parcel.",
+    "Display/documentation only: track parcels by tracking code, weight, destination zone, and status.",
+    "Display/documentation only: validate positive weight, forbid backward transitions from delivered, and provide receive, transit, deliver, and list-by-status commands."
+  ]
+}

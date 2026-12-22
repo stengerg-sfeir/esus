@@ -1,0 +1,365 @@
+{
+  "prompt_id": "validation/prompt_43",
+  "source_file": "prompts/validation/prompt_43.txt",
+  "prompt": "Build a lightweight project management tool. Projects contain tasks, tasks have priorities and statuses, and users should be able to see what needs attention.",
+  "model": {
+    "entities": [
+      {
+        "name": "Project",
+        "origin": "explicit",
+        "source": "Projects contain tasks",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name Project fields or their requiredness",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "Task",
+        "origin": "explicit",
+        "source": "Projects contain tasks, tasks have priorities and statuses",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "project_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key for Projects contain tasks",
+            "decision_ref": null
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name Task fields beyond priority and status",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "priority",
+            "type": "enum:TaskPriority",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "tasks have priorities and statuses",
+            "decision_ref": "D2"
+          },
+          {
+            "name": "status",
+            "type": "enum:TaskStatus",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "tasks have priorities and statuses",
+            "decision_ref": "D2"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Task",
+        "field": "project_id",
+        "to": "Project",
+        "cardinality": "many_to_one",
+        "origin": "explicit",
+        "source": "Projects contain tasks",
+        "decision_ref": null
+      }
+    ],
+    "enums": [
+      {
+        "name": "TaskPriority",
+        "entity": "Task",
+        "field": "priority",
+        "values": ["low", "medium", "high"],
+        "origin": "candidate",
+        "source": "prompt states tasks have priorities but does not enumerate values",
+        "decision_ref": "D2"
+      },
+      {
+        "name": "TaskStatus",
+        "entity": "Task",
+        "field": "status",
+        "values": ["todo", "in_progress", "done"],
+        "origin": "candidate",
+        "source": "prompt states tasks have statuses but does not enumerate values",
+        "decision_ref": "D2"
+      }
+    ]
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "quality",
+      "statement": "The project management tool must be lightweight.",
+      "origin": "explicit",
+      "source": "Build a lightweight project management tool.",
+      "decision_ref": "D5"
+    }
+  ],
+  "operations": [
+    {
+      "name": "manage_projects",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Build a lightweight project management tool.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Project"],
+      "writes": ["Project"]
+    },
+    {
+      "name": "manage_tasks",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Build a lightweight project management tool.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Task", "Project"],
+      "writes": ["Task"]
+    },
+    {
+      "name": "list_attention_items",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "users should be able to see what needs attention.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Task", "Project"],
+      "writes": []
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "Every Task has a priority value and a status value.",
+      "origin": "explicit",
+      "source": "tasks have priorities and statuses",
+      "decision_ref": "D2"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What fields and operations should the project and task management tool expose?",
+      "context": "The prompt names projects, tasks and a lightweight tool but does not specify entity fields, CRUD surface or command details.",
+      "source": "Build a lightweight project management tool. Projects contain tasks",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Minimal model Project(id, name) and Task(id, project_id, title, priority, status) with create, read, update and delete operations for each entity.",
+          "consequences": "Adds name and title fields and a full CRUD surface while keeping the model small."
+        },
+        {
+          "id": "D1.b",
+          "label": "Extended model adding descriptions, dates and assignees to projects and tasks.",
+          "consequences": "Requires additional validation and operations for the extra fields."
+        },
+        {
+          "id": "D1.c",
+          "label": "Only task tracking operations without separate project management operations.",
+          "consequences": "Projects remain a grouping attribute but may not be independently created or edited."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "What types and value sets should Task priority and status use?",
+      "context": "The prompt requires priorities and statuses on tasks but does not define whether they are enumerated levels, numeric values or free text.",
+      "source": "tasks have priorities and statuses",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Enumerated priority levels such as low, medium and high and an enumerated set of task statuses.",
+          "consequences": "Priority and status are constrained to fixed sets and invalid values must be rejected."
+        },
+        {
+          "id": "D2.b",
+          "label": "Numeric priority scale with statuses as enumerated states.",
+          "consequences": "Priority is an ordered number with range rules to define while status remains a constrained label."
+        },
+        {
+          "id": "D2.c",
+          "label": "Free-form priority labels and status strings.",
+          "consequences": "No constrained value set; validation and attention views depend on stored text."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What does 'what needs attention' mean and how should it be presented?",
+      "context": "The prompt asks users to see what needs attention but gives no criteria, alert rules or output format.",
+      "source": "users should be able to see what needs attention.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "List tasks filtered by status or priority thresholds.",
+          "consequences": "Requires rules mapping statuses and priorities to attention."
+        },
+        {
+          "id": "D3.b",
+          "label": "List tasks with overdue dates or deadlines.",
+          "consequences": "Requires due-date fields and a current-time comparison."
+        },
+        {
+          "id": "D3.c",
+          "label": "Show all open tasks ordered by priority.",
+          "consequences": "Requires a defined ordering and status interpretation, with no separate alert criteria."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "Are users represented as stored entities or external actors of the tool?",
+      "context": "The prompt mentions users who should see what needs attention but does not state user accounts, roles or authentication.",
+      "source": "users should be able to see what needs attention.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Users are external actors with no stored user entity or authentication.",
+          "consequences": "No User entity, permissions or per-user task assignment is required."
+        },
+        {
+          "id": "D4.b",
+          "label": "Users are stored entities with accounts and roles.",
+          "consequences": "Adds a User entity, authentication and access control contracts."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "What concrete properties should 'lightweight' impose on the tool?",
+      "context": "The prompt describes the tool as lightweight without naming technology, deployment or performance constraints.",
+      "source": "Build a lightweight project management tool.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Single-process local tool with minimal dependencies.",
+          "consequences": "Keeps deployment simple and avoids server or external service requirements."
+        },
+        {
+          "id": "D5.b",
+          "label": "Local tool with embedded storage and a command-line interface.",
+          "consequences": "Requires choosing a local storage format and CLI commands."
+        },
+        {
+          "id": "D5.c",
+          "label": "Lightweight web application.",
+          "consequences": "Requires a web interface and HTTP contract while keeping the feature set small."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Build a lightweight project management tool.",
+      "meaning": "Provide a lightweight tool for managing projects and their tasks.",
+      "realized_by": [
+        "constraint:C1",
+        "operation:manage_projects",
+        "operation:manage_tasks",
+        "decision:D1",
+        "decision:D5"
+      ],
+      "test": "The tool supports the management operations settled by D1 and satisfies the lightweight properties settled by D5."
+    },
+    {
+      "id": "O2",
+      "quote": "Projects contain tasks",
+      "meaning": "Tasks belong to projects through a containment relation.",
+      "realized_by": [
+        "entity:Project",
+        "entity:Task",
+        "relation:Task->Project",
+        "field:Task.project_id"
+      ],
+      "test": "A task created under a project is retrieved with that project and references an existing project id."
+    },
+    {
+      "id": "O3",
+      "quote": "tasks have priorities and statuses",
+      "meaning": "Each task stores a priority and a status.",
+      "realized_by": [
+        "field:Task.priority",
+        "field:Task.status",
+        "enum:TaskPriority",
+        "enum:TaskStatus",
+        "invariant:I1",
+        "decision:D2"
+      ],
+      "test": "Creating or reading a task returns a priority and status from the value sets settled by D2; missing values are rejected."
+    },
+    {
+      "id": "O4",
+      "quote": "users should be able to see what needs attention.",
+      "meaning": "Expose a view that identifies tasks needing attention according to the settled criteria.",
+      "realized_by": [
+        "operation:list_attention_items",
+        "decision:D3",
+        "decision:D4"
+      ],
+      "test": "Given tasks with different priorities, statuses and dates, the attention view returns the tasks selected by the D3 criteria."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: provide a lightweight tool to manage projects and tasks.",
+    "Display/documentation only: allow tasks to carry priorities and statuses.",
+    "Display/documentation only: let users see what needs attention."
+  ]
+}

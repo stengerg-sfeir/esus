@@ -1,0 +1,325 @@
+{
+  "prompt_id": "validation/prompt_54",
+  "source_file": "prompts/validation/prompt_54.txt",
+  "prompt": "Create an appointment application. Appointments have a start and end time. An appointment must always end after it starts, but the application must also support appointments whose start and end time are identical.",
+  "model": {
+    "entities": [
+      {
+        "name": "Appointment",
+        "origin": "explicit",
+        "source": "Appointments have a start and end time.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "start_time",
+            "type": "datetime",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Appointments have a start and end time.",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "end_time",
+            "type": "datetime",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Appointments have a start and end time.",
+            "decision_ref": "D1"
+          }
+        ]
+      }
+    ],
+    "relations": [],
+    "enums": []
+  },
+  "constraints": [],
+  "operations": [
+    {
+      "name": "manage_appointments",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Create an appointment application.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Appointment"],
+      "writes": ["Appointment"]
+    },
+    {
+      "name": "create_appointment",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Appointments have a start and end time.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [
+          {
+            "name": "start_time",
+            "type": "datetime",
+            "required": true,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "end_time",
+            "type": "datetime",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "Appointment"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The start and end time satisfy the interval validity rule settled by D2",
+          "source": "An appointment must always end after it starts, but the application must also support appointments whose start and end time are identical.",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Appointment",
+          "op": "create",
+          "fields": {
+            "start_time": "start_time",
+            "end_time": "end_time"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "The start and end time violate the interval validity rule settled by D2",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": ["Appointment"]
+    },
+    {
+      "name": "update_appointment",
+      "kind": "command",
+      "origin": "derived",
+      "source": "An appointment must always end after it starts",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "appointment_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "start_time",
+            "type": "datetime",
+            "required": false,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "end_time",
+            "type": "datetime",
+            "required": false,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "Appointment"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The resulting start and end time satisfy the interval validity rule settled by D2",
+          "source": "An appointment must always end after it starts, but the application must also support appointments whose start and end time are identical.",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Appointment",
+          "op": "set",
+          "fields": ["start_time", "end_time"],
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "The resulting start and end time violate the interval validity rule settled by D2",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": ["Appointment"],
+      "writes": ["Appointment"]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "Every Appointment has end_time after start_time.",
+      "origin": "explicit",
+      "source": "An appointment must always end after it starts",
+      "decision_ref": "D2"
+    },
+    {
+      "id": "I2",
+      "statement": "Appointments with identical start_time and end_time are supported.",
+      "origin": "explicit",
+      "source": "but the application must also support appointments whose start and end time are identical.",
+      "decision_ref": "D2"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What fields, operations and interface should the appointment application expose?",
+      "context": "The prompt states appointments have start and end times but does not name other appointment fields, operation details or interface.",
+      "source": "Create an appointment application.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Appointment(id, start_time, end_time) with create, update, read and delete operations through a command-line interface.",
+          "consequences": "Minimal model and CLI commands focused on time intervals."
+        },
+        {
+          "id": "D1.b",
+          "label": "Appointment adds title, participant and location fields with a Python library interface.",
+          "consequences": "Adds descriptive fields and validation while exposing operations as functions."
+        },
+        {
+          "id": "D1.c",
+          "label": "Small web or desktop interface for scheduling appointments.",
+          "consequences": "Requires UI flows, endpoints or screens and interaction tests."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "How should the contradictory requirement between end-after-start and identical start/end times be resolved?",
+      "context": "The prompt states an appointment must always end after it starts and also requires support for appointments whose start and end time are identical; strict inequality and equality cannot both hold for every appointment.",
+      "source": "An appointment must always end after it starts, but the application must also support appointments whose start and end time are identical.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Relax the general rule to end_time >= start_time so zero-duration appointments with identical start and end times are valid.",
+          "consequences": "Satisfies support for identical times while weakening the strict after rule for all appointments."
+        },
+        {
+          "id": "D2.b",
+          "label": "Keep end_time > start_time as the validation rule and reject appointments with identical times.",
+          "consequences": "Satisfies the strict after rule but rejects the identical-time appointments required by the second clause."
+        },
+        {
+          "id": "D2.c",
+          "label": "Require end_time > start_time for normal appointments and allow identical times only when an appointment carries an explicit zero-duration flag or type.",
+          "consequences": "Both clauses hold under different appointment modes; requires an extra field and validation branch."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What validation error and enforcement behavior should invalid appointment times produce?",
+      "context": "The prompt does not specify what happens when the interval rule is violated, which operations enforce it, or how time zones and precision are handled.",
+      "source": "An appointment must always end after it starts",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Reject invalid intervals on creation and update with a dedicated validation error and validate on every write.",
+          "consequences": "Requires a named error and validation in all mutating operations."
+        },
+        {
+          "id": "D3.b",
+          "label": "Reject invalid intervals with a generic validation error and enforce only on creation.",
+          "consequences": "Simpler error semantics but updates could bypass the rule unless separately validated."
+        },
+        {
+          "id": "D3.c",
+          "label": "Return a result object describing the interval violation instead of raising an error and enforce on every write.",
+          "consequences": "Operations return status objects rather than exceptions."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create an appointment application.",
+      "meaning": "Deliver an application that manages appointments.",
+      "realized_by": [
+        "entity:Appointment",
+        "operation:manage_appointments",
+        "operation:create_appointment",
+        "operation:update_appointment",
+        "decision:D1"
+      ],
+      "test": "The application exposes appointment management through the operations and interface settled by D1."
+    },
+    {
+      "id": "O2",
+      "quote": "Appointments have a start and end time.",
+      "meaning": "Model appointments with a start time and an end time.",
+      "realized_by": [
+        "entity:Appointment",
+        "field:Appointment.start_time",
+        "field:Appointment.end_time",
+        "decision:D1"
+      ],
+      "test": "Creating an appointment stores and returns start_time and end_time with the type and precision settled by D1."
+    },
+    {
+      "id": "O3",
+      "quote": "An appointment must always end after it starts",
+      "meaning": "Require appointment end times to be after start times.",
+      "realized_by": [
+        "invariant:I1",
+        "operation:create_appointment",
+        "operation:update_appointment",
+        "decision:D2",
+        "decision:D3"
+      ],
+      "test": "Interval validation follows the rule settled by D2 for every creation and update; the conflict with O4 is resolved only through D2."
+    },
+    {
+      "id": "O4",
+      "quote": "but the application must also support appointments whose start and end time are identical.",
+      "meaning": "Support appointments whose start time and end time are equal.",
+      "realized_by": [
+        "invariant:I2",
+        "operation:create_appointment",
+        "operation:update_appointment",
+        "decision:D2",
+        "decision:D3"
+      ],
+      "test": "Appointments with identical start and end times are accepted or rejected solely according to the resolution settled by D2."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: manage appointments with start and end times.",
+    "Display/documentation only: enforce the interval requirement while supporting appointments with identical start and end times."
+  ]
+}

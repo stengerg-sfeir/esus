@@ -1,0 +1,393 @@
+{
+  "prompt_id": "validation/prompt_44",
+  "source_file": "prompts/validation/prompt_44.txt",
+  "prompt": "Create an application for a small shop. The shop needs to keep track of products, customers and sales. It should be possible to know what has been sold and what is still in stock.",
+  "model": {
+    "entities": [
+      {
+        "name": "Product",
+        "origin": "explicit",
+        "source": "The shop needs to keep track of products, customers and sales.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name product fields",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "stock_quantity",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt asks what is still in stock but does not state how stock is represented",
+            "decision_ref": "D2"
+          }
+        ]
+      },
+      {
+        "name": "Customer",
+        "origin": "explicit",
+        "source": "The shop needs to keep track of products, customers and sales.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name customer fields",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "Sale",
+        "origin": "explicit",
+        "source": "The shop needs to keep track of products, customers and sales.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "customer_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "the prompt does not state whether a sale references a customer or its cardinality",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "product_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "knowing what has been sold links sales to products; one sale may contain one product or several lines",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "quantity",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "a sales record implies a quantity but the prompt does not state the field",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "sold_at",
+            "type": "datetime",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "a sales application commonly records a date but the prompt does not require one",
+            "decision_ref": "D1"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Sale",
+        "field": "product_id",
+        "to": "Product",
+        "cardinality": "many_to_one",
+        "origin": "candidate",
+        "source": "knowing what has been sold implies a link from Sale to Product; one sale may reference one product or several sale lines",
+        "decision_ref": "D1"
+      },
+      {
+        "from": "Sale",
+        "field": "customer_id",
+        "to": "Customer",
+        "cardinality": "many_to_one",
+        "origin": "candidate",
+        "source": "sales in a shop are usually associated with a customer; the link is not explicitly stated",
+        "decision_ref": "D1"
+      }
+    ],
+    "enums": []
+  },
+  "constraints": [],
+  "operations": [
+    {
+      "name": "manage_products",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "The shop needs to keep track of products, customers and sales.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Product"],
+      "writes": ["Product"]
+    },
+    {
+      "name": "manage_customers",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "The shop needs to keep track of products, customers and sales.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Customer"],
+      "writes": ["Customer"]
+    },
+    {
+      "name": "manage_sales",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "The shop needs to keep track of products, customers and sales.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Sale", "Product", "Customer"],
+      "writes": ["Sale"]
+    },
+    {
+      "name": "sold_items_report",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "It should be possible to know what has been sold",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Sale", "Product"],
+      "writes": []
+    },
+    {
+      "name": "stock_report",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "what is still in stock",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Product", "Sale"],
+      "writes": []
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What fields, relations and management operations should products, customers and sales have?",
+      "context": "The prompt asks to keep track of products, customers and sales but does not name their fields, relation cardinalities or operations.",
+      "source": "The shop needs to keep track of products, customers and sales.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Single-product sales model with Product(id, name, stock_quantity), Customer(id, name) and Sale(id, customer_id, product_id, quantity, sold_at) plus CRUD operations.",
+          "consequences": "A sale references one product and one customer and carries a quantity."
+        },
+        {
+          "id": "D1.b",
+          "label": "Multi-line sales model with Sale(id, customer_id, sold_at) and SaleLine(id, sale_id, product_id, quantity).",
+          "consequences": "A sale can contain several products and reports must aggregate sale lines."
+        },
+        {
+          "id": "D1.c",
+          "label": "Minimal tracking model with sales recording only sold products and quantities, without a customer relation.",
+          "consequences": "Customer records are kept independently from sales."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "How should stock be represented and updated?",
+      "context": "The prompt requires knowing what is still in stock but does not state whether stock is a stored quantity, derived from movements or tracked per location.",
+      "source": "what is still in stock",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Store a stock_quantity counter on Product and decrement it when sales are recorded.",
+          "consequences": "Sales operations must validate availability and update stock together."
+        },
+        {
+          "id": "D2.b",
+          "label": "Derive stock from recorded inbound and outbound stock movements.",
+          "consequences": "Requires purchase or stock-movement records in the model."
+        },
+        {
+          "id": "D2.c",
+          "label": "Store stock_quantity on Product and manage it manually through product operations.",
+          "consequences": "Sale operations do not automatically change stock unless a separate rule is defined."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What content and format should the sold-items and stock views provide?",
+      "context": "The prompt asks to know what has been sold and what is still in stock without specifying aggregation, time ranges or output format.",
+      "source": "It should be possible to know what has been sold and what is still in stock.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Per-product totals of sold quantities and current stock.",
+          "consequences": "Views aggregate sales by product and show remaining stock."
+        },
+        {
+          "id": "D3.b",
+          "label": "Chronological list of individual sales plus a stock list per product.",
+          "consequences": "Views return detailed sale records and current stock quantities."
+        },
+        {
+          "id": "D3.c",
+          "label": "Summary dashboard with totals and low-stock indicators.",
+          "consequences": "Requires additional threshold definitions and presentation rules."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "What interface and error contract should the application expose?",
+      "context": "The prompt asks for an application for a small shop but does not specify CLI, API, graphical interface or failure behavior.",
+      "source": "Create an application for a small shop.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Command-line application with subcommands for products, customers, sales and views.",
+          "consequences": "Defines commands, exit codes and text output."
+        },
+        {
+          "id": "D4.b",
+          "label": "Python library or service without a mandatory CLI.",
+          "consequences": "Operations are invoked as functions or classes and tested directly."
+        },
+        {
+          "id": "D4.c",
+          "label": "Simple graphical or interactive interface.",
+          "consequences": "Requires UI flows and interaction tests."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create an application for a small shop.",
+      "meaning": "Deliver a small-shop application covering the requested tracking and stock visibility.",
+      "realized_by": [
+        "decision:D4",
+        "entity:Product",
+        "entity:Customer",
+        "entity:Sale"
+      ],
+      "test": "The application runs through the interface settled by D4 and supports the shop workflows."
+    },
+    {
+      "id": "O2",
+      "quote": "The shop needs to keep track of products, customers and sales.",
+      "meaning": "Manage and retain product, customer and sale records.",
+      "realized_by": [
+        "entity:Product",
+        "entity:Customer",
+        "entity:Sale",
+        "operation:manage_products",
+        "operation:manage_customers",
+        "operation:manage_sales",
+        "relation:Sale->Product",
+        "relation:Sale->Customer",
+        "decision:D1"
+      ],
+      "test": "Products, customers and sales can be recorded and retrieved through the operations settled by D1."
+    },
+    {
+      "id": "O3",
+      "quote": "It should be possible to know what has been sold",
+      "meaning": "Provide visibility of sold products and quantities.",
+      "realized_by": [
+        "operation:sold_items_report",
+        "decision:D3",
+        "decision:D1"
+      ],
+      "test": "After recording sales, the sold-items view reports the sold products and quantities according to D3."
+    },
+    {
+      "id": "O4",
+      "quote": "what is still in stock",
+      "meaning": "Provide visibility of remaining stock quantities.",
+      "realized_by": [
+        "operation:stock_report",
+        "field:Product.stock_quantity",
+        "decision:D2",
+        "decision:D3"
+      ],
+      "test": "After stock data and sales are recorded, the stock view reports remaining stock according to D2 and D3."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: manage products, customers and sales for a small shop.",
+    "Display/documentation only: show what has been sold.",
+    "Display/documentation only: show what is still in stock."
+  ]
+}

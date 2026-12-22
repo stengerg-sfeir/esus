@@ -1,0 +1,137 @@
+{
+  "prompt_id": "validation/prompt_01",
+  "source_file": "prompts/validation/prompt_01.txt",
+  "prompt": "Create a Python 3.12 application that prints \"Hello, World!\" when executed. Organize the application as a small Python package with a main entry point.",
+  "model": {
+    "entities": [],
+    "relations": [],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "The application runs on Python 3.12.",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 application that prints \"Hello, World!\" when executed.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "interface",
+      "statement": "Executing the application prints the exact text Hello, World!.",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 application that prints \"Hello, World!\" when executed.",
+      "decision_ref": null
+    },
+    {
+      "id": "C3",
+      "kind": "architecture",
+      "statement": "Organize the application as a small Python package.",
+      "origin": "explicit",
+      "source": "Organize the application as a small Python package with a main entry point.",
+      "decision_ref": null
+    },
+    {
+      "id": "C4",
+      "kind": "interface",
+      "statement": "Provide a main entry point for the package.",
+      "origin": "explicit",
+      "source": "Organize the application as a small Python package with a main entry point.",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "run_application",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 application that prints \"Hello, World!\" when executed.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "stdout",
+          "op": "set",
+          "fields": {
+            "text": "Hello, World!"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "stdout"
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "Executing the application prints exactly \"Hello, World!\".",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 application that prints \"Hello, World!\" when executed.",
+      "decision_ref": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What package layout and main entry point mechanism should the small Python package use?",
+      "context": "The prompt requires a small Python package with a main entry point but does not state the package name, module layout, or whether the entry point is a __main__.py module, a console script, or an imported main function.",
+      "source": "Organize the application as a small Python package with a main entry point.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "A package directory with __main__.py invoking a main function, runnable with python -m package.",
+          "consequences": "Execution uses Python module invocation; tests can run the module as a subprocess."
+        },
+        {
+          "id": "D1.b",
+          "label": "A package registered with a console_scripts/pyproject entry point invoking package.main:main.",
+          "consequences": "Requires packaging metadata and installation to expose the command."
+        },
+        {
+          "id": "D1.c",
+          "label": "A package exposing a main() function launched by a top-level script without console script registration.",
+          "consequences": "Two layers exist: a launcher script and package main function; tests call or run the launcher."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a Python 3.12 application that prints \"Hello, World!\" when executed.",
+      "meaning": "Provide a Python 3.12 application whose execution prints Hello, World!.",
+      "realized_by": [
+        "constraint:C1",
+        "constraint:C2",
+        "invariant:I1",
+        "operation:run_application"
+      ],
+      "test": "Execute the application under Python 3.12 and verify stdout contains exactly Hello, World!."
+    },
+    {
+      "id": "O2",
+      "quote": "Organize the application as a small Python package with a main entry point.",
+      "meaning": "Structure the application as a small package exposing a main entry point.",
+      "realized_by": [
+        "constraint:C3",
+        "constraint:C4",
+        "decision:D1"
+      ],
+      "test": "Verify the package can be imported and its chosen D1 entry point executes the Hello World behavior."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: run a Python 3.12 application that prints Hello, World!.",
+    "Display/documentation only: package the application as a small Python package with a main entry point."
+  ]
+}

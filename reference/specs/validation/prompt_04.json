@@ -1,0 +1,408 @@
+{
+  "prompt_id": "validation/prompt_04",
+  "source_file": "prompts/validation/prompt_04.txt",
+  "prompt": "Create a Python 3.12 command-line todo application. Users can add, list, complete and delete tasks. Tasks must be stored in SQLite so that they remain available after restarting the application.",
+  "model": {
+    "entities": [
+      {
+        "name": "Task",
+        "origin": "explicit",
+        "source": "Tasks must be stored in SQLite so that they remain available after restarting the application.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: identifier needed to select a task for completion or deletion",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt names tasks but does not define their fields",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "completed",
+            "type": "boolean",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt requires completing tasks but does not name the stored flag",
+            "decision_ref": "D1"
+          }
+        ]
+      }
+    ],
+    "relations": [],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "The application runs on Python 3.12.",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 command-line todo application.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "interface",
+      "statement": "Provide a command-line todo application.",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 command-line todo application.",
+      "decision_ref": null
+    },
+    {
+      "id": "C3",
+      "kind": "persistence",
+      "statement": "Tasks are stored in SQLite and remain available after restarting the application.",
+      "origin": "explicit",
+      "source": "Tasks must be stored in SQLite so that they remain available after restarting the application.",
+      "decision_ref": "D4"
+    }
+  ],
+  "operations": [
+    {
+      "name": "add_task",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Users can add, list, complete and delete tasks.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "description",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "Task"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Task",
+          "op": "create",
+          "fields": {
+            "description": "description",
+            "completed": "false"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "task description is empty or invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "Task"
+      ]
+    },
+    {
+      "name": "list_tasks",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "Users can add, list, complete and delete tasks.",
+      "decision_ref": "D5",
+      "signature": {
+        "inputs": [],
+        "returns": "list<Task>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Task"
+      ],
+      "writes": []
+    },
+    {
+      "name": "complete_task",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Users can add, list, complete and delete tasks.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [
+          {
+            "name": "task_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "A task with the given task_id exists in SQLite.",
+          "source": "Users can add, list, complete and delete tasks.",
+          "decision_ref": "D3"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Task",
+          "op": "set",
+          "fields": [
+            "completed"
+          ],
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "task_id does not match any stored task",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        },
+        {
+          "id": "E2",
+          "when": "the target task is already completed",
+          "behavior": "follow D3",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Task"
+      ],
+      "writes": [
+        "Task"
+      ]
+    },
+    {
+      "name": "delete_task",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Users can add, list, complete and delete tasks.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "task_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "A task with the given task_id exists in SQLite.",
+          "source": "Users can add, list, complete and delete tasks.",
+          "decision_ref": "D3"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Task",
+          "op": "delete",
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "task_id does not match any stored task",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Task"
+      ],
+      "writes": [
+        "Task"
+      ]
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What fields and identifier scheme should the SQLite Task record have?",
+      "context": "The prompt refers to tasks and completion but does not name fields, identifier type, or optional metadata.",
+      "source": "Users can add, list, complete and delete tasks.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "SQLite table Task(id INTEGER PRIMARY KEY AUTOINCREMENT, description TEXT NOT NULL, completed INTEGER NOT NULL).",
+          "consequences": "Uses integer auto-increment primary keys and maps boolean completed to a SQLite integer."
+        },
+        {
+          "id": "D1.b",
+          "label": "SQLite table Task(id TEXT PRIMARY KEY, title TEXT NOT NULL, done INTEGER NOT NULL).",
+          "consequences": "Requires string/UUID id generation and uses title/done field names."
+        },
+        {
+          "id": "D1.c",
+          "label": "SQLite table Task(id INTEGER PRIMARY KEY AUTOINCREMENT, description TEXT, completed INTEGER, created_at TEXT optional).",
+          "consequences": "Adds optional timestamp metadata that can support ordering."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "What CLI command syntax and output presentation should the todo application use?",
+      "context": "The prompt says command-line application and lists user actions but not command names, arguments, output format, or how state is shown after persistence.",
+      "source": "Create a Python 3.12 command-line todo application.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Non-interactive subcommands for add, list, complete, delete with plain text confirmation and list output.",
+          "consequences": "Each invocation opens the SQLite store, performs one action, prints text, and exits."
+        },
+        {
+          "id": "D2.b",
+          "label": "Interactive menu loop reading commands and printing results while keeping the SQLite store open for the session.",
+          "consequences": "Tests script stdin; persistence still survives across sessions and restarts."
+        },
+        {
+          "id": "D2.c",
+          "label": "Subcommands with structured JSON output option in addition to plain text; command syntax documented per action.",
+          "consequences": "Supports machine-readable tests; adds output formatting surface."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "How should unknown task IDs, completing an already completed task, and invalid task input be handled?",
+      "context": "The prompt does not state error behavior or idempotence for task actions.",
+      "source": "Users can add, list, complete and delete tasks.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Unknown or invalid IDs produce an explicit error and non-zero exit; completing an already completed task is a no-op success; empty task text is rejected.",
+          "consequences": "Strict unknown-ID handling, idempotent completion, and input validation."
+        },
+        {
+          "id": "D3.b",
+          "label": "Unknown IDs and already-completed tasks both produce error messages and non-zero exit; completion requires an incomplete task.",
+          "consequences": "No idempotence; completing twice is treated as an error."
+        },
+        {
+          "id": "D3.c",
+          "label": "Operations return status messages/result objects without exceptions; unknown IDs report not found consistently; duplicate or empty tasks are permitted.",
+          "consequences": "Permissive result-based contract; duplicate tasks and blank text may exist."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How should the SQLite database be located, initialized, and connected?",
+      "context": "The prompt requires SQLite persistence across restarts but does not specify database file path, schema creation, migration, or connection lifecycle.",
+      "source": "Tasks must be stored in SQLite so that they remain available after restarting the application.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Use a fixed local SQLite file auto-created with schema on first run, with a configurable path override for tests; open one connection per operation and commit on success.",
+          "consequences": "Works out of the box and supports isolated tests via path configuration."
+        },
+        {
+          "id": "D4.b",
+          "label": "Require an explicit database path via configuration/argument, allow :memory: for tests, and create schema idempotently if missing.",
+          "consequences": "No hidden file location; tests specify temporary or in-memory databases, noting in-memory does not persist restarts."
+        },
+        {
+          "id": "D4.c",
+          "label": "Use a SQLite file in a user data directory with schema version/migration handling and connection retry for concurrent invocations.",
+          "consequences": "More robust multi-process setup with additional migration and locking behavior."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "How are tasks ordered in list output and are duplicate task descriptions allowed?",
+      "context": "The prompt does not specify list ordering or duplicate policy.",
+      "source": "Users can add, list, complete and delete tasks.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Order by id ascending (insertion order); duplicate descriptions allowed as separate rows.",
+          "consequences": "Deterministic order independent of list contents; duplicates remain distinct tasks."
+        },
+        {
+          "id": "D5.b",
+          "label": "Incomplete tasks first, then completed tasks, each ordered by id; duplicates allowed.",
+          "consequences": "Open tasks appear before completed tasks."
+        },
+        {
+          "id": "D5.c",
+          "label": "Alphabetical by description with deterministic tie-break by id; duplicate descriptions rejected.",
+          "consequences": "Requires collation rule and duplicate validation."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a Python 3.12 command-line todo application.",
+      "meaning": "Provide a command-line todo application running on Python 3.12.",
+      "realized_by": [
+        "constraint:C1",
+        "constraint:C2",
+        "decision:D2"
+      ],
+      "test": "Run the application with Python 3.12 and verify the CLI interface selected by D2 works."
+    },
+    {
+      "id": "O2",
+      "quote": "Users can add, list, complete and delete tasks.",
+      "meaning": "Provide add, list, complete, and delete task operations.",
+      "realized_by": [
+        "operation:add_task",
+        "operation:list_tasks",
+        "operation:complete_task",
+        "operation:delete_task",
+        "decision:D1",
+        "decision:D3",
+        "decision:D5"
+      ],
+      "test": "Exercise add, list, complete, and delete through the CLI; verify stored task changes and D3/D5 behaviors."
+    },
+    {
+      "id": "O3",
+      "quote": "Tasks must be stored in SQLite so that they remain available after restarting the application.",
+      "meaning": "Persist tasks in SQLite with state surviving application restart.",
+      "realized_by": [
+        "constraint:C3",
+        "entity:Task",
+        "decision:D4"
+      ],
+      "test": "Add, complete, and delete tasks, stop the process, restart it against the same SQLite database, and verify the resulting task list persists."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: run a Python 3.12 command-line todo application where users add, list, complete, and delete tasks.",
+    "Display/documentation only: persist tasks in SQLite so they survive application restarts."
+  ]
+}

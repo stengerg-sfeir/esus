@@ -1,0 +1,350 @@
+{
+  "prompt_id": "validation/prompt_46",
+  "source_file": "prompts/validation/prompt_46.txt",
+  "prompt": "Create a small invoicing application for a freelance business. It should keep track of clients, invoices and payments and make it possible to know which invoices are still outstanding.",
+  "model": {
+    "entities": [
+      {
+        "name": "Client",
+        "origin": "explicit",
+        "source": "It should keep track of clients, invoices and payments",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name client fields",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "Invoice",
+        "origin": "explicit",
+        "source": "It should keep track of clients, invoices and payments",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "client_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "invoices are kept for clients; the link is not explicitly named",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "total_amount",
+            "type": "decimal",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "outstanding invoices imply an amount due but the prompt does not name amount fields",
+            "decision_ref": "D2"
+          }
+        ]
+      },
+      {
+        "name": "Payment",
+        "origin": "explicit",
+        "source": "It should keep track of clients, invoices and payments",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "invoice_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "outstanding invoices depend on payments; the prompt does not state whether payments apply to invoices or clients",
+            "decision_ref": "D2"
+          },
+          {
+            "name": "amount",
+            "type": "decimal",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "outstanding invoices depend on payment amounts but the prompt does not name the field",
+            "decision_ref": "D2"
+          },
+          {
+            "name": "paid_at",
+            "type": "datetime",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "payments commonly record a date but the prompt does not require one",
+            "decision_ref": "D1"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Invoice",
+        "field": "client_id",
+        "to": "Client",
+        "cardinality": "many_to_one",
+        "origin": "candidate",
+        "source": "invoices are kept for clients; the link is not explicitly named",
+        "decision_ref": "D1"
+      },
+      {
+        "from": "Payment",
+        "field": "invoice_id",
+        "to": "Invoice",
+        "cardinality": "many_to_one",
+        "origin": "candidate",
+        "source": "outstanding invoices depend on payments; the prompt does not state whether payments apply to invoices or clients",
+        "decision_ref": "D2"
+      }
+    ],
+    "enums": []
+  },
+  "constraints": [],
+  "operations": [
+    {
+      "name": "manage_clients",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "It should keep track of clients, invoices and payments",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Client"],
+      "writes": ["Client"]
+    },
+    {
+      "name": "manage_invoices",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "It should keep track of clients, invoices and payments",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Invoice", "Client", "Payment"],
+      "writes": ["Invoice"]
+    },
+    {
+      "name": "manage_payments",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "It should keep track of clients, invoices and payments",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Payment", "Invoice"],
+      "writes": ["Payment"]
+    },
+    {
+      "name": "outstanding_invoices",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "make it possible to know which invoices are still outstanding.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [],
+        "returns": "list<Invoice>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Invoice", "Payment", "Client"],
+      "writes": []
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What fields, relations and management operations should clients, invoices and payments have?",
+      "context": "The prompt asks to keep track of clients, invoices and payments without naming fields, link cardinalities or operations.",
+      "source": "It should keep track of clients, invoices and payments",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Client(id, name), Invoice(id, client_id, total_amount) and Payment(id, invoice_id, amount) with CRUD operations for each entity.",
+          "consequences": "Each invoice belongs to one client and each payment applies to one invoice."
+        },
+        {
+          "id": "D1.b",
+          "label": "Invoice with issue and due dates and line items in addition to total_amount.",
+          "consequences": "Adds date-based overdue rules and invoice line management."
+        },
+        {
+          "id": "D1.c",
+          "label": "Payments recorded against clients rather than individual invoices.",
+          "consequences": "Outstanding calculation requires allocating client payments across invoices."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "What makes an invoice outstanding and how are payments applied?",
+      "context": "The prompt asks which invoices are still outstanding but does not define totals, partial payments, overpayments or due dates.",
+      "source": "make it possible to know which invoices are still outstanding.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Outstanding when total_amount minus the sum of payment amounts is greater than zero.",
+          "consequences": "Partial payments keep an invoice outstanding; overpayments need a rule for negative balance."
+        },
+        {
+          "id": "D2.b",
+          "label": "Outstanding when no payment or paid status marks the invoice as paid.",
+          "consequences": "Partial payments may not count unless a paid status is modeled."
+        },
+        {
+          "id": "D2.c",
+          "label": "Outstanding when the invoice due date is past and total payments are less than total_amount.",
+          "consequences": "Requires due date fields and a current-date comparison."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "How should the outstanding invoices result be shaped and presented?",
+      "context": "The prompt asks to know which invoices are outstanding without specifying format, filtering or ordering.",
+      "source": "make it possible to know which invoices are still outstanding.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "List of outstanding invoices with client, amount due and total paid.",
+          "consequences": "Query aggregates payments and returns a summary row per outstanding invoice."
+        },
+        {
+          "id": "D3.b",
+          "label": "List of Invoice records only.",
+          "consequences": "Caller computes amounts due from invoice and payment data."
+        },
+        {
+          "id": "D3.c",
+          "label": "Report grouped by client showing outstanding invoice counts and totals.",
+          "consequences": "Query groups by client and returns aggregates per client."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "What interface and error contract should the invoicing application expose?",
+      "context": "The prompt specifies a small invoicing application but not CLI, API, GUI or failure behavior.",
+      "source": "Create a small invoicing application for a freelance business.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Command-line application with commands for clients, invoices, payments and the outstanding view.",
+          "consequences": "Defines commands, exit codes and text output."
+        },
+        {
+          "id": "D4.b",
+          "label": "Python library or service without a required UI.",
+          "consequences": "Operations are called directly and tested as functions."
+        },
+        {
+          "id": "D4.c",
+          "label": "Small desktop or web interface.",
+          "consequences": "Requires UI flows and interaction tests."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a small invoicing application for a freelance business.",
+      "meaning": "Deliver a small invoicing application for a freelance business.",
+      "realized_by": [
+        "decision:D4"
+      ],
+      "test": "The invoicing application runs through the interface settled by D4 and supports the freelancer workflow."
+    },
+    {
+      "id": "O2",
+      "quote": "It should keep track of clients, invoices and payments",
+      "meaning": "Manage and retain client, invoice and payment records.",
+      "realized_by": [
+        "entity:Client",
+        "entity:Invoice",
+        "entity:Payment",
+        "operation:manage_clients",
+        "operation:manage_invoices",
+        "operation:manage_payments",
+        "relation:Invoice->Client",
+        "relation:Payment->Invoice",
+        "decision:D1"
+      ],
+      "test": "Clients, invoices and payments can be recorded and retrieved through the operations settled by D1."
+    },
+    {
+      "id": "O3",
+      "quote": "make it possible to know which invoices are still outstanding.",
+      "meaning": "Identify outstanding invoices from invoice and payment data.",
+      "realized_by": [
+        "operation:outstanding_invoices",
+        "decision:D2",
+        "decision:D3"
+      ],
+      "test": "With invoices having zero, partial and full payments, the outstanding query returns exactly the invoices classified as outstanding by D2."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: keep track of clients, invoices and payments for a freelance business.",
+    "Display/documentation only: show which invoices are still outstanding."
+  ]
+}

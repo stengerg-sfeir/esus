@@ -1,0 +1,304 @@
+{
+  "prompt_id": "validation/prompt_49",
+  "source_file": "prompts/validation/prompt_49.txt",
+  "prompt": "Build an application for managing employees in a company. Managers need to know which employees belong to which departments and should be able to find employees quickly.",
+  "model": {
+    "entities": [
+      {
+        "name": "Employee",
+        "origin": "explicit",
+        "source": "Build an application for managing employees in a company.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name employee fields",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "department_id",
+            "type": "int",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "which employees belong to which departments; whether an employee belongs to one or several departments is not stated",
+            "decision_ref": "D2"
+          }
+        ]
+      },
+      {
+        "name": "Department",
+        "origin": "explicit",
+        "source": "Managers need to know which employees belong to which departments",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name department fields",
+            "decision_ref": "D1"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Employee",
+        "field": "department_id",
+        "to": "Department",
+        "cardinality": "many_to_one",
+        "origin": "candidate",
+        "source": "Managers need to know which employees belong to which departments; cardinality and multiplicity are not specified",
+        "decision_ref": "D2"
+      }
+    ],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "quality",
+      "statement": "Employees should be findable quickly.",
+      "origin": "explicit",
+      "source": "should be able to find employees quickly.",
+      "decision_ref": "D3"
+    }
+  ],
+  "operations": [
+    {
+      "name": "manage_employees",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Build an application for managing employees in a company.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Employee"],
+      "writes": ["Employee"]
+    },
+    {
+      "name": "manage_departments",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Managers need to know which employees belong to which departments",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Department"],
+      "writes": ["Department"]
+    },
+    {
+      "name": "view_employee_departments",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "Managers need to know which employees belong to which departments",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Employee", "Department"],
+      "writes": []
+    },
+    {
+      "name": "find_employees",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "should be able to find employees quickly.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [],
+        "returns": "list<Employee>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Employee", "Department"],
+      "writes": []
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What fields and management operations should employees and departments have?",
+      "context": "The prompt asks to manage employees in a company but does not name employee or department fields or operations.",
+      "source": "Build an application for managing employees in a company.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Employee(id, name) and Department(id, name) with CRUD operations for both entities.",
+          "consequences": "Minimal fields and operations for managing both entities."
+        },
+        {
+          "id": "D1.b",
+          "label": "Employee with job title, email and hire date plus Department with name and manager.",
+          "consequences": "Adds fields and validation rules for contact and organizational data."
+        },
+        {
+          "id": "D1.c",
+          "label": "Read-only department list with full management of employees only.",
+          "consequences": "Departments are reference data created outside the main employee workflow."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "How should the employee-to-department membership be modeled?",
+      "context": "The prompt asks which employees belong to which departments without stating whether an employee belongs to one department or several or whether membership history is kept.",
+      "source": "Managers need to know which employees belong to which departments",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Each employee belongs to one department through Employee.department_id.",
+          "consequences": "Simple many-to-one relation; moving an employee overwrites the previous department."
+        },
+        {
+          "id": "D2.b",
+          "label": "Each employee can belong to several departments through a join entity.",
+          "consequences": "Adds a many-to-many membership entity and rules for assigning memberships."
+        },
+        {
+          "id": "D2.c",
+          "label": "Membership is tracked over time with start and end dates.",
+          "consequences": "Adds history records and current-versus-past membership rules."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What does finding employees quickly require?",
+      "context": "The prompt asks to find employees quickly without defining search criteria, indexes, limits or response-time targets.",
+      "source": "should be able to find employees quickly.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Search by name substring with database indexing on name.",
+          "consequences": "Defines name search and a performance expectation for indexed lookup."
+        },
+        {
+          "id": "D3.b",
+          "label": "Filter by department and name with paginated results.",
+          "consequences": "Requires combined criteria and pagination parameters."
+        },
+        {
+          "id": "D3.c",
+          "label": "Full-text search across employee fields with a stated latency target.",
+          "consequences": "Requires a search index and a measurable response-time requirement."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "What interface and error contract should the employee management application expose?",
+      "context": "The prompt asks for an application without specifying CLI, API, GUI or validation behavior.",
+      "source": "Build an application for managing employees in a company.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Command-line application with commands for employees, departments and queries.",
+          "consequences": "Defines commands, output format and exit codes."
+        },
+        {
+          "id": "D4.b",
+          "label": "Python library or service without a mandatory interface.",
+          "consequences": "Operations are exposed as functions or classes."
+        },
+        {
+          "id": "D4.c",
+          "label": "Web interface for managers.",
+          "consequences": "Requires web pages, endpoints and interaction tests."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Build an application for managing employees in a company.",
+      "meaning": "Deliver an application that manages employees in a company.",
+      "realized_by": [
+        "entity:Employee",
+        "entity:Department",
+        "operation:manage_employees",
+        "operation:manage_departments",
+        "decision:D1",
+        "decision:D4"
+      ],
+      "test": "The application manages employees and departments through the operations and interface settled by D1 and D4."
+    },
+    {
+      "id": "O2",
+      "quote": "Managers need to know which employees belong to which departments",
+      "meaning": "Expose employee department membership so managers can see which employees belong to which departments.",
+      "realized_by": [
+        "entity:Department",
+        "field:Employee.department_id",
+        "relation:Employee->Department",
+        "operation:view_employee_departments",
+        "decision:D2"
+      ],
+      "test": "The employee-department view lists each employee with the department membership settled by D2."
+    },
+    {
+      "id": "O3",
+      "quote": "should be able to find employees quickly.",
+      "meaning": "Provide a fast way to find employees.",
+      "realized_by": [
+        "operation:find_employees",
+        "constraint:C1",
+        "decision:D3"
+      ],
+      "test": "Employee search returns matching employees according to the criteria and performance expectations settled by D3."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: manage employees and departments in a company.",
+    "Display/documentation only: let managers see employee department membership and find employees quickly."
+  ]
+}

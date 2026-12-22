@@ -1,0 +1,327 @@
+{
+  "prompt_id": "initial/prompt_cli_tool",
+  "source_file": "prompts/initial/prompt_cli_tool.txt",
+  "prompt": "Create a CLI tool that reads a CSV file and outputs JSON. The tool should accept the input file path and an optional output file path. If no output path is given, print to stdout. Include error handling for missing files and malformed CSV.\n\nCRITICAL: Read the CSV header row to determine column names dynamically. Do NOT assume specific column names like \"title\" or \"name\". Convert each row to a JSON object using the actual headers as keys.",
+  "model": {
+    "entities": [],
+    "relations": [],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "interface",
+      "statement": "Provide a CLI tool that reads a CSV file and outputs JSON.",
+      "origin": "explicit",
+      "source": "Create a CLI tool that reads a CSV file and outputs JSON.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "interface",
+      "statement": "The CLI accepts a required input file path and an optional output file path.",
+      "origin": "explicit",
+      "source": "The tool should accept the input file path and an optional output file path.",
+      "decision_ref": null
+    },
+    {
+      "id": "C3",
+      "kind": "interface",
+      "statement": "When no output path is given, JSON output is printed to stdout.",
+      "origin": "explicit",
+      "source": "If no output path is given, print to stdout.",
+      "decision_ref": null
+    },
+    {
+      "id": "C4",
+      "kind": "other",
+      "statement": "Handle missing input files and malformed CSV input as errors.",
+      "origin": "explicit",
+      "source": "Include error handling for missing files and malformed CSV.",
+      "decision_ref": null
+    },
+    {
+      "id": "C5",
+      "kind": "interface",
+      "statement": "Read column names dynamically from the CSV header row.",
+      "origin": "explicit",
+      "source": "CRITICAL: Read the CSV header row to determine column names dynamically.",
+      "decision_ref": null
+    },
+    {
+      "id": "C6",
+      "kind": "quality",
+      "statement": "Do not assume fixed column names such as title or name.",
+      "origin": "explicit",
+      "source": "Do NOT assume specific column names like \"title\" or \"name\".",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "convert_csv_to_json",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Create a CLI tool that reads a CSV file and outputs JSON.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "input_path",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "output_path",
+            "type": "string",
+            "required": false,
+            "decision_ref": null
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The input file at input_path exists and is readable.",
+          "source": "Include error handling for missing files and malformed CSV.",
+          "decision_ref": null
+        },
+        {
+          "id": "P2",
+          "condition": "The CSV input has a header row and is well-formed under the selected CSV dialect rules.",
+          "source": "CRITICAL: Read the CSV header row to determine column names dynamically.",
+          "decision_ref": "D3"
+        }
+      ],
+      "effects": [
+        {
+          "target": "JSONOutput",
+          "op": "create",
+          "fields": {
+            "content": "row_objects"
+          },
+          "decision_ref": "D1"
+        },
+        {
+          "target": "stdout",
+          "op": "set",
+          "fields": {
+            "output": "json_output"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "input_path does not exist or cannot be read",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        },
+        {
+          "id": "E2",
+          "when": "the CSV input is malformed or lacks a readable header row",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "CSVFile"
+      ],
+      "writes": [
+        "JSONOutput"
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "Each CSV data row is converted to a JSON object keyed by the actual CSV header names.",
+      "origin": "explicit",
+      "source": "Convert each row to a JSON object using the actual headers as keys.",
+      "decision_ref": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "How should the sequence of converted row objects be represented in the JSON output?",
+      "context": "The prompt asks for JSON output and says each CSV row becomes a JSON object, but does not state whether the objects form a single array, one object per line, or another JSON document shape.",
+      "source": "Convert each row to a JSON object using the actual headers as keys.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "A single JSON array containing one object per CSV data row.",
+          "consequences": "Output is one JSON document; an empty CSV data set yields an empty array."
+        },
+        {
+          "id": "D1.b",
+          "label": "Newline-delimited JSON with one JSON object per line (NDJSON).",
+          "consequences": "Each line is valid JSON; consumers process output line by line and an empty data set yields no lines."
+        },
+        {
+          "id": "D1.c",
+          "label": "A wrapper JSON object containing the row objects under a chosen key.",
+          "consequences": "A wrapper key must be defined and each row object is nested inside it."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "What error contract applies when an input file is missing or the CSV is malformed?",
+      "context": "The prompt requires error handling for missing files and malformed CSV but does not specify messages, exception types, exit codes, or output channel.",
+      "source": "Include error handling for missing files and malformed CSV.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Print an error message to stderr and exit with a non-zero status without writing output.",
+          "consequences": "CLI failures are observable through stderr and exit codes; no output file is produced."
+        },
+        {
+          "id": "D2.b",
+          "label": "Raise an exception from the conversion entry point and translate it at the CLI boundary to a non-zero exit.",
+          "consequences": "Callers using the conversion function receive an exception; the CLI prints or reports it and exits non-zero."
+        },
+        {
+          "id": "D2.c",
+          "label": "Return a result object carrying an error status and message, leaving the CLI to choose the exit code.",
+          "consequences": "Operations expose a result-based error contract; tests inspect result fields rather than exceptions."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "Which CSV dialect and malformed-row rules should be applied?",
+      "context": "The prompt says CSV and malformed CSV without defining delimiter, quoting, header rules, or handling of rows whose field count differs from the header.",
+      "source": "CRITICAL: Read the CSV header row to determine column names dynamically.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Strict comma-separated CSV with double-quote escaping; a header row is required and every data row must have the same field count as the header.",
+          "consequences": "Unclosed quotes and inconsistent row lengths are malformed; dialect is fixed to comma-separated quoting."
+        },
+        {
+          "id": "D3.b",
+          "label": "Sniff the CSV dialect per file with comma fallback; malformed includes sniff failure, unclosed quotes, or rows inconsistent with the detected header.",
+          "consequences": "Semicolon or tab variants may be accepted, but behavior varies with input content."
+        },
+        {
+          "id": "D3.c",
+          "label": "Parse comma-separated CSV with standard quoting; parse errors are malformed while rows with extra or missing fields are normalized to the header keys.",
+          "consequences": "Requires defining how missing or extra cells map to header keys and may hide inconsistent input."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "Should output be emitted only after validating all rows or streamed row by row?",
+      "context": "Malformed input may be discovered after earlier rows are converted; the prompt does not state whether partial output is acceptable on error.",
+      "source": "Include error handling for missing files and malformed CSV.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Validate and convert every row before writing any output; an error leaves no output file and no partial stdout.",
+          "consequences": "Conversion holds rows in memory until validation succeeds; output appears atomically."
+        },
+        {
+          "id": "D4.b",
+          "label": "Stream conversion to stdout and stop at the first malformed row, leaving earlier rows already printed.",
+          "consequences": "Partial stdout is visible on error; file output similarly may be partial unless handled separately."
+        },
+        {
+          "id": "D4.c",
+          "label": "Buffer output for files and write only on success, but stream stdout row by row.",
+          "consequences": "Error atomicity differs between output file destination and stdout destination."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a CLI tool that reads a CSV file and outputs JSON.",
+      "meaning": "Provide a CLI tool that reads a CSV file and emits JSON.",
+      "realized_by": [
+        "constraint:C1",
+        "operation:convert_csv_to_json",
+        "decision:D1",
+        "decision:D3"
+      ],
+      "test": "Run the CLI on a valid CSV file and verify it exits successfully and emits JSON per the chosen D1 shape."
+    },
+    {
+      "id": "O2",
+      "quote": "The tool should accept the input file path and an optional output file path.",
+      "meaning": "The CLI accepts a required input path and an optional output path.",
+      "realized_by": [
+        "constraint:C2",
+        "operation:convert_csv_to_json"
+      ],
+      "test": "Invoke the CLI with only an input path and with both input and output paths; both invocations are accepted."
+    },
+    {
+      "id": "O3",
+      "quote": "If no output path is given, print to stdout.",
+      "meaning": "Absence of an output path routes JSON output to stdout.",
+      "realized_by": [
+        "constraint:C3",
+        "operation:convert_csv_to_json"
+      ],
+      "test": "Run without an output path and verify JSON appears on stdout and no output file is created."
+    },
+    {
+      "id": "O4",
+      "quote": "Include error handling for missing files and malformed CSV.",
+      "meaning": "Missing input files and malformed CSV produce handled errors.",
+      "realized_by": [
+        "constraint:C4",
+        "operation:convert_csv_to_json",
+        "decision:D2",
+        "decision:D3",
+        "decision:D4"
+      ],
+      "test": "Invoke with a nonexistent input file and with malformed CSV; observe the error contract selected by D2 while honoring D3/D4."
+    },
+    {
+      "id": "O5",
+      "quote": "CRITICAL: Read the CSV header row to determine column names dynamically.",
+      "meaning": "Column names are obtained from the CSV header row at runtime.",
+      "realized_by": [
+        "constraint:C5",
+        "operation:convert_csv_to_json",
+        "decision:D3"
+      ],
+      "test": "Use a CSV with arbitrary header names and verify output keys match those header values."
+    },
+    {
+      "id": "O6",
+      "quote": "Do NOT assume specific column names like \"title\" or \"name\".",
+      "meaning": "No fixed column names are assumed by the tool.",
+      "realized_by": [
+        "constraint:C6"
+      ],
+      "test": "Process a CSV whose headers are unrelated to title or name without assuming fixed columns."
+    },
+    {
+      "id": "O7",
+      "quote": "Convert each row to a JSON object using the actual headers as keys.",
+      "meaning": "Every data row becomes a JSON object whose keys are the CSV headers and whose values are the row cells.",
+      "realized_by": [
+        "invariant:I1",
+        "operation:convert_csv_to_json",
+        "decision:D1"
+      ],
+      "test": "Compare each emitted JSON object keys and values against the CSV header and row cells."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: convert a CSV file into JSON using the CSV header row as object keys.",
+    "Display/documentation only: accept an input path and optional output path, printing to stdout when no output path is supplied.",
+    "Display/documentation only: handle missing files and malformed CSV input with errors."
+  ]
+}

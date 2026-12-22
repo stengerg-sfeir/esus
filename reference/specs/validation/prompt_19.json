@@ -1,0 +1,582 @@
+{
+  "prompt_id": "validation/prompt_19",
+  "source_file": "prompts/validation/prompt_19.txt",
+  "prompt": "Create a Python 3.12 task management application using SQLite. Provide CRUD operations and commands to export all tasks to JSON and import tasks from JSON. The import operation must validate the input before modifying the database.",
+  "model": {
+    "entities": [
+      {
+        "name": "Task",
+        "origin": "explicit",
+        "source": "task management application",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "the prompt names tasks but does not specify Task fields",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "the prompt names tasks but does not specify Task fields",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "the prompt names tasks but does not specify Task fields",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "due_date",
+            "type": "date",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "the prompt names tasks but does not specify Task fields",
+            "decision_ref": "D1"
+          }
+        ]
+      }
+    ],
+    "relations": [],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "The application runs on Python 3.12.",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 task management application using SQLite.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "persistence",
+      "statement": "Tasks are persisted in SQLite.",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 task management application using SQLite.",
+      "decision_ref": null
+    },
+    {
+      "id": "C3",
+      "kind": "quality",
+      "statement": "The import operation validates the input before modifying the database.",
+      "origin": "explicit",
+      "source": "The import operation must validate the input before modifying the database.",
+      "decision_ref": "D3"
+    }
+  ],
+  "operations": [
+    {
+      "name": "create_task",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": false,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "due_date",
+            "type": "date",
+            "required": false,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "Task"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Task",
+          "op": "create",
+          "fields": {
+            "title": "title",
+            "description": "description",
+            "status": "status",
+            "due_date": "due_date"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "Task"
+      ]
+    },
+    {
+      "name": "read_tasks",
+      "kind": "query",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [],
+        "returns": "list<Task>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Task"
+      ],
+      "writes": []
+    },
+    {
+      "name": "update_task",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "task_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": false,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "due_date",
+            "type": "date",
+            "required": false,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "Task"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Task",
+          "op": "set",
+          "fields": [
+            "title",
+            "description",
+            "status",
+            "due_date"
+          ],
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "task_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D6"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Task"
+      ],
+      "writes": [
+        "Task"
+      ]
+    },
+    {
+      "name": "delete_task",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "task_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Task",
+          "op": "delete",
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "task_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D6"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Task"
+      ],
+      "writes": [
+        "Task"
+      ]
+    },
+    {
+      "name": "export_tasks_json",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "commands to export all tasks to JSON",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [],
+        "returns": "string"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Task"
+      ],
+      "writes": []
+    },
+    {
+      "name": "import_tasks_json",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "import tasks from JSON",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "json_input",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D4"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The input is validated before any database modification occurs.",
+          "source": "The import operation must validate the input before modifying the database.",
+          "decision_ref": "D3"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Task",
+          "op": "create",
+          "fields": {
+            "title": "title",
+            "description": "description",
+            "status": "status",
+            "due_date": "due_date"
+          },
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "The input fails validation",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "Task"
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "When import validation fails, no Task is created, updated or deleted in SQLite.",
+      "origin": "explicit",
+      "source": "The import operation must validate the input before modifying the database.",
+      "decision_ref": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "Which fields should a Task have?",
+      "context": "The prompt requests task management and CRUD operations but names no Task fields.",
+      "source": "task management application ... Provide CRUD operations",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Task has id, title, description, status and due_date.",
+          "consequences": "CRUD inputs and SQLite schema cover these descriptive fields."
+        },
+        {
+          "id": "D1.b",
+          "label": "Task has id, title and a boolean completed flag.",
+          "consequences": "Model and operations are smaller; status and due date are absent."
+        },
+        {
+          "id": "D1.c",
+          "label": "Task has id, title and description only.",
+          "consequences": "CRUD inputs and storage stay minimal; extra task attributes remain outside the model."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "What JSON shape should the export and import commands use for tasks?",
+      "context": "The prompt requires JSON import and export but does not define the JSON schema or array envelope.",
+      "source": "export all tasks to JSON and import tasks from JSON",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "A JSON array of task objects using the Task fields.",
+          "consequences": "Export returns a plain array; import accepts the same array shape."
+        },
+        {
+          "id": "D2.b",
+          "label": "A JSON object with a version and a tasks array.",
+          "consequences": "Import and export share an envelope with version metadata."
+        },
+        {
+          "id": "D2.c",
+          "label": "A JSON object keyed by task identifiers.",
+          "consequences": "Import and export map identifiers to task objects."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "Which validation rules and failure contract should import apply before modifying SQLite?",
+      "context": "The prompt requires validation before database modification but does not define validation rules, error reporting or valid-batch atomicity.",
+      "source": "The import operation must validate the input before modifying the database.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Validate JSON schema, types and field rules for every task; reject the whole input with an error and zero writes when any item fails; commit a valid batch atomically.",
+          "consequences": "Import is all-or-nothing and returns or raises a validation failure with no database change."
+        },
+        {
+          "id": "D3.b",
+          "label": "Validate every task, collect all validation errors, reject the whole input with zero writes, then commit a valid batch as one transaction.",
+          "consequences": "Callers receive a list of validation problems before any write occurs."
+        },
+        {
+          "id": "D3.c",
+          "label": "Validate only JSON syntax before import, then create tasks one by one and report per-record failures.",
+          "consequences": "Malformed JSON causes no writes, while a syntactically valid input can partially populate Task rows."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How are the export and import commands invoked and where do they read or write JSON?",
+      "context": "The prompt calls them commands but does not define CLI arguments, stdout/stdin or file paths.",
+      "source": "commands to export all tasks to JSON and import tasks from JSON",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "CLI commands that read or write a JSON file path supplied as an argument.",
+          "consequences": "Export writes the file at the path and import reads the file at the path."
+        },
+        {
+          "id": "D4.b",
+          "label": "CLI commands that write JSON to stdout and read JSON from stdin.",
+          "consequences": "Export and import compose with shell pipes and return status codes."
+        },
+        {
+          "id": "D4.c",
+          "label": "Python functions that accept and return JSON strings.",
+          "consequences": "No file or stream contract is required; tests call the functions directly."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "Which application interface exposes the task CRUD operations?",
+      "context": "The prompt asks for an application but does not define CLI, library or network interface.",
+      "source": "Create a Python 3.12 task management application using SQLite.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "CLI commands or subcommands backed by the task operations.",
+          "consequences": "Tests invoke the CLI and inspect output and exit status."
+        },
+        {
+          "id": "D5.b",
+          "label": "A Python library API exposed through modules or functions.",
+          "consequences": "Tests import and call task operations directly."
+        },
+        {
+          "id": "D5.c",
+          "label": "An HTTP API over the task operations.",
+          "consequences": "Tests exercise endpoints and JSON responses."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "How should CRUD operations report errors such as unknown task identifiers or invalid inputs?",
+      "context": "The prompt requires CRUD operations but does not define an error or validation contract.",
+      "source": "Provide CRUD operations",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "Raise dedicated Python exceptions for missing records and invalid inputs.",
+          "consequences": "Callers catch typed exceptions; tests assert exception classes."
+        },
+        {
+          "id": "D6.b",
+          "label": "Return a result object or status value indicating success or failure.",
+          "consequences": "Callers inspect returned status and message fields."
+        },
+        {
+          "id": "D6.c",
+          "label": "Print an error and return a non-success exit code from CLI commands.",
+          "consequences": "Tests check output text and process exit codes."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a Python 3.12 task management application",
+      "meaning": "Provide a task management application running on Python 3.12.",
+      "realized_by": [
+        "constraint:C1",
+        "decision:D5"
+      ],
+      "test": "The application runs under Python 3.12 and exposes the interface chosen by D5."
+    },
+    {
+      "id": "O2",
+      "quote": "using SQLite.",
+      "meaning": "Persist tasks in SQLite.",
+      "realized_by": [
+        "constraint:C2",
+        "entity:Task",
+        "field:Task.id"
+      ],
+      "test": "Create tasks, restart the application and verify that Task rows are still read from SQLite."
+    },
+    {
+      "id": "O3",
+      "quote": "Provide CRUD operations",
+      "meaning": "Expose create, read, update and delete operations for Task.",
+      "realized_by": [
+        "operation:create_task",
+        "operation:read_tasks",
+        "operation:update_task",
+        "operation:delete_task",
+        "decision:D1",
+        "decision:D6"
+      ],
+      "test": "Create, read, update and delete a Task and verify stored state and error responses."
+    },
+    {
+      "id": "O4",
+      "quote": "commands to export all tasks to JSON",
+      "meaning": "Provide a command that exports every Task as JSON.",
+      "realized_by": [
+        "operation:export_tasks_json",
+        "decision:D2",
+        "decision:D4"
+      ],
+      "test": "With several Tasks stored, run export and verify that all tasks appear in the JSON output."
+    },
+    {
+      "id": "O5",
+      "quote": "import tasks from JSON.",
+      "meaning": "Provide a command that imports Tasks from JSON.",
+      "realized_by": [
+        "operation:import_tasks_json",
+        "decision:D2",
+        "decision:D4"
+      ],
+      "test": "Import a valid JSON task collection and verify the Tasks exist in SQLite."
+    },
+    {
+      "id": "O6",
+      "quote": "The import operation must validate the input before modifying the database.",
+      "meaning": "Validate all import input before any database modification and reject invalid input without writes.",
+      "realized_by": [
+        "constraint:C3",
+        "invariant:I1",
+        "operation:import_tasks_json",
+        "decision:D3"
+      ],
+      "test": "Submit invalid JSON data and verify that validation fails and the Task table is unchanged."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: manage tasks in a Python 3.12 application persisted in SQLite.",
+    "Display/documentation only: expose task CRUD operations plus JSON export and import commands.",
+    "Display/documentation only: validate JSON import input before changing the database."
+  ]
+}

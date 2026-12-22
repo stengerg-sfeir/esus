@@ -1,0 +1,500 @@
+{
+  "prompt_id": "validation/prompt_41",
+  "source_file": "prompts/validation/prompt_41.txt",
+  "prompt": "Build a small application for managing a library. Users should be able to manage books and members and keep track of loans. The application should make it easy to know which books are available.",
+  "model": {
+    "entities": [
+      {
+        "name": "Book",
+        "origin": "explicit",
+        "source": "Users should be able to manage books and members and keep track of loans.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "book attributes are not defined by the prompt",
+            "decision_ref": "D2"
+          },
+          {
+            "name": "available",
+            "type": "boolean",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "availability is requested but the prompt does not define whether it is stored or computed",
+            "decision_ref": "D3"
+          }
+        ]
+      },
+      {
+        "name": "Member",
+        "origin": "explicit",
+        "source": "Users should be able to manage books and members and keep track of loans.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "member attributes are not defined by the prompt",
+            "decision_ref": "D2"
+          }
+        ]
+      },
+      {
+        "name": "Loan",
+        "origin": "explicit",
+        "source": "Users should be able to manage books and members and keep track of loans.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "book_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "loan fields and links to books are not explicitly defined by the prompt",
+            "decision_ref": "D4"
+          },
+          {
+            "name": "member_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "loan fields and links to members are not explicitly defined by the prompt",
+            "decision_ref": "D4"
+          },
+          {
+            "name": "loan_date",
+            "type": "date",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "loan tracking details are not defined by the prompt",
+            "decision_ref": "D4"
+          },
+          {
+            "name": "return_date",
+            "type": "date",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "loan tracking details are not defined by the prompt",
+            "decision_ref": "D4"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Loan",
+        "field": "book_id",
+        "to": "Book",
+        "cardinality": "many_to_one",
+        "origin": "candidate",
+        "source": "a loan in a library links a book and a member, but the prompt does not define the loan model",
+        "decision_ref": "D4"
+      },
+      {
+        "from": "Loan",
+        "field": "member_id",
+        "to": "Member",
+        "cardinality": "many_to_one",
+        "origin": "candidate",
+        "source": "a loan in a library links a book and a member, but the prompt does not define the loan model",
+        "decision_ref": "D4"
+      }
+    ],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "other",
+      "statement": "The application is small in scope.",
+      "origin": "explicit",
+      "source": "Build a small application for managing a library.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "interface",
+      "statement": "The application makes it easy to determine which books are available.",
+      "origin": "explicit",
+      "source": "The application should make it easy to know which books are available.",
+      "decision_ref": "D5"
+    }
+  ],
+  "operations": [
+    {
+      "name": "manage_books",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Users should be able to manage books and members and keep track of loans.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "book_operation_data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Book"
+      ],
+      "writes": [
+        "Book"
+      ]
+    },
+    {
+      "name": "manage_members",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Users should be able to manage books and members and keep track of loans.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "member_operation_data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Member"
+      ],
+      "writes": [
+        "Member"
+      ]
+    },
+    {
+      "name": "manage_loans",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "and keep track of loans.",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "loan_operation_data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D4"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Loan",
+        "Book",
+        "Member"
+      ],
+      "writes": [
+        "Loan"
+      ]
+    },
+    {
+      "name": "list_available_books",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "The application should make it easy to know which books are available.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [],
+        "returns": "list<Book>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Book",
+        "Loan"
+      ],
+      "writes": []
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "Which language, runtime, and application type should the small library application use?",
+      "context": "The prompt does not specify a programming language, runtime version, or application platform.",
+      "source": "Build a small application for managing a library.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "A Python command-line application.",
+          "consequences": "Python runtime version, CLI framework, and test tooling must be specified."
+        },
+        {
+          "id": "D1.b",
+          "label": "A library or service implemented in Python without a mandatory CLI.",
+          "consequences": "Operations are exposed programmatically and tested in process."
+        },
+        {
+          "id": "D1.c",
+          "label": "A web or desktop application using another language or stack.",
+          "consequences": "UI, runtime, and build tooling are defined by the specified stack."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "Which operations and attributes should book and member management expose?",
+      "context": "The prompt says users can manage books and members but does not define operations, fields, or validation rules.",
+      "source": "Users should be able to manage books and members and keep track of loans.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Provide CRUD for books with title and member CRUD with name.",
+          "consequences": "Create, read, update, and delete contracts with validation are added for both entities."
+        },
+        {
+          "id": "D2.b",
+          "label": "Provide creation and listing for books and members with specified attributes.",
+          "consequences": "Update and delete operations are omitted unless added later."
+        },
+        {
+          "id": "D2.c",
+          "label": "Provide minimal identifier-based management with optional descriptive fields.",
+          "consequences": "Management stays small and attributes can be extended through the candidate fields."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What does it mean for a book to be available and how is availability determined?",
+      "context": "The prompt asks that it be easy to know which books are available but does not define availability when loans exist, multiple copies, or whether a flag is stored.",
+      "source": "The application should make it easy to know which books are available.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "A book is available when it has no active loan; availability is computed from loans rather than stored.",
+          "consequences": "Availability queries inspect Loan records and the candidate available flag is omitted or derived."
+        },
+        {
+          "id": "D3.b",
+          "label": "A book has a stored availability flag updated when loans are created and returned.",
+          "consequences": "Loan operations must keep the flag synchronized and tests verify flag consistency."
+        },
+        {
+          "id": "D3.c",
+          "label": "Each book has a copy count and availability is derived from the number of active loans compared to copies.",
+          "consequences": "Book gains a copy count field and loan validation enforces the copy limit."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "What loan model and loan-tracking operations should the application support?",
+      "context": "The prompt says to keep track of loans but does not define loan fields, dates, whether books or members are referenced, or which operations create and close loans.",
+      "source": "and keep track of loans.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Loan records reference a book and a member with loan_date and return_date, and users can create a loan and record its return.",
+          "consequences": "Loan CRUD or lend and return operations validate references and update active loan state."
+        },
+        {
+          "id": "D4.b",
+          "label": "Loan records only reference a book and a member without dates, and users can create and delete loans.",
+          "consequences": "Tracking is limited to current loans and history is not retained."
+        },
+        {
+          "id": "D4.c",
+          "label": "Maintain a full loan history with borrower, dates, and status, with list and record operations.",
+          "consequences": "Loan schema and operations include lifecycle tracking and historical queries."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "How should the application present which books are available?",
+      "context": "The prompt requires making availability easy to know but does not define the interface or presentation format.",
+      "source": "The application should make it easy to know which books are available.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Provide a dedicated CLI command listing available books in a readable table.",
+          "consequences": "Command syntax and table formatting become part of the interface contract."
+        },
+        {
+          "id": "D5.b",
+          "label": "Expose a library query returning available books and let callers display them.",
+          "consequences": "Availability is verified programmatically and presentation is outside the application."
+        },
+        {
+          "id": "D5.c",
+          "label": "Show available books in a web or graphical screen with filtering.",
+          "consequences": "UI layout, filtering behavior, and UI tests are required."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "How should library data be persisted?",
+      "context": "The prompt does not state whether books, members, and loans are stored in memory, in files, or in a database.",
+      "source": "Build a small application for managing a library.",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "Persist books, members, and loans in SQLite.",
+          "consequences": "Database tables, relationships, and persistence tests are required."
+        },
+        {
+          "id": "D6.b",
+          "label": "Persist data in files such as JSON or CSV.",
+          "consequences": "File format, concurrency handling, and reload tests are required."
+        },
+        {
+          "id": "D6.c",
+          "label": "Keep library data in memory.",
+          "consequences": "State is lost on restart and tests run in a single process."
+        }
+      ]
+    },
+    {
+      "id": "D7",
+      "question": "How should failures in book, member, and loan management be reported?",
+      "context": "The prompt does not define validation rules, exception types, or error output for management operations.",
+      "source": "Users should be able to manage books and members and keep track of loans.",
+      "options": [
+        {
+          "id": "D7.a",
+          "label": "Raise dedicated domain exceptions for invalid references and validation errors.",
+          "consequences": "Each failure condition has a named exception verified by tests."
+        },
+        {
+          "id": "D7.b",
+          "label": "Return structured result objects indicating success or failure.",
+          "consequences": "Operation results carry status and error details that tests inspect."
+        },
+        {
+          "id": "D7.c",
+          "label": "Report errors through interface messages or generic exceptions.",
+          "consequences": "Error handling follows the specified interface conventions and message checks."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Build a small application for managing a library.",
+      "meaning": "Build a small library management application with the specified stack and storage.",
+      "realized_by": [
+        "constraint:C1",
+        "entity:Book",
+        "entity:Member",
+        "entity:Loan",
+        "decision:D1",
+        "decision:D6"
+      ],
+      "test": "The small application runs with the stack resolved by D1 and stores library data per D6."
+    },
+    {
+      "id": "O2",
+      "quote": "Users should be able to manage books and members",
+      "meaning": "Users can perform management operations on books and members.",
+      "realized_by": [
+        "operation:manage_books",
+        "operation:manage_members",
+        "decision:D2",
+        "decision:D7"
+      ],
+      "test": "Book and member management operations resolved by D2 work and report failures per D7."
+    },
+    {
+      "id": "O3",
+      "quote": "and keep track of loans.",
+      "meaning": "Users can record and track loans linking books and members according to the specified loan model.",
+      "realized_by": [
+        "operation:manage_loans",
+        "entity:Loan",
+        "relation:Loan->Book",
+        "relation:Loan->Member",
+        "decision:D4",
+        "decision:D7"
+      ],
+      "test": "Loan tracking operations resolved by D4 record loans and report failures per D7."
+    },
+    {
+      "id": "O4",
+      "quote": "The application should make it easy to know which books are available.",
+      "meaning": "Provide an easy way to determine and see which books are available.",
+      "realized_by": [
+        "constraint:C2",
+        "operation:list_available_books",
+        "field:Book.available",
+        "decision:D3",
+        "decision:D5"
+      ],
+      "test": "The availability query returns exactly the books that satisfy the availability definition specified in D3 and presents them through the interface specified in D5."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: provide a small library application to manage books, members, and loans.",
+    "Display/documentation only: make it easy to know which books are available."
+  ]
+}

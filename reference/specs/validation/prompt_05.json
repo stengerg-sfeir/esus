@@ -1,0 +1,454 @@
+{
+  "prompt_id": "validation/prompt_05",
+  "source_file": "prompts/validation/prompt_05.txt",
+  "prompt": "Create a Python 3.12 application for managing contacts. A contact has a name, email address and phone number. Provide operations to create, list, update and delete contacts. Store the data in SQLite.",
+  "model": {
+    "entities": [
+      {
+        "name": "Contact",
+        "origin": "explicit",
+        "source": "A contact has a name, email address and phone number.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "A contact has a name, email address and phone number.",
+            "decision_ref": null
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "A contact has a name, email address and phone number.",
+            "decision_ref": "D3"
+          },
+          {
+            "name": "phone_number",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "A contact has a name, email address and phone number.",
+            "decision_ref": "D3"
+          }
+        ]
+      }
+    ],
+    "relations": [],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "The application runs on Python 3.12.",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 application for managing contacts.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "persistence",
+      "statement": "Contact data is stored in SQLite.",
+      "origin": "explicit",
+      "source": "Store the data in SQLite.",
+      "decision_ref": "D5"
+    }
+  ],
+  "operations": [
+    {
+      "name": "create_contact",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Provide operations to create, list, update and delete contacts.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D3"
+          },
+          {
+            "name": "phone_number",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D3"
+          }
+        ],
+        "returns": "Contact"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Contact",
+          "op": "create",
+          "fields": {
+            "name": "name",
+            "email": "email",
+            "phone_number": "phone_number"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "email or phone violates a constraint selected by D3",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "Contact"
+      ]
+    },
+    {
+      "name": "list_contacts",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "Provide operations to create, list, update and delete contacts.",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [],
+        "returns": "list<Contact>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Contact"
+      ],
+      "writes": []
+    },
+    {
+      "name": "update_contact",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Provide operations to create, list, update and delete contacts.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "contact_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D2"
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D3"
+          },
+          {
+            "name": "phone_number",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "Contact"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "A contact with contact_id exists.",
+          "source": "Provide operations to create, list, update and delete contacts.",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Contact",
+          "op": "set",
+          "fields": [
+            "name",
+            "email",
+            "phone_number"
+          ],
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "contact_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        },
+        {
+          "id": "E2",
+          "when": "a supplied email or phone violates D3 rules",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Contact"
+      ],
+      "writes": [
+        "Contact"
+      ]
+    },
+    {
+      "name": "delete_contact",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Provide operations to create, list, update and delete contacts.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "contact_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "A contact with contact_id exists.",
+          "source": "Provide operations to create, list, update and delete contacts.",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Contact",
+          "op": "delete",
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "contact_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Contact"
+      ],
+      "writes": [
+        "Contact"
+      ]
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What user-facing interface should the contacts application expose?",
+      "context": "The prompt says application for managing contacts without naming CLI, GUI, web API, or library.",
+      "source": "Create a Python 3.12 application for managing contacts.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Command-line interface with subcommands for create, list, update, and delete and text output.",
+          "consequences": "Operations are driven via terminal commands; tests invoke CLI or service entry points."
+        },
+        {
+          "id": "D1.b",
+          "label": "Python library/service API only with functions or classes and no built-in user interface.",
+          "consequences": "Consumers call functions directly; tests call the service API without CLI parsing."
+        },
+        {
+          "id": "D1.c",
+          "label": "Graphical user interface or local web application with forms and a contacts list.",
+          "consequences": "Adds UI lifecycle and interaction tests; likely a heavier dependency set."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "How do update_contact and delete_contact behave for missing contacts, partial updates, and invalid fields?",
+      "context": "The prompt lists update and delete operations but not whether updates are partial or full, which fields can change, or how missing IDs are reported.",
+      "source": "Provide operations to create, list, update and delete contacts.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Partial update of supplied name/email/phone fields; missing contact ID is rejected with a not-found error; deleting a missing ID also rejects.",
+          "consequences": "Update accepts any subset of fields; callers handle explicit not-found errors."
+        },
+        {
+          "id": "D2.b",
+          "label": "Full replacement requiring name/email/phone on update; missing ID returns false or a no-op; delete of missing ID is idempotent success.",
+          "consequences": "Stricter update payload; delete and missing-record behavior are idempotent."
+        },
+        {
+          "id": "D2.c",
+          "label": "Result-object based operations returning updated/deleted status and error messages; partial update; missing ID yields an error result rather than exception.",
+          "consequences": "Callers inspect result status; no exception contract for missing contacts."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "Should contact fields be validated or constrained beyond existence, and must email or phone be unique?",
+      "context": "The prompt names name, email address, and phone number but does not specify formats, lengths, or uniqueness.",
+      "source": "A contact has a name, email address and phone number.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Store any strings; no format validation and no uniqueness constraints; duplicates allowed.",
+          "consequences": "Most permissive behavior; invalid or duplicate-looking emails/phones are stored."
+        },
+        {
+          "id": "D3.b",
+          "label": "Require non-empty values; validate email format (and optionally phone format) but allow duplicates.",
+          "consequences": "Input validation without uniqueness conflicts; error behavior defined per D2."
+        },
+        {
+          "id": "D3.c",
+          "label": "Require non-empty values with email/phone format validation and enforce unique email (and possibly phone) via schema constraints.",
+          "consequences": "Requires uniqueness constraint and duplicate error handling on create/update."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "In what order and format should list_contacts return contacts?",
+      "context": "The prompt requires a list operation but not ordering or presentation.",
+      "source": "Provide operations to create, list, update and delete contacts.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Return contacts ordered by id ascending; CLI prints a table containing id, name, email, and phone.",
+          "consequences": "Deterministic insertion order with a fixed text table shape."
+        },
+        {
+          "id": "D4.b",
+          "label": "Order by name alphabetically; API returns list<Contact> and CLI output follows D1.",
+          "consequences": "Requires a collation/case rule for ordering by name."
+        },
+        {
+          "id": "D4.c",
+          "label": "Order by most recently created/updated first; optionally support JSON output.",
+          "consequences": "Needs creation/update ordering metadata or id descending; adds output format option."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "How should the SQLite database be located and initialized?",
+      "context": "The prompt says store data in SQLite but not the database file path, schema creation, or connection handling.",
+      "source": "Store the data in SQLite.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Use a fixed local SQLite file auto-created with schema on startup, with a configurable path override for tests; commit each operation.",
+          "consequences": "Works without configuration and allows isolated test databases."
+        },
+        {
+          "id": "D5.b",
+          "label": "Require an explicit database path from configuration/arguments; create schema if missing; allow :memory: for tests.",
+          "consequences": "Explicit setup; callers choose file location, and in-memory databases do not persist across runs."
+        },
+        {
+          "id": "D5.c",
+          "label": "Use a SQLite file in a user data directory with schema versioning/migrations and connection lifecycle management on startup/shutdown.",
+          "consequences": "More robust packaging lifecycle with migration overhead."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a Python 3.12 application for managing contacts.",
+      "meaning": "Provide a Python 3.12 application for managing contacts.",
+      "realized_by": [
+        "constraint:C1",
+        "decision:D1"
+      ],
+      "test": "Run the application under Python 3.12 and verify the interface chosen by D1 is usable."
+    },
+    {
+      "id": "O2",
+      "quote": "A contact has a name, email address and phone number.",
+      "meaning": "Model a Contact with name, email address, and phone number fields.",
+      "realized_by": [
+        "entity:Contact",
+        "field:Contact.name",
+        "field:Contact.email",
+        "field:Contact.phone_number",
+        "decision:D3"
+      ],
+      "test": "Create and retrieve a contact and verify name, email address, and phone number are stored and returned."
+    },
+    {
+      "id": "O3",
+      "quote": "Provide operations to create, list, update and delete contacts.",
+      "meaning": "Expose create, list, update, and delete operations for contacts.",
+      "realized_by": [
+        "operation:create_contact",
+        "operation:list_contacts",
+        "operation:update_contact",
+        "operation:delete_contact",
+        "decision:D2",
+        "decision:D4"
+      ],
+      "test": "Exercise create, list, update, and delete; verify list ordering per D4 and missing/partial update behavior per D2."
+    },
+    {
+      "id": "O4",
+      "quote": "Store the data in SQLite.",
+      "meaning": "Persist contact data in SQLite.",
+      "realized_by": [
+        "constraint:C2",
+        "entity:Contact",
+        "decision:D5"
+      ],
+      "test": "Create contacts, restart the application against the same SQLite database, and verify contacts remain available."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: run a Python 3.12 contacts application with name, email address, and phone number per contact.",
+    "Display/documentation only: provide create, list, update, and delete operations and store data in SQLite."
+  ]
+}

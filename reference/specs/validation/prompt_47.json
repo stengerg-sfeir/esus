@@ -1,0 +1,318 @@
+{
+  "prompt_id": "validation/prompt_47",
+  "source_file": "prompts/validation/prompt_47.txt",
+  "prompt": "Build a tool for managing a software team's work. The team needs projects, tasks and people, and should be able to see who is responsible for what.",
+  "model": {
+    "entities": [
+      {
+        "name": "Project",
+        "origin": "explicit",
+        "source": "The team needs projects, tasks and people",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name project fields",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "Task",
+        "origin": "explicit",
+        "source": "The team needs projects, tasks and people",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name task fields",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "project_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "the team needs projects and tasks; the link and its cardinality are not stated",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "assignee_id",
+            "type": "int",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "seeing who is responsible for what implies an assignment link, but the prompt does not define responsibility per task or project",
+            "decision_ref": "D2"
+          }
+        ]
+      },
+      {
+        "name": "Person",
+        "origin": "explicit",
+        "source": "The team needs projects, tasks and people",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name people fields",
+            "decision_ref": "D1"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Task",
+        "field": "project_id",
+        "to": "Project",
+        "cardinality": "many_to_one",
+        "origin": "candidate",
+        "source": "the team needs projects and tasks; the prompt does not state whether tasks belong to one project",
+        "decision_ref": "D1"
+      },
+      {
+        "from": "Task",
+        "field": "assignee_id",
+        "to": "Person",
+        "cardinality": "many_to_one",
+        "origin": "candidate",
+        "source": "seeing who is responsible for what implies a responsibility link; whether it applies to tasks or projects and whether several people can be responsible is not stated",
+        "decision_ref": "D2"
+      }
+    ],
+    "enums": []
+  },
+  "constraints": [],
+  "operations": [
+    {
+      "name": "manage_projects",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Build a tool for managing a software team's work.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Project"],
+      "writes": ["Project"]
+    },
+    {
+      "name": "manage_tasks",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Build a tool for managing a software team's work.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Task", "Project", "Person"],
+      "writes": ["Task"]
+    },
+    {
+      "name": "manage_people",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Build a tool for managing a software team's work.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Person"],
+      "writes": ["Person"]
+    },
+    {
+      "name": "view_responsibilities",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "should be able to see who is responsible for what.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Task", "Project", "Person"],
+      "writes": []
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What fields, relations and management operations should projects, tasks and people have?",
+      "context": "The prompt names projects, tasks and people but does not define their fields, task-to-project cardinality or operation details.",
+      "source": "The team needs projects, tasks and people",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Project(id, name), Task(id, project_id, title) and Person(id, name) with CRUD operations for each entity.",
+          "consequences": "Tasks belong to one project and each entity has minimal fields."
+        },
+        {
+          "id": "D1.b",
+          "label": "Extended model with task descriptions, dates and statuses.",
+          "consequences": "Adds validation, status workflows and date tracking."
+        },
+        {
+          "id": "D1.c",
+          "label": "Tasks can belong to multiple projects through a TaskAssignment join entity.",
+          "consequences": "Adds a many-to-many relation and assignment operations."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "How should responsibility be modeled and shown in the who-is-responsible-for-what view?",
+      "context": "The prompt asks to see who is responsible for what without defining whether responsibility applies to tasks, projects or both, or whether multiple people can be responsible.",
+      "source": "should be able to see who is responsible for what.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Each task has one responsible person through Task.assignee_id and the view lists tasks grouped by person.",
+          "consequences": "Requires an assignee field on Task and a grouped query."
+        },
+        {
+          "id": "D2.b",
+          "label": "Tasks and projects each have one responsible person and the view lists both.",
+          "consequences": "Requires an owner field on Project and an assignee field on Task."
+        },
+        {
+          "id": "D2.c",
+          "label": "Multiple people can be responsible for a task through an assignment join entity.",
+          "consequences": "Adds a many-to-many assignment relation and assignment operations."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What interface and validation rules should the team work management tool expose?",
+      "context": "The prompt asks for a tool for managing team work without naming CLI, API, GUI or error handling.",
+      "source": "Build a tool for managing a software team's work.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Command-line application with commands for projects, tasks, people and the responsibility view.",
+          "consequences": "Defines commands, output format and exit codes."
+        },
+        {
+          "id": "D3.b",
+          "label": "Python library or service without a mandatory interface.",
+          "consequences": "Operations are exposed as functions or classes."
+        },
+        {
+          "id": "D3.c",
+          "label": "Small web interface for the team.",
+          "consequences": "Requires web endpoints, pages and interaction tests."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Build a tool for managing a software team's work.",
+      "meaning": "Provide a tool that manages a software team's projects, tasks and people.",
+      "realized_by": [
+        "operation:manage_projects",
+        "operation:manage_tasks",
+        "operation:manage_people",
+        "decision:D1",
+        "decision:D3"
+      ],
+      "test": "The tool provides the management operations settled by D1 through the interface settled by D3."
+    },
+    {
+      "id": "O2",
+      "quote": "The team needs projects, tasks and people",
+      "meaning": "Model projects, tasks and people as managed entities.",
+      "realized_by": [
+        "entity:Project",
+        "entity:Task",
+        "entity:Person",
+        "relation:Task->Project",
+        "decision:D1"
+      ],
+      "test": "Projects, tasks and people can be recorded and related according to D1."
+    },
+    {
+      "id": "O3",
+      "quote": "should be able to see who is responsible for what.",
+      "meaning": "Expose a view that shows responsibility assignments for work items.",
+      "realized_by": [
+        "operation:view_responsibilities",
+        "relation:Task->Person",
+        "field:Task.assignee_id",
+        "decision:D2"
+      ],
+      "test": "After assigning responsibility, the responsibility view shows each person and the work items assigned to them according to D2."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: provide a tool to manage a software team's projects, tasks and people.",
+    "Display/documentation only: show who is responsible for what."
+  ]
+}

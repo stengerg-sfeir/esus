@@ -1,0 +1,130 @@
+{
+  "prompt_id": "initial/prompt_hello_world",
+  "source_file": "prompts/initial/prompt_hello_world.txt",
+  "prompt": "Create a simple Python script with a CLI entry point that prints \"Hello, World!\" with type hints.\nThe script should define a `main()` function and include the standard `if __name__ == \"__main__\": main()` guard.",
+  "model": {
+    "entities": [],
+    "relations": [],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "Provide a simple Python script with a CLI entry point.",
+      "origin": "explicit",
+      "source": "Create a simple Python script with a CLI entry point that prints \"Hello, World!\" with type hints.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "interface",
+      "statement": "Print the exact text Hello, World! when the script is executed.",
+      "origin": "explicit",
+      "source": "Create a simple Python script with a CLI entry point that prints \"Hello, World!\" with type hints.",
+      "decision_ref": null
+    },
+    {
+      "id": "C3",
+      "kind": "quality",
+      "statement": "Use type hints in the script.",
+      "origin": "explicit",
+      "source": "Create a simple Python script with a CLI entry point that prints \"Hello, World!\" with type hints.",
+      "decision_ref": null
+    },
+    {
+      "id": "C4",
+      "kind": "interface",
+      "statement": "Define a main() function.",
+      "origin": "explicit",
+      "source": "The script should define a `main()` function",
+      "decision_ref": null
+    },
+    {
+      "id": "C5",
+      "kind": "interface",
+      "statement": "Include the standard if __name__ == \"__main__\": main() guard.",
+      "origin": "explicit",
+      "source": "include the standard `if __name__ == \"__main__\": main()` guard.",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "main",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "The script should define a `main()` function",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "stdout",
+          "op": "set",
+          "fields": {
+            "text": "Hello, World!"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "stdout"
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "Executing the script through its CLI entry point prints the exact text \"Hello, World!\".",
+      "origin": "explicit",
+      "source": "Create a simple Python script with a CLI entry point that prints \"Hello, World!\" with type hints.",
+      "decision_ref": null
+    }
+  ],
+  "decisions": [],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a simple Python script with a CLI entry point that prints \"Hello, World!\" with type hints.",
+      "meaning": "Create a simple Python script runnable from a CLI entry point that prints Hello, World! and uses type hints.",
+      "realized_by": [
+        "constraint:C1",
+        "constraint:C2",
+        "constraint:C3",
+        "invariant:I1",
+        "operation:main"
+      ],
+      "test": "Execute the script through its CLI entry point and verify stdout equals Hello, World!; inspect annotations on defined functions."
+    },
+    {
+      "id": "O2",
+      "quote": "The script should define a `main()` function",
+      "meaning": "The script defines a main() function.",
+      "realized_by": [
+        "constraint:C4",
+        "operation:main"
+      ],
+      "test": "Import the script and verify a callable main function is defined; calling it prints Hello, World!."
+    },
+    {
+      "id": "O3",
+      "quote": "include the standard `if __name__ == \"__main__\": main()` guard.",
+      "meaning": "The script includes the standard main guard that invokes main() when run as a script.",
+      "realized_by": [
+        "constraint:C5"
+      ],
+      "test": "Run the script as __main__ and observe main() execution; import it and verify main() is not invoked automatically."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: provide a simple typed Python script with a CLI entry point that prints Hello, World!.",
+    "Display/documentation only: expose a main() function and guard it with if __name__ == \"__main__\"."
+  ]
+}

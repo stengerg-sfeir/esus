@@ -1,0 +1,492 @@
+{
+  "prompt_id": "validation/prompt_14",
+  "source_file": "prompts/validation/prompt_14.txt",
+  "prompt": "Create a Python 3.12 application for managing projects. Projects have a name, description and status. Users can create, update, list and delete projects. Deleting a project must be implemented as a soft delete: the project remains in the database but is no longer returned by normal listing operations.",
+  "model": {
+    "entities": [
+      {
+        "name": "Project",
+        "origin": "explicit",
+        "source": "Projects have a name, description and status.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Projects have a name, description and status.",
+            "decision_ref": null
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Projects have a name, description and status.",
+            "decision_ref": null
+          },
+          {
+            "name": "status",
+            "type": "unknown",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Projects have a name, description and status.",
+            "decision_ref": "D2"
+          },
+          {
+            "name": "deleted_at",
+            "type": "datetime",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "soft delete requires a deletion marker; the prompt does not name the field or its representation",
+            "decision_ref": "D3"
+          }
+        ]
+      }
+    ],
+    "relations": [],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "Python 3.12 application",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 application for managing projects.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "persistence",
+      "statement": "Projects are stored in a database and soft-deleted projects remain in the database.",
+      "origin": "explicit",
+      "source": "Deleting a project must be implemented as a soft delete: the project remains in the database but is no longer returned by normal listing operations.",
+      "decision_ref": null
+    },
+    {
+      "id": "C3",
+      "kind": "persistence",
+      "statement": "The database engine is not specified by the prompt.",
+      "origin": "candidate",
+      "source": "the prompt refers to the database but does not name a database technology",
+      "decision_ref": "D4"
+    }
+  ],
+  "operations": [
+    {
+      "name": "create_project",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Users can create, update, list and delete projects.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "status",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "Project"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Project",
+          "op": "create",
+          "fields": {
+            "name": "name",
+            "description": "description",
+            "status": "status"
+          },
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "Project"
+      ]
+    },
+    {
+      "name": "update_project",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Users can create, update, list and delete projects.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "decision_ref": null
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": false,
+            "decision_ref": null
+          },
+          {
+            "name": "status",
+            "type": "unknown",
+            "required": false,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "Project"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Project",
+          "op": "set",
+          "fields": [
+            "name",
+            "description",
+            "status"
+          ],
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "project_id does not exist or is not eligible under the lifecycle rules of D5",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D5"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Project"
+      ],
+      "writes": [
+        "Project"
+      ]
+    },
+    {
+      "name": "list_projects",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "Users can create, update, list and delete projects.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [],
+        "returns": "list<Project>"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "soft-deleted projects are excluded from the result",
+          "source": "the project remains in the database but is no longer returned by normal listing operations.",
+          "decision_ref": "D3"
+        }
+      ],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Project"
+      ],
+      "writes": []
+    },
+    {
+      "name": "delete_project",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Deleting a project must be implemented as a soft delete: the project remains in the database but is no longer returned by normal listing operations.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Project",
+          "op": "soft_delete",
+          "fields": {
+            "deleted_at": "deleted_at"
+          },
+          "decision_ref": "D3"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "project_id does not exist or is not eligible under the lifecycle rules of D5",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D5"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Project"
+      ],
+      "writes": [
+        "Project"
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "A soft-deleted project remains stored in the database and is excluded from normal listing operations.",
+      "origin": "explicit",
+      "source": "Deleting a project must be implemented as a soft delete: the project remains in the database but is no longer returned by normal listing operations.",
+      "decision_ref": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What interface should the application expose?",
+      "context": "The prompt asks for a Python 3.12 application but does not specify a CLI, API, library or graphical interface.",
+      "source": "Create a Python 3.12 application for managing projects.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Command-line interface with commands for project operations.",
+          "consequences": "The contract includes commands, arguments, exit codes and textual output."
+        },
+        {
+          "id": "D1.b",
+          "label": "Python library or service API without a CLI.",
+          "consequences": "Operations are exposed as functions or classes and tested directly."
+        },
+        {
+          "id": "D1.c",
+          "label": "Graphical or interactive interface.",
+          "consequences": "The application needs additional UI layout and interaction choices."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "What values and representation should Project.status use?",
+      "context": "The prompt names a status attribute but does not define its allowed values or whether it is free text or an enumeration.",
+      "source": "Projects have a name, description and status.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Free-text string status with no fixed value set.",
+          "consequences": "Any string can be stored and the type is string."
+        },
+        {
+          "id": "D2.b",
+          "label": "Fixed enumeration with a defined set of status values.",
+          "consequences": "The model defines an enum and operations validate status values against it."
+        },
+        {
+          "id": "D2.c",
+          "label": "Reference to a separate configurable status set.",
+          "consequences": "Status values are stored in configuration or a lookup structure and validated dynamically."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "How should a soft-deleted project be marked in the database?",
+      "context": "The prompt requires soft delete and persistence but does not name a deletion flag or timestamp field.",
+      "source": "Deleting a project must be implemented as a soft delete: the project remains in the database but is no longer returned by normal listing operations.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Nullable deletion timestamp field such as deleted_at.",
+          "consequences": "A non-null timestamp marks a soft-deleted project and may record when deletion occurred."
+        },
+        {
+          "id": "D3.b",
+          "label": "Boolean deletion flag such as is_deleted.",
+          "consequences": "A boolean field marks soft-deleted projects without recording a deletion time."
+        },
+        {
+          "id": "D3.c",
+          "label": "Dedicated deletion status or separate archive table.",
+          "consequences": "Deleted projects are distinguished either through status or by moving records to separate storage while keeping them in the database."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "Which database engine should store projects?",
+      "context": "The prompt refers to a database but does not name a database technology or connection method.",
+      "source": "the project remains in the database",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "SQLite embedded database.",
+          "consequences": "Persistence uses a local file and SQLite schema."
+        },
+        {
+          "id": "D4.b",
+          "label": "Client-server relational database such as PostgreSQL or MySQL.",
+          "consequences": "The application requires a database server and connection configuration."
+        },
+        {
+          "id": "D4.c",
+          "label": "Document or key-value database.",
+          "consequences": "Projects are stored as documents or keyed records with schema handling in application code."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "What error and lifecycle contract should operations use for unknown or soft-deleted projects?",
+      "context": "The prompt requires CRUD and soft delete but does not state how unknown identifiers or operations on already soft-deleted projects are handled.",
+      "source": "Users can create, update, list and delete projects.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Dedicated exceptions; updates and deletes on soft-deleted projects are rejected as not found.",
+          "consequences": "Callers receive named errors and soft-deleted projects cannot be modified through normal operations."
+        },
+        {
+          "id": "D5.b",
+          "label": "Generic exceptions or result objects; repeat delete is idempotent and update on soft-deleted project is rejected.",
+          "consequences": "The error reporting format varies and repeated delete does not fail."
+        },
+        {
+          "id": "D5.c",
+          "label": "Result status without exceptions for unknown and soft-deleted identifiers.",
+          "consequences": "Operations return status values describing not-found and already-deleted cases."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "Can soft-deleted projects be viewed or restored outside normal listing operations?",
+      "context": "The prompt only says soft-deleted projects are no longer returned by normal listing operations and does not state whether special retrieval or restoration exists.",
+      "source": "the project remains in the database but is no longer returned by normal listing operations.",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "No retrieval or restoration capability is exposed.",
+          "consequences": "Soft-deleted projects remain stored but are inaccessible through the application interface."
+        },
+        {
+          "id": "D6.b",
+          "label": "Listing accepts an explicit include-deleted option.",
+          "consequences": "Normal listing excludes deleted projects while an opt-in flag returns them."
+        },
+        {
+          "id": "D6.c",
+          "label": "Provide a restoration operation for soft-deleted projects.",
+          "consequences": "The interface includes an additional command to restore a soft-deleted project to normal listing."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a Python 3.12 application for managing projects.",
+      "meaning": "Provide a Python 3.12 application for managing projects.",
+      "realized_by": [
+        "constraint:C1",
+        "entity:Project",
+        "decision:D1"
+      ],
+      "test": "The application runs under Python 3.12 and exposes project management through the interface chosen by D1."
+    },
+    {
+      "id": "O2",
+      "quote": "Projects have a name, description and status.",
+      "meaning": "Model Project with name, description and status.",
+      "realized_by": [
+        "entity:Project",
+        "field:Project.name",
+        "field:Project.description",
+        "field:Project.status",
+        "decision:D2"
+      ],
+      "test": "Create a project with name, description and status according to D2 and verify all attributes are stored and returned."
+    },
+    {
+      "id": "O3",
+      "quote": "Users can create, update, list and delete projects.",
+      "meaning": "Provide create, update, list and soft-delete operations for Project.",
+      "realized_by": [
+        "operation:create_project",
+        "operation:update_project",
+        "operation:list_projects",
+        "operation:delete_project",
+        "decision:D3",
+        "decision:D5"
+      ],
+      "test": "Create, update and list a project, then delete it; verify failures follow D5 and deletion behavior follows D3."
+    },
+    {
+      "id": "O4",
+      "quote": "Deleting a project must be implemented as a soft delete: the project remains in the database but is no longer returned by normal listing operations.",
+      "meaning": "Deleting a project marks it as soft-deleted so the record remains stored but is excluded from normal listing operations.",
+      "realized_by": [
+        "invariant:I1",
+        "constraint:C2",
+        "constraint:C3",
+        "operation:delete_project",
+        "operation:list_projects",
+        "field:Project.deleted_at",
+        "decision:D3",
+        "decision:D4",
+        "decision:D6"
+      ],
+      "test": "Create a project, delete it, verify the row still exists in the chosen database while list_projects omits it, and verify visibility outside normal listing follows D6."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: manage projects with name, description and status in Python 3.12.",
+    "Display/documentation only: support create, update, list and soft-delete operations.",
+    "Display/documentation only: keep soft-deleted projects in the database while hiding them from normal listings."
+  ]
+}

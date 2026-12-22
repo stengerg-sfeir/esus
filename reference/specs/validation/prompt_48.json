@@ -1,0 +1,328 @@
+{
+  "prompt_id": "validation/prompt_48",
+  "source_file": "prompts/validation/prompt_48.txt",
+  "prompt": "Create an application for managing a collection of books. Users should be able to add books, find books and organize them. The application should remember the information between executions.",
+  "model": {
+    "entities": [
+      {
+        "name": "Book",
+        "origin": "explicit",
+        "source": "for managing a collection of books",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name book fields",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "author",
+            "type": "string",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name book fields",
+            "decision_ref": "D1"
+          }
+        ]
+      }
+    ],
+    "relations": [],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "persistence",
+      "statement": "The application must remember stored book information between executions.",
+      "origin": "explicit",
+      "source": "The application should remember the information between executions.",
+      "decision_ref": "D4"
+    }
+  ],
+  "operations": [
+    {
+      "name": "manage_collection",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Create an application for managing a collection of books.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Book"],
+      "writes": ["Book"]
+    },
+    {
+      "name": "add_book",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Users should be able to add books",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "author",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "Book"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Book",
+          "op": "create",
+          "fields": {
+            "title": "title",
+            "author": "author"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": ["Book"]
+    },
+    {
+      "name": "find_books",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "find books",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [],
+        "returns": "list<Book>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Book"],
+      "writes": []
+    },
+    {
+      "name": "organize_books",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "organize them",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Book"],
+      "writes": ["Book"]
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What fields and validation should a book record have, including duplicate handling when adding a book?",
+      "context": "The prompt asks users to add books to a collection but does not name book fields or duplicate rules.",
+      "source": "Users should be able to add books",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Book(id, title, author) with title required and author optional.",
+          "consequences": "Stores minimal catalog data; duplicates may still be allowed unless another rule is added."
+        },
+        {
+          "id": "D1.b",
+          "label": "Book(id, title, author, isbn, publication_year) with ISBN-based duplicate detection.",
+          "consequences": "Requires ISBN validation and a uniqueness policy."
+        },
+        {
+          "id": "D1.c",
+          "label": "Book(id, title) only.",
+          "consequences": "Author and other metadata are not stored."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "How should users find books?",
+      "context": "The prompt asks users to find books without defining search criteria, matching rules, ordering or output.",
+      "source": "find books",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Search by title and author with case-insensitive substring matching.",
+          "consequences": "Query matches partial titles and authors and needs defined result ordering."
+        },
+        {
+          "id": "D2.b",
+          "label": "Search by exact title or a single free-text term across stored fields.",
+          "consequences": "Requires matching rules per field and a normalized query format."
+        },
+        {
+          "id": "D2.c",
+          "label": "Filter by user-defined tags or categories after organizing books.",
+          "consequences": "Depends on the organization model settled by D3."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "How should books be organized?",
+      "context": "The prompt asks users to organize books without specifying categories, tags, shelves, collections or sorting.",
+      "source": "organize them",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Assign one or more tags or categories to each book.",
+          "consequences": "Adds category or tag entities and a many-to-many relation with Book."
+        },
+        {
+          "id": "D3.b",
+          "label": "Group books into user-defined collections or shelves with one collection per book.",
+          "consequences": "Adds a Collection entity and a many-to-one relation from Book."
+        },
+        {
+          "id": "D3.c",
+          "label": "Organize by sorting on book fields without extra grouping entities.",
+          "consequences": "No new entity; operations sort and filter books by title, author or year."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How should the application persist information between executions?",
+      "context": "The prompt requires remembered information between executions but does not name a storage technology or file location.",
+      "source": "The application should remember the information between executions.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "SQLite database file.",
+          "consequences": "Requires schema setup, connection handling and SQL-backed queries."
+        },
+        {
+          "id": "D4.b",
+          "label": "Local JSON or other structured files.",
+          "consequences": "Requires file locking, serialization and manual integrity checks."
+        },
+        {
+          "id": "D4.c",
+          "label": "Embedded key-value or document store.",
+          "consequences": "Adds a store dependency and store-specific query code."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "What interface and error behavior should the book collection application expose?",
+      "context": "The prompt asks for an application without naming CLI, web, desktop or validation errors.",
+      "source": "Create an application for managing a collection of books.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Command-line application with add, find and organize commands.",
+          "consequences": "Defines commands, output format and exit codes."
+        },
+        {
+          "id": "D5.b",
+          "label": "Python library or service without a mandatory interface.",
+          "consequences": "Operations are tested as functions or classes."
+        },
+        {
+          "id": "D5.c",
+          "label": "Small web or desktop interface for browsing the collection.",
+          "consequences": "Requires UI flows and interaction tests."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create an application for managing a collection of books.",
+      "meaning": "Deliver an application that manages a collection of books.",
+      "realized_by": [
+        "entity:Book",
+        "operation:manage_collection",
+        "decision:D1",
+        "decision:D5"
+      ],
+      "test": "The application manages a book collection through the operations and interface settled by D1 and D5."
+    },
+    {
+      "id": "O2",
+      "quote": "Users should be able to add books",
+      "meaning": "Provide an operation that adds a book to the collection.",
+      "realized_by": [
+        "operation:add_book",
+        "decision:D1"
+      ],
+      "test": "Calling add_book stores a new book with the fields and validation settled by D1 and returns it."
+    },
+    {
+      "id": "O3",
+      "quote": "find books",
+      "meaning": "Provide an operation to search or locate books in the collection.",
+      "realized_by": [
+        "operation:find_books",
+        "decision:D2"
+      ],
+      "test": "Given stored books, find_books returns the matches defined by D2."
+    },
+    {
+      "id": "O4",
+      "quote": "organize them",
+      "meaning": "Provide an operation to organize the books according to a grouping or ordering scheme.",
+      "realized_by": [
+        "operation:organize_books",
+        "decision:D3"
+      ],
+      "test": "Organizing books changes or exposes the grouping or ordering settled by D3."
+    },
+    {
+      "id": "O5",
+      "quote": "The application should remember the information between executions.",
+      "meaning": "Persist book information so it survives application restarts.",
+      "realized_by": [
+        "constraint:C1",
+        "decision:D4",
+        "operation:add_book"
+      ],
+      "test": "Add books, stop the application, restart it, and verify the books are still retrievable from the storage settled by D4."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: manage a persistent collection of books.",
+    "Display/documentation only: let users add, find and organize books."
+  ]
+}

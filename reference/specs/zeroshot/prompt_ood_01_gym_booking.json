@@ -1,0 +1,553 @@
+{
+  "prompt_id": "zeroshot/prompt_ood_01_gym_booking",
+  "source_file": "prompts/zeroshot/prompt_ood_01_gym_booking.txt",
+  "prompt": "Create a fitness studio booking application. Members with an active subscription can book spots in group workout classes. A member cannot book a class if the class has reached its maximum capacity or if their subscription is expired. When a booking is confirmed, the remaining spots for that class must decrease.",
+  "model": {
+    "entities": [
+      {
+        "name": "Member",
+        "origin": "explicit",
+        "source": "Members with an active subscription can book spots in group workout classes.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "subscription_status",
+            "type": "enum:SubscriptionStatus",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "active subscription and expired subscription are referenced but subscription representation is not stated",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "GroupWorkoutClass",
+        "origin": "explicit",
+        "source": "Members with an active subscription can book spots in group workout classes.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "max_capacity",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "A member cannot book a class if the class has reached its maximum capacity or if their subscription is expired.",
+            "decision_ref": null
+          },
+          {
+            "name": "remaining_spots",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "When a booking is confirmed, the remaining spots for that class must decrease.",
+            "decision_ref": null
+          }
+        ]
+      },
+      {
+        "name": "Booking",
+        "origin": "explicit",
+        "source": "When a booking is confirmed, the remaining spots for that class must decrease.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "member_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key linking a booking to its member",
+            "decision_ref": null
+          },
+          {
+            "name": "class_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key linking a booking to its group workout class",
+            "decision_ref": null
+          },
+          {
+            "name": "status",
+            "type": "enum:BookingStatus",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "When a booking is confirmed implies a confirmation state but lifecycle is not stated",
+            "decision_ref": "D2"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Booking",
+        "field": "member_id",
+        "to": "Member",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "derived: Members can book spots in group workout classes.",
+        "decision_ref": null
+      },
+      {
+        "from": "Booking",
+        "field": "class_id",
+        "to": "GroupWorkoutClass",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "derived: Members can book spots in group workout classes.",
+        "decision_ref": null
+      }
+    ],
+    "enums": [
+      {
+        "name": "SubscriptionStatus",
+        "entity": "Member",
+        "field": "subscription_status",
+        "values": [
+          "active",
+          "expired"
+        ],
+        "origin": "candidate",
+        "source": "Members with an active subscription can book spots in group workout classes.",
+        "decision_ref": "D1"
+      },
+      {
+        "name": "BookingStatus",
+        "entity": "Booking",
+        "field": "status",
+        "values": [
+          "pending",
+          "confirmed"
+        ],
+        "origin": "candidate",
+        "source": "When a booking is confirmed, the remaining spots for that class must decrease.",
+        "decision_ref": "D2"
+      }
+    ]
+  },
+  "constraints": [],
+  "operations": [
+    {
+      "name": "book_class",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Members with an active subscription can book spots in group workout classes.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "member_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "class_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Member has an active, non-expired subscription",
+          "source": "A member cannot book a class if the class has reached its maximum capacity or if their subscription is expired.",
+          "decision_ref": "D1"
+        },
+        {
+          "id": "P2",
+          "condition": "GroupWorkoutClass has at least one remaining spot and has not reached max_capacity",
+          "source": "A member cannot book a class if the class has reached its maximum capacity or if their subscription is expired.",
+          "decision_ref": "D3"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Booking",
+          "op": "create",
+          "fields": {
+            "member_id": "member_id",
+            "class_id": "class_id"
+          },
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "member subscription is expired",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        },
+        {
+          "id": "E2",
+          "when": "class has reached its maximum capacity",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        },
+        {
+          "id": "E3",
+          "when": "member or class does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Member",
+        "GroupWorkoutClass",
+        "Booking"
+      ],
+      "writes": [
+        "Booking"
+      ]
+    },
+    {
+      "name": "confirm_booking",
+      "kind": "command",
+      "origin": "candidate",
+      "source": "When a booking is confirmed, the remaining spots for that class must decrease.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "booking_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Booking"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Booking exists and is not already confirmed",
+          "source": "When a booking is confirmed, the remaining spots for that class must decrease.",
+          "decision_ref": "D2"
+        },
+        {
+          "id": "P2",
+          "condition": "The class has a remaining spot available for confirmation",
+          "source": "A member cannot book a class if the class has reached its maximum capacity or if their subscription is expired.",
+          "decision_ref": "D3"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Booking",
+          "op": "set",
+          "fields": {
+            "status": "confirmed"
+          },
+          "decision_ref": "D2"
+        },
+        {
+          "target": "GroupWorkoutClass",
+          "op": "decrement",
+          "fields": {
+            "remaining_spots": "1"
+          },
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "booking does not exist or is not confirmable",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Booking",
+        "GroupWorkoutClass"
+      ],
+      "writes": [
+        "Booking",
+        "GroupWorkoutClass"
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "GroupWorkoutClass.remaining_spots never becomes negative and decreases by one for each confirmed booking.",
+      "origin": "derived",
+      "source": "A member cannot book a class if the class has reached its maximum capacity or if their subscription is expired. When a booking is confirmed, the remaining spots for that class must decrease.",
+      "decision_ref": "D3"
+    },
+    {
+      "id": "I2",
+      "statement": "A booking is never confirmed for a member with an expired subscription or for a class with no remaining spot.",
+      "origin": "explicit",
+      "source": "A member cannot book a class if the class has reached its maximum capacity or if their subscription is expired.",
+      "decision_ref": "D1"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "How are member subscriptions and active or expired status represented?",
+      "context": "The prompt refers to active and expired subscriptions without defining a status field, expiry date, or Subscription entity.",
+      "source": "Members with an active subscription can book spots in group workout classes.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Store a subscription_status enum with active and expired values on Member.",
+          "consequences": "Subscription validity is an explicit stored state updated by member or admin operations."
+        },
+        {
+          "id": "D1.b",
+          "label": "Store a subscription expiry date on Member and derive active status from the current time.",
+          "consequences": "Membership status changes automatically with time and tests control the clock."
+        },
+        {
+          "id": "D1.c",
+          "label": "Model a separate Subscription entity with start and end dates linked to Member.",
+          "consequences": "The model adds subscription records and queries the current active period."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "What is the booking lifecycle between booking and confirmation?",
+      "context": "The prompt says a booking is confirmed and mentions confirmation effects but does not say whether booking and confirmation are one step or two.",
+      "source": "When a booking is confirmed, the remaining spots for that class must decrease.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "book_class creates an already confirmed booking in one step.",
+          "consequences": "Confirmation is immediate and no separate confirm operation or pending status is needed."
+        },
+        {
+          "id": "D2.b",
+          "label": "book_class creates a pending booking and confirm_booking separately changes it to confirmed.",
+          "consequences": "The model stores pending and confirmed booking states and confirmation performs the spot decrement."
+        },
+        {
+          "id": "D2.c",
+          "label": "book_class reserves a spot and confirmation is automatic after validation with no persisted pending state.",
+          "consequences": "The booking is created confirmed and any confirmation hook runs synchronously."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "How are capacity and subscription prohibitions enforced and what error contract applies?",
+      "context": "The prompt states members cannot book at capacity or with an expired subscription but does not define error types, messages, or atomicity.",
+      "source": "A member cannot book a class if the class has reached its maximum capacity or if their subscription is expired.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Reject bookings with dedicated domain exceptions and atomically check capacity while updating remaining_spots.",
+          "consequences": "Tests assert named exceptions and concurrent bookings cannot overdraw capacity."
+        },
+        {
+          "id": "D3.b",
+          "label": "Reject bookings with generic exceptions and serialize updates in a transaction.",
+          "consequences": "The error surface uses standard exceptions while storage enforces capacity."
+        },
+        {
+          "id": "D3.c",
+          "label": "Return result objects with failure reasons and retry or reject optimistic conflicts.",
+          "consequences": "Operations return outcome values and callers inspect failure categories."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "What interface should the booking application expose?",
+      "context": "The prompt asks for an application but does not specify CLI, GUI, web, or library interface.",
+      "source": "Create a fitness studio booking application.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Expose a command-line interface for managing members, classes, and bookings.",
+          "consequences": "The contract includes commands, arguments, output format, and exit codes."
+        },
+        {
+          "id": "D4.b",
+          "label": "Expose a Python library or service API without a mandatory CLI.",
+          "consequences": "Operations are called as Python methods and tested directly."
+        },
+        {
+          "id": "D4.c",
+          "label": "Expose a desktop or web GUI for studio staff and members.",
+          "consequences": "The application requires screens, interaction handlers, and UI tests."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "How should members, classes, and bookings be persisted?",
+      "context": "The prompt does not mention storage technology, persistence, or in-memory operation.",
+      "source": "Create a fitness studio booking application.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Persist data in SQLite.",
+          "consequences": "The application defines a relational schema and tests persistence across restarts."
+        },
+        {
+          "id": "D5.b",
+          "label": "Persist data in JSON or other local files.",
+          "consequences": "The application handles file serialization and concurrent write safety."
+        },
+        {
+          "id": "D5.c",
+          "label": "Keep all data in memory.",
+          "consequences": "Data resets when the application stops; no persistence layer is needed."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "How are members, subscriptions, and group workout classes created and maintained?",
+      "context": "The prompt requires members to book classes but does not define onboarding, class scheduling, or administrative management operations.",
+      "source": "Create a fitness studio booking application.",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "Provide administrative CRUD operations for members, subscriptions, and classes.",
+          "consequences": "The application includes setup and maintenance commands for all entities."
+        },
+        {
+          "id": "D6.b",
+          "label": "Provide minimal creation and listing operations for members and classes.",
+          "consequences": "The application supports setup but not full editing or deletion."
+        },
+        {
+          "id": "D6.c",
+          "label": "Load initial members, subscriptions, and classes from configuration or seed files.",
+          "consequences": "Setup depends on file formats and seed validation rather than management commands."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a fitness studio booking application.",
+      "meaning": "Deliver a fitness studio booking application with members, group workout classes, and bookings.",
+      "realized_by": [
+        "entity:Member",
+        "entity:GroupWorkoutClass",
+        "entity:Booking",
+        "operation:book_class",
+        "decision:D4",
+        "decision:D5",
+        "decision:D6"
+      ],
+      "test": "Start the application and verify the chosen interface can create or load members and classes and accept bookings."
+    },
+    {
+      "id": "O2",
+      "quote": "Members with an active subscription can book spots in group workout classes.",
+      "meaning": "Allow members whose subscription is active to create bookings for group workout classes.",
+      "realized_by": [
+        "entity:Member",
+        "field:Member.subscription_status",
+        "enum:SubscriptionStatus",
+        "entity:GroupWorkoutClass",
+        "entity:Booking",
+        "relation:Booking->Member",
+        "relation:Booking->GroupWorkoutClass",
+        "operation:book_class",
+        "decision:D1",
+        "decision:D2"
+      ],
+      "test": "As a member with an active subscription, book a spot in a class with capacity and verify the booking is recorded."
+    },
+    {
+      "id": "O3",
+      "quote": "A member cannot book a class if the class has reached its maximum capacity",
+      "meaning": "Reject bookings for classes whose remaining capacity is exhausted.",
+      "realized_by": [
+        "operation:book_class",
+        "field:GroupWorkoutClass.max_capacity",
+        "field:GroupWorkoutClass.remaining_spots",
+        "invariant:I1",
+        "decision:D3"
+      ],
+      "test": "Fill a class to max_capacity and verify an additional booking attempt is rejected and remaining_spots never becomes negative."
+    },
+    {
+      "id": "O4",
+      "quote": "or if their subscription is expired.",
+      "meaning": "Reject bookings from members whose subscription is expired.",
+      "realized_by": [
+        "operation:book_class",
+        "field:Member.subscription_status",
+        "decision:D1",
+        "decision:D3"
+      ],
+      "test": "Mark a member's subscription expired and verify booking attempts are rejected."
+    },
+    {
+      "id": "O5",
+      "quote": "When a booking is confirmed, the remaining spots for that class must decrease.",
+      "meaning": "Confirming a booking decrements the class's remaining spots exactly once.",
+      "realized_by": [
+        "operation:confirm_booking",
+        "operation:book_class",
+        "field:GroupWorkoutClass.remaining_spots",
+        "invariant:I1",
+        "decision:D2",
+        "decision:D3"
+      ],
+      "test": "Record remaining_spots, confirm a booking, and verify remaining_spots decreases by one and is not decremented twice."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: let members with active subscriptions book group workout class spots.",
+    "Display/documentation only: prevent bookings when a class is at maximum capacity or a subscription is expired.",
+    "Display/documentation only: decrease remaining class spots when a booking is confirmed."
+  ]
+}

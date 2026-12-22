@@ -1,0 +1,479 @@
+{
+  "prompt_id": "validation/prompt_06",
+  "source_file": "prompts/validation/prompt_06.txt",
+  "prompt": "Create a Python 3.12 application for managing products. Each product has a name, description, price and quantity. Provide CRUD operations and persist the data in SQLite.",
+  "model": {
+    "entities": [
+      {
+        "name": "Product",
+        "origin": "explicit",
+        "source": "Each product has a name, description, price and quantity.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Each product has a name, description, price and quantity.",
+            "decision_ref": "D2"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Each product has a name, description, price and quantity.",
+            "decision_ref": "D2"
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Each product has a name, description, price and quantity.",
+            "decision_ref": "D2"
+          },
+          {
+            "name": "quantity",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Each product has a name, description, price and quantity.",
+            "decision_ref": "D2"
+          }
+        ]
+      }
+    ],
+    "relations": [],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "The application runs on Python 3.12.",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 application for managing products.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "persistence",
+      "statement": "Product data is persisted in SQLite.",
+      "origin": "explicit",
+      "source": "persist the data in SQLite.",
+      "decision_ref": "D5"
+    }
+  ],
+  "operations": [
+    {
+      "name": "create_product",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "quantity",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Product"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Product",
+          "op": "create",
+          "fields": {
+            "name": "name",
+            "description": "description",
+            "price": "price",
+            "quantity": "quantity"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "a supplied field violates D2 validation rules",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "Product"
+      ]
+    },
+    {
+      "name": "list_products",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "Provide CRUD operations",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [],
+        "returns": "list<Product>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product"
+      ],
+      "writes": []
+    },
+    {
+      "name": "update_product",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Provide CRUD operations",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "product_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D3"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D3"
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": false,
+            "decision_ref": "D3"
+          },
+          {
+            "name": "quantity",
+            "type": "int",
+            "required": false,
+            "decision_ref": "D3"
+          }
+        ],
+        "returns": "Product"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "A product with product_id exists.",
+          "source": "Provide CRUD operations",
+          "decision_ref": "D3"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Product",
+          "op": "set",
+          "fields": [
+            "name",
+            "description",
+            "price",
+            "quantity"
+          ],
+          "decision_ref": "D3"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "product_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        },
+        {
+          "id": "E2",
+          "when": "a supplied field violates D2 validation rules",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product"
+      ],
+      "writes": [
+        "Product"
+      ]
+    },
+    {
+      "name": "delete_product",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "product_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "A product with product_id exists.",
+          "source": "Provide CRUD operations",
+          "decision_ref": "D3"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Product",
+          "op": "delete",
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "product_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product"
+      ],
+      "writes": [
+        "Product"
+      ]
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What user-facing interface should the product management application expose?",
+      "context": "The prompt says application for managing products without naming CLI, library API, GUI, or web service.",
+      "source": "Create a Python 3.12 application for managing products.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Command-line interface with subcommands for create, list, update, delete and text output.",
+          "consequences": "Operations are invoked via terminal commands; tests run CLI or service methods."
+        },
+        {
+          "id": "D1.b",
+          "label": "Python library/service API only with functions or classes for CRUD.",
+          "consequences": "No CLI parsing; callers import and call the service API directly."
+        },
+        {
+          "id": "D1.c",
+          "label": "Graphical user interface or local web application with product forms and list view.",
+          "consequences": "Adds UI lifecycle and interaction tests; more dependencies."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "What validation rules and constraints apply to product name, description, price, and quantity?",
+      "context": "The prompt names product fields but does not specify types, allowed ranges, uniqueness, or whether price/quantity may be negative or zero.",
+      "source": "Each product has a name, description, price and quantity.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Non-empty string name/description; price and quantity are non-negative numbers (zero allowed); no uniqueness constraint.",
+          "consequences": "Permissive numeric bounds; duplicates allowed."
+        },
+        {
+          "id": "D2.b",
+          "label": "Non-empty name; description may be empty; price strictly positive and quantity non-negative integer; no uniqueness.",
+          "consequences": "Rejects zero/free price; requires validation errors on create/update."
+        },
+        {
+          "id": "D2.c",
+          "label": "Non-empty name/description, unique product name, price strictly positive, quantity integer >= 0; validation errors reported distinctly.",
+          "consequences": "Adds uniqueness constraint and stricter numeric validation."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "How do update_product and delete_product behave for missing products and partial field updates?",
+      "context": "The prompt asks for CRUD operations but not whether update is partial or full or how missing IDs are reported.",
+      "source": "Provide CRUD operations",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Partial update of supplied fields; missing product ID rejects with not-found error; delete missing ID rejects with not-found error.",
+          "consequences": "Callers may update subsets; explicit error contract for absent records."
+        },
+        {
+          "id": "D3.b",
+          "label": "Full replacement requiring all product fields on update; missing ID yields false/no-op; delete missing ID is idempotent success.",
+          "consequences": "Stricter update payload; missing-record actions idempotent."
+        },
+        {
+          "id": "D3.c",
+          "label": "Result-object based operations returning status and errors; partial update; missing ID returns error result without exception.",
+          "consequences": "Callers inspect result objects rather than catch exceptions."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "In what order and shape should list_products return products?",
+      "context": "The prompt requires a list/read operation but not ordering or output format.",
+      "source": "Provide CRUD operations",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Return products ordered by id ascending; CLI prints a table with id, name, description, price, quantity.",
+          "consequences": "Deterministic insertion order and fixed text table shape."
+        },
+        {
+          "id": "D4.b",
+          "label": "Order by name alphabetically; API returns list<Product> and output follows D1.",
+          "consequences": "Requires case/collation rule for name sorting."
+        },
+        {
+          "id": "D4.c",
+          "label": "Order by id descending or most recently updated; optionally support JSON output.",
+          "consequences": "Newest-first ordering; may require update metadata or id ordering; adds output format choice."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "How should the SQLite database be located and initialized?",
+      "context": "The prompt requires persisting data in SQLite but does not specify database path, schema initialization, or connection lifecycle.",
+      "source": "persist the data in SQLite.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Use a fixed local SQLite file auto-created with schema on startup, with configurable path override for tests; commit each operation.",
+          "consequences": "Works without setup and allows isolated test databases."
+        },
+        {
+          "id": "D5.b",
+          "label": "Require explicit database path via configuration/arguments, create schema if missing, and allow :memory: for tests.",
+          "consequences": "Explicit configuration; in-memory databases do not survive restarts."
+        },
+        {
+          "id": "D5.c",
+          "label": "Use a SQLite file in a user data directory with schema migration handling and startup/shutdown connection management.",
+          "consequences": "Robust installed-app persistence with migration overhead."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a Python 3.12 application for managing products.",
+      "meaning": "Provide a Python 3.12 application for managing products.",
+      "realized_by": [
+        "constraint:C1",
+        "decision:D1"
+      ],
+      "test": "Run the application under Python 3.12 and verify the interface selected by D1 is usable."
+    },
+    {
+      "id": "O2",
+      "quote": "Each product has a name, description, price and quantity.",
+      "meaning": "Model Product with name, description, price, and quantity.",
+      "realized_by": [
+        "entity:Product",
+        "field:Product.name",
+        "field:Product.description",
+        "field:Product.price",
+        "field:Product.quantity",
+        "decision:D2"
+      ],
+      "test": "Create and retrieve a product and verify name, description, price, and quantity are stored and returned."
+    },
+    {
+      "id": "O3",
+      "quote": "Provide CRUD operations",
+      "meaning": "Expose create, read/list, update, and delete operations for products.",
+      "realized_by": [
+        "operation:create_product",
+        "operation:list_products",
+        "operation:update_product",
+        "operation:delete_product",
+        "decision:D3",
+        "decision:D4"
+      ],
+      "test": "Exercise create, list, update, and delete; verify list ordering per D4 and update/delete semantics per D3."
+    },
+    {
+      "id": "O4",
+      "quote": "persist the data in SQLite.",
+      "meaning": "Persist product data in SQLite.",
+      "realized_by": [
+        "constraint:C2",
+        "entity:Product",
+        "decision:D5"
+      ],
+      "test": "Create products, restart the application against the same SQLite database, and verify products remain available."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: run a Python 3.12 product management application with product name, description, price, and quantity.",
+    "Display/documentation only: provide CRUD operations and persist product data in SQLite."
+  ]
+}

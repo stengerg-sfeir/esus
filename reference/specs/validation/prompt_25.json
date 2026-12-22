@@ -1,0 +1,653 @@
+{
+  "prompt_id": "validation/prompt_25",
+  "source_file": "prompts/validation/prompt_25.txt",
+  "prompt": "Create a Python 3.12 employee management application. Employees belong to departments. Each department can contain many employees. Provide CRUD operations and allow users to list employees belonging to a department.",
+  "model": {
+    "entities": [
+      {
+        "name": "Department",
+        "origin": "explicit",
+        "source": "Employees belong to departments.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "the prompt names departments but does not specify their fields",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "Employee",
+        "origin": "explicit",
+        "source": "Employees belong to departments.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "department_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key for 'Employees belong to departments. Each department can contain many employees.'",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "the prompt names employees but does not specify their fields",
+            "decision_ref": "D1"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Employee",
+        "field": "department_id",
+        "to": "Department",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "Employees belong to departments. Each department can contain many employees.",
+        "decision_ref": null
+      }
+    ],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "The application runs on Python 3.12.",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 employee management application.",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "create_employee",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "department_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "Employee"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "department_id refers to an existing Department.",
+          "source": "Employees belong to departments.",
+          "decision_ref": null
+        }
+      ],
+      "effects": [
+        {
+          "target": "Employee",
+          "op": "create",
+          "fields": {
+            "department_id": "department_id",
+            "name": "name"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "department_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Department"
+      ],
+      "writes": [
+        "Employee"
+      ]
+    },
+    {
+      "name": "read_employees",
+      "kind": "query",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [],
+        "returns": "list<Employee>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Employee"
+      ],
+      "writes": []
+    },
+    {
+      "name": "update_employee",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "employee_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "department_id",
+            "type": "int",
+            "required": false,
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "Employee"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "When department_id is provided, it refers to an existing Department.",
+          "source": "Employees belong to departments.",
+          "decision_ref": null
+        }
+      ],
+      "effects": [
+        {
+          "target": "Employee",
+          "op": "set",
+          "fields": [
+            "department_id",
+            "name"
+          ],
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "employee_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        },
+        {
+          "id": "E2",
+          "when": "department_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Employee",
+        "Department"
+      ],
+      "writes": [
+        "Employee"
+      ]
+    },
+    {
+      "name": "delete_employee",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "employee_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Employee",
+          "op": "delete",
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "employee_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Employee"
+      ],
+      "writes": [
+        "Employee"
+      ]
+    },
+    {
+      "name": "create_department",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "Department"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Department",
+          "op": "create",
+          "fields": {
+            "name": "name"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "Department"
+      ]
+    },
+    {
+      "name": "read_departments",
+      "kind": "query",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [],
+        "returns": "list<Department>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Department"
+      ],
+      "writes": []
+    },
+    {
+      "name": "update_department",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "department_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "Department"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Department",
+          "op": "set",
+          "fields": [
+            "name"
+          ],
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "department_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Department"
+      ],
+      "writes": [
+        "Department"
+      ]
+    },
+    {
+      "name": "delete_department",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Provide CRUD operations",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "department_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Department",
+          "op": "delete",
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "department_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Department"
+      ],
+      "writes": [
+        "Department"
+      ]
+    },
+    {
+      "name": "list_employees_by_department",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "allow users to list employees belonging to a department.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "department_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "list<Employee>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "department_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Employee",
+        "Department"
+      ],
+      "writes": []
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "Each Employee belongs to exactly one Department.",
+      "origin": "derived",
+      "source": "Employees belong to departments. Each department can contain many employees.",
+      "decision_ref": null
+    },
+    {
+      "id": "I2",
+      "statement": "A Department can contain multiple Employees.",
+      "origin": "explicit",
+      "source": "Each department can contain many employees.",
+      "decision_ref": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "Which descriptive fields should Employee and Department have?",
+      "context": "The prompt names employees and departments but states no attributes for them.",
+      "source": "Provide CRUD operations",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Employee has id and name; Department has id and name.",
+          "consequences": "CRUD inputs and storage include names for both entities."
+        },
+        {
+          "id": "D1.b",
+          "label": "Employee has id, name and email; Department has id, name and location.",
+          "consequences": "CRUD inputs and storage include contact and location fields."
+        },
+        {
+          "id": "D1.c",
+          "label": "Employee and Department have identifiers only.",
+          "consequences": "CRUD operations manage identifiers and department membership only."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "How should operations handle unknown identifiers and deleting a Department that contains Employees?",
+      "context": "The prompt requires CRUD and employee listing but does not define error behaviour or referential actions.",
+      "source": "Provide CRUD operations",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Reject unknown identifiers and deleting a Department with Employees with typed exceptions.",
+          "consequences": "Operations raise errors and protect employee assignments."
+        },
+        {
+          "id": "D2.b",
+          "label": "Cascade delete Employees when their Department is deleted and return result status values.",
+          "consequences": "Deleting a Department removes its Employees; callers inspect result status."
+        },
+        {
+          "id": "D2.c",
+          "label": "Leave Employees without a Department or soft-delete the Department and report CLI errors.",
+          "consequences": "Department deletion may leave unassigned employees and tests inspect CLI output."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "Which interface exposes the employee management application?",
+      "context": "The prompt asks for an application but does not specify CLI, library or network interface.",
+      "source": "Create a Python 3.12 employee management application.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "CLI commands for employees and departments.",
+          "consequences": "Tests invoke commands and inspect output and exit codes."
+        },
+        {
+          "id": "D3.b",
+          "label": "A Python library API.",
+          "consequences": "Tests call operations directly from Python."
+        },
+        {
+          "id": "D3.c",
+          "label": "An HTTP API.",
+          "consequences": "Tests send requests and inspect JSON responses."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How should employees and departments be persisted across application runs?",
+      "context": "The prompt asks for a management application with CRUD operations but names no persistence technology.",
+      "source": "Create a Python 3.12 employee management application.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "In-memory storage for the process lifetime.",
+          "consequences": "No database schema is needed; data disappears on exit."
+        },
+        {
+          "id": "D4.b",
+          "label": "SQLite database storage.",
+          "consequences": "Tables and foreign keys persist employees and departments across runs."
+        },
+        {
+          "id": "D4.c",
+          "label": "JSON file storage.",
+          "consequences": "Serialization and load/save logic are required."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a Python 3.12 employee management application.",
+      "meaning": "Provide an employee management application running on Python 3.12.",
+      "realized_by": [
+        "constraint:C1",
+        "decision:D3",
+        "decision:D4"
+      ],
+      "test": "The application runs on Python 3.12 and exposes the interface chosen by D3 with persistence chosen by D4."
+    },
+    {
+      "id": "O2",
+      "quote": "Employees belong to departments.",
+      "meaning": "Each Employee is assigned to a Department through a many-to-one association.",
+      "realized_by": [
+        "entity:Employee",
+        "entity:Department",
+        "field:Employee.department_id",
+        "relation:Employee->Department",
+        "invariant:I1"
+      ],
+      "test": "Create a Department and Employee linked by department_id and verify the stored association."
+    },
+    {
+      "id": "O3",
+      "quote": "Each department can contain many employees.",
+      "meaning": "A Department can be associated with multiple Employees.",
+      "realized_by": [
+        "entity:Department",
+        "entity:Employee",
+        "relation:Employee->Department",
+        "invariant:I2"
+      ],
+      "test": "Assign several Employees to one Department and verify all reference that Department."
+    },
+    {
+      "id": "O4",
+      "quote": "Provide CRUD operations",
+      "meaning": "Expose create, read, update and delete operations for Employee and Department.",
+      "realized_by": [
+        "operation:create_employee",
+        "operation:read_employees",
+        "operation:update_employee",
+        "operation:delete_employee",
+        "operation:create_department",
+        "operation:read_departments",
+        "operation:update_department",
+        "operation:delete_department",
+        "decision:D1",
+        "decision:D2"
+      ],
+      "test": "Perform create, read, update and delete on employees and departments and verify errors and stored state."
+    },
+    {
+      "id": "O5",
+      "quote": "allow users to list employees belonging to a department.",
+      "meaning": "Provide a query listing every Employee assigned to a given Department.",
+      "realized_by": [
+        "operation:list_employees_by_department",
+        "relation:Employee->Department",
+        "decision:D2"
+      ],
+      "test": "Given employees in two departments, list employees for one department and verify only that department's employees are returned."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: manage employees and departments with a department containing many employees.",
+    "Display/documentation only: expose CRUD operations and listing of employees by department."
+  ]
+}

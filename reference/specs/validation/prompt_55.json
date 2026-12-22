@@ -1,0 +1,351 @@
+{
+  "prompt_id": "validation/prompt_55",
+  "source_file": "prompts/validation/prompt_55.txt",
+  "prompt": "Create an inventory application. Products have stock quantities. Users can sell products. The application should never allow the inventory to become incorrect.",
+  "model": {
+    "entities": [
+      {
+        "name": "Product",
+        "origin": "explicit",
+        "source": "Products have stock quantities.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "stock_quantity",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "Products have stock quantities.",
+            "decision_ref": null
+          }
+        ]
+      }
+    ],
+    "relations": [],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "quality",
+      "statement": "The application must never allow the inventory to become incorrect.",
+      "origin": "explicit",
+      "source": "The application should never allow the inventory to become incorrect.",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "sell_product",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Users can sell products.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "product_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "quantity",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Product with product_id exists",
+          "source": "Users can sell products.",
+          "decision_ref": "D2"
+        },
+        {
+          "id": "P2",
+          "condition": "Product.stock_quantity is at least the requested sale quantity",
+          "source": "The application should never allow the inventory to become incorrect.",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Product",
+          "op": "decrement",
+          "fields": {
+            "stock_quantity": "quantity"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "product_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        },
+        {
+          "id": "E2",
+          "when": "requested quantity exceeds available stock_quantity",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "required",
+      "reads": [
+        "Product"
+      ],
+      "writes": [
+        "Product"
+      ]
+    },
+    {
+      "name": "manage_products",
+      "kind": "command",
+      "origin": "candidate",
+      "source": "Create an inventory application. Products have stock quantities.",
+      "decision_ref": "D5",
+      "signature": {
+        "inputs": [
+          {
+            "name": "product_command",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D5"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Product"
+      ],
+      "writes": [
+        "Product"
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "Product.stock_quantity never becomes negative and always reflects completed sales.",
+      "origin": "explicit",
+      "source": "The application should never allow the inventory to become incorrect.",
+      "decision_ref": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "How is a product sale specified and recorded?",
+      "context": "The prompt says users can sell products but does not state whether a sale has a quantity, price, customer, or a persisted Sale record.",
+      "source": "Users can sell products.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Sell one unit per call using only product_id and decrement stock by one, without storing a sale record.",
+          "consequences": "The sale operation has a single-identifier input and no sale history entity."
+        },
+        {
+          "id": "D1.b",
+          "label": "Sell a requested quantity per call using product_id and quantity, without storing a separate sale record.",
+          "consequences": "The sale operation accepts a quantity and validates it against stock; no sale history is queryable."
+        },
+        {
+          "id": "D1.c",
+          "label": "Record a Sale with product, quantity, and optional price or date, and decrement stock for that sale.",
+          "consequences": "The model adds a Sale entity and sale history queries; the sale inputs grow accordingly."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "What error and validation contract applies when a sale cannot be completed?",
+      "context": "The prompt does not define how unknown products, non-positive quantities, or insufficient stock are reported.",
+      "source": "The application should never allow the inventory to become incorrect.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Raise dedicated domain exception classes for unknown product, invalid quantity, and insufficient stock.",
+          "consequences": "Callers and tests check named exception types for each rejected sale."
+        },
+        {
+          "id": "D2.b",
+          "label": "Raise generic exceptions such as ValueError or KeyError for rejected sales.",
+          "consequences": "The failure contract is simpler but less specific for callers and tests."
+        },
+        {
+          "id": "D2.c",
+          "label": "Return a result object or status code describing the rejection without raising an exception.",
+          "consequences": "The sale signature returns both outcome and data; tests inspect status values."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What interface should the inventory application expose?",
+      "context": "The prompt asks for an application but does not specify CLI, GUI, or library interface.",
+      "source": "Create an inventory application.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "A command-line interface with commands for product setup and sales.",
+          "consequences": "The interface contract includes command syntax, arguments, output text, and exit codes."
+        },
+        {
+          "id": "D3.b",
+          "label": "A Python library or service API without a mandatory command-line interface.",
+          "consequences": "Operations are exposed as Python callables or classes and tested directly."
+        },
+        {
+          "id": "D3.c",
+          "label": "A desktop or web graphical interface.",
+          "consequences": "The application requires UI screens, interactive validation, and UI-level tests."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How should the check-and-decrement behavior be made safe against concurrent sales?",
+      "context": "The prompt requires that inventory never become incorrect but does not prescribe a concurrency-control mechanism.",
+      "source": "The application should never allow the inventory to become incorrect.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Use an atomic database transaction that checks and decrements stock in one unit of work.",
+          "consequences": "The storage layer must support transactions and reject sales that would overdraw stock."
+        },
+        {
+          "id": "D4.b",
+          "label": "Serialize sales in process with a lock around the stock check and update.",
+          "consequences": "Correctness applies within one process; multi-process access needs an additional mechanism."
+        },
+        {
+          "id": "D4.c",
+          "label": "Use optimistic concurrency with retry on conflicting stock updates.",
+          "consequences": "Competing sales may retry; tests exercise conflicts and retry outcomes."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "How are products and their initial stock introduced and maintained?",
+      "context": "The prompt says products have stock quantities but does not define creation, restocking, or updates.",
+      "source": "Create an inventory application. Products have stock quantities.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Provide CRUD operations for products including stock quantity updates and restocking.",
+          "consequences": "Product management includes create, read, update, delete, and restock semantics."
+        },
+        {
+          "id": "D5.b",
+          "label": "Provide only product creation with an initial stock quantity and a separate restock operation.",
+          "consequences": "Stock changes occur only through creation, restocking, and sales."
+        },
+        {
+          "id": "D5.c",
+          "label": "Load products and initial stock from an external seed file or import command.",
+          "consequences": "The product setup contract depends on a file format and import validation."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "Which persistence mechanism, if any, should store inventory state?",
+      "context": "The prompt does not mention persistence, databases, or files.",
+      "source": "Create an inventory application.",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "Keep product stock in memory for the lifetime of the process.",
+          "consequences": "Inventory is lost when the application exits; tests run without external storage."
+        },
+        {
+          "id": "D6.b",
+          "label": "Persist products and stock in a SQLite database.",
+          "consequences": "The application requires schema setup and persistence tests across restarts."
+        },
+        {
+          "id": "D6.c",
+          "label": "Persist products and stock in a structured file such as JSON or CSV.",
+          "consequences": "The application requires file locking or atomic file replacement to avoid corruption."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create an inventory application.",
+      "meaning": "Provide an executable inventory application with a usable interface and product inventory capabilities.",
+      "realized_by": [
+        "entity:Product",
+        "operation:manage_products",
+        "decision:D3",
+        "decision:D6"
+      ],
+      "test": "Launch the chosen application interface and confirm inventory products can be initialized and queried."
+    },
+    {
+      "id": "O2",
+      "quote": "Products have stock quantities.",
+      "meaning": "Model products with a stock quantity value.",
+      "realized_by": [
+        "entity:Product",
+        "field:Product.stock_quantity"
+      ],
+      "test": "Create a product and verify its stock_quantity is stored and readable."
+    },
+    {
+      "id": "O3",
+      "quote": "Users can sell products.",
+      "meaning": "Expose a sale operation that records a product sale and updates stock accordingly.",
+      "realized_by": [
+        "operation:sell_product",
+        "decision:D1",
+        "decision:D2"
+      ],
+      "test": "Sell a product with sufficient stock and verify the sale completes and stock decreases."
+    },
+    {
+      "id": "O4",
+      "quote": "The application should never allow the inventory to become incorrect.",
+      "meaning": "Enforce stock integrity on every sale and reject operations that would overdraw or corrupt inventory.",
+      "realized_by": [
+        "constraint:C1",
+        "invariant:I1",
+        "operation:sell_product",
+        "decision:D2",
+        "decision:D4"
+      ],
+      "test": "Attempt to sell more than available stock and concurrently attempt sales, then verify stock never becomes negative and matches completed sales."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: maintain a product inventory with stock quantities.",
+    "Display/documentation only: let users sell products while preserving inventory correctness.",
+    "Display/documentation only: prevent sales or updates that would make inventory inaccurate."
+  ]
+}

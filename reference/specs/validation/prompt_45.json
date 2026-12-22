@@ -1,0 +1,425 @@
+{
+  "prompt_id": "validation/prompt_45",
+  "source_file": "prompts/validation/prompt_45.txt",
+  "prompt": "Build a simple booking system for a small hotel. Staff should be able to manage rooms, guests and bookings and should not accidentally book the same room twice for the same period.",
+  "model": {
+    "entities": [
+      {
+        "name": "Room",
+        "origin": "explicit",
+        "source": "Staff should be able to manage rooms, guests and bookings",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "room_number",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name room fields",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "Guest",
+        "origin": "explicit",
+        "source": "Staff should be able to manage rooms, guests and bookings",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name guest fields",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "Booking",
+        "origin": "explicit",
+        "source": "Staff should be able to manage rooms, guests and bookings",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "room_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key for booking the same room",
+            "decision_ref": null
+          },
+          {
+            "name": "guest_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "hotel bookings normally associate a guest; the link is not explicitly stated",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "start_date",
+            "type": "date",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "same period implies period bounds but the prompt does not name or type them",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "end_date",
+            "type": "date",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "same period implies period bounds but the prompt does not name or type them",
+            "decision_ref": "D1"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Booking",
+        "field": "room_id",
+        "to": "Room",
+        "cardinality": "many_to_one",
+        "origin": "explicit",
+        "source": "should not accidentally book the same room twice for the same period.",
+        "decision_ref": null
+      },
+      {
+        "from": "Booking",
+        "field": "guest_id",
+        "to": "Guest",
+        "cardinality": "many_to_one",
+        "origin": "candidate",
+        "source": "hotel bookings normally associate a guest; the link is not explicitly stated",
+        "decision_ref": "D1"
+      }
+    ],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "quality",
+      "statement": "The booking system must stay simple.",
+      "origin": "explicit",
+      "source": "Build a simple booking system for a small hotel.",
+      "decision_ref": "D4"
+    }
+  ],
+  "operations": [
+    {
+      "name": "manage_rooms",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Staff should be able to manage rooms, guests and bookings",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Room"],
+      "writes": ["Room"]
+    },
+    {
+      "name": "manage_guests",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Staff should be able to manage rooms, guests and bookings",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Guest"],
+      "writes": ["Guest"]
+    },
+    {
+      "name": "manage_bookings",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Staff should be able to manage rooms, guests and bookings",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Booking", "Room", "Guest"],
+      "writes": ["Booking"]
+    },
+    {
+      "name": "create_booking",
+      "kind": "command",
+      "origin": "derived",
+      "source": "should not accidentally book the same room twice for the same period.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [
+          {
+            "name": "room_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "guest_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "start_date",
+            "type": "date",
+            "required": true,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "end_date",
+            "type": "date",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "Booking"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "No existing Booking for the requested room overlaps the requested period",
+          "source": "should not accidentally book the same room twice for the same period.",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Booking",
+          "op": "create",
+          "fields": {
+            "room_id": "room_id",
+            "guest_id": "guest_id",
+            "start_date": "start_date",
+            "end_date": "end_date"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "The requested room already has a booking for an overlapping period",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": ["Room", "Guest", "Booking"],
+      "writes": ["Booking"]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "No two bookings for the same room may overlap in time.",
+      "origin": "explicit",
+      "source": "should not accidentally book the same room twice for the same period.",
+      "decision_ref": "D2"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What fields and management operations should rooms, guests and bookings expose?",
+      "context": "The prompt asks staff to manage rooms, guests and bookings without naming fields, identifiers, booking-guest link or operation details.",
+      "source": "Staff should be able to manage rooms, guests and bookings",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Room(id, room_number), Guest(id, name) and Booking(id, room_id, guest_id, start_date, end_date) with CRUD operations for each entity.",
+          "consequences": "Adds explicit fields and a booking-to-guest link; each booking has date bounds."
+        },
+        {
+          "id": "D1.b",
+          "label": "Same entities with datetime period bounds and optional room capacity and guest contact fields.",
+          "consequences": "Period comparisons use timestamps and extra validation applies to dates."
+        },
+        {
+          "id": "D1.c",
+          "label": "Rooms and guests referenced by free-text names on bookings instead of separate linked entities.",
+          "consequences": "Less structure but duplicate room or guest names become possible and referential integrity is weaker."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "How should booking periods be represented and overlap be prevented?",
+      "context": "The prompt forbids booking the same room twice for the same period but does not define period boundaries, inclusive or exclusive end dates, or the enforcement mechanism.",
+      "source": "book the same room twice for the same period",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Date intervals with an inclusive start and exclusive end checked by an application precondition before saving.",
+          "consequences": "Back-to-back bookings sharing a boundary date are allowed; concurrent requests require locking to keep the check valid."
+        },
+        {
+          "id": "D2.b",
+          "label": "Date intervals with both bounds inclusive checked by an application precondition.",
+          "consequences": "A checkout and check-in on the same date conflict and are rejected."
+        },
+        {
+          "id": "D2.c",
+          "label": "Storage-level exclusion or unique constraint on room and period.",
+          "consequences": "Overlap prevention is enforced by storage but still requires explicit interval semantics and error mapping."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What should happen when a booking attempt conflicts with an existing booking?",
+      "context": "The prompt says staff should not accidentally double-book but does not specify the failure behavior or error contract.",
+      "source": "should not accidentally book the same room twice for the same period.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Reject the booking with a dedicated conflict error and leave existing bookings unchanged.",
+          "consequences": "Callers receive a named conflict error and can retry with another room or period."
+        },
+        {
+          "id": "D3.b",
+          "label": "Reject with a generic validation or database error.",
+          "consequences": "Less explicit error typing but simpler implementation."
+        },
+        {
+          "id": "D3.c",
+          "label": "Warn about the conflict and require explicit confirmation before saving.",
+          "consequences": "The operation needs an override input and an audit of confirmed overlaps."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "What interface and scope should the simple hotel booking system have?",
+      "context": "The prompt requests a simple booking system for a small hotel without specifying CLI, API, GUI or extra features.",
+      "source": "Build a simple booking system for a small hotel.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Local command-line application with commands for rooms, guests and bookings.",
+          "consequences": "Defines commands, options and text output."
+        },
+        {
+          "id": "D4.b",
+          "label": "Small web or desktop interface for staff.",
+          "consequences": "Requires screen flows and interaction tests."
+        },
+        {
+          "id": "D4.c",
+          "label": "Python library or service with a minimal interface.",
+          "consequences": "Operations are tested through function calls without a mandatory UI."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Build a simple booking system for a small hotel.",
+      "meaning": "Deliver a simple booking system intended for a small hotel.",
+      "realized_by": [
+        "constraint:C1",
+        "decision:D4"
+      ],
+      "test": "The booking system runs through the interface settled by D4 with a scope consistent with C1."
+    },
+    {
+      "id": "O2",
+      "quote": "Staff should be able to manage rooms, guests and bookings",
+      "meaning": "Expose management operations for rooms, guests and bookings.",
+      "realized_by": [
+        "entity:Room",
+        "entity:Guest",
+        "entity:Booking",
+        "operation:manage_rooms",
+        "operation:manage_guests",
+        "operation:manage_bookings",
+        "relation:Booking->Room",
+        "relation:Booking->Guest",
+        "decision:D1"
+      ],
+      "test": "Staff can perform the management operations on rooms, guests and bookings settled by D1."
+    },
+    {
+      "id": "O3",
+      "quote": "should not accidentally book the same room twice for the same period.",
+      "meaning": "Prevent overlapping bookings for the same room.",
+      "realized_by": [
+        "invariant:I1",
+        "operation:create_booking",
+        "relation:Booking->Room",
+        "field:Booking.start_date",
+        "field:Booking.end_date",
+        "decision:D2",
+        "decision:D3"
+      ],
+      "test": "Attempting to create a booking for a room and overlapping period is rejected according to D3 and leaves existing bookings unchanged, while non-overlapping bookings succeed."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: provide a simple booking system for a small hotel.",
+    "Display/documentation only: let staff manage rooms, guests and bookings.",
+    "Display/documentation only: avoid double-booking the same room for the same period."
+  ]
+}

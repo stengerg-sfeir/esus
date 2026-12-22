@@ -1,0 +1,541 @@
+{
+  "prompt_id": "validation/prompt_31",
+  "source_file": "prompts/validation/prompt_31.txt",
+  "prompt": "Create a Python 3.12 banking application managing customers and accounts. An account belongs to a customer and has a balance. Deposits increase the balance and withdrawals decrease it. A withdrawal must be rejected if it would make the balance negative.",
+  "model": {
+    "entities": [
+      {
+        "name": "Customer",
+        "origin": "explicit",
+        "source": "managing customers and accounts.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: primary key",
+            "decision_ref": null
+          }
+        ]
+      },
+      {
+        "name": "Account",
+        "origin": "explicit",
+        "source": "managing customers and accounts.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "customer_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key for 'An account belongs to a customer'",
+            "decision_ref": null
+          },
+          {
+            "name": "balance",
+            "type": "decimal",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "and has a balance.",
+            "decision_ref": "D7"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Account",
+        "field": "customer_id",
+        "to": "Customer",
+        "cardinality": "many_to_one",
+        "origin": "explicit",
+        "source": "An account belongs to a customer",
+        "decision_ref": "D3"
+      }
+    ],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "Python 3.12 application",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 banking application",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "manage_customers",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "managing customers and accounts.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [
+          {
+            "name": "customer_operation_data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Customer"
+      ],
+      "writes": [
+        "Customer"
+      ]
+    },
+    {
+      "name": "manage_accounts",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "managing customers and accounts.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "account_operation_data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Account"
+      ],
+      "writes": [
+        "Account"
+      ]
+    },
+    {
+      "name": "deposit",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Deposits increase the balance",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "account_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "amount",
+            "type": "decimal",
+            "required": true,
+            "decision_ref": "D7"
+          }
+        ],
+        "returns": "Account"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "account_id identifies an existing Account",
+          "source": "derived: deposit targets an existing account",
+          "decision_ref": "D6"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Account",
+          "op": "increment",
+          "fields": {
+            "balance": "amount"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "account_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D6"
+        },
+        {
+          "id": "E2",
+          "when": "amount is invalid according to D7",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D7"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Account"
+      ],
+      "writes": [
+        "Account"
+      ]
+    },
+    {
+      "name": "withdraw",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "and withdrawals decrease it.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "account_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "amount",
+            "type": "decimal",
+            "required": true,
+            "decision_ref": "D7"
+          }
+        ],
+        "returns": "Account"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "account_id identifies an existing Account",
+          "source": "derived: withdrawal targets an existing account",
+          "decision_ref": "D6"
+        },
+        {
+          "id": "P2",
+          "condition": "account.balance - amount >= 0",
+          "source": "A withdrawal must be rejected if it would make the balance negative.",
+          "decision_ref": null
+        }
+      ],
+      "effects": [
+        {
+          "target": "Account",
+          "op": "decrement",
+          "fields": {
+            "balance": "amount"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "account_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D6"
+        },
+        {
+          "id": "E2",
+          "when": "P2 fails because the withdrawal would make the balance negative",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D6"
+        },
+        {
+          "id": "E3",
+          "when": "amount is invalid according to D7",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D7"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Account"
+      ],
+      "writes": [
+        "Account"
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "A withdrawal never leaves Account.balance negative; a withdrawal that would make the balance negative is rejected.",
+      "origin": "explicit",
+      "source": "A withdrawal must be rejected if it would make the balance negative.",
+      "decision_ref": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "Which operations and fields should customer management expose?",
+      "context": "The prompt says the application manages customers but does not define customer attributes, operations, or validation rules.",
+      "source": "managing customers and accounts.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Full CRUD over Customer with a specified set of customer attributes such as name and contact details.",
+          "consequences": "Customer management exposes create, read, update, and delete operations with validation for the specified attributes."
+        },
+        {
+          "id": "D1.b",
+          "label": "Create and read customers only, without update or delete operations.",
+          "consequences": "Only customer registration and lookup need contracts; later changes or removal are unsupported."
+        },
+        {
+          "id": "D1.c",
+          "label": "Minimal customer records containing only an identifier and a specified identifier attribute.",
+          "consequences": "Customer management stays small, but additional customer data requires later model extension."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "Which operations and fields should account management expose beyond deposits and withdrawals?",
+      "context": "The prompt says the application manages accounts but only specifies ownership, balance, deposit, and withdrawal behavior.",
+      "source": "managing customers and accounts.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Provide account creation and read operations in addition to deposit and withdrawal.",
+          "consequences": "The application includes contracts for opening an account for a customer and viewing account details."
+        },
+        {
+          "id": "D2.b",
+          "label": "Provide full CRUD for accounts in addition to deposit and withdrawal.",
+          "consequences": "The application also defines account update and deletion behavior and related validation."
+        },
+        {
+          "id": "D2.c",
+          "label": "Expose accounts only through deposit, withdrawal, and balance lookup.",
+          "consequences": "Account records must be created by another specified pathway or seeded directly."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "Can a customer own multiple accounts or only one account?",
+      "context": "The prompt states that an account belongs to a customer but does not state the multiplicity on the customer side.",
+      "source": "An account belongs to a customer",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "One-to-many: a customer can own multiple accounts.",
+          "consequences": "Account stores customer_id as a non-unique foreign key and account queries can return several accounts per customer."
+        },
+        {
+          "id": "D3.b",
+          "label": "One-to-one: a customer owns at most one account.",
+          "consequences": "Account.customer_id becomes unique and creating a second account for the same customer is rejected."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "Which interface should the Python 3.12 banking application expose?",
+      "context": "The prompt names a banking application but does not mention a CLI, API, GUI, or library interface.",
+      "source": "Create a Python 3.12 banking application",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Command-line interface with commands for customer and account operations.",
+          "consequences": "The contract includes commands, arguments, exit codes, and textual output formats."
+        },
+        {
+          "id": "D4.b",
+          "label": "Python library or service without a mandatory CLI.",
+          "consequences": "Operations are exposed as Python classes or functions and verified through direct calls."
+        },
+        {
+          "id": "D4.c",
+          "label": "HTTP API or graphical interface.",
+          "consequences": "Additional endpoint or UI contracts and their tests are required."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "How should customers, accounts, and balances be persisted?",
+      "context": "The prompt does not state whether state is kept in memory, in a database, or in files.",
+      "source": "Create a Python 3.12 banking application",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Keep state in memory for the lifetime of the process.",
+          "consequences": "Restarting the application loses customers, accounts, and balances; no storage schema is needed."
+        },
+        {
+          "id": "D5.b",
+          "label": "Persist state in a SQLite database.",
+          "consequences": "A database schema and persistence tests are added for customers, accounts, and balance updates."
+        },
+        {
+          "id": "D5.c",
+          "label": "Persist state in another database or file-based storage.",
+          "consequences": "The specified storage technology defines schema, connection, and test setup requirements."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "How should rejected withdrawals and missing-account failures be reported?",
+      "context": "The prompt requires rejection of an overdraft withdrawal but does not define exception types, return values, or messages.",
+      "source": "A withdrawal must be rejected if it would make the balance negative.",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "Raise dedicated domain exceptions for missing accounts and insufficient funds.",
+          "consequences": "Callers catch named exception types and tests assert those exception classes."
+        },
+        {
+          "id": "D6.b",
+          "label": "Return a result object carrying success or error information.",
+          "consequences": "Operations return structured results and tests check result status and error details."
+        },
+        {
+          "id": "D6.c",
+          "label": "Use generic Python exceptions with descriptive messages.",
+          "consequences": "Tests assert exception occurrence and message content rather than dedicated classes."
+        }
+      ]
+    },
+    {
+      "id": "D7",
+      "question": "What numeric type, precision, and validation rules apply to account balances and transaction amounts?",
+      "context": "The prompt mentions balances, deposits, and withdrawals but does not define currency, decimal precision, or whether zero or negative amounts are allowed.",
+      "source": "Deposits increase the balance and withdrawals decrease it.",
+      "options": [
+        {
+          "id": "D7.a",
+          "label": "Use decimal amounts with a fixed currency scale and require strictly positive deposit and withdrawal amounts.",
+          "consequences": "Validation rejects zero or negative amounts and rounding follows the specified currency precision."
+        },
+        {
+          "id": "D7.b",
+          "label": "Use integer minor units such as cents and require strictly positive amounts.",
+          "consequences": "All amounts are stored as integers and conversion to display currency happens in the interface."
+        },
+        {
+          "id": "D7.c",
+          "label": "Use decimal amounts and allow zero amounts while rejecting negative amounts.",
+          "consequences": "Zero-value deposits and withdrawals are accepted as no-op balance changes but still produce operation results."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a Python 3.12 banking application",
+      "meaning": "Provide a banking application that runs on Python 3.12.",
+      "realized_by": [
+        "constraint:C1",
+        "decision:D4"
+      ],
+      "test": "The application starts and executes under Python 3.12 using the interface specified by D4."
+    },
+    {
+      "id": "O2",
+      "quote": "managing customers and accounts.",
+      "meaning": "Model and support management of customers and accounts.",
+      "realized_by": [
+        "entity:Customer",
+        "entity:Account",
+        "operation:manage_customers",
+        "operation:manage_accounts",
+        "decision:D1",
+        "decision:D2",
+        "decision:D5"
+      ],
+      "test": "Customers and accounts can be managed through the operations resolved by D1 and D2 and survive as defined by D5."
+    },
+    {
+      "id": "O3",
+      "quote": "An account belongs to a customer",
+      "meaning": "Every account is linked to a customer.",
+      "realized_by": [
+        "entity:Account",
+        "field:Account.customer_id",
+        "relation:Account->Customer",
+        "decision:D3"
+      ],
+      "test": "An account is stored with a reference to one customer and multiplicity follows the choice made in D3."
+    },
+    {
+      "id": "O4",
+      "quote": "and has a balance.",
+      "meaning": "Every account has a balance.",
+      "realized_by": [
+        "entity:Account",
+        "field:Account.balance",
+        "decision:D7"
+      ],
+      "test": "An account exposes a balance value using the representation specified in D7."
+    },
+    {
+      "id": "O5",
+      "quote": "Deposits increase the balance",
+      "meaning": "A deposit increases the balance of the target account.",
+      "realized_by": [
+        "operation:deposit",
+        "decision:D6",
+        "decision:D7"
+      ],
+      "test": "Depositing an amount increases the target account balance by that amount and reports failures as defined by D6."
+    },
+    {
+      "id": "O6",
+      "quote": "and withdrawals decrease it.",
+      "meaning": "A withdrawal decreases the balance of the target account.",
+      "realized_by": [
+        "operation:withdraw",
+        "decision:D6",
+        "decision:D7"
+      ],
+      "test": "Withdrawing an allowed amount decreases the target account balance by that amount and reports failures as defined by D6."
+    },
+    {
+      "id": "O7",
+      "quote": "A withdrawal must be rejected if it would make the balance negative.",
+      "meaning": "Reject any withdrawal whose amount exceeds the current balance and leave the balance unchanged.",
+      "realized_by": [
+        "operation:withdraw",
+        "invariant:I1",
+        "decision:D6",
+        "decision:D7"
+      ],
+      "test": "Attempting to withdraw more than the current balance is rejected and the stored balance remains unchanged."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: manage banking customers and their accounts in a Python 3.12 application.",
+    "Display/documentation only: increase account balances on deposits and decrease them on withdrawals while preventing negative balances."
+  ]
+}

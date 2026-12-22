@@ -1,0 +1,607 @@
+{
+  "prompt_id": "validation/prompt_26",
+  "source_file": "prompts/validation/prompt_26.txt",
+  "prompt": "Create a Python 3.12 library application managing books, members and loans. A member can borrow multiple books, but a book can have at most one active loan. Users must be able to create and close loans and determine which books are currently available.",
+  "model": {
+    "entities": [
+      {
+        "name": "Book",
+        "origin": "explicit",
+        "source": "managing books, members and loans.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "the prompt names books but does not specify their fields",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "Member",
+        "origin": "explicit",
+        "source": "managing books, members and loans.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "the prompt names members but does not specify their fields",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "Loan",
+        "origin": "explicit",
+        "source": "Users must be able to create and close loans",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "book_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key for 'a book can have at most one active loan'",
+            "decision_ref": null
+          },
+          {
+            "name": "member_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key for 'A member can borrow multiple books'",
+            "decision_ref": null
+          },
+          {
+            "name": "status",
+            "type": "enum:LoanStatus",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "the prompt refers to active loans and closing loans but does not state how loan state is represented",
+            "decision_ref": "D2"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Loan",
+        "field": "book_id",
+        "to": "Book",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "a book can have at most one active loan.",
+        "decision_ref": null
+      },
+      {
+        "from": "Loan",
+        "field": "member_id",
+        "to": "Member",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "A member can borrow multiple books",
+        "decision_ref": null
+      }
+    ],
+    "enums": [
+      {
+        "name": "LoanStatus",
+        "entity": "Loan",
+        "field": "status",
+        "values": [
+          "active",
+          "closed"
+        ],
+        "origin": "candidate",
+        "source": "derived from 'active loan' and 'close loans'; representation is open",
+        "decision_ref": "D2"
+      }
+    ]
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "The application runs on Python 3.12.",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 library application managing books, members and loans.",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "manage_books",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "managing books, members and loans.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Book"
+      ],
+      "writes": []
+    },
+    {
+      "name": "manage_members",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "managing books, members and loans.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Member"
+      ],
+      "writes": []
+    },
+    {
+      "name": "manage_loans",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "managing books, members and loans.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Loan"
+      ],
+      "writes": []
+    },
+    {
+      "name": "create_loan",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Users must be able to create and close loans",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "book_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "member_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Loan"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The referenced Book has no active Loan.",
+          "source": "a book can have at most one active loan.",
+          "decision_ref": null
+        },
+        {
+          "id": "P2",
+          "condition": "The referenced Book and Member exist.",
+          "source": "A member can borrow multiple books, but a book can have at most one active loan.",
+          "decision_ref": null
+        }
+      ],
+      "effects": [
+        {
+          "target": "Loan",
+          "op": "create",
+          "fields": {
+            "book_id": "book_id",
+            "member_id": "member_id",
+            "status": "active"
+          },
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "The referenced Book already has an active Loan",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        },
+        {
+          "id": "E2",
+          "when": "book_id or member_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Book",
+        "Member",
+        "Loan"
+      ],
+      "writes": [
+        "Loan"
+      ]
+    },
+    {
+      "name": "close_loan",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Users must be able to create and close loans",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "loan_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Loan"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The referenced Loan exists and is active.",
+          "source": "create and close loans",
+          "decision_ref": null
+        }
+      ],
+      "effects": [
+        {
+          "target": "Loan",
+          "op": "set",
+          "fields": [
+            "status"
+          ],
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "loan_id does not exist or the Loan is not active",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Loan"
+      ],
+      "writes": [
+        "Loan"
+      ]
+    },
+    {
+      "name": "list_available_books",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "determine which books are currently available.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [],
+        "returns": "list<Book>"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Book",
+        "Loan"
+      ],
+      "writes": []
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "At most one active Loan exists for any Book at a time.",
+      "origin": "explicit",
+      "source": "a book can have at most one active loan.",
+      "decision_ref": null
+    },
+    {
+      "id": "I2",
+      "statement": "A Member can be referenced by multiple Loans.",
+      "origin": "explicit",
+      "source": "A member can borrow multiple books",
+      "decision_ref": null
+    },
+    {
+      "id": "I3",
+      "statement": "A Book is currently available exactly when no active Loan references it.",
+      "origin": "derived",
+      "source": "a book can have at most one active loan. ... determine which books are currently available.",
+      "decision_ref": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "Which descriptive fields should Book and Member have?",
+      "context": "The prompt names books and members but states no attributes for them.",
+      "source": "managing books, members and loans.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Book has id and title; Member has id and name.",
+          "consequences": "Model and management operations include these descriptive fields."
+        },
+        {
+          "id": "D1.b",
+          "label": "Book has id, title and author; Member has id, name and email.",
+          "consequences": "Additional descriptive fields appear in management operations and storage."
+        },
+        {
+          "id": "D1.c",
+          "label": "Book and Member have identifiers only.",
+          "consequences": "Only loan relationships and book state are modelled."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "How is an active loan represented and how is closing a loan recorded?",
+      "context": "The prompt refers to active loans and closing loans but does not define a status field, flag or close date.",
+      "source": "a book can have at most one active loan. ... create and close loans",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Loan has a status enumeration with active and closed values; closing sets status to closed.",
+          "consequences": "Queries filter Loan.status and closing updates the status field."
+        },
+        {
+          "id": "D2.b",
+          "label": "Loan has a boolean active flag; closing sets active to false.",
+          "consequences": "Queries filter the boolean flag and no status enum is needed."
+        },
+        {
+          "id": "D2.c",
+          "label": "An active loan has no closed_at timestamp; closing sets closed_at and clears active status, or deletes the loan record.",
+          "consequences": "Loan lifecycle includes a timestamp and the close operation updates or deletes the record."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "Which management operations should exist for books, members and loans beyond creating, closing and listing availability?",
+      "context": "The prompt uses the vague verb managing for books, members and loans without specifying operations.",
+      "source": "managing books, members and loans.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Full create, read, update and delete operations for Book, Member and Loan.",
+          "consequences": "Management shells expand into complete CRUD operation sets."
+        },
+        {
+          "id": "D3.b",
+          "label": "Create and list operations for Book and Member, plus loan creation, closing and availability listing.",
+          "consequences": "No update or delete operations are required for books, members or loans."
+        },
+        {
+          "id": "D3.c",
+          "label": "Only the explicit loan creation, closing and availability operations exist; books and members are managed outside the application.",
+          "consequences": "Book and Member data must be supplied by another mechanism."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How should operations report missing records, loan conflicts and deletes of books or members with loans?",
+      "context": "The prompt requires creating and closing loans and forbids a second active loan but does not define error classes or delete behaviour.",
+      "source": "a book can have at most one active loan.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Reject unknown identifiers, closing non-active loans and conflicting active loans with typed exceptions.",
+          "consequences": "Callers catch exceptions and the at-most-one-active-loan invariant is enforced on create and update."
+        },
+        {
+          "id": "D4.b",
+          "label": "Return status or result objects for conflicts and errors, and cascade delete loans with their book or member.",
+          "consequences": "Callers inspect result status; deletes remove related loan records."
+        },
+        {
+          "id": "D4.c",
+          "label": "Report errors through CLI messages and exit codes and block deleting referenced books or members.",
+          "consequences": "Tests inspect CLI output and referential deletes are rejected."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "Which interface exposes the library application?",
+      "context": "The prompt asks for an application but does not specify CLI, library or network interface.",
+      "source": "Create a Python 3.12 library application managing books, members and loans.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "CLI commands for books, members, loans and availability.",
+          "consequences": "Tests invoke commands and inspect output and exit codes."
+        },
+        {
+          "id": "D5.b",
+          "label": "A Python library API.",
+          "consequences": "Tests call service or repository functions directly."
+        },
+        {
+          "id": "D5.c",
+          "label": "An HTTP API.",
+          "consequences": "Tests send requests and inspect JSON responses."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "How should books, members and loans be persisted across application runs?",
+      "context": "The prompt asks for a library application but names no persistence technology.",
+      "source": "Create a Python 3.12 library application managing books, members and loans.",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "In-memory storage for the process lifetime.",
+          "consequences": "No database schema is needed; data disappears on exit."
+        },
+        {
+          "id": "D6.b",
+          "label": "SQLite database storage.",
+          "consequences": "Tables and foreign keys persist books, members and loans across runs."
+        },
+        {
+          "id": "D6.c",
+          "label": "JSON file storage.",
+          "consequences": "Serialization and load/save logic are required."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a Python 3.12 library application",
+      "meaning": "Provide a library application running on Python 3.12.",
+      "realized_by": [
+        "constraint:C1",
+        "decision:D5",
+        "decision:D6"
+      ],
+      "test": "The application runs on Python 3.12 and exposes the interface from D5 with persistence from D6."
+    },
+    {
+      "id": "O2",
+      "quote": "managing books, members and loans.",
+      "meaning": "Model books, members and loans and expose management operations for them.",
+      "realized_by": [
+        "entity:Book",
+        "entity:Member",
+        "entity:Loan",
+        "operation:manage_books",
+        "operation:manage_members",
+        "operation:manage_loans",
+        "decision:D1",
+        "decision:D3"
+      ],
+      "test": "Model and manage books, members and loans according to the operation scope resolved by D3."
+    },
+    {
+      "id": "O3",
+      "quote": "A member can borrow multiple books",
+      "meaning": "One Member can be associated with multiple Book loans.",
+      "realized_by": [
+        "entity:Loan",
+        "field:Loan.member_id",
+        "relation:Loan->Member",
+        "invariant:I2"
+      ],
+      "test": "Create two active Loans for the same Member and verify both persist."
+    },
+    {
+      "id": "O4",
+      "quote": "but a book can have at most one active loan.",
+      "meaning": "A Book cannot have more than one active Loan at the same time.",
+      "realized_by": [
+        "invariant:I1",
+        "operation:create_loan",
+        "operation:close_loan",
+        "decision:D2",
+        "decision:D4"
+      ],
+      "test": "Create an active Loan for a Book and verify a second active Loan for that Book is rejected until the first is closed."
+    },
+    {
+      "id": "O5",
+      "quote": "create and close loans",
+      "meaning": "Provide operations to create a Loan and close an existing Loan.",
+      "realized_by": [
+        "operation:create_loan",
+        "operation:close_loan",
+        "field:Loan.status",
+        "enum:LoanStatus",
+        "decision:D2",
+        "decision:D4"
+      ],
+      "test": "Create a Loan, close it, and verify its active state ends according to D2."
+    },
+    {
+      "id": "O6",
+      "quote": "determine which books are currently available.",
+      "meaning": "Provide a query returning Books that have no active Loan.",
+      "realized_by": [
+        "operation:list_available_books",
+        "invariant:I3",
+        "entity:Book",
+        "entity:Loan"
+      ],
+      "test": "With one book on active loan and one book with no active loan, the availability query returns only the latter."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: manage books, members and loans in a library application.",
+    "Display/documentation only: create and close loans, enforce at most one active loan per book and list available books."
+  ]
+}

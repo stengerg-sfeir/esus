@@ -1,0 +1,456 @@
+{
+  "prompt_id": "validation/prompt_53",
+  "source_file": "prompts/validation/prompt_53.txt",
+  "prompt": "Create an order management application. Customers can place orders containing products. A customer must not be able to place an order if any product has insufficient stock. When an order is successfully created, the corresponding stock quantities must be decreased.",
+  "model": {
+    "entities": [
+      {
+        "name": "Customer",
+        "origin": "explicit",
+        "source": "Customers can place orders containing products.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name customer fields",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "Product",
+        "origin": "explicit",
+        "source": "Customers can place orders containing products.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name product fields",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "stock_quantity",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "When an order is successfully created, the corresponding stock quantities must be decreased.",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "Order",
+        "origin": "explicit",
+        "source": "Customers can place orders containing products.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "customer_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key for Customers can place orders",
+            "decision_ref": null
+          },
+          {
+            "name": "ordered_at",
+            "type": "datetime",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "orders commonly record a date but the prompt does not require one",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "OrderLine",
+        "origin": "derived",
+        "source": "derived: join entity for orders containing products",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "order_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key for orders containing products",
+            "decision_ref": null
+          },
+          {
+            "name": "product_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key for orders containing products",
+            "decision_ref": null
+          },
+          {
+            "name": "quantity",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "orders contain products; quantity is implied by stock decrease but not explicitly named",
+            "decision_ref": "D1"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Order",
+        "field": "customer_id",
+        "to": "Customer",
+        "cardinality": "many_to_one",
+        "origin": "explicit",
+        "source": "Customers can place orders containing products.",
+        "decision_ref": null
+      },
+      {
+        "from": "OrderLine",
+        "field": "order_id",
+        "to": "Order",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "derived: join entity for orders containing products",
+        "decision_ref": null
+      },
+      {
+        "from": "OrderLine",
+        "field": "product_id",
+        "to": "Product",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "derived: join entity for orders containing products",
+        "decision_ref": null
+      }
+    ],
+    "enums": []
+  },
+  "constraints": [],
+  "operations": [
+    {
+      "name": "manage_orders",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Create an order management application.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Order", "OrderLine", "Product", "Customer"],
+      "writes": ["Order", "OrderLine"]
+    },
+    {
+      "name": "create_order",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Customers can place orders containing products.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "customer_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "items",
+            "type": "list<unknown>",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "Order"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "For every requested product, the requested quantity is less than or equal to available stock",
+          "source": "A customer must not be able to place an order if any product has insufficient stock.",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Order",
+          "op": "create",
+          "fields": {
+            "customer_id": "customer_id"
+          },
+          "decision_ref": "D1"
+        },
+        {
+          "target": "OrderLine",
+          "op": "create",
+          "fields": {
+            "order_id": "order_id",
+            "product_id": "product_id",
+            "quantity": "quantity"
+          },
+          "decision_ref": "D1"
+        },
+        {
+          "target": "Product",
+          "op": "decrement",
+          "fields": {
+            "stock_quantity": "quantity"
+          },
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "Any requested product has insufficient stock",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": ["Customer", "Product", "OrderLine", "Order"],
+      "writes": ["Order", "OrderLine", "Product"]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "A customer cannot place an order if any requested product has insufficient stock.",
+      "origin": "explicit",
+      "source": "A customer must not be able to place an order if any product has insufficient stock.",
+      "decision_ref": "D2"
+    },
+    {
+      "id": "I2",
+      "statement": "Product.stock_quantity is never negative after any order attempt or successful order.",
+      "origin": "derived",
+      "source": "A customer must not be able to place an order if any product has insufficient stock.",
+      "decision_ref": "D2"
+    },
+    {
+      "id": "I3",
+      "statement": "Each successful order creation decreases the stock quantity of every ordered product by the ordered quantity.",
+      "origin": "explicit",
+      "source": "When an order is successfully created, the corresponding stock quantities must be decreased.",
+      "decision_ref": "D2"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What fields and operation details should orders, order lines, customers and products have?",
+      "context": "The prompt requires orders containing products, customers and stock but does not state order line quantities, stock field names or management operation details.",
+      "source": "Customers can place orders containing products.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Customer(id, name), Product(id, name, stock_quantity), Order(id, customer_id) and OrderLine(id, order_id, product_id, quantity) with create, read, update and delete operations for orders.",
+          "consequences": "Orders support multiple products through lines; each line carries a quantity used for stock checks."
+        },
+        {
+          "id": "D1.b",
+          "label": "Order stores an embedded list of product and quantity lines without a separate line entity.",
+          "consequences": "Simpler local model but harder to query per product and less normalized."
+        },
+        {
+          "id": "D1.c",
+          "label": "Single-product orders only with Order(id, customer_id, product_id, quantity).",
+          "consequences": "Orders cannot contain multiple products and the stock rule applies to one product per order."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "How is stock sufficiency evaluated and how are stock quantities changed by orders?",
+      "context": "The prompt forbids orders when any product has insufficient stock and requires decreasing stock on successful creation without defining stock source, reservations or quantity semantics.",
+      "source": "A customer must not be able to place an order if any product has insufficient stock. When an order is successfully created, the corresponding stock quantities must be decreased.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Compare each ordered quantity against Product.stock_quantity before creation and decrement each product stock by the ordered quantity.",
+          "consequences": "All lines must pass the stock check; stock is reduced immediately on creation."
+        },
+        {
+          "id": "D2.b",
+          "label": "Reserve stock at order placement and decrement only when the order is fulfilled.",
+          "consequences": "Adds reservation state and release logic for cancelled orders."
+        },
+        {
+          "id": "D2.c",
+          "label": "Check stock per line sequentially and decrement as each line is processed.",
+          "consequences": "Partial side effects are possible unless wrapped in a transaction."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What error, atomicity and concurrency contract should order creation follow?",
+      "context": "The prompt does not state how insufficient-stock failures are reported or whether multi-line order creation and stock decrements must be all-or-nothing under concurrent requests.",
+      "source": "A customer must not be able to place an order if any product has insufficient stock. When an order is successfully created, the corresponding stock quantities must be decreased.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Atomic transaction: reject the whole order with a dedicated insufficient-stock error if any line fails, leaving stock unchanged, and lock stock records during creation.",
+          "consequences": "Either the order, all lines and all decrements persist together or nothing changes."
+        },
+        {
+          "id": "D3.b",
+          "label": "Atomic transaction with a generic validation error when any line fails.",
+          "consequences": "All-or-nothing persistence holds but error typing is less explicit."
+        },
+        {
+          "id": "D3.c",
+          "label": "Pre-check followed by writes without locking and a validation error when the check fails.",
+          "consequences": "Concurrent orders may race and oversell stock unless externally serialized."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "What interface should the order management application expose?",
+      "context": "The prompt asks for an order management application without naming CLI, API or GUI.",
+      "source": "Create an order management application.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Command-line application with commands for orders, customers and products.",
+          "consequences": "Defines commands, output format and exit codes."
+        },
+        {
+          "id": "D4.b",
+          "label": "Python library or service without a mandatory interface.",
+          "consequences": "Operations are exposed as functions or classes."
+        },
+        {
+          "id": "D4.c",
+          "label": "Small web interface for placing and viewing orders.",
+          "consequences": "Requires web pages, endpoints and interaction tests."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create an order management application.",
+      "meaning": "Deliver an application that manages orders.",
+      "realized_by": [
+        "entity:Order",
+        "operation:manage_orders",
+        "decision:D1",
+        "decision:D4"
+      ],
+      "test": "The application manages orders through the operations and interface settled by D1 and D4."
+    },
+    {
+      "id": "O2",
+      "quote": "Customers can place orders containing products.",
+      "meaning": "Allow customers to place orders that reference one or more products.",
+      "realized_by": [
+        "entity:Customer",
+        "entity:Product",
+        "entity:Order",
+        "entity:OrderLine",
+        "relation:Order->Customer",
+        "relation:OrderLine->Order",
+        "relation:OrderLine->Product",
+        "operation:create_order",
+        "decision:D1"
+      ],
+      "test": "Creating an order with multiple product lines stores the Order and OrderLines and links the Customer according to D1."
+    },
+    {
+      "id": "O3",
+      "quote": "A customer must not be able to place an order if any product has insufficient stock.",
+      "meaning": "Reject order creation whenever any requested product lacks sufficient stock.",
+      "realized_by": [
+        "invariant:I1",
+        "invariant:I2",
+        "operation:create_order",
+        "decision:D2",
+        "decision:D3"
+      ],
+      "test": "Submitting an order where any line exceeds available stock is rejected according to D3 and persists no order, lines or stock changes."
+    },
+    {
+      "id": "O4",
+      "quote": "When an order is successfully created, the corresponding stock quantities must be decreased.",
+      "meaning": "Decrease ordered product stock quantities when order creation succeeds.",
+      "realized_by": [
+        "field:Product.stock_quantity",
+        "invariant:I3",
+        "operation:create_order",
+        "decision:D2"
+      ],
+      "test": "After a successful create_order, each ordered Product.stock_quantity is reduced by the ordered quantity."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: manage customer orders containing products.",
+    "Display/documentation only: reject orders with insufficient stock and decrease stock on successful creation."
+  ]
+}

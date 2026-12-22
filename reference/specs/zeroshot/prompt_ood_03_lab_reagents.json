@@ -1,0 +1,862 @@
+{
+  "prompt_id": "zeroshot/prompt_ood_03_lab_reagents",
+  "source_file": "prompts/zeroshot/prompt_ood_03_lab_reagents.txt",
+  "prompt": "Develop a laboratory reagent and cold-storage management system in Python 3.12.\n\n1. Domain Entities:\n   - StorageUnit: id, unit_code (unique), target_temp_celsius (float), max_vials (int).\n   - ReagentBatch: id, lot_number (unique), chemical_name, unit_cost (float), internal_transfer_price (float), vial_count (int), min_temp_celsius (float), max_temp_celsius (float), storage_unit_id.\n   - ExperimentAllocation: id, batch_id, researcher_email, vials_allocated (int), status (pending, approved, consumed).\n\n2. Business Invariants:\n   - Internal transfer price must always be strictly greater than unit cost (`InvalidTransferPricingError`).\n   - Total vials across all batches stored in a StorageUnit cannot exceed `max_vials` (`StorageCapacityExceededError`).\n   - A batch can only be assigned to a StorageUnit whose `target_temp_celsius` lies between the batch's `min_temp_celsius` and `max_temp_celsius` inclusive (`TemperatureIncompatibleError`).\n   - Allocating vials decreases `vial_count` on approval and cannot drop `vial_count` below zero (`InsufficientReagentError`).\n   - A StorageUnit cannot be removed if any ReagentBatch is currently assigned to it.",
+  "model": {
+    "entities": [
+      {
+        "name": "StorageUnit",
+        "origin": "explicit",
+        "source": "StorageUnit: id, unit_code (unique), target_temp_celsius (float), max_vials (int).",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "unit_code",
+            "type": "string",
+            "required": true,
+            "unique": true,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "StorageUnit: id, unit_code (unique), target_temp_celsius (float), max_vials (int).",
+            "decision_ref": null
+          },
+          {
+            "name": "target_temp_celsius",
+            "type": "float",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "StorageUnit: id, unit_code (unique), target_temp_celsius (float), max_vials (int).",
+            "decision_ref": null
+          },
+          {
+            "name": "max_vials",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "StorageUnit: id, unit_code (unique), target_temp_celsius (float), max_vials (int).",
+            "decision_ref": null
+          }
+        ]
+      },
+      {
+        "name": "ReagentBatch",
+        "origin": "explicit",
+        "source": "ReagentBatch: id, lot_number (unique), chemical_name, unit_cost (float), internal_transfer_price (float), vial_count (int), min_temp_celsius (float), max_temp_celsius (float), storage_unit_id.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "lot_number",
+            "type": "string",
+            "required": true,
+            "unique": true,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "ReagentBatch: id, lot_number (unique), chemical_name, unit_cost (float), internal_transfer_price (float), vial_count (int), min_temp_celsius (float), max_temp_celsius (float), storage_unit_id.",
+            "decision_ref": null
+          },
+          {
+            "name": "chemical_name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "ReagentBatch: id, lot_number (unique), chemical_name, unit_cost (float), internal_transfer_price (float), vial_count (int), min_temp_celsius (float), max_temp_celsius (float), storage_unit_id.",
+            "decision_ref": null
+          },
+          {
+            "name": "unit_cost",
+            "type": "float",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "ReagentBatch: id, lot_number (unique), chemical_name, unit_cost (float), internal_transfer_price (float), vial_count (int), min_temp_celsius (float), max_temp_celsius (float), storage_unit_id.",
+            "decision_ref": null
+          },
+          {
+            "name": "internal_transfer_price",
+            "type": "float",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "ReagentBatch: id, lot_number (unique), chemical_name, unit_cost (float), internal_transfer_price (float), vial_count (int), min_temp_celsius (float), max_temp_celsius (float), storage_unit_id.",
+            "decision_ref": null
+          },
+          {
+            "name": "vial_count",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "ReagentBatch: id, lot_number (unique), chemical_name, unit_cost (float), internal_transfer_price (float), vial_count (int), min_temp_celsius (float), max_temp_celsius (float), storage_unit_id.",
+            "decision_ref": null
+          },
+          {
+            "name": "min_temp_celsius",
+            "type": "float",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "ReagentBatch: id, lot_number (unique), chemical_name, unit_cost (float), internal_transfer_price (float), vial_count (int), min_temp_celsius (float), max_temp_celsius (float), storage_unit_id.",
+            "decision_ref": null
+          },
+          {
+            "name": "max_temp_celsius",
+            "type": "float",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "ReagentBatch: id, lot_number (unique), chemical_name, unit_cost (float), internal_transfer_price (float), vial_count (int), min_temp_celsius (float), max_temp_celsius (float), storage_unit_id.",
+            "decision_ref": null
+          },
+          {
+            "name": "storage_unit_id",
+            "type": "int",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "ReagentBatch: id, lot_number (unique), chemical_name, unit_cost (float), internal_transfer_price (float), vial_count (int), min_temp_celsius (float), max_temp_celsius (float), storage_unit_id.",
+            "decision_ref": "D3"
+          }
+        ]
+      },
+      {
+        "name": "ExperimentAllocation",
+        "origin": "explicit",
+        "source": "ExperimentAllocation: id, batch_id, researcher_email, vials_allocated (int), status (pending, approved, consumed).",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "batch_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key linking an allocation to its reagent batch",
+            "decision_ref": null
+          },
+          {
+            "name": "researcher_email",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "ExperimentAllocation: id, batch_id, researcher_email, vials_allocated (int), status (pending, approved, consumed).",
+            "decision_ref": null
+          },
+          {
+            "name": "vials_allocated",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "ExperimentAllocation: id, batch_id, researcher_email, vials_allocated (int), status (pending, approved, consumed).",
+            "decision_ref": null
+          },
+          {
+            "name": "status",
+            "type": "enum:AllocationStatus",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "explicit",
+            "source": "ExperimentAllocation: id, batch_id, researcher_email, vials_allocated (int), status (pending, approved, consumed).",
+            "decision_ref": null
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "ReagentBatch",
+        "field": "storage_unit_id",
+        "to": "StorageUnit",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "derived: ReagentBatch includes storage_unit_id and is assigned to a StorageUnit",
+        "decision_ref": null
+      },
+      {
+        "from": "ExperimentAllocation",
+        "field": "batch_id",
+        "to": "ReagentBatch",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "derived: ExperimentAllocation includes batch_id",
+        "decision_ref": null
+      }
+    ],
+    "enums": [
+      {
+        "name": "AllocationStatus",
+        "entity": "ExperimentAllocation",
+        "field": "status",
+        "values": [
+          "pending",
+          "approved",
+          "consumed"
+        ],
+        "origin": "explicit",
+        "source": "ExperimentAllocation: id, batch_id, researcher_email, vials_allocated (int), status (pending, approved, consumed).",
+        "decision_ref": null
+      }
+    ]
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "The management system is implemented in Python 3.12.",
+      "origin": "explicit",
+      "source": "Develop a laboratory reagent and cold-storage management system in Python 3.12.",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "manage_storage_units",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Develop a laboratory reagent and cold-storage management system in Python 3.12.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "storage_unit_command",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D3"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "StorageUnit"
+      ],
+      "writes": [
+        "StorageUnit"
+      ]
+    },
+    {
+      "name": "manage_reagent_batches",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Develop a laboratory reagent and cold-storage management system in Python 3.12.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "reagent_batch_command",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D3"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "ReagentBatch.internal_transfer_price is strictly greater than ReagentBatch.unit_cost",
+          "source": "Internal transfer price must always be strictly greater than unit cost (`InvalidTransferPricingError`).",
+          "decision_ref": "D4"
+        }
+      ],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "internal_transfer_price is less than or equal to unit_cost",
+          "behavior": "reject",
+          "error_name": "InvalidTransferPricingError",
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "ReagentBatch"
+      ],
+      "writes": [
+        "ReagentBatch"
+      ]
+    },
+    {
+      "name": "manage_experiment_allocations",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Develop a laboratory reagent and cold-storage management system in Python 3.12.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "allocation_command",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D3"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "allocation request is invalid or references a missing batch",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "ExperimentAllocation",
+        "ReagentBatch"
+      ],
+      "writes": [
+        "ExperimentAllocation"
+      ]
+    },
+    {
+      "name": "assign_batch_to_storage_unit",
+      "kind": "command",
+      "origin": "derived",
+      "source": "A batch can only be assigned to a StorageUnit whose `target_temp_celsius` lies between the batch's `min_temp_celsius` and `max_temp_celsius` inclusive (`TemperatureIncompatibleError`).",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "batch_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "storage_unit_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "ReagentBatch and StorageUnit exist",
+          "source": "A batch can only be assigned to a StorageUnit whose `target_temp_celsius` lies between the batch's `min_temp_celsius` and `max_temp_celsius` inclusive (`TemperatureIncompatibleError`).",
+          "decision_ref": "D4"
+        },
+        {
+          "id": "P2",
+          "condition": "StorageUnit.target_temp_celsius is between ReagentBatch.min_temp_celsius and ReagentBatch.max_temp_celsius inclusive",
+          "source": "A batch can only be assigned to a StorageUnit whose `target_temp_celsius` lies between the batch's `min_temp_celsius` and `max_temp_celsius` inclusive (`TemperatureIncompatibleError`).",
+          "decision_ref": null
+        },
+        {
+          "id": "P3",
+          "condition": "Total vials across batches assigned to the StorageUnit plus this batch's vial_count does not exceed StorageUnit.max_vials",
+          "source": "Total vials across all batches stored in a StorageUnit cannot exceed `max_vials` (`StorageCapacityExceededError`).",
+          "decision_ref": null
+        }
+      ],
+      "effects": [
+        {
+          "target": "ReagentBatch",
+          "op": "set",
+          "fields": {
+            "storage_unit_id": "storage_unit_id"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "storage unit temperature is outside the batch range",
+          "behavior": "reject",
+          "error_name": "TemperatureIncompatibleError",
+          "decision_ref": null
+        },
+        {
+          "id": "E2",
+          "when": "storage unit capacity would be exceeded",
+          "behavior": "reject",
+          "error_name": "StorageCapacityExceededError",
+          "decision_ref": null
+        },
+        {
+          "id": "E3",
+          "when": "batch or storage unit does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "ReagentBatch",
+        "StorageUnit"
+      ],
+      "writes": [
+        "ReagentBatch"
+      ]
+    },
+    {
+      "name": "approve_allocation",
+      "kind": "command",
+      "origin": "derived",
+      "source": "Allocating vials decreases `vial_count` on approval and cannot drop `vial_count` below zero (`InsufficientReagentError`).",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "allocation_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "ExperimentAllocation exists and is in a state that can be approved",
+          "source": "Allocating vials decreases `vial_count` on approval and cannot drop `vial_count` below zero (`InsufficientReagentError`).",
+          "decision_ref": "D3"
+        },
+        {
+          "id": "P2",
+          "condition": "ReagentBatch.vial_count is at least ExperimentAllocation.vials_allocated",
+          "source": "Allocating vials decreases `vial_count` on approval and cannot drop `vial_count` below zero (`InsufficientReagentError`).",
+          "decision_ref": null
+        }
+      ],
+      "effects": [
+        {
+          "target": "ExperimentAllocation",
+          "op": "set",
+          "fields": {
+            "status": "approved"
+          },
+          "decision_ref": "D3"
+        },
+        {
+          "target": "ReagentBatch",
+          "op": "decrement",
+          "fields": {
+            "vial_count": "vials_allocated"
+          },
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "batch vial_count is less than vials_allocated",
+          "behavior": "reject",
+          "error_name": "InsufficientReagentError",
+          "decision_ref": null
+        },
+        {
+          "id": "E2",
+          "when": "allocation does not exist or is not approvable",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "ExperimentAllocation",
+        "ReagentBatch"
+      ],
+      "writes": [
+        "ExperimentAllocation",
+        "ReagentBatch"
+      ]
+    },
+    {
+      "name": "remove_storage_unit",
+      "kind": "command",
+      "origin": "derived",
+      "source": "A StorageUnit cannot be removed if any ReagentBatch is currently assigned to it.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "storage_unit_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "No ReagentBatch has storage_unit_id equal to the storage unit being removed",
+          "source": "A StorageUnit cannot be removed if any ReagentBatch is currently assigned to it.",
+          "decision_ref": null
+        }
+      ],
+      "effects": [
+        {
+          "target": "StorageUnit",
+          "op": "delete",
+          "fields": {},
+          "decision_ref": null
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "one or more ReagentBatch records are assigned to the StorageUnit",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "ReagentBatch",
+        "StorageUnit"
+      ],
+      "writes": [
+        "StorageUnit"
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "ReagentBatch.internal_transfer_price is strictly greater than ReagentBatch.unit_cost in every state; violation raises InvalidTransferPricingError.",
+      "origin": "explicit",
+      "source": "Internal transfer price must always be strictly greater than unit cost (`InvalidTransferPricingError`).",
+      "decision_ref": null
+    },
+    {
+      "id": "I2",
+      "statement": "For every StorageUnit, the total vial_count across all ReagentBatch records stored in it is at most StorageUnit.max_vials; violation raises StorageCapacityExceededError.",
+      "origin": "explicit",
+      "source": "Total vials across all batches stored in a StorageUnit cannot exceed `max_vials` (`StorageCapacityExceededError`).",
+      "decision_ref": null
+    },
+    {
+      "id": "I3",
+      "statement": "A ReagentBatch is assigned only to a StorageUnit whose target_temp_celsius is between the batch's min_temp_celsius and max_temp_celsius inclusive; violation raises TemperatureIncompatibleError.",
+      "origin": "explicit",
+      "source": "A batch can only be assigned to a StorageUnit whose `target_temp_celsius` lies between the batch's `min_temp_celsius` and `max_temp_celsius` inclusive (`TemperatureIncompatibleError`).",
+      "decision_ref": null
+    },
+    {
+      "id": "I4",
+      "statement": "Approving an allocation decreases the batch's vial_count by vials_allocated and vial_count never drops below zero; violation raises InsufficientReagentError.",
+      "origin": "explicit",
+      "source": "Allocating vials decreases `vial_count` on approval and cannot drop `vial_count` below zero (`InsufficientReagentError`).",
+      "decision_ref": null
+    },
+    {
+      "id": "I5",
+      "statement": "A StorageUnit cannot be removed while any ReagentBatch is assigned to it.",
+      "origin": "explicit",
+      "source": "A StorageUnit cannot be removed if any ReagentBatch is currently assigned to it.",
+      "decision_ref": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What interface should the laboratory management system expose?",
+      "context": "The prompt specifies Python 3.12 but does not state whether the system is a CLI, GUI, web application, or library.",
+      "source": "Develop a laboratory reagent and cold-storage management system in Python 3.12.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Expose a command-line interface for managing storage units, batches, and allocations.",
+          "consequences": "Commands, arguments, output format, and exit codes become part of the contract."
+        },
+        {
+          "id": "D1.b",
+          "label": "Expose a Python library or service API without a CLI.",
+          "consequences": "Operations are called as Python methods and tested directly."
+        },
+        {
+          "id": "D1.c",
+          "label": "Expose a desktop or web GUI for laboratory staff.",
+          "consequences": "Screens, forms, and UI-level validation are required and tested."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "Which persistence mechanism should store laboratory data?",
+      "context": "The prompt describes entities and invariants but does not mention storage technology or persistence.",
+      "source": "Develop a laboratory reagent and cold-storage management system in Python 3.12.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Persist data in SQLite with constraints and transactions.",
+          "consequences": "The system defines a relational schema and enforces capacity and allocation updates transactionally."
+        },
+        {
+          "id": "D2.b",
+          "label": "Persist data in JSON or CSV files.",
+          "consequences": "The system serializes records and checks invariants before writing files."
+        },
+        {
+          "id": "D2.c",
+          "label": "Keep data in memory for the process lifetime.",
+          "consequences": "Data resets on restart and no storage layer is required."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What management operations and allocation lifecycle rules apply to the entities?",
+      "context": "The prompt lists entities and invariants but does not define CRUD operations, assignment workflow, or how pending, approved, and consumed allocations transition.",
+      "source": "Develop a laboratory reagent and cold-storage management system in Python 3.12.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Provide full CRUD for storage units and batches plus allocation creation, approval, and consumption commands.",
+          "consequences": "Each entity has maintenance commands and allocation status transitions follow an explicit workflow."
+        },
+        {
+          "id": "D3.b",
+          "label": "Provide creation and query operations plus assignment and approval commands, without deleting batches or allocations.",
+          "consequences": "Lifecycle focuses on creating records, assigning storage, and approving allocations."
+        },
+        {
+          "id": "D3.c",
+          "label": "Provide event-driven updates where batches and allocations are imported and approved by external actions.",
+          "consequences": "The system exposes event handlers or import commands and tracks transitions from external inputs."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How should errors be defined and when should invariant validation occur for cases without named errors?",
+      "context": "Four named error classes are given for specific invariants, but storage removal, missing references, allocation state transitions, and validation timing are not specified.",
+      "source": "A StorageUnit cannot be removed if any ReagentBatch is currently assigned to it.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Raise dedicated domain exceptions for every failure, reusing the four named errors where specified and adding named errors for the rest.",
+          "consequences": "All failure paths have explicit exception classes and validation occurs in service operations."
+        },
+        {
+          "id": "D4.b",
+          "label": "Use the four named errors for their stated invariants and generic exceptions for all other failures.",
+          "consequences": "Only specified invariants have dedicated exceptions; remaining failures use ValueError or LookupError."
+        },
+        {
+          "id": "D4.c",
+          "label": "Return result objects or error codes for all failures while keeping the named error names as informational codes.",
+          "consequences": "Operations return outcome values and callers inspect failure codes rather than catching exceptions."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "What atomicity and concurrency control applies to assignment and allocation approval?",
+      "context": "Assignment checks temperature and capacity and approval updates allocation and batch vial counts but the prompt does not specify transaction or locking behavior.",
+      "source": "Allocating vials decreases `vial_count` on approval and cannot drop `vial_count` below zero (`InsufficientReagentError`).",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Execute each multi-check operation in a single transaction with capacity and vial counts protected from concurrent changes.",
+          "consequences": "Checks and writes commit atomically and concurrent requests cannot violate invariants."
+        },
+        {
+          "id": "D5.b",
+          "label": "Use optimistic version checks and retry conflicts on batches and storage units.",
+          "consequences": "Concurrent updates retry on version mismatch and entities carry version fields."
+        },
+        {
+          "id": "D5.c",
+          "label": "Serialize operations in a single process without database transactions.",
+          "consequences": "Invariants hold within one process; concurrent processes could still violate them."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Develop a laboratory reagent and cold-storage management system in Python 3.12.",
+      "meaning": "Deliver a Python 3.12 management system for laboratory reagents and cold storage.",
+      "realized_by": [
+        "constraint:C1",
+        "entity:StorageUnit",
+        "entity:ReagentBatch",
+        "entity:ExperimentAllocation",
+        "operation:manage_storage_units",
+        "operation:manage_reagent_batches",
+        "operation:manage_experiment_allocations",
+        "decision:D1",
+        "decision:D2",
+        "decision:D3"
+      ],
+      "test": "Start the system under Python 3.12 and exercise management operations for each entity."
+    },
+    {
+      "id": "O2",
+      "quote": "StorageUnit: id, unit_code (unique), target_temp_celsius (float), max_vials (int).",
+      "meaning": "Model StorageUnit with id, unique unit_code, float target temperature, and int max_vials.",
+      "realized_by": [
+        "entity:StorageUnit",
+        "field:StorageUnit.id",
+        "field:StorageUnit.unit_code",
+        "field:StorageUnit.target_temp_celsius",
+        "field:StorageUnit.max_vials"
+      ],
+      "test": "Create a StorageUnit and verify each declared field is stored with its required constraints."
+    },
+    {
+      "id": "O3",
+      "quote": "ReagentBatch: id, lot_number (unique), chemical_name, unit_cost (float), internal_transfer_price (float), vial_count (int), min_temp_celsius (float), max_temp_celsius (float), storage_unit_id.",
+      "meaning": "Model ReagentBatch with all listed fields, unique lot_number, typed numeric values, and a storage_unit_id reference.",
+      "realized_by": [
+        "entity:ReagentBatch",
+        "field:ReagentBatch.id",
+        "field:ReagentBatch.lot_number",
+        "field:ReagentBatch.chemical_name",
+        "field:ReagentBatch.unit_cost",
+        "field:ReagentBatch.internal_transfer_price",
+        "field:ReagentBatch.vial_count",
+        "field:ReagentBatch.min_temp_celsius",
+        "field:ReagentBatch.max_temp_celsius",
+        "field:ReagentBatch.storage_unit_id",
+        "relation:ReagentBatch->StorageUnit"
+      ],
+      "test": "Create a ReagentBatch with all fields and verify lot uniqueness and storage_unit_id linkage."
+    },
+    {
+      "id": "O4",
+      "quote": "ExperimentAllocation: id, batch_id, researcher_email, vials_allocated (int), status (pending, approved, consumed).",
+      "meaning": "Model ExperimentAllocation with the listed fields and status values pending, approved, and consumed.",
+      "realized_by": [
+        "entity:ExperimentAllocation",
+        "field:ExperimentAllocation.id",
+        "field:ExperimentAllocation.batch_id",
+        "field:ExperimentAllocation.researcher_email",
+        "field:ExperimentAllocation.vials_allocated",
+        "field:ExperimentAllocation.status",
+        "enum:AllocationStatus",
+        "relation:ExperimentAllocation->ReagentBatch"
+      ],
+      "test": "Create allocations linked to a batch and verify status and vials_allocated values are stored and constrained to allowed states."
+    },
+    {
+      "id": "O5",
+      "quote": "Internal transfer price must always be strictly greater than unit cost (`InvalidTransferPricingError`).",
+      "meaning": "Enforce internal_transfer_price greater than unit_cost and raise InvalidTransferPricingError on violation.",
+      "realized_by": [
+        "invariant:I1",
+        "operation:manage_reagent_batches",
+        "decision:D4"
+      ],
+      "test": "Create or update a batch with internal_transfer_price less than or equal to unit_cost and verify InvalidTransferPricingError is raised."
+    },
+    {
+      "id": "O6",
+      "quote": "Total vials across all batches stored in a StorageUnit cannot exceed `max_vials` (`StorageCapacityExceededError`).",
+      "meaning": "Enforce that the sum of batch vial_count values assigned to a storage unit does not exceed max_vials and raise StorageCapacityExceededError on violation.",
+      "realized_by": [
+        "invariant:I2",
+        "operation:assign_batch_to_storage_unit",
+        "field:StorageUnit.max_vials"
+      ],
+      "test": "Assign batches whose total vials exceed max_vials and verify StorageCapacityExceededError is raised and no over-capacity assignment persists."
+    },
+    {
+      "id": "O7",
+      "quote": "A batch can only be assigned to a StorageUnit whose `target_temp_celsius` lies between the batch's `min_temp_celsius` and `max_temp_celsius` inclusive (`TemperatureIncompatibleError`).",
+      "meaning": "Restrict batch assignment to storage units within the batch temperature range inclusive and raise TemperatureIncompatibleError otherwise.",
+      "realized_by": [
+        "invariant:I3",
+        "operation:assign_batch_to_storage_unit",
+        "field:StorageUnit.target_temp_celsius",
+        "field:ReagentBatch.min_temp_celsius",
+        "field:ReagentBatch.max_temp_celsius"
+      ],
+      "test": "Test temperatures below, at, inside, at the upper bound, and above the batch range and verify only inclusive-range assignments succeed."
+    },
+    {
+      "id": "O8",
+      "quote": "Allocating vials decreases `vial_count` on approval and cannot drop `vial_count` below zero (`InsufficientReagentError`).",
+      "meaning": "Approving an allocation decreases batch vial_count by vials_allocated, blocks negative counts, and raises InsufficientReagentError when stock is insufficient.",
+      "realized_by": [
+        "invariant:I4",
+        "operation:approve_allocation",
+        "field:ReagentBatch.vial_count",
+        "field:ExperimentAllocation.vials_allocated",
+        "decision:D5"
+      ],
+      "test": "Approve a valid allocation and verify vial_count decreases by vials_allocated; request more than available and verify InsufficientReagentError is raised."
+    },
+    {
+      "id": "O9",
+      "quote": "A StorageUnit cannot be removed if any ReagentBatch is currently assigned to it.",
+      "meaning": "Reject removal of a storage unit that still has assigned reagent batches.",
+      "realized_by": [
+        "invariant:I5",
+        "operation:remove_storage_unit",
+        "decision:D4"
+      ],
+      "test": "Assign a batch to a storage unit, attempt removal, and verify it is rejected; after unassignment verify removal succeeds if supported."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: manage storage units, reagent batches, and experiment allocations in Python 3.12.",
+    "Display/documentation only: enforce transfer pricing, storage capacity, temperature compatibility, and vial availability invariants.",
+    "Display/documentation only: decrease batch vials on allocation approval and prevent removing storage units with assigned batches."
+  ]
+}

@@ -1,0 +1,407 @@
+{
+  "prompt_id": "validation/prompt_50",
+  "source_file": "prompts/validation/prompt_50.txt",
+  "prompt": "Create a small application for managing events. People should be able to create events and register for them. The application should prevent registrations when an event is full.",
+  "model": {
+    "entities": [
+      {
+        "name": "Event",
+        "origin": "explicit",
+        "source": "People should be able to create events and register for them.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name event fields",
+            "decision_ref": "D1"
+          },
+          {
+            "name": "capacity",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prevent registrations when an event is full; capacity is not explicitly named",
+            "decision_ref": "D2"
+          }
+        ]
+      },
+      {
+        "name": "Person",
+        "origin": "explicit",
+        "source": "People should be able to create events and register for them.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "prompt does not name person fields",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "Registration",
+        "origin": "derived",
+        "source": "derived: join entity for people registering for events",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "event_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key for the event registration relation",
+            "decision_ref": null
+          },
+          {
+            "name": "person_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key for the event registration relation",
+            "decision_ref": null
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Registration",
+        "field": "event_id",
+        "to": "Event",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "derived: join entity for people registering for events",
+        "decision_ref": null
+      },
+      {
+        "from": "Registration",
+        "field": "person_id",
+        "to": "Person",
+        "cardinality": "many_to_one",
+        "origin": "derived",
+        "source": "derived: join entity for people registering for events",
+        "decision_ref": null
+      }
+    ],
+    "enums": []
+  },
+  "constraints": [],
+  "operations": [
+    {
+      "name": "manage_events",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Create a small application for managing events.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": ["Event"],
+      "writes": ["Event"]
+    },
+    {
+      "name": "create_event",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "People should be able to create events",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "capacity",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "Event"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "Event",
+          "op": "create",
+          "fields": {
+            "name": "name",
+            "capacity": "capacity"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": ["Event"]
+    },
+    {
+      "name": "register_for_event",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "People should be able to create events and register for them.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "event_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          },
+          {
+            "name": "person_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "Registration"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The event is not full according to the capacity rule settled by D2",
+          "source": "The application should prevent registrations when an event is full.",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Registration",
+          "op": "create",
+          "fields": {
+            "event_id": "event_id",
+            "person_id": "person_id"
+          },
+          "decision_ref": "D1"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "The event is full according to D2",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": ["Event", "Registration"],
+      "writes": ["Registration"]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "The number of Registrations for an Event must not exceed the Event capacity.",
+      "origin": "explicit",
+      "source": "The application should prevent registrations when an event is full.",
+      "decision_ref": "D2"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What fields and management operations should events, people and registrations expose?",
+      "context": "The prompt names events and people registering for them but does not define fields beyond capacity-related concepts or generic event management operations.",
+      "source": "People should be able to create events and register for them.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Event(id, name, capacity), Person(id, name) and Registration(id, event_id, person_id) with CRUD operations for events and people.",
+          "consequences": "Registrations are stored as a join entity with a pair of event and person."
+        },
+        {
+          "id": "D1.b",
+          "label": "Events also store dates, location and description, and people store contact details.",
+          "consequences": "Adds fields and validation for scheduling and contact data."
+        },
+        {
+          "id": "D1.c",
+          "label": "People are identified only by name during registration without a Person entity.",
+          "consequences": "Simpler model but duplicate names and registration history are harder to manage."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "How are event capacity and fullness defined?",
+      "context": "The prompt says registrations must be prevented when an event is full but does not explicitly define a capacity field or whether capacity can be changed or unlimited.",
+      "source": "The application should prevent registrations when an event is full.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Event stores a fixed integer capacity and full means registration count equals capacity.",
+          "consequences": "Registrations check the count against the stored capacity and reject when equal."
+        },
+        {
+          "id": "D2.b",
+          "label": "Capacity can be changed after creation and fullness is evaluated against the current capacity.",
+          "consequences": "Reducing capacity below current registrations requires rules for existing registrations."
+        },
+        {
+          "id": "D2.c",
+          "label": "Events may have unlimited capacity represented by a missing or nullable capacity.",
+          "consequences": "Fullness check is skipped when capacity is absent."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What happens when a registration is attempted for a full event, and how are concurrent registrations handled?",
+      "context": "The prompt requires preventing registrations when full but does not specify the error contract, waitlist behavior or concurrency control.",
+      "source": "The application should prevent registrations when an event is full.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Reject the registration with a dedicated full-event error and keep the count unchanged, with an atomic check and insert under concurrent requests.",
+          "consequences": "Callers receive a named error; the check and insert execute atomically."
+        },
+        {
+          "id": "D3.b",
+          "label": "Reject or place the person on a waitlist when full.",
+          "consequences": "Adds waitlist state and promotion rules when spots open."
+        },
+        {
+          "id": "D3.c",
+          "label": "Reject with a generic validation error without explicit concurrency control.",
+          "consequences": "Simpler error handling with less explicit test contract and possible races."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "What interface and error handling should the event application expose?",
+      "context": "The prompt asks for a small application without specifying CLI, API, GUI or general validation behavior.",
+      "source": "Create a small application for managing events.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Command-line application with commands for events and registrations.",
+          "consequences": "Defines commands, output format and exit codes."
+        },
+        {
+          "id": "D4.b",
+          "label": "Python library or service without a mandatory interface.",
+          "consequences": "Operations are exposed as functions or classes."
+        },
+        {
+          "id": "D4.c",
+          "label": "Small web interface for creating events and registering.",
+          "consequences": "Requires web pages, endpoints and interaction tests."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a small application for managing events.",
+      "meaning": "Deliver a small application that manages events.",
+      "realized_by": [
+        "entity:Event",
+        "operation:manage_events",
+        "decision:D1",
+        "decision:D4"
+      ],
+      "test": "The application manages events through the operations and interface settled by D1 and D4."
+    },
+    {
+      "id": "O2",
+      "quote": "People should be able to create events",
+      "meaning": "Provide an operation that creates an event.",
+      "realized_by": [
+        "operation:create_event",
+        "entity:Event",
+        "decision:D1"
+      ],
+      "test": "Calling create_event stores an event with the fields settled by D1 and returns it."
+    },
+    {
+      "id": "O3",
+      "quote": "register for them",
+      "meaning": "People can register for events through a registration relation.",
+      "realized_by": [
+        "operation:register_for_event",
+        "entity:Person",
+        "entity:Registration",
+        "relation:Registration->Event",
+        "relation:Registration->Person",
+        "decision:D1",
+        "decision:D3"
+      ],
+      "test": "Calling register_for_event with a person and an event creates a Registration when allowed."
+    },
+    {
+      "id": "O4",
+      "quote": "The application should prevent registrations when an event is full.",
+      "meaning": "Reject registrations once an event reaches its full capacity.",
+      "realized_by": [
+        "operation:register_for_event",
+        "invariant:I1",
+        "field:Event.capacity",
+        "decision:D2",
+        "decision:D3"
+      ],
+      "test": "With an event at capacity, register_for_event rejects the request with the behavior settled by D3 and no extra Registration is stored."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: provide a small application to manage events.",
+    "Display/documentation only: let people create events and register for them.",
+    "Display/documentation only: prevent registrations when an event is full."
+  ]
+}

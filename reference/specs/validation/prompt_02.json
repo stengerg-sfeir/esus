@@ -1,0 +1,407 @@
+{
+  "prompt_id": "validation/prompt_02",
+  "source_file": "prompts/validation/prompt_02.txt",
+  "prompt": "Create a Python 3.12 CLI calculator. It must support addition, subtraction, multiplication and division of two numbers. Display the result on the command line. Division by zero must produce a clear error message.",
+  "model": {
+    "entities": [],
+    "relations": [],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "The calculator runs on Python 3.12.",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 CLI calculator.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "interface",
+      "statement": "Expose a CLI calculator.",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 CLI calculator.",
+      "decision_ref": null
+    },
+    {
+      "id": "C3",
+      "kind": "interface",
+      "statement": "Display the calculation result on the command line.",
+      "origin": "explicit",
+      "source": "Display the result on the command line.",
+      "decision_ref": null
+    },
+    {
+      "id": "C4",
+      "kind": "interface",
+      "statement": "Division by zero produces a clear error message.",
+      "origin": "explicit",
+      "source": "Division by zero must produce a clear error message.",
+      "decision_ref": "D3"
+    }
+  ],
+  "operations": [
+    {
+      "name": "add_numbers",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "It must support addition, subtraction, multiplication and division of two numbers.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "left",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "right",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "stdout",
+          "op": "set",
+          "fields": {
+            "result": "left + right"
+          },
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "an operand or operator argument is invalid or missing",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "stdout"
+      ]
+    },
+    {
+      "name": "subtract_numbers",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "It must support addition, subtraction, multiplication and division of two numbers.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "left",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "right",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "stdout",
+          "op": "set",
+          "fields": {
+            "result": "left - right"
+          },
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "an operand or operator argument is invalid or missing",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "stdout"
+      ]
+    },
+    {
+      "name": "multiply_numbers",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "It must support addition, subtraction, multiplication and division of two numbers.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "left",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "right",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "stdout",
+          "op": "set",
+          "fields": {
+            "result": "left * right"
+          },
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "an operand or operator argument is invalid or missing",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "stdout"
+      ]
+    },
+    {
+      "name": "divide_numbers",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "It must support addition, subtraction, multiplication and division of two numbers.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "left",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "right",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "The divisor right is not zero.",
+          "source": "Division by zero must produce a clear error message.",
+          "decision_ref": null
+        }
+      ],
+      "effects": [
+        {
+          "target": "stdout",
+          "op": "set",
+          "fields": {
+            "result": "left / right"
+          },
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "right equals zero",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        },
+        {
+          "id": "E2",
+          "when": "an operand or operator argument is invalid or missing",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "stdout"
+      ]
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What numeric type and precision should calculator operands and results use?",
+      "context": "The prompt says division of two numbers without specifying integers, floating point, or decimal precision and handling of non-integer quotients.",
+      "source": "It must support addition, subtraction, multiplication and division of two numbers.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Integer operands and results, with an explicit rule for integer or exact division.",
+          "consequences": "Non-integer quotients require a chosen behavior such as floor, truncation, or rejection."
+        },
+        {
+          "id": "D1.b",
+          "label": "Floating-point operands and results.",
+          "consequences": "Binary floating-point rounding affects displayed comparisons and division edge cases."
+        },
+        {
+          "id": "D1.c",
+          "label": "Decimal arithmetic with defined precision and rounding.",
+          "consequences": "Exact decimal behavior requires conversion and result formatting rules."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "What CLI syntax and output presentation should the calculator expose?",
+      "context": "The prompt requires a CLI calculator displaying results but does not specify command syntax, operator selection, interactive versus one-shot mode, or result formatting.",
+      "source": "Create a Python 3.12 CLI calculator.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Single-invocation command with two positional numbers and an operator argument or flag, printing one result line.",
+          "consequences": "Each run is stateless; tests invoke the CLI or its calculator entry function once per operation."
+        },
+        {
+          "id": "D2.b",
+          "label": "Four subcommands add, subtract, multiply, divide, each accepting two positional numbers and printing a formatted result.",
+          "consequences": "Command names map directly to operations; list formatting and argument parsing are per subcommand."
+        },
+        {
+          "id": "D2.c",
+          "label": "Interactive calculator session reading expressions until exit, plus an optional one-shot mode.",
+          "consequences": "Requires session loop and input parsing; tests drive stdin and stdout."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What exact error contract applies to division by zero?",
+      "context": "The prompt requires a clear error message for division by zero but does not define wording, exit status, output stream, or exception type.",
+      "source": "Division by zero must produce a clear error message.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Print a clear division-by-zero message to stderr, print no numeric result, and exit non-zero.",
+          "consequences": "Tests assert stderr message and non-zero exit status."
+        },
+        {
+          "id": "D3.b",
+          "label": "Print the error message to stdout and exit non-zero (or raise a validation error in library calls).",
+          "consequences": "Message and result share stdout; tests check output text and exit status."
+        },
+        {
+          "id": "D3.c",
+          "label": "Raise a dedicated division-by-zero exception from calculator logic and catch it at the CLI boundary to print a message and return a non-zero status.",
+          "consequences": "Introduces an explicit error type not named in the prompt and separates library and CLI behavior."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "How should invalid, missing, or non-numeric CLI arguments be handled?",
+      "context": "The calculator needs two numbers and an operation, but the prompt does not define input parsing or validation errors.",
+      "source": "It must support addition, subtraction, multiplication and division of two numbers.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Validate arguments with an argparse-style parser; missing, extra, or non-numeric arguments print usage errors to stderr and exit non-zero.",
+          "consequences": "Standard CLI behavior with automatic help/usage; tests assert parser errors."
+        },
+        {
+          "id": "D4.b",
+          "label": "Parse operands explicitly; invalid input prints a message and re-prompts in interactive mode or exits non-zero in one-shot mode.",
+          "consequences": "Behavior differs by interaction mode; requires a loop for interactive sessions."
+        },
+        {
+          "id": "D4.c",
+          "label": "Raise validation errors in calculator functions and translate them to CLI messages and exit codes without interactive re-prompting.",
+          "consequences": "Library callers receive exceptions; CLI behavior stays non-interactive."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a Python 3.12 CLI calculator.",
+      "meaning": "Provide a calculator application runnable as a Python 3.12 CLI.",
+      "realized_by": [
+        "constraint:C1",
+        "constraint:C2",
+        "decision:D2"
+      ],
+      "test": "Run the calculator under Python 3.12 using the CLI syntax selected by D2."
+    },
+    {
+      "id": "O2",
+      "quote": "It must support addition, subtraction, multiplication and division of two numbers.",
+      "meaning": "Support four binary operations: addition, subtraction, multiplication, and division.",
+      "realized_by": [
+        "operation:add_numbers",
+        "operation:subtract_numbers",
+        "operation:multiply_numbers",
+        "operation:divide_numbers",
+        "decision:D1",
+        "decision:D4"
+      ],
+      "test": "For representative operand pairs, verify each of the four operations returns the mathematically expected result under D1."
+    },
+    {
+      "id": "O3",
+      "quote": "Display the result on the command line.",
+      "meaning": "The calculated result is displayed on the command line.",
+      "realized_by": [
+        "constraint:C3",
+        "operation:add_numbers",
+        "operation:subtract_numbers",
+        "operation:multiply_numbers",
+        "operation:divide_numbers",
+        "decision:D2"
+      ],
+      "test": "Run each valid operation and verify a numeric result appears on the command line per D2."
+    },
+    {
+      "id": "O4",
+      "quote": "Division by zero must produce a clear error message.",
+      "meaning": "Attempting division by zero produces a clear error message.",
+      "realized_by": [
+        "constraint:C4",
+        "operation:divide_numbers",
+        "decision:D3"
+      ],
+      "test": "Invoke division with a zero divisor and verify the error message and exit/stream behavior selected by D3."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: run a Python 3.12 CLI calculator supporting addition, subtraction, multiplication, and division of two numbers.",
+    "Display/documentation only: display results on the command line and report a clear error for division by zero."
+  ]
+}

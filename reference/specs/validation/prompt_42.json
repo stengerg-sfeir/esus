@@ -1,0 +1,461 @@
+{
+  "prompt_id": "validation/prompt_42",
+  "source_file": "prompts/validation/prompt_42.txt",
+  "prompt": "Create something to manage customers and their purchases. Users should be able to find a customer's purchase history and determine how much they have spent.",
+  "model": {
+    "entities": [
+      {
+        "name": "Customer",
+        "origin": "explicit",
+        "source": "Create something to manage customers and their purchases.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "customer attributes are not defined by the prompt",
+            "decision_ref": "D2"
+          }
+        ]
+      },
+      {
+        "name": "Purchase",
+        "origin": "explicit",
+        "source": "Create something to manage customers and their purchases.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "customer_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key for 'their purchases'",
+            "decision_ref": null
+          },
+          {
+            "name": "amount",
+            "type": "decimal",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "spending queries imply monetary purchase data but the prompt does not define where amount is stored",
+            "decision_ref": "D3"
+          },
+          {
+            "name": "purchase_date",
+            "type": "date",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "purchase history may need ordering and dates but the prompt does not define purchase fields",
+            "decision_ref": "D4"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Purchase",
+        "field": "customer_id",
+        "to": "Customer",
+        "cardinality": "many_to_one",
+        "origin": "explicit",
+        "source": "Create something to manage customers and their purchases.",
+        "decision_ref": null
+      }
+    ],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "interface",
+      "statement": "The application lets users find a customer's purchase history and determine how much that customer has spent.",
+      "origin": "explicit",
+      "source": "Users should be able to find a customer's purchase history and determine how much they have spent.",
+      "decision_ref": "D1"
+    }
+  ],
+  "operations": [
+    {
+      "name": "manage_customers",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Create something to manage customers and their purchases.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "customer_operation_data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Customer"
+      ],
+      "writes": [
+        "Customer"
+      ]
+    },
+    {
+      "name": "manage_purchases",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Create something to manage customers and their purchases.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "purchase_operation_data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Purchase",
+        "Customer"
+      ],
+      "writes": [
+        "Purchase"
+      ]
+    },
+    {
+      "name": "find_purchase_history",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "Users should be able to find a customer's purchase history",
+      "decision_ref": "D4",
+      "signature": {
+        "inputs": [
+          {
+            "name": "customer_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "list<Purchase>"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "customer_id identifies an existing Customer",
+          "source": "derived: purchase history queries target an existing customer",
+          "decision_ref": "D7"
+        }
+      ],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "customer_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D7"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Customer",
+        "Purchase"
+      ],
+      "writes": []
+    },
+    {
+      "name": "compute_total_spent",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "and determine how much they have spent.",
+      "decision_ref": "D5",
+      "signature": {
+        "inputs": [
+          {
+            "name": "customer_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "decimal"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "customer_id identifies an existing Customer",
+          "source": "derived: spending queries target an existing customer",
+          "decision_ref": "D7"
+        }
+      ],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "customer_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D7"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Customer",
+        "Purchase"
+      ],
+      "writes": []
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "Which language, runtime, and interface should the customer and purchase application use?",
+      "context": "The prompt says to create something to manage customers and purchases without naming a language, runtime, CLI, API, or GUI.",
+      "source": "Create something to manage customers and their purchases.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "A Python command-line application.",
+          "consequences": "Python runtime, command parsing, and output formatting are required."
+        },
+        {
+          "id": "D1.b",
+          "label": "A Python library or service without a mandatory CLI.",
+          "consequences": "Queries and management operations are invoked programmatically and tested in process."
+        },
+        {
+          "id": "D1.c",
+          "label": "A web or desktop application using another stack.",
+          "consequences": "UI, runtime, and data presentation contracts depend on the specified stack."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "Which operations and attributes should customer and purchase management expose?",
+      "context": "The prompt says to manage customers and their purchases but does not define CRUD scope, customer attributes, or purchase fields beyond spending data.",
+      "source": "Create something to manage customers and their purchases.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Provide CRUD for customers with a name and CRUD for purchases with an amount and purchase date.",
+          "consequences": "Create, read, update, and delete contracts with validation are defined for both entities."
+        },
+        {
+          "id": "D2.b",
+          "label": "Provide creation and listing for customers and purchases without updates or deletion.",
+          "consequences": "Management is limited to appending and reading records."
+        },
+        {
+          "id": "D2.c",
+          "label": "Provide minimal identifier-based management with optional descriptive fields.",
+          "consequences": "The application stays small and richer customer or purchase data requires later extension."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "How should the monetary amount of a purchase be represented?",
+      "context": "The prompt asks how much a customer has spent but does not state whether purchases store a total amount, line items, currency, or precision.",
+      "source": "and determine how much they have spent.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Store a decimal amount on each Purchase with a fixed currency scale.",
+          "consequences": "Spending totals sum Purchase.amount and validation enforces decimal precision."
+        },
+        {
+          "id": "D3.b",
+          "label": "Store purchase line items with quantity and unit price and derive each purchase amount.",
+          "consequences": "Additional line-item entities and aggregation logic are required."
+        },
+        {
+          "id": "D3.c",
+          "label": "Store integer amounts in minor units such as cents on each Purchase.",
+          "consequences": "Spending totals sum integer amounts and display conversion happens in the interface."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "What should a customer's purchase history include and how should it be ordered or filtered?",
+      "context": "The prompt asks users to find purchase history but does not define the returned fields, ordering, date filtering, or pagination.",
+      "source": "Users should be able to find a customer's purchase history",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Return all purchases for the customer ordered from newest to oldest by purchase date with no filtering.",
+          "consequences": "Purchase records include a date and history queries sort descending by that date."
+        },
+        {
+          "id": "D4.b",
+          "label": "Return all purchases for the customer in insertion order without date attributes.",
+          "consequences": "History is defined by record order and the candidate purchase_date field is omitted."
+        },
+        {
+          "id": "D4.c",
+          "label": "Return paginated purchases with optional date-range filters.",
+          "consequences": "Query parameters for pagination and date range plus ordering rules are added to the contract."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "How should total spending for a customer be computed?",
+      "context": "The prompt asks how much a customer has spent but does not define aggregation rules for refunds, discounts, taxes, or currency rounding.",
+      "source": "and determine how much they have spent.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Sum the stored amount of all the customer's purchases.",
+          "consequences": "Total spent equals the aggregate Purchase.amount for the customer with no adjustments."
+        },
+        {
+          "id": "D5.b",
+          "label": "Sum purchase amounts after applying refunds, discounts, and taxes according to explicit adjustment rules.",
+          "consequences": "The model and query must account for adjustment data and defined arithmetic rules."
+        },
+        {
+          "id": "D5.c",
+          "label": "Sum only purchases within a reporting period supplied as a query parameter.",
+          "consequences": "Total spending depends on a time range parameter and date data on purchases."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "How should customers and purchases be persisted?",
+      "context": "The prompt does not state whether data is stored in memory, in files, or in a database.",
+      "source": "Create something to manage customers and their purchases.",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "Persist customers and purchases in SQLite.",
+          "consequences": "Database schema, foreign keys, and persistence tests are required."
+        },
+        {
+          "id": "D6.b",
+          "label": "Persist data in files such as JSON or CSV.",
+          "consequences": "File formats, path handling, and reload tests are required."
+        },
+        {
+          "id": "D6.c",
+          "label": "Keep customers and purchases in memory.",
+          "consequences": "Data is lost on restart and tests run in a single process."
+        }
+      ]
+    },
+    {
+      "id": "D7",
+      "question": "How should unknown customers and management or validation failures be reported?",
+      "context": "The prompt does not define exception types, result objects, or error messages.",
+      "source": "Users should be able to find a customer's purchase history and determine how much they have spent.",
+      "options": [
+        {
+          "id": "D7.a",
+          "label": "Raise dedicated domain exceptions for unknown customers and invalid records.",
+          "consequences": "Callers catch named exception classes and tests verify each failure case."
+        },
+        {
+          "id": "D7.b",
+          "label": "Return structured result objects indicating success or failure.",
+          "consequences": "Operations return result values and tests inspect status and error details."
+        },
+        {
+          "id": "D7.c",
+          "label": "Raise generic Python exceptions or print interface errors with descriptive messages.",
+          "consequences": "Tests assert exception or interface error output and its message content."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create something to manage customers and their purchases.",
+      "meaning": "Provide an application that models and manages customers and their purchases.",
+      "realized_by": [
+        "entity:Customer",
+        "entity:Purchase",
+        "relation:Purchase->Customer",
+        "operation:manage_customers",
+        "operation:manage_purchases",
+        "decision:D1",
+        "decision:D2",
+        "decision:D6"
+      ],
+      "test": "Customers and purchases can be managed as resolved by D2 on the stack specified in D1 with storage resolved by D6."
+    },
+    {
+      "id": "O2",
+      "quote": "Users should be able to find a customer's purchase history",
+      "meaning": "Provide an operation that returns the purchase history of a specified customer.",
+      "realized_by": [
+        "constraint:C1",
+        "operation:find_purchase_history",
+        "field:Purchase.customer_id",
+        "decision:D4",
+        "decision:D7"
+      ],
+      "test": "Querying history for an existing customer returns that customer's purchases using the shape and ordering specified in D4; an unknown customer fails per D7."
+    },
+    {
+      "id": "O3",
+      "quote": "and determine how much they have spent.",
+      "meaning": "Provide an operation that computes the total amount spent by a specified customer.",
+      "realized_by": [
+        "constraint:C1",
+        "operation:compute_total_spent",
+        "field:Purchase.amount",
+        "decision:D3",
+        "decision:D5",
+        "decision:D7"
+      ],
+      "test": "Querying total spent for an existing customer returns the monetary total computed according to D3 and D5; an unknown customer fails per D7."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: manage customers and their purchases.",
+    "Display/documentation only: let users find a customer's purchase history and determine how much the customer has spent."
+  ]
+}

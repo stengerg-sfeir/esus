@@ -1,0 +1,552 @@
+{
+  "prompt_id": "zeroshot/prompt_ood_06_boundary_webhook_stream",
+  "source_file": "prompts/zeroshot/prompt_ood_06_boundary_webhook_stream.txt",
+  "prompt": "Build a Python 3.12 service that consumes live Kafka events, verifies HMAC-SHA256 webhook signatures, retries failed HTTP POST callbacks with exponential backoff, and persists each delivery attempt in an AuditLog table. If signature verification fails, reject immediately without retrying.",
+  "model": {
+    "entities": [
+      {
+        "name": "AuditLog",
+        "origin": "explicit",
+        "source": "persists each delivery attempt in an AuditLog table.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: persisted entity primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "event_id",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "each delivery attempt in an AuditLog table but audit fields are not stated",
+            "decision_ref": "D3"
+          },
+          {
+            "name": "attempt_number",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "each delivery attempt in an AuditLog table but audit fields are not stated",
+            "decision_ref": "D3"
+          },
+          {
+            "name": "callback_url",
+            "type": "string",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "each delivery attempt in an AuditLog table but audit fields are not stated",
+            "decision_ref": "D3"
+          },
+          {
+            "name": "outcome",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "each delivery attempt in an AuditLog table but audit fields are not stated",
+            "decision_ref": "D3"
+          },
+          {
+            "name": "attempted_at",
+            "type": "datetime",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "each delivery attempt in an AuditLog table but audit fields are not stated",
+            "decision_ref": "D3"
+          }
+        ]
+      }
+    ],
+    "relations": [],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "The service is implemented in Python 3.12.",
+      "origin": "explicit",
+      "source": "Build a Python 3.12 service",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "interface",
+      "statement": "The service consumes live Kafka events.",
+      "origin": "explicit",
+      "source": "consumes live Kafka events",
+      "decision_ref": null
+    },
+    {
+      "id": "C3",
+      "kind": "interface",
+      "statement": "The service verifies HMAC-SHA256 webhook signatures.",
+      "origin": "explicit",
+      "source": "verifies HMAC-SHA256 webhook signatures",
+      "decision_ref": null
+    },
+    {
+      "id": "C4",
+      "kind": "interface",
+      "statement": "Failed HTTP POST callbacks are retried with exponential backoff.",
+      "origin": "explicit",
+      "source": "retries failed HTTP POST callbacks with exponential backoff",
+      "decision_ref": null
+    },
+    {
+      "id": "C5",
+      "kind": "persistence",
+      "statement": "Each delivery attempt is persisted in an AuditLog table.",
+      "origin": "explicit",
+      "source": "persists each delivery attempt in an AuditLog table.",
+      "decision_ref": null
+    },
+    {
+      "id": "C6",
+      "kind": "other",
+      "statement": "A failed signature verification is rejected immediately without retrying.",
+      "origin": "explicit",
+      "source": "If signature verification fails, reject immediately without retrying.",
+      "decision_ref": null
+    }
+  ],
+  "operations": [
+    {
+      "name": "consume_kafka_event",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "consumes live Kafka events",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [
+          {
+            "name": "kafka_event",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "Kafka event is malformed or cannot be deserialized",
+          "behavior": "reject or route according to the chosen consumption policy",
+          "error_name": null,
+          "decision_ref": "D1"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": []
+    },
+    {
+      "name": "verify_webhook_signature",
+      "kind": "query",
+      "origin": "explicit",
+      "source": "verifies HMAC-SHA256 webhook signatures",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "payload",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D2"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "boolean"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "signature verification fails",
+          "behavior": "reject immediately without retry",
+          "error_name": null,
+          "decision_ref": "D2"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": []
+    },
+    {
+      "name": "deliver_callback",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "retries failed HTTP POST callbacks with exponential backoff",
+      "decision_ref": "D5",
+      "signature": {
+        "inputs": [
+          {
+            "name": "callback_request",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D5"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "Webhook signature was verified successfully before any callback delivery is attempted",
+          "source": "If signature verification fails, reject immediately without retrying.",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "AuditLog",
+          "op": "create",
+          "fields": {
+            "event_id": "event_id",
+            "attempt_number": "attempt_number",
+            "outcome": "attempt_outcome"
+          },
+          "decision_ref": "D3"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "HTTP POST callback fails",
+          "behavior": "retry with exponential backoff per the chosen policy",
+          "error_name": null,
+          "decision_ref": "D5"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "AuditLog"
+      ],
+      "writes": [
+        "AuditLog"
+      ]
+    },
+    {
+      "name": "record_delivery_attempt",
+      "kind": "command",
+      "origin": "derived",
+      "source": "persists each delivery attempt in an AuditLog table.",
+      "decision_ref": "D3",
+      "signature": {
+        "inputs": [
+          {
+            "name": "event_id",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D3"
+          },
+          {
+            "name": "attempt_number",
+            "type": "int",
+            "required": true,
+            "decision_ref": "D3"
+          },
+          {
+            "name": "outcome",
+            "type": "string",
+            "required": true,
+            "decision_ref": "D3"
+          }
+        ],
+        "returns": "AuditLog"
+      },
+      "preconditions": [],
+      "effects": [
+        {
+          "target": "AuditLog",
+          "op": "create",
+          "fields": {
+            "event_id": "event_id",
+            "attempt_number": "attempt_number",
+            "outcome": "outcome"
+          },
+          "decision_ref": "D3"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "audit persistence fails",
+          "behavior": "fail the delivery handling or report per the chosen persistence policy",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [],
+      "writes": [
+        "AuditLog"
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "A webhook event whose signature verification fails is rejected immediately and never retried.",
+      "origin": "explicit",
+      "source": "If signature verification fails, reject immediately without retrying.",
+      "decision_ref": "D2"
+    },
+    {
+      "id": "I2",
+      "statement": "Every HTTP callback delivery attempt is persisted as an AuditLog record.",
+      "origin": "explicit",
+      "source": "persists each delivery attempt in an AuditLog table.",
+      "decision_ref": "D3"
+    },
+    {
+      "id": "I3",
+      "statement": "Failed HTTP POST callbacks are retried with exponentially increasing delays until the retry policy terminates or succeeds.",
+      "origin": "explicit",
+      "source": "retries failed HTTP POST callbacks with exponential backoff",
+      "decision_ref": "D5"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "What Kafka consumption contract should the service implement?",
+      "context": "The prompt says the service consumes live Kafka events but does not specify topics, consumer groups, offset commit rules, ordering, or malformed event handling.",
+      "source": "consumes live Kafka events",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Use a consumer group with manual offset commit after event processing completes.",
+          "consequences": "Events are reprocessed after failures before commit and processing must be idempotent."
+        },
+        {
+          "id": "D1.b",
+          "label": "Use automatic offset commits at regular intervals for at-least-once delivery.",
+          "consequences": "Some events may be redelivered after crashes and duplicate handling must tolerate repeats."
+        },
+        {
+          "id": "D1.c",
+          "label": "Use transactional consume-process with dead-letter routing for malformed or exhausted events.",
+          "consequences": "The service requires transactional Kafka support and dead-letter topic configuration."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "How is HMAC-SHA256 webhook signature verification specified and how is a failure surfaced?",
+      "context": "The prompt specifies HMAC-SHA256 and immediate rejection without retry but does not define header names, signature encoding, secret management, canonical payload, timestamp protection, or error response.",
+      "source": "verifies HMAC-SHA256 webhook signatures",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Verify a hexadecimal HMAC-SHA256 over the raw payload using a configured shared secret and reject failures without retry or callback attempt.",
+          "consequences": "Signature header, secret configuration, and constant-time comparison are defined; failures produce an explicit rejection result."
+        },
+        {
+          "id": "D2.b",
+          "label": "Verify a base64 HMAC-SHA256 over a canonical payload including timestamp and nonce with secret rotation support.",
+          "consequences": "Canonicalization, replay window, and key rotation become part of the verification contract."
+        },
+        {
+          "id": "D2.c",
+          "label": "Use an existing webhook signature verification library wrapper with configurable header and encoding.",
+          "consequences": "The contract delegates canonicalization and comparison to a library and documents configuration."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What schema and content should AuditLog records store for delivery attempts?",
+      "context": "The prompt requires persisting each delivery attempt in an AuditLog table but does not define columns, attempt numbering, response details, or whether signature failures are logged.",
+      "source": "persists each delivery attempt in an AuditLog table.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Store event_id, attempt_number, callback_url, HTTP status or error outcome, and timestamp per delivery attempt.",
+          "consequences": "Each attempt produces one row with outcome metadata sufficient for retry auditing."
+        },
+        {
+          "id": "D3.b",
+          "label": "Store full request and response payloads, headers, latency, and timestamps per attempt.",
+          "consequences": "Audit rows are larger and may contain sensitive payload data requiring redaction."
+        },
+        {
+          "id": "D3.c",
+          "label": "Store event_id, attempt number, status, and also record signature-verification failures as AuditLog rows with a non-delivery outcome.",
+          "consequences": "AuditLog records all processing outcomes including rejected unsigned events."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "Which persistence mechanism backs the AuditLog table and what guarantees apply?",
+      "context": "The prompt mentions a table but does not specify database engine, indexing, transactional writes, or behavior when audit persistence fails.",
+      "source": "persists each delivery attempt in an AuditLog table.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Use a SQLite AuditLog table with one transaction per attempt and indexes on event_id and attempt_number.",
+          "consequences": "The service manages a local database file, schema migration, and transactional inserts."
+        },
+        {
+          "id": "D4.b",
+          "label": "Use a server relational database such as PostgreSQL for AuditLog persistence.",
+          "consequences": "The service requires connection configuration and external database availability."
+        },
+        {
+          "id": "D4.c",
+          "label": "Append AuditLog records to an immutable log store that exposes a SQL-like table view.",
+          "consequences": "The persistence adapter writes append-only records and queries through a view or export."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "What retry policy and HTTP callback contract applies to failed HTTP POST callbacks?",
+      "context": "The prompt requires exponential backoff for failed HTTP POST callbacks but does not define retryable failures, maximum attempts, delay formula, jitter, timeout, payload, or exhaustion behavior.",
+      "source": "retries failed HTTP POST callbacks with exponential backoff",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Retry retryable HTTP failures and network errors a fixed maximum number of times with base delay multiplied by two and capped delay.",
+          "consequences": "The policy defines max attempts, timeout, backoff cap, and a final failure outcome."
+        },
+        {
+          "id": "D5.b",
+          "label": "Retry until success with exponential backoff and jitter, with no fixed maximum attempt count.",
+          "consequences": "Delivery retries continue indefinitely unless the service restarts or is cancelled."
+        },
+        {
+          "id": "D5.c",
+          "label": "Use capped exponential backoff with jitter and route exhausted callbacks to a dead-letter queue or failure state.",
+          "consequences": "The service stores or publishes permanently failed callbacks after the maximum attempt count."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "What concurrency, deployment, and observability model should the service use?",
+      "context": "The prompt asks for a Python 3.12 service without specifying async or threaded execution, worker deployment, metrics, logging, or graceful shutdown.",
+      "source": "Build a Python 3.12 service that consumes live Kafka events, verifies HMAC-SHA256 webhook signatures, retries failed HTTP POST callbacks with exponential backoff, and persists each delivery attempt in an AuditLog table.",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "Run an asyncio event loop with concurrent callback workers and structured logging.",
+          "consequences": "The service uses async Kafka and HTTP clients and logs structured events with worker concurrency."
+        },
+        {
+          "id": "D6.b",
+          "label": "Run a synchronous consumer with a thread pool for callbacks and basic logging.",
+          "consequences": "Kafka consumption is sequential while callback retries run in worker threads."
+        },
+        {
+          "id": "D6.c",
+          "label": "Package the service as containerized workers with metrics endpoints and health checks.",
+          "consequences": "The deployment includes container configuration, observability endpoints, and orchestration considerations."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Build a Python 3.12 service",
+      "meaning": "Deliver a Python 3.12 service.",
+      "realized_by": [
+        "constraint:C1",
+        "decision:D6"
+      ],
+      "test": "Start the service under Python 3.12 and verify it initializes its Kafka consumer, signature verifier, callback delivery, and persistence components."
+    },
+    {
+      "id": "O2",
+      "quote": "that consumes live Kafka events",
+      "meaning": "Consume events from a live Kafka stream.",
+      "realized_by": [
+        "constraint:C2",
+        "operation:consume_kafka_event",
+        "decision:D1"
+      ],
+      "test": "Publish test events to Kafka and verify the service receives and processes them under the chosen offset policy."
+    },
+    {
+      "id": "O3",
+      "quote": "verifies HMAC-SHA256 webhook signatures",
+      "meaning": "Verify incoming webhook signatures using HMAC-SHA256.",
+      "realized_by": [
+        "constraint:C3",
+        "operation:verify_webhook_signature",
+        "decision:D2"
+      ],
+      "test": "Send events with valid and invalid HMAC-SHA256 signatures and verify only valid signatures pass verification."
+    },
+    {
+      "id": "O4",
+      "quote": "retries failed HTTP POST callbacks with exponential backoff",
+      "meaning": "Retry failed HTTP POST callback deliveries using exponentially increasing delays.",
+      "realized_by": [
+        "constraint:C4",
+        "operation:deliver_callback",
+        "invariant:I3",
+        "decision:D5"
+      ],
+      "test": "Make a callback endpoint fail several times, record retry attempt times, and verify delays grow exponentially according to the chosen policy."
+    },
+    {
+      "id": "O5",
+      "quote": "and persists each delivery attempt in an AuditLog table.",
+      "meaning": "Persist one AuditLog record for every attempted callback delivery.",
+      "realized_by": [
+        "constraint:C5",
+        "entity:AuditLog",
+        "operation:deliver_callback",
+        "operation:record_delivery_attempt",
+        "invariant:I2",
+        "decision:D3",
+        "decision:D4"
+      ],
+      "test": "Run multiple callback attempts and verify each attempt has a corresponding AuditLog row with event and attempt details."
+    },
+    {
+      "id": "O6",
+      "quote": "If signature verification fails, reject immediately without retrying.",
+      "meaning": "Reject events whose signature verification fails without scheduling callback retries.",
+      "realized_by": [
+        "constraint:C6",
+        "invariant:I1",
+        "operation:verify_webhook_signature",
+        "decision:D2"
+      ],
+      "test": "Submit an event with an invalid signature and verify it is rejected immediately and no retry or callback delivery attempt occurs."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: provide a Python 3.12 service consuming live Kafka events.",
+    "Display/documentation only: verify HMAC-SHA256 webhook signatures and reject failures immediately without retrying.",
+    "Display/documentation only: retry failed HTTP POST callbacks with exponential backoff and persist every delivery attempt in AuditLog."
+  ]
+}

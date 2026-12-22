@@ -1,0 +1,450 @@
+{
+  "prompt_id": "validation/prompt_40",
+  "source_file": "prompts/validation/prompt_40.txt",
+  "prompt": "Create a Python 3.12 order application. When an order is confirmed, the application must send a notification. Define a notification service abstraction and provide a simple implementation that logs the notification instead of sending a real message.",
+  "model": {
+    "entities": [
+      {
+        "name": "Order",
+        "origin": "explicit",
+        "source": "Create a Python 3.12 order application.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "status",
+            "type": "unknown",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "the prompt refers to a confirmed order but does not define status representation or other order states",
+            "decision_ref": "D1"
+          }
+        ]
+      },
+      {
+        "name": "Notification",
+        "origin": "explicit",
+        "source": "When an order is confirmed, the application must send a notification.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: primary key for a modelled notification record",
+            "decision_ref": null
+          },
+          {
+            "name": "order_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "a confirmation notification relates to the confirmed order",
+            "decision_ref": "D3"
+          },
+          {
+            "name": "message",
+            "type": "text",
+            "required": false,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "notification content is not defined by the prompt",
+            "decision_ref": "D3"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Notification",
+        "field": "order_id",
+        "to": "Order",
+        "cardinality": "many_to_one",
+        "origin": "candidate",
+        "source": "a notification is sent when an order is confirmed",
+        "decision_ref": "D3"
+      }
+    ],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "Python 3.12 application",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 order application.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "architecture",
+      "statement": "Define a notification service abstraction used to send order notifications.",
+      "origin": "explicit",
+      "source": "Define a notification service abstraction",
+      "decision_ref": "D3"
+    },
+    {
+      "id": "C3",
+      "kind": "architecture",
+      "statement": "Provide a simple notification service implementation that logs the notification instead of sending a real message.",
+      "origin": "explicit",
+      "source": "and provide a simple implementation that logs the notification instead of sending a real message.",
+      "decision_ref": "D3"
+    }
+  ],
+  "operations": [
+    {
+      "name": "manage_orders",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 order application.",
+      "decision_ref": "D1",
+      "signature": {
+        "inputs": [
+          {
+            "name": "order_operation_data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D1"
+          }
+        ],
+        "returns": "unknown"
+      },
+      "preconditions": [],
+      "effects": [],
+      "errors": [],
+      "atomicity": "not_stated",
+      "reads": [
+        "Order"
+      ],
+      "writes": [
+        "Order"
+      ]
+    },
+    {
+      "name": "confirm_order",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "When an order is confirmed, the application must send a notification.",
+      "decision_ref": "D2",
+      "signature": {
+        "inputs": [
+          {
+            "name": "order_id",
+            "type": "int",
+            "required": true,
+            "decision_ref": null
+          }
+        ],
+        "returns": "Order"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "order_id identifies an existing Order",
+          "source": "derived: confirmation targets an existing order",
+          "decision_ref": "D5"
+        },
+        {
+          "id": "P2",
+          "condition": "the order is in a state from which confirmation is allowed",
+          "source": "When an order is confirmed, the application must send a notification.",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Order",
+          "op": "set",
+          "fields": [
+            "status"
+          ],
+          "decision_ref": "D1"
+        },
+        {
+          "target": "Notification",
+          "op": "create",
+          "fields": {
+            "order_id": "order_id"
+          },
+          "decision_ref": "D3"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "order_id does not exist",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D5"
+        },
+        {
+          "id": "E2",
+          "when": "P2 fails because the order cannot be confirmed",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D5"
+        },
+        {
+          "id": "E3",
+          "when": "the notification service fails while sending the notification",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D4"
+        }
+      ],
+      "atomicity": "not_stated",
+      "reads": [
+        "Order"
+      ],
+      "writes": [
+        "Order",
+        "Notification"
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "Every confirmation of an Order triggers a notification through the notification service.",
+      "origin": "explicit",
+      "source": "When an order is confirmed, the application must send a notification.",
+      "decision_ref": "D3"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "How should the Order model and its management operations be represented, including the confirmed state?",
+      "context": "The prompt mentions a confirmed order but does not define order fields, status representation, or creation and read operations.",
+      "source": "Create a Python 3.12 order application.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Model Order with a status enum containing confirmed and any additional specified states, plus CRUD operations.",
+          "consequences": "Status transitions and CRUD validation are defined according to the specified enum values."
+        },
+        {
+          "id": "D1.b",
+          "label": "Model Order with a boolean confirmed flag and minimal identifier field.",
+          "consequences": "Confirmation toggles the boolean and fewer state rules are needed."
+        },
+        {
+          "id": "D1.c",
+          "label": "Model Order with an opaque status field managed by dedicated operations.",
+          "consequences": "Status values and allowed transitions require an explicit separate contract."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "Which order states can transition to confirmed, and how is confirmation triggered?",
+      "context": "The prompt says when an order is confirmed a notification must be sent but does not define the initial state, allowed source states, or whether repeated confirmation is possible.",
+      "source": "When an order is confirmed, the application must send a notification.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "Allow confirmation from a pending or draft state only and reject confirming an already confirmed order.",
+          "consequences": "Confirmation preconditions include an unconfirmed starting state and repeated confirmation is rejected."
+        },
+        {
+          "id": "D2.b",
+          "label": "Allow confirmation from any state and treat repeated confirmation as another notification trigger.",
+          "consequences": "Every confirm_order call sends a notification regardless of current status."
+        },
+        {
+          "id": "D2.c",
+          "label": "Allow confirmation from any non-cancelled state and make repeated confirmation idempotent without resending.",
+          "consequences": "Confirmation checks for cancellation and suppresses duplicate notifications for an already confirmed order."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "What is the notification service abstraction contract and what notification content, recipient, channel, and storage does it use?",
+      "context": "The prompt requires a notification service abstraction and a simple logging implementation but does not define method names, parameters, message format, or whether notifications are stored.",
+      "source": "Define a notification service abstraction and provide a simple implementation that logs the notification instead of sending a real message.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Define a notification service with a send method accepting an order identifier and message and returning no value; log those fields as text.",
+          "consequences": "Abstraction signature, log format, and optional Notification model fields are fixed around an order identifier and message."
+        },
+        {
+          "id": "D3.b",
+          "label": "Define an asynchronous notification service with a queue or callback and structured notification payload.",
+          "consequences": "Notification delivery becomes asynchronous and requires queue or callback handling and tests."
+        },
+        {
+          "id": "D3.c",
+          "label": "Define a minimal notification service with only an order identifier parameter and let implementations format their own message.",
+          "consequences": "The abstraction is small and message formatting is implementation-specific."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "What should happen to order confirmation if notification logging fails?",
+      "context": "The prompt requires confirmation to send a notification but does not state whether confirmation and notification are one transaction or how notification failures affect the confirmed status.",
+      "source": "When an order is confirmed, the application must send a notification.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Treat confirmation and notification as atomic: if notification fails, reject the confirmation and leave the order status unchanged.",
+          "consequences": "A notification failure rolls back the status change and surfaces an error."
+        },
+        {
+          "id": "D4.b",
+          "label": "Keep the order confirmed even if notification fails and report the notification failure separately.",
+          "consequences": "Order confirmation succeeds while notification failure is logged or returned as a warning."
+        },
+        {
+          "id": "D4.c",
+          "label": "Retry notification delivery after confirmation and report success or exhaustion according to a retry policy.",
+          "consequences": "A retry mechanism and failure policy are added."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "How should missing orders, invalid confirmations, and notification errors be reported?",
+      "context": "The prompt does not define exception types, return values, or log error formats.",
+      "source": "When an order is confirmed, the application must send a notification.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Raise dedicated domain exceptions for missing orders, invalid states, and notification failures.",
+          "consequences": "Each failure case has a named exception class verified by tests."
+        },
+        {
+          "id": "D5.b",
+          "label": "Return structured result objects indicating success or failure.",
+          "consequences": "Operations return result values and tests inspect status and error metadata."
+        },
+        {
+          "id": "D5.c",
+          "label": "Raise generic Python exceptions with descriptive messages.",
+          "consequences": "Tests assert exception occurrence and message content."
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "question": "Which interface should the order application expose?",
+      "context": "The prompt does not mention a CLI, API, GUI, or library interface.",
+      "source": "Create a Python 3.12 order application.",
+      "options": [
+        {
+          "id": "D6.a",
+          "label": "Command-line interface with order commands.",
+          "consequences": "Commands, arguments, exit codes, and output formatting are added to the contract."
+        },
+        {
+          "id": "D6.b",
+          "label": "Python library or service without a mandatory CLI.",
+          "consequences": "Operations and the notification service are invoked directly in Python and tested in process."
+        },
+        {
+          "id": "D6.c",
+          "label": "HTTP API or graphical interface.",
+          "consequences": "Endpoint or UI contracts and corresponding tests are required."
+        }
+      ]
+    },
+    {
+      "id": "D7",
+      "question": "How should orders and notification logs be persisted?",
+      "context": "The prompt does not state whether orders are stored in memory, in a database, or in files, nor where logging output is written.",
+      "source": "Create a Python 3.12 order application.",
+      "options": [
+        {
+          "id": "D7.a",
+          "label": "Persist orders in SQLite and write notification logs to standard logging output.",
+          "consequences": "Orders have a database schema and notification logging is verified through captured log records."
+        },
+        {
+          "id": "D7.b",
+          "label": "Keep orders in memory and write notification logs to standard logging output.",
+          "consequences": "Order state is lost on restart and tests verify in-memory state and log records."
+        },
+        {
+          "id": "D7.c",
+          "label": "Persist orders and notification records in a database or file store specified separately.",
+          "consequences": "Storage and logging destinations require schema, file, or logging configuration decisions."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a Python 3.12 order application.",
+      "meaning": "Provide an order application running on Python 3.12.",
+      "realized_by": [
+        "constraint:C1",
+        "entity:Order",
+        "operation:manage_orders",
+        "decision:D1",
+        "decision:D6",
+        "decision:D7"
+      ],
+      "test": "The application runs under Python 3.12 and exposes the interface specified by D6 with order management per D1."
+    },
+    {
+      "id": "O2",
+      "quote": "When an order is confirmed, the application must send a notification.",
+      "meaning": "Confirming an Order triggers a notification through the notification service.",
+      "realized_by": [
+        "operation:confirm_order",
+        "invariant:I1",
+        "entity:Notification",
+        "relation:Notification->Order",
+        "decision:D2",
+        "decision:D3",
+        "decision:D4",
+        "decision:D5"
+      ],
+      "test": "Confirming an order changes its status and sends a notification; notification content, failure handling, and error reporting follow D2 through D5."
+    },
+    {
+      "id": "O3",
+      "quote": "Define a notification service abstraction",
+      "meaning": "Provide an abstract notification service boundary used by order confirmation.",
+      "realized_by": [
+        "constraint:C2",
+        "decision:D3"
+      ],
+      "test": "Order confirmation depends on an abstract notification service interface, and the contract matches D3."
+    },
+    {
+      "id": "O4",
+      "quote": "and provide a simple implementation that logs the notification instead of sending a real message.",
+      "meaning": "Provide a simple notification service implementation that writes the notification to a log and sends no real message.",
+      "realized_by": [
+        "constraint:C3",
+        "decision:D3"
+      ],
+      "test": "Using the simple implementation, confirming an order produces a log entry containing the notification and performs no external send."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: manage orders in a Python 3.12 application and send a notification whenever an order is confirmed.",
+    "Display/documentation only: expose a notification service abstraction with a simple logging implementation instead of real message delivery."
+  ]
+}

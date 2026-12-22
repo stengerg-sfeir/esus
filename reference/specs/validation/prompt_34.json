@@ -1,0 +1,342 @@
+{
+  "prompt_id": "validation/prompt_34",
+  "source_file": "prompts/validation/prompt_34.txt",
+  "prompt": "Create a Python 3.12 order application. Creating an order must create the order and all its order lines atomically. If any order line is invalid, neither the order nor any of its lines should remain in the database.",
+  "model": {
+    "entities": [
+      {
+        "name": "Order",
+        "origin": "explicit",
+        "source": "Creating an order must create the order and all its order lines atomically.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: primary key",
+            "decision_ref": null
+          }
+        ]
+      },
+      {
+        "name": "OrderLine",
+        "origin": "explicit",
+        "source": "Creating an order must create the order and all its order lines atomically.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true,
+            "unique": true,
+            "primary_key": true,
+            "origin": "derived",
+            "source": "derived: primary key",
+            "decision_ref": null
+          },
+          {
+            "name": "order_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "derived",
+            "source": "derived: foreign key to the owning Order from 'all its order lines'",
+            "decision_ref": null
+          },
+          {
+            "name": "product_id",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "order line contents are not defined by the prompt",
+            "decision_ref": "D2"
+          },
+          {
+            "name": "quantity",
+            "type": "int",
+            "required": true,
+            "unique": false,
+            "primary_key": false,
+            "origin": "candidate",
+            "source": "order line contents and validity rules are not defined by the prompt",
+            "decision_ref": "D2"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "OrderLine",
+        "field": "order_id",
+        "to": "Order",
+        "cardinality": "many_to_one",
+        "origin": "explicit",
+        "source": "Creating an order must create the order and all its order lines atomically.",
+        "decision_ref": null
+      }
+    ],
+    "enums": []
+  },
+  "constraints": [
+    {
+      "id": "C1",
+      "kind": "runtime",
+      "statement": "Python 3.12 application",
+      "origin": "explicit",
+      "source": "Create a Python 3.12 order application.",
+      "decision_ref": null
+    },
+    {
+      "id": "C2",
+      "kind": "persistence",
+      "statement": "Orders and order lines are stored in a database.",
+      "origin": "explicit",
+      "source": "If any order line is invalid, neither the order nor any of its lines should remain in the database.",
+      "decision_ref": "D4"
+    }
+  ],
+  "operations": [
+    {
+      "name": "create_order",
+      "kind": "command",
+      "origin": "explicit",
+      "source": "Creating an order must create the order and all its order lines atomically.",
+      "decision_ref": null,
+      "signature": {
+        "inputs": [
+          {
+            "name": "order_data",
+            "type": "unknown",
+            "required": true,
+            "decision_ref": "D1"
+          },
+          {
+            "name": "order_lines",
+            "type": "list<unknown>",
+            "required": true,
+            "decision_ref": "D2"
+          }
+        ],
+        "returns": "Order"
+      },
+      "preconditions": [
+        {
+          "id": "P1",
+          "condition": "every submitted order line is valid according to D2",
+          "source": "If any order line is invalid, neither the order nor any of its lines should remain in the database.",
+          "decision_ref": "D2"
+        }
+      ],
+      "effects": [
+        {
+          "target": "Order",
+          "op": "create",
+          "fields": {
+            "order_data": "order_data"
+          },
+          "decision_ref": "D1"
+        },
+        {
+          "target": "OrderLine",
+          "op": "create",
+          "fields": {
+            "order_id": "created_order.id",
+            "lines": "order_lines"
+          },
+          "decision_ref": "D2"
+        }
+      ],
+      "errors": [
+        {
+          "id": "E1",
+          "when": "any order line is invalid",
+          "behavior": "reject",
+          "error_name": null,
+          "decision_ref": "D3"
+        }
+      ],
+      "atomicity": "required",
+      "reads": [],
+      "writes": [
+        "Order",
+        "OrderLine"
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I1",
+      "statement": "If any order line is invalid, neither the order nor any of its order lines remains in the database after the failed creation.",
+      "origin": "explicit",
+      "source": "If any order line is invalid, neither the order nor any of its lines should remain in the database.",
+      "decision_ref": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "Which fields should an Order carry and which order-level inputs should order creation accept?",
+      "context": "The prompt requires creating orders and order lines but does not define order attributes beyond its identifier and lines.",
+      "source": "Creating an order must create the order and all its order lines atomically.",
+      "options": [
+        {
+          "id": "D1.a",
+          "label": "Order creation accepts only the lines and generates an identifier and creation timestamp.",
+          "consequences": "Order has minimal stored attributes and creation requires no extra header fields."
+        },
+        {
+          "id": "D1.b",
+          "label": "Order creation also accepts customer and date attributes.",
+          "consequences": "Order gains header fields and validation for the specified attributes."
+        },
+        {
+          "id": "D1.c",
+          "label": "Order creation accepts an arbitrary set of header attributes stored with the order.",
+          "consequences": "Header data is flexible but typed validation depends on additional conventions."
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "question": "Which fields does an OrderLine carry and what makes an order line invalid?",
+      "context": "The prompt requires invalid order lines to abort creation but does not define line fields or validation rules.",
+      "source": "If any order line is invalid, neither the order nor any of its lines should remain in the database.",
+      "options": [
+        {
+          "id": "D2.a",
+          "label": "An order line has a product identifier and a positive integer quantity; missing product or non-positive quantity makes it invalid.",
+          "consequences": "The candidate product_id and quantity fields are enforced with required-value and positivity checks."
+        },
+        {
+          "id": "D2.b",
+          "label": "An order line has a free-text description, quantity, and unit price with specified validation rules.",
+          "consequences": "Line fields and validity rules are defined by the specified schema rather than referencing products."
+        },
+        {
+          "id": "D2.c",
+          "label": "An order line has opaque line data validated by a pluggable rule set.",
+          "consequences": "The model requires an explicit validation contract and tests for each configured rule."
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "question": "How should an invalid order line or failed atomic creation be reported?",
+      "context": "The prompt requires that invalid lines prevent persistence but does not define exceptions, error results, or messages.",
+      "source": "If any order line is invalid, neither the order nor any of its lines should remain in the database.",
+      "options": [
+        {
+          "id": "D3.a",
+          "label": "Raise a dedicated validation exception naming the invalid line.",
+          "consequences": "Callers catch the named exception and tests verify the line reference and rollback."
+        },
+        {
+          "id": "D3.b",
+          "label": "Return a structured failure result listing invalid lines.",
+          "consequences": "create_order returns success or failure details and tests inspect the result payload."
+        },
+        {
+          "id": "D3.c",
+          "label": "Raise generic Python exceptions with descriptive error messages.",
+          "consequences": "Tests assert exception occurrence and message text."
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "question": "Which database technology should store orders and order lines?",
+      "context": "The prompt refers to the database but does not name a database engine or connection setup.",
+      "source": "If any order line is invalid, neither the order nor any of its lines should remain in the database.",
+      "options": [
+        {
+          "id": "D4.a",
+          "label": "Use SQLite.",
+          "consequences": "A local database file and SQLite transaction tests are added."
+        },
+        {
+          "id": "D4.b",
+          "label": "Use another relational database.",
+          "consequences": "The specified server, connection configuration, and transaction tests are required."
+        },
+        {
+          "id": "D4.c",
+          "label": "Use an embedded or in-process database with transaction support.",
+          "consequences": "Storage integration follows the specified engine while preserving transactional atomicity."
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "Which interface should the order application expose?",
+      "context": "The prompt does not mention a CLI, API, GUI, or library interface.",
+      "source": "Create a Python 3.12 order application.",
+      "options": [
+        {
+          "id": "D5.a",
+          "label": "Command-line interface for creating orders.",
+          "consequences": "Input parsing, commands, exit codes, and output formatting are added to the contract."
+        },
+        {
+          "id": "D5.b",
+          "label": "Python library or service without a mandatory CLI.",
+          "consequences": "create_order is invoked directly in Python and tested in process."
+        },
+        {
+          "id": "D5.c",
+          "label": "HTTP API or graphical interface.",
+          "consequences": "Endpoint or UI contracts and integration tests are required."
+        }
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "quote": "Create a Python 3.12 order application.",
+      "meaning": "Provide an order application running on Python 3.12.",
+      "realized_by": [
+        "constraint:C1",
+        "entity:Order",
+        "entity:OrderLine",
+        "operation:create_order",
+        "decision:D1",
+        "decision:D5"
+      ],
+      "test": "The application runs under Python 3.12, exposes the interface specified by D5, and models orders with their lines."
+    },
+    {
+      "id": "O2",
+      "quote": "Creating an order must create the order and all its order lines atomically.",
+      "meaning": "create_order persists the Order and every OrderLine in one atomic operation.",
+      "realized_by": [
+        "operation:create_order",
+        "relation:OrderLine->Order",
+        "decision:D2"
+      ],
+      "test": "A valid create_order call stores one Order and all submitted OrderLines; a failure at any step leaves none of them stored."
+    },
+    {
+      "id": "O3",
+      "quote": "If any order line is invalid, neither the order nor any of its lines should remain in the database.",
+      "meaning": "When any order line fails validation, reject the creation and leave neither the order nor its lines persisted.",
+      "realized_by": [
+        "invariant:I1",
+        "constraint:C2",
+        "operation:create_order",
+        "decision:D2",
+        "decision:D3",
+        "decision:D4"
+      ],
+      "test": "Submitting an order with at least one invalid line fails with the contract resolved by D3 and a database query finds neither the order nor any of its lines."
+    }
+  ],
+  "responsibilities": [
+    "Display/documentation only: create orders together with their order lines in a Python 3.12 application.",
+    "Display/documentation only: ensure an invalid order line leaves neither the order nor any line stored in the database."
+  ]
+}
