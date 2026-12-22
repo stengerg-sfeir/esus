@@ -90,6 +90,18 @@ class DuplicateErrorSubjectTests(unittest.TestCase):
             repaired[1]["methods"][0]["raises"], ["ProductNotFoundError"]
         )
 
+    def test_a_not_found_suffix_variant_reuses_the_registered_error(self):
+        errors = [{"name": "AppointmentNotFoundError"}]
+        services = [contract(
+            "delete_appointment", ["AppointmentNotFoundException"])]
+        kept, repaired = repairs.repair_unknown_raises(
+            errors, services, "", Log())
+        self.assertEqual([item["name"] for item in kept],
+                         ["AppointmentNotFoundError"])
+        self.assertEqual(
+            repaired[0]["methods"][0]["raises"],
+            ["AppointmentNotFoundError"])
+
     def test_one_name_per_subject_is_left_alone(self):
         errors = [{"name": "ProductNotFoundError"}, {"name": "CategoryNotFoundError"}]
         log = Log()

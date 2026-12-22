@@ -345,6 +345,14 @@ def repair_unknown_raises(errors, services, requirements, log):
                 if name in names:
                     kept.append(raw)
                     continue
+                alias = _not_found_alias(name, names)
+                if alias is not None:
+                    kept.append(alias)
+                    if log is not None:
+                        log.write(
+                            f"[ok] step errors: {service_name}.{method_name} "
+                            f"raise '{name}' normalized to '{alias}'")
+                    continue
                 if _is_validation_error(name) and not _validation_word_grounded(
                         name, lowered):
                     if log is not None:
@@ -369,6 +377,25 @@ def repair_unknown_raises(errors, services, requirements, log):
                         f"from {service_name}.{method_name}")
             method["raises"] = kept
     return registry, services
+
+
+
+
+def _not_found_alias(name, names):
+    """The already-registered not-found name with the other Error/Exception suffix."""
+    for suffix in ("NotFoundError", "NotFoundException"):
+        if not name.endswith(suffix):
+            continue
+        prefix = name[: -len(suffix)]
+        wanted = {
+            normalize(f"{prefix}NotFoundError"),
+            normalize(f"{prefix}NotFoundException"),
+        }
+        for existing in names or ():
+            if (normalize(existing) in wanted
+                    and normalize(existing) != normalize(name)):
+                return existing
+    return None
 
 
 def _base_for_error(name):
