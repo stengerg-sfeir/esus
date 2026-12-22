@@ -84,11 +84,33 @@ def _infer_aggregate_slots(ctx, holder, method, pattern):
         and not field.get("primary_key")
         and not isinstance(field.get("foreign_key"), dict)
     ]
-    if len(numeric) != 1:
+    if not numeric:
         return {}
     raw_text = (f"{method.get('name') or ''} "
                 f"{method.get('description') or ''}").lower()
     words = set(re.findall(r"[a-z0-9]+", raw_text.replace("_", " ")))
+    if len(numeric) == 1:
+        target_field = numeric[0]
+    else:
+        def stem(word):
+            return word[:-1] if len(word) > 3 and word.endswith("s") else word
+
+        text_stems = {stem(word) for word in words}
+        scored = []
+        for name in numeric:
+            spaced = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", name)
+            field_words = {
+                stem(word.lower())
+                for word in re.findall(r"[A-Za-z0-9]+", spaced)
+            }
+            score = len(field_words & text_stems)
+            if score:
+                scored.append((score, name))
+        scored.sort(key=lambda item: -item[0])
+        if not scored or (len(scored) > 1
+                          and scored[0][0] == scored[1][0]):
+            return {}
+        target_field = scored[0][1]
     func = next((
         name for name, hints in (
             ("COUNT", ("count", "counts")),
@@ -111,7 +133,7 @@ def _infer_aggregate_slots(ctx, holder, method, pattern):
     if len(fk_params) > 1:
         return {}
     slots = {
-        "target_field": numeric[0],
+        "target_field": target_field,
         "aggregate_func": func,
     }
     if fk_params:

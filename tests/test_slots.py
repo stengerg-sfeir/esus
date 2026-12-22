@@ -629,6 +629,38 @@ class CriterionTests(unittest.TestCase):
         self.assertEqual(slots["fk_field"], "invoice_id")
         self.assertEqual(slots["aggregate_func"], "SUM")
 
+    def test_a_multi_numeric_aggregate_matches_its_description_field(self):
+        ctx = {
+            "models": [{"name": "InvoiceLine", "fields": [
+                {"name": "line_id", "type": "int", "primary_key": True},
+                {"name": "invoice_id", "type": "int",
+                 "foreign_key": {"target_entity": "Invoice",
+                                 "target_field": "id"}},
+                {"name": "quantity", "type": "int"},
+                {"name": "line_total", "type": "decimal"}]}],
+            "entity_names": ["InvoiceLine"],
+            "repositories": [{
+                "entity": "InvoiceLine",
+                "interface_name": "InvoiceLineRepository",
+                "methods": [{
+                    "name": "calculate_total_amount",
+                    "params": [{"name": "invoice_id", "type": "int"}],
+                    "return_type": "float",
+                    "description": ("The invoice total must be calculated "
+                                    "from its lines.")}]}],
+            "match_index": {
+                "contract:InvoiceLineRepository.calculate_total_amount": {
+                    "pattern_id": "AGGREGATE_BY_FK", "decision": "decided"}},
+            "slots": {},
+        }
+        method = ctx["repositories"][0]["methods"][0]
+        pattern, slots = generator._slot_pattern(
+            ctx, "InvoiceLineRepository", method)
+        self.assertEqual(pattern, "AGGREGATE_BY_FK")
+        self.assertEqual(slots["target_field"], "line_total")
+        self.assertEqual(slots["fk_field"], "invoice_id")
+        self.assertEqual(slots["aggregate_func"], "SUM")
+
     def test_a_plain_grand_total_without_a_date_gets_a_review(self):
         ctx = {
             "models": [{"name": "Location", "fields": [
