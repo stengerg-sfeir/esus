@@ -396,7 +396,7 @@ def capability_responsibilities():
                     ("capability", "identifier"),
                     ("responsibility", "string"),
                     ("kind", "responsibility-kind"),
-                    ("evidence", "string"),
+                    ("evidence", json_list("identifier", 1, 12)),
                 ]),
             ),
             rule("responsibility-kind", _enum(

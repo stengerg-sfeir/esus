@@ -587,6 +587,8 @@ class ServicePlanTests(unittest.TestCase):
         self.assertIn("capability C1 has no responsibility", repair)
         self.assertIn('"responsibilities": []', repair)
         self.assertIn("Return the complete responsibility list again", repair)
+        self.assertIn('"evidence": ["R2"]', prompt)
+        self.assertIn("never prose", prompt)
 
     def test_structured_capability_intentions_are_json_in_prompt(self):
         intentions = [{

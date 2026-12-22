@@ -56,6 +56,43 @@ def _capabilities(capabilities):
     }
 
 
+def _clause_ids(value):
+    if isinstance(value, str):
+        value = [value]
+    result = []
+    for item in value or ():
+        text = str(item or "").strip()
+        if text and text not in result:
+            result.append(text)
+    return result
+
+
+def _evidence(item, identifier, capability, caps):
+    allowed = _clause_ids((caps[capability] or {}).get("clause_ids"))
+    raw = item.get("evidence")
+    if not isinstance(raw, list):
+        return [], [
+            f"responsibility {identifier} evidence must be a list of clause ids"
+        ]
+    cited = _clause_ids(raw)
+    if not cited:
+        return [], [
+            f"responsibility {identifier} has no evidence clause ids"
+        ]
+    issues = []
+    outside = [value for value in cited if value not in allowed]
+    if outside:
+        issues.append(
+            f"responsibility {identifier} cites clause ids outside "
+            f"capability {capability}: {outside!r}")
+    valid = [value for value in allowed if value in cited]
+    if not valid:
+        issues.append(
+            f"responsibility {identifier} has no evidence in capability "
+            f"{capability}")
+    return valid, issues
+
+
 def normalize(payload, capabilities, log=None, intentions=None):
     """Return ``(body, issues)`` with one or more responsibilities per capability."""
     caps = _capabilities(capabilities)
@@ -97,6 +134,9 @@ def normalize(payload, capabilities, log=None, intentions=None):
             issues.append(
                 f"responsibility {identifier} has invalid kind {kind!r}")
             kind = "unknown"
+        evidence, evidence_issues = _evidence(
+            item, identifier, capability, caps)
+        issues.extend(evidence_issues)
         seen_ids.add(identifier)
         covered.add(capability)
         accepted.append({
@@ -104,7 +144,7 @@ def normalize(payload, capabilities, log=None, intentions=None):
             "capability": capability,
             "responsibility": text,
             "kind": kind,
-            "evidence": str(item.get("evidence") or ""),
+            "evidence": evidence,
         })
     accepted.sort(key=lambda item: (
         list(caps).index(item["capability"])

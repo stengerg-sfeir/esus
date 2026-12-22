@@ -21,8 +21,8 @@ class _Log:
 
 
 CAPABILITIES = [
-    {"id": "C1", "capability": "manage bookings"},
-    {"id": "C2", "capability": "manage guests"},
+    {"id": "C1", "capability": "manage bookings", "clause_ids": ["R1"]},
+    {"id": "C2", "capability": "manage guests", "clause_ids": ["R2"]},
 ]
 
 
@@ -32,10 +32,10 @@ class ResponsibilityTests(unittest.TestCase):
             "responsibilities": [
                 {"id": "R9", "capability": "C2",
                  "responsibility": "maintain guest records",
-                 "kind": "business_capability"},
+                 "kind": "business_capability", "evidence": ["R2"]},
                 {"id": "R2", "capability": "C1",
                  "responsibility": "create and cancel bookings",
-                 "kind": "business_capability"},
+                 "kind": "business_capability", "evidence": ["R1"]},
             ]}, CAPABILITIES)
         self.assertEqual(issues, [])
         self.assertEqual(body["coverage"]["ratio"], 1.0)
@@ -47,7 +47,8 @@ class ResponsibilityTests(unittest.TestCase):
             "responsibilities": [{
                 "id": "R1", "capability": "C9",
                 "responsibility": "invented",
-                "kind": "business_capability"}]},
+                "kind": "business_capability",
+                "evidence": ["R1"]}]},
             CAPABILITIES)
         self.assertEqual(body["responsibilities"], [])
         self.assertEqual(body["coverage"]["missing"], ["C1", "C2"])
@@ -68,6 +69,7 @@ class ResponsibilityTests(unittest.TestCase):
                 "id": "R1", "capability": "C1",
                 "responsibility": "Manage bookings",
                 "kind": "business_capability",
+                "evidence": ["R1"],
             }]}, capabilities, intentions=intentions)
         self.assertEqual(body["coverage"]["ratio"], 1.0)
         self.assertTrue(any("misses canonical intention" in item
@@ -77,8 +79,34 @@ class ResponsibilityTests(unittest.TestCase):
                 "id": "R1", "capability": "C1",
                 "responsibility": "Staff can cancel bookings.",
                 "kind": "business_capability",
+                "evidence": ["R1"],
             }]}, capabilities, intentions=intentions)
         self.assertEqual(issues, [])
+
+    def test_evidence_is_canonical_clause_id_list(self):
+        capabilities = [{
+            "id": "C1", "capability": "manage bookings",
+            "clause_ids": ["R1", "R2", "R3"],
+        }]
+        body, issues = responsibilities.normalize({
+            "responsibilities": [{
+                "id": "R1", "capability": "C1",
+                "responsibility": "manage bookings",
+                "kind": "business_capability",
+                "evidence": ["R3", "R1", "R3", "R9"],
+            }]}, capabilities)
+        self.assertEqual(
+            body["responsibilities"][0]["evidence"], ["R1", "R3"])
+        self.assertTrue(any("outside capability" in issue for issue in issues))
+        body, issues = responsibilities.normalize({
+            "responsibilities": [{
+                "id": "R1", "capability": "C1",
+                "responsibility": "manage bookings",
+                "kind": "business_capability",
+                "evidence": "clause R1: manage bookings",
+            }]}, capabilities)
+        self.assertEqual(body["responsibilities"][0]["evidence"], [])
+        self.assertTrue(any("must be a list" in issue for issue in issues))
 
     def test_empty_responsibilities_are_repaired_once(self):
         pipe = pipeline.Pipeline(llm=None, classifier=None, log=_Log())
@@ -112,14 +140,17 @@ class ResponsibilityTests(unittest.TestCase):
                 return [{
                     "id": "R1", "capability": "C1",
                     "responsibility": "maintain bookings",
-                    "kind": "business_capability"}]
+                    "kind": "business_capability",
+                    "evidence": ["R1"]}]
             return [
                 {"id": "R1", "capability": "C1",
                  "responsibility": "maintain bookings",
-                 "kind": "business_capability"},
+                 "kind": "business_capability",
+                 "evidence": ["R1"]},
                 {"id": "R2", "capability": "C2",
                  "responsibility": "maintain guest records",
-                 "kind": "business_capability"},
+                 "kind": "business_capability",
+                 "evidence": ["R2"]},
             ]
 
         pipe._generate = fake_generate
